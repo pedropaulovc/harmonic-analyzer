@@ -15,6 +15,10 @@
   <text class="label" x="158" y="61.4" text-anchor="middle">fixed jaw</text>
   <text class="label" x="158" y="260.16" text-anchor="middle">moving jaw</text>
   <path class="hidden" d="M30 76.02H273.84V236.54H30Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 15.24 px at 1.6 px/mm) from the left, between the jaws, its end on both blanks' left ends at X0 on the seam between them, left from Setup 2; drawn short to a break line. -->
+  <path class="stop-rod" d="M30 148.65L8 148.65L3 152.46L13 156.27L3 160.08L8 163.89L30 163.89Z"/>
+  <text class="label" x="2" y="132">work</text>
+  <text class="label" x="2" y="146">stop</text>
   <line class="datum" x1="30" y1="55.8" x2="30" y2="253.56"/>
   <text class="datum-label" x="28" y="266.56" text-anchor="middle">X0</text>
   <line class="datum" x1="8" y1="75" x2="52" y2="75"/>

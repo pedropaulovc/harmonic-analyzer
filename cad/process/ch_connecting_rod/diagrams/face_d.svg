@@ -13,6 +13,10 @@
   <text class="label-on-clamp" x="232" y="76.6" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="232" y="334.84" text-anchor="middle">moving jaw</text>
   <path class="hidden" d="M40 81.52H405.76V322.32H40Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 22.86 px at 2.4 px/mm) from the left, between the jaws, its end on both blanks' left ends at X0 on the seam between them, left from Setup 2, every load against it; drawn short to a break line. -->
+  <path class="stop-rod" d="M40 190.47L11 190.47L6 196.19L16 201.9L6 207.62L11 213.33L40 213.33Z"/>
+  <text class="label" x="4" y="174">work</text>
+  <text class="label" x="4" y="188">stop</text>
   <line class="datum" x1="40" y1="51.2" x2="40" y2="347.84"/>
   <text class="datum-label" x="38" y="360.84" text-anchor="middle">X0</text>
   <line class="datum" x1="16" y1="80" x2="64" y2="80"/>
@@ -24,8 +28,8 @@
   <text class="label" x="328" y="112.67">+X</text>
   <text class="label" x="20" y="378">The 1/2 in end mill rows each ring zone and shank band along X, first</text>
   <text class="label" x="20" y="394">row at Y −.8640, to Z {{process.ring_rough_1_mm:in.3dot}} in (Z0 face D); blank 1 the same;</text>
-  <text class="label" x="20" y="410">the 1/8 in band round each ring has its own picture. The 1-2-3 block</text>
-  <text class="label" x="20" y="426">flushes the left ends with the plate's edge, then is taken away.</text>
+  <text class="label" x="20" y="410">the 1/8 in band round each ring has its own picture. The left ends go</text>
+  <text class="label" x="20" y="426">against the work stop's rod on the seam, left from {{setup.face-f-skim-rough}}.</text>
   <rect class="fixture-vise" x="531.76" y="406.68" width="272.64" height="16"/>
   <rect class="clamp" x="790" y="298.81" width="14.4" height="107.87"/>
   <rect class="clamp" x="531.76" y="298.81" width="14.4" height="107.87"/>

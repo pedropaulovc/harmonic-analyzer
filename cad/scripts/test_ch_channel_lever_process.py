@@ -258,6 +258,9 @@ def test_a_root_band_the_1_8_end_mill_cannot_leave_is_refused() -> None:
         ({"ring_half_angle_deg": 50}, "short of the bar-to-hub roots"),
         ({"ring_outer_radius_mm": 8.5}, "reach the slot arc"),
         ({"tab_bottom_2_x_mm": 140}, "taper's corner"),
+        # The work stop's rod: wholly on the plate's end, under its top.
+        ({"stop_rod_drop_min_mm": -1.0}, "stop rod"),
+        ({"stop_rod_drop_max_mm": 4.0}, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:
@@ -399,3 +402,43 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(ctx, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_x0_is_touched_once_and_the_work_stop_holds_the_plate(tmp_path) -> None:
+    # Owner 2026-12-12: a zero is taken again only where its face moved;
+    # 2026-11-24: the work stop holds X0; 2026-12-19: fixed-jaw Y is
+    # arithmetic. The unclamped plate is set on the rod before any blank,
+    # every load pushes it back and is flushed to it, X0 is touched on the
+    # first load only and side A takes no touch at all.
+    side_b, side_a = PLAN["setups"][1:3]
+    ids = [op["id"] for op in side_b["operations"]]
+    (stop,) = [op for op in side_b["operations"] if op.get("tool") == "work-stop"]
+    assert ids.index(stop["id"]) < ids.index("load-blanks-b-up") < ids.index("probe-x-side-b")
+    x0 = side_b["operations"][ids.index("probe-x-side-b")]
+    assert x0["instruction"].startswith("First load only")
+    for setup, flush in ((side_b, "load-blanks-b-up"), (side_a, "flip-blanks-a-up")):
+        (op,) = [op for op in setup["operations"] if op["id"] == flush]
+        assert "onto the work stop's rod" in op["instruction"]
+        assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.0508}]
+    for op in side_a["operations"]:
+        text = op["instruction"] + op.get("instruction_detailed", "")
+        assert "Zero tab" not in text and "Z zero" not in text, op["id"]
+
+    # Every program keeps out of the rod; the faced B, the only cut over it,
+    # meets a rod whose promised clearance is more than the cut leaves.
+    ctx = _context()
+    rods = {
+        program.partition("@")[0]
+        for program, check, kwargs in ctx["expect"]
+        if check == "keep_out"
+        for box in kwargs["boxes"]
+        if box["name"] == "work stop rod"
+    }
+    assert rods == {name for name, _ops in RECIPE.PROGRAMS}
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_clear_min_mm"] = 9.0
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {"ch-channel-lever-01-face-b.nc"}
