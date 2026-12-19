@@ -688,9 +688,10 @@ def context(
     # 5's 1-2-3 block stands on them); set in Setup 2 and left through Setup
     # 4, it still bears on the blank Setup 4's taller parallels lift. There
     # its underside is below those parallels' top, so across the jaws it lies
-    # in the gap between the two inner parallels (the narrowest gap of Setups
-    # 2-4: one against the fixed jaw, the other under the blank's far side at
-    # inner_level), STOP_SIDE_MM clear of each.
+    # in the gap between the two inner parallels (one against the fixed jaw,
+    # the other under the blank's far side at inner_level), STOP_SIDE_MM
+    # clear of each. Setup 3's gap is narrower, but its parallels are Setup
+    # 2's height, so the rod's underside stays on or over them there.
     width_step = p["width_parallel_height_mm"] - p["skim_parallel_height_mm"]
     rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
     if not (
@@ -714,7 +715,7 @@ def context(
             f"the stop rod's centre band {p['stop_rod_y_min_mm']:.3f}-"
             f"{p['stop_rod_y_max_mm']:.3f} from the fixed jaw puts it within "
             f"{STOP_SIDE_MM:.3f} of Setup 4's inner parallels "
-            f"({t:.3f}-{inner_level - t:.3f} apart)"
+            f"(at {t:.3f} and {inner_level - t:.3f} from it)"
         )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
@@ -735,7 +736,6 @@ def context(
                 f"{what}: the Weldon holder's face {projection:g} out comes to "
                 f"{top - deepest - projection:.3f} above the stock top"
             )
-    t = p["parallel_thickness_mm"]
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_lying_inset_mm", blank_max),

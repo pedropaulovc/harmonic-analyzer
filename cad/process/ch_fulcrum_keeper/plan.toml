@@ -385,7 +385,8 @@ tap_wrench_reach_max_mm = 189.992
 # underside is below those parallels' top, so Setup 2 sets its centre
 # stop_rod_y_min_mm to stop_rod_y_max_mm (.330-.400) from the fixed jaw: it
 # lies in the .480 gap between Setup 4's inner parallels, .010 or more clear
-# of each (Setups 2-3's gaps are wider). No cutter comes nearer its top than
+# of each (Setup 3's parallels are Setup 2's height, so the rod's underside
+# stays on or over them there). No cutter comes nearer its top than
 # stop_clear_min_mm (.200): the lowest cut over it, the foot tip faced to
 # the .650 length over Setup 7's parallels, stands .210 over it (Setup 4's
 # width, .675 over Setup 2's parallels, .235). cam.py checks both bands and
@@ -541,7 +542,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers, the jaw to the rod's near and far sides, averaged). It stays through {{setup.near-side-n-width}}."
+instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers' inside jaws, the fixed jaw to the rod's near side, plus half its {{process.stop_rod_dia_mm:in.3dot}}). It stays through {{setup.near-side-n-width}}."
 inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.near-side-n-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels. Push blank 2 firmly against the rod."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.stop_rod_y_min_mm}}", "{{process.stop_rod_y_max_mm}}"] }]
 
