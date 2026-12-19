@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -182,6 +183,9 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) 
         ("skim_parallel_height_mm", 38.1, "skim_grip_mm"),
         ("width_grip_mm", 13.1953, "width_grip_mm"),
         ("width_parallel_height_mm", 31.75, "width_grip_mm"),
+        # The work stop's rod clears the parallels and the upright jaw tops.
+        ("stop_rod_top_min_mm", 8.0, "stop rod"),
+        ("stop_rod_top_max_mm", 20.0, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -340,3 +344,58 @@ def test_squaring_sequence_uses_vise_rod_and_plumbs_seat_setup(ctx) -> None:
         text = (diagrams / svg_name).read_text(encoding="utf-8")
         assert 'class="part-rest"' in text
         assert 'class="stop-rod"' not in text
+
+
+def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> None:
+    # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
+    # only where its face moved; owner 2026-11-24: the work stop holds X0.
+    # Each setup that moves the stop takes its zeros on blank 1 before it
+    # sets the rod; a setup whose stop stands takes no touch-off at all.
+    mill = [s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"]
+    stop_stands = {"inboard-face-i", "east-side-width"}
+    touch = re.compile(r"3D probe|Zero tab|Z zero|`G54` [XZ]0")
+    for setup in mill:
+        operations = setup["operations"]
+        stops = [i for i, op in enumerate(operations) if op.get("tool") == "work-stop"]
+        touches = [
+            i
+            for i, op in enumerate(operations)
+            if touch.search(op["instruction"] + op.get("instruction_detailed", ""))
+        ]
+        if setup["id"] in stop_stands:
+            assert not stops and not touches, setup["id"]
+            assert "work stop stand from" in setup["datum"], setup["id"]
+            continue
+        (stop,) = stops
+        assert touches and max(touches) < stop, setup["id"]
+        assert "Blank 1" in operations[stop]["instruction"], setup["id"]
+
+    # Every cutting program keeps out of the rod, on the side its X0 face
+    # names, with the plan's clearance over the rod's highest top.
+    ctx = _context()
+    rods: dict[str, list[dict]] = {}
+    for program, check, kwargs in ctx["expect"]:
+        if check == "keep_out":
+            rods.setdefault(program.partition("@")[0], []).extend(
+                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
+            )
+    assert set(rods) == {name for name, _ops in RECIPE.PROGRAMS} - {"ch-pivot-bracket-08-apex-tap"}
+    assert all(rods.values())
+    right = {"ch-pivot-bracket-05-arch-bore", "ch-pivot-bracket-07-apex"}
+    for name, boxes in rods.items():
+        assert all((box["x"][0] == 0.0) == (name in right) for box in boxes), name
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_lowest_cuts(tmp_path) -> None:
+    # W's skim and the foot end, both .700 over their parallels, are the
+    # lowest cuts over the rod: a rod top over the plan's band lies under them.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_rod_top_max_mm"] = 11.6
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {
+        "ch-pivot-bracket-01-west.nc",
+        "ch-pivot-bracket-06-step.nc",
+    }
