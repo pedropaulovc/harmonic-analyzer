@@ -729,9 +729,11 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   zeros on the vise (the fixed jaw's Y0, a parallel-top Z0) stand between
   blanks and setups, a change of parallels moves Z0 by the nominal height
   difference, and one check per session (the standing row "Session check")
-  reads the fixed jaw and the fixed-jaw parallel against the stored `G54`
-  within .0010; only a moved vise sends a setup to take its zeros again. A
-  setup whose zero is not on the vise runs in `G55` so `G54` survives it.
+  sets Y0 on the fixed jaw and Z0 on the fixed-jaw parallel and, from how far
+  the stored `G54` moved, tells within .0010 whether the vise moved (then any
+  other zero still standing from before is taken again). A setup whose zero
+  is not on the vise runs in `G55` so `G54` survives it, with every tool
+  measured there so `G54` Z keeps up.
 
 ## NC programs (FreeCAD CAM)
 
