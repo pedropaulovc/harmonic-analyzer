@@ -37,6 +37,10 @@
   <rect class="clamp" x="620.0" y="388.9" width="236.1" height="32.0"/>
   <rect class="part-kept" x="640.0" y="211.1" width="196.1" height="177.8"/>
   <rect class="hidden" x="640.0" y="273.8" width="196.1" height="52.4" fill="none"/>
+  <rect class="fixture-support" x="560.0" y="281.0" width="80.0" height="38.1"/>
+  <line class="leader" x1="540.0" y1="342.0" x2="585.0" y2="314.0"/>
+  <circle class="leader-dot" cx="585.0" cy="314.0" r="2.0"/>
+  <text class="label" x="450.0" y="356.0">work stop rod<tspan x="450.0" y="371.0">(B1 sets it)</tspan></text>
   <circle class="holes" cx="737.5" cy="300.0" r="17.8" fill="#fff"/>
   <circle class="holes" cx="737.5" cy="300.0" r="10.6" fill="#fff"/>
   <circle class="cutter" cx="737.5" cy="300.0" r="8.1"/>

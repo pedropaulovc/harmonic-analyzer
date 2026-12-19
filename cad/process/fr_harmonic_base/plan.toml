@@ -133,9 +133,11 @@
 # probe"): homing brings the stored `G54` back (standing page), so a zero
 # is taken again only where its face moved. Setup 12's Z0 stands from
 # Setup 10: both are the table top plus a block's 1.0000 and the .0200
-# rough underside, and nothing between shifts `G54` Z. Every frame zero
-# (X0, Y0, the pocket ceiling, R1 and R2) is taken again: the frame is set
-# down anew each setup.
+# rough underside, and nothing between shifts `G54` Z. Setup 13's second
+# run keeps its first run's Z0: the finished deck turned end for end lies
+# on the same five blocks, so the underside's plane stands, one plane for
+# both halves. Every other frame zero (X0, Y0, the pocket ceiling, R1 and
+# R2) is taken again: the frame is set down anew each setup.
 #
 # Not made here (the drawing's transfers at assembly): D1 from MHA-DT-20,
 # 2X .136 from MHA-DT-02, 4X .089 from MHA-FR-04; 4X .136 from MHA-DT-18
@@ -1665,7 +1667,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The frame deck down on the five 1-2-3 blocks standing on their 1 x 2 ends (3 in up, 2 in along X, their tops and the finished deck wiped, a strip of blue painter's tape on each block's top): three at X0 and X ±5.00, their back faces .10 inside the finished deck's far edge (.63 inside the finished far flange face); two at X ±5.00 from .60 in front of the frame's middle to .40 behind it. Its middle {{process.under_y0_table_mm:in.2f}} behind the table's front edge; the six jack screws reset snug to the end bars as {{setup.rough-underside}}; the two clamps' toes on the end bars' outer walls over folded tape, moved from the front to the middle T-slot between files 18 and 19. First run: the pocket's painted R toward you, its W on your right; the second run turns it end for end."
 zero = { offset = "`G54`", x = "midway between the flange's finished ends", y = "the frame's middle ({{cad.flange_front_width_in:.3f}} / 2 in front of the far flange face); +Y toward the column", z = "the finished underside, {{cad.pocket_depth_in:.2dot}} above the pocket ceiling" }
-datum = "Programs fr-harmonic-base-18-under-finish-far and -19-under-finish-near. Z0 by 3D probe."
+datum = "Programs fr-harmonic-base-18-under-finish-far and -19-under-finish-near. Z0 by 3D probe on the first run; it stands for the second (the same blocks)."
 diagram = { file = "diagrams/under-finish.svg", alt = "To scale, plan and section A-A: the frame deck down as in {{setup.rough-underside}}, its middle 0.94 behind the table's front edge, its front half over the front edge, on the five blocks with tape on their tops; two step clamps from the front T-slot over folded tape on the end bars' outer walls just behind the middle (dashed, their place in the middle T-slot for the near span's file); jack screws under the end bars; the far band the files face, to .125 in front of the middle; the 3/8 end mill on its first pass at the far face, its feed along X arrowed; in section, the far wall's underside faced to Z0, 1.49 above the pocket ceiling, the end mill at the far face, its step toward you arrowed." }
 envelope = { x_span_mm = ["{{process.welded_x_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.band_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.deck_block_mm}}", "{{process.under_work_mm}}"], deepest_cut_mm = ["{{process.deck_block_mm}}", "{{process.under_finish_cut_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
@@ -1730,7 +1732,7 @@ gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.socket_bosses_near_x_ba
 
 [[setups.operations]]
 id = "finish-under-flip"
-instruction = "Unclamp; turn the frame end for end, deck down (the pocket's painted R now at the back, its W on your left); clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as above; run files 18 and 19 again, the clamps moved between them, then Ops {{op.probe-walls:d}}–{{op.probe-bosses:d}} on this half. Unclamp."
+instruction = "Unclamp; turn the frame end for end, deck down (the pocket's painted R now at the back, its W on your left), on the same five blocks; clamp (the clamps back in the front T-slot); console `M6 T99` (3D probe, Measure tool: Z0 stands from the first run); `G54` X0 and Y0 as {{op.probe-under-finish}}, the jog check (short: slide, X0 and Y0 again) and the checks as above; run files 18 and 19 again, the clamps moved between them, then Ops {{op.probe-walls:d}}–{{op.probe-bosses:d}} on this half. Unclamp."
 
 [[setups.operations]]
 id = "check-pocket"

@@ -60,6 +60,10 @@
 # between two opposite touches, so the probe's offset cancels; Z0 is the
 # slab's mid-plane, half its miked thickness below the face probed, so the
 # part is centred in the bar whatever the bar's thickness in its band.
+# Setup 6 keeps Setup 5's Z0 (owner 2026-12-12, on the sh_column_clamp
+# sheet: "the offsets are still valid no need to redo probe"): the boss
+# goes back on the same two blocks, slid only along their parallels, and
+# its side B face between the nuts is the face Setup 5 probed.
 #
 # NC (cam:fr_rocker_arm_support, cad/process/fr_rocker_arm_support/cam.py):
 # fr-rocker-arm-support-01-foot to -15-cavity (each climb pass a tool
@@ -947,8 +951,8 @@ machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Back the jacks off; nuts off; unscrew both studs (their T-nuts stay). Lift the part off the boss blocks, slide the two boss blocks .36 in back along their parallels (the two stacks stay where they are, front ends 3/4 in past the table's front edge; the blocks stay fully on them), turn the part end for end about the vertical, side B still up, and set the boss back on the two blocks: the FOOT edge now away from you, the milled top half toward you, its top face .45 out past the table's front edge, the stud holes over the front T-slot's T-nuts. Tram the end face file 11 cut and tighten both studs on the boss ({{op.clamp-b-foot}}), then probe ({{op.zero-xy-b-foot}}). Then the seven jacks at the same places under the part ({{op.zero-z-b-foot}}), bridging the front and back T-slots with 6 in parallels (1/8 in thick) laid flat along X: at the two end faces' middles, a Little Giant jack screw directly on the solid table land, about 2.92 in up (2.25 to 3.38 range); under each front corner block (X ±3.625, 1.70 in in front of the middle, over the front T-slot), lay one 1-1/2 x 6 in parallel flat along X (X ±2.00 to ±8.00, front edge .70 behind the table's front edge so it bridges both lips of the front T-slot), stand the 1-2-3 block on its 1 x 3 face along X fully on the parallel, and set a screw jack on it, about 3.14 in up (3.03 to 3.31 range); along the back row (now the foot's corners and middle, over the back T-slot), lay three 1-5/8 x 6 in parallels flat along X end to end (middle at X ±3.00, corners at X ±3.00 to ±9.00) with their back edges flush with the slab's far face (each bridging both lips of the back T-slot with nothing protruding past the slab; about .2 in behind the boss stacks' back ends), and set the three back-row Little Giant jack screws on them, about 2.51 in up (2.38 to 3.50 range)."
-zero = { offset = "`G54`", x = "the part's middle", y = "the part's middle, the part turned (Y model −Y), +Y away from the top face", z = "the mid-plane, H below side B (3D probe)" }
-datum = "Programs fr-rocker-arm-support-12-b-foot-mill to -15-cavity. The datum hole's centre at X0 Y{{process.stud_y_mm:in.4dot}}."
+zero = { offset = "`G54`", x = "the part's middle", y = "the part's middle, the part turned (Y model −Y), +Y away from the top face", z = "the mid-plane, H below side B (unchanged from {{setup.side-b-top-half}})" }
+datum = "Programs fr-rocker-arm-support-12-b-foot-mill to -15-cavity. The datum hole's centre at X0 Y{{process.stud_y_mm:in.4dot}}. Z0 stands from {{setup.side-b-top-half}}: the boss on the same two blocks, slid only along their parallels, its side B face between the nuts the face {{op.zero-z-b-top}} probed."
 diagram = { file = "diagrams/side_b_turned.svg", alt = "File 12, to scale. Left, plan from above, the part drawn as its outline, pocket and boss, the table's front edge and T-slots under it, turned, the top face toward you: the two blocks on their stacked 1 x 6 in parallels under the boss, the stacks where {{setup.side-b-top-half}} laid them, the two studs through the boss in the front T-slot, jack screws on 1-5/8 x 6 in parallels bridging the back T-slot under the foot's corners and middle, jack screws on the table at the end faces' middles, and front screw jacks on blocks on 1-1/2 x 6 in parallels along X bridging the front T-slot; the 3/8 in end mill at the start of file 12's first pass, right of the boss, feeding toward −X. Right, section along X through the studs: the boss on its blocks and stacked parallels, the studs and flange nuts in T-nuts in the front T-slot, a jack screw under each end face." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.em_dia_mm}}", 5.08], y_span_mm = ["{{process.foot_half_y_span_mm}}", "{{process.em_dia_mm}}"], work_top_mm = ["{{process.slab_top_max_mm}}", "{{process.stud_above_seat_mm}}"], deepest_cut_mm = ["{{process.cavity_bottom_above_table_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_mm}}"] }
 vise_hold = "other"
@@ -964,12 +968,12 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.0127] }]
 [[setups.operations]]
 id = "zero-xy-b-foot"
 instruction = "`G54` X0 Y0 the part's middle: X0 Y{{process.stud_y_mm:in.4dot}} on the datum hole's centre (3D probe)."
-instruction_detailed = "3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size)."
+instruction_detailed = "Console `M6 T99` (3D probe, Measure tool: Z0 stands from {{setup.side-b-top-half}}). 3D probe 1/2 in down the datum hole (on the middle line, now behind the middle): X0 midway between its walls, then Y midway between them, the middle at Y{{process.stud_y_mm:in.4dot}} (the datum hole's centre; Reading a size)."
 
 [[setups.operations]]
 id = "zero-z-b-foot"
 steps = [
-  { kind = "action", text = "Z0 on the boss between the nuts: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + H>`, Setter reference with current tool. `G54` kept, the place on Z (Reading a size, a face's place) of side B over each jack: Y3.7500 at X−3.7500, X0, X3.7500; of the slant face at X±3.6250, Y0, Y−1.7000; note each." },
+  { kind = "action", text = "Z0 stands (the boss on the same blocks). `G54` kept, the place on Z (Reading a size, a face's place) of side B over each jack: Y3.7500 at X−3.7500, X0, X3.7500; of the slant face at X±3.6250, Y0, Y−1.7000; note each." },
   { kind = "action", text = "Run the seven jacks up by hand to just touch (see Holding); the seven places again, the same way." },
   { kind = "check", text = "Each within .001 of its first place." },
   { kind = "stop", text = "A place has risen: back off the jacks near it, run them up lighter, read the places again." },

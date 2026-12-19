@@ -54,10 +54,12 @@
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
 # probe"): homing brings the stored `G54` back (standing page) and the
-# fixed jaw does not move, so Y0 stands from Setup 3 into Setup 4. Taken
-# again in Setup 4: X0 (the locating edge is now on the left) and Z0 (the
-# plate lies turned over on its drilled face, its burrs not yet off, and
-# the X touch puts the ball inside the .035-.045 sheet).
+# fixed jaw does not move, so Y0 stands from Setup 3 into Setup 4. Z0, the
+# plate's top, stands too: the plate is turned over on the same block on
+# the same 1 in parallels, its thickness the same either way, and it goes
+# down on its spotted entry face (the #50's exit burrs come up, off the
+# probe's path); Setup 3's rework .010 comes off first. Taken again in
+# Setup 4: X0 (the locating edge is now on the left).
 #
 # NC (cam:ms_stop_plate, cad/process/ms_stop_plate/cam.py): ms-stop-plate-01-pair-pilot,
 # ms-stop-plate-02-open. Program names, the [parameters] and the milling_cuts names are a
@@ -389,7 +391,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "As {{setup.pair-pilot-mha-ms}}, but the plate turned over about its long axis: its seating face UP, its locating end still on the fixed jaw, its locating edge now on the LEFT, flush with the block's roof side: a 1-2-3 block held against both on the left, the plate tapped until both touch it. Its two pilots now stand over the block's open window (.336–.470 above the block's locating edge), so the #41 breaks into air. Look down each pilot before clamping: you see the window, not the block face."
 zero = { offset = "`G54`", x = "the plate's locating edge (LEFT side), the plate to +X", y = "the fixed jaw's face", z = "the plate's top (its seating face)" }
-datum = "Program ms-stop-plate-02-open. Y0 stands from {{setup.pair-pilot-mha-ms}} (the fixed jaw). Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X +{{cad.clearance_hole_1_height_in:.3f}}."
+datum = "Program ms-stop-plate-02-open. Y0 and Z0 stand from {{setup.pair-pilot-mha-ms}} (the fixed jaw; the plate's top, its thickness the same turned over on the same block). Holes at Y −{{cad.clearance_hole_1_station_in:.3f}} and −{{cad.clearance_hole_2_station_in:.3f}}, X +{{cad.clearance_hole_1_height_in:.3f}}."
 diagram = { file = "diagrams/open.svg", alt = "The plate turned over on the same block, gripped as before; its two pilots over the block's window; the #41 drill, to scale, at the end of its feed in the pilot by the locating ends, its point in the window, clear of the block." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.envelope_x_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.stack_height_mm}}", "{{process.open_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_41_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_41_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_x_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.stack_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -397,8 +399,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "`G54` Z0 the plate's top: 3D probe. Y0 stands."
-instruction_detailed = "3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball over the plate between the holes: Z zero + setter reference."
+instruction = "`G54` Z0 the plate's top and Y0 stand; 3D probe in, measured."
+instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. Console `M6 T99` (3D probe, Measure tool: Z0 stands)."
 
 [[setups.operations]]
 id = "probe-x-plate"
@@ -412,7 +414,7 @@ speed_kind = "spindle"
 tool = "drill-41"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.clearance_hole_1_dia_band_mm}}", depth_mm = "{{cad.outer_face_thickness_mm}}" }
-instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, repeat Ops {{op.probe-z-y-plate:d}}–{{op.probe-x-plate:d}} (Y0 stands), shift Z0 up 1.0000 and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
+instruction = "The plate was turned over: in the air run the #41 comes down over each pilot's centre; off by a visible amount: Feed Hold and Reset, unclamp, flush the plate against the block again, shift Z0 back, repeat {{op.probe-x-plate}} (3D probe, Measure tool; Y0 and Z0 stand) and air-run again. Run ms-stop-plate-02-open (`M6 T3`, #41; set 2800): open both holes through the plate, the #41's full diameter {{process.open_past_mm:in.3dot}} past the plate into the block's window."
 rpm = 2800
 feed = "{{process.hole_feed_per_min_mm:in.1f}} in/min"
 hole_depth_mm = "{{cad.outer_face_thickness_mm}}"

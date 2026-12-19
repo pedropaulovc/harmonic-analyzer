@@ -38,6 +38,12 @@
   <rect class="part-waste" x="470.0" y="88.0" width="85.3" height="29.7"/>
   <rect class="part-waste" x="470.0" y="245.8" width="85.3" height="29.7"/>
   <rect class="part-removed" x="483.7" y="97.1" width="20.7" height="169.2"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 57.2 px at 6 px/mm) from the left, centred between the upright jaws' places (the depth's middle, 6.16 mm from end L), its tip on the TOP face at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M425 96.4L470 96.4L470 153.6L425 153.6L420 139.3L430 125L420 110.7Z"/>
+  <line class="leader" x1="438" y1="182" x2="448" y2="150"/>
+  <circle class="leader-dot" cx="448" cy="150" r="2.5"/>
+  <text class="label" x="340.0" y="190.0">work stop rod</text>
+  <text class="label" x="340.0" y="206.0">on TOP (X0)</text>
   <line class="arrow" x1="494.1" y1="257.5" x2="494.1" y2="106.0"/>
   <circle class="cutter" cx="494.3" cy="181.7" r="9.5"/>
   <rect class="part-rest" x="450.0" y="275.5" width="125.3" height="19.05"/>

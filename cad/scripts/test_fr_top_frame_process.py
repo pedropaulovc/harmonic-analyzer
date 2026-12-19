@@ -205,6 +205,35 @@ def test_a_rapid_into_the_rail_tops_is_caught(ctx, tmp_path) -> None:
     assert found & {"rapid", "rapids_clear"}, found
 
 
+@pytest.mark.parametrize(
+    ("key", "value"),
+    [
+        # The rod's top over the 33/64 bore's bottom: its tip falls in the bore.
+        ("stop_rod_top_max_mm", 5.0),
+        # The rod's underside below the boss's Ø: its tip misses the end face.
+        ("stop_rod_top_min_mm", -1.5),
+    ],
+)
+def test_a_stop_rod_band_off_the_boss_end_face_is_refused(key, value) -> None:
+    """Setup 13's B2-B4 take X0 on the work stop's rod: a band that puts its
+    tip off the end face (into the bore, or under the Ø) is refused."""
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"][key] = value
+    with pytest.raises(ValueError, match="stop rod"):
+        _context(plan)
+
+
+def test_a_drill_under_the_work_stop_rod_is_caught(ctx, tmp_path) -> None:
+    """The rod B1 sets lies left of X0 under the axis for files 13 and 14:
+    the #21 plunged there instead of at its station meets it."""
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "boss_tapdrill")
+    lines[:] = [line.replace("X24.384", "X-6.000") for line in lines]
+    _post(seeded, tmp_path)
+    found = _findings(seeded, tmp_path, "fr-top-frame-14-boss-cross")
+    assert any(f.check == "keep_out" and "work stop's rod" in f.detail for f in found), found
+
+
 def _checks_of(ctx: dict, out: Path, program: str) -> set[str]:
     _post(ctx, out)
     return {finding.check for finding in _findings(ctx, out, program)}

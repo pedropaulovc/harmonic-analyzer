@@ -49,6 +49,14 @@ the thumb hole into the rebate; ms-stop-block-11-thumb-tap brings the tap guide
 over it. After MHA-MS-03's pair pilot: ms-stop-block-12-plate-tap-1 and
 ms-stop-block-13-plate-tap-2 bring it over each plate hole.
 
+Work stop (owner ruling 2026-11-24, on the column clamp's sheet: "Yes, use
+the work stop for X0"): set on the TOP face in Setup 6 after its X0 touch,
+the owned work stop's rod lies centred between the jaws against TOP on the
+left through Setup 9, so files 05-08 share one X0. The rod is a keep-out of
+those four files, with the plan's clearance above its highest top
+(``_stop_rod``); its band is refused if its underside would meet a later
+setup's taller parallels.
+
 Work frames (G54), each set in its setup; model frame x along the length
 from the locating end, y up from the locating edge, z into the block from
 the mating face:
@@ -251,6 +259,22 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+# How far the work stop's rod is taken to run out from the face it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
+
+
+def _stop_rod(p: dict[str, Any], y: tuple[float, float], base: float) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): anywhere between the jaws (``y``), out from X0 on
+    the left (the TOP face), from Setup 6's parallels' top (``base`` in the
+    program's frame) up to the plan's highest rod top, and above that the
+    clearance the plan promises (process.stop_clear_min_mm): a cutter that
+    comes nearer the rod's top than that is a finding."""
+    top = base + p["stop_rod_top_max_mm"] + p["stop_clear_min_mm"]
+    return _box("work stop rod", (-STOP_REACH_MM, 0.0), y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -505,6 +529,27 @@ def context(
         ("vise_length_inset_mm", length),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
+    # The work stop's rod (the plan's [parameters] stop_*), set on the TOP
+    # face in Setup 6 over its 3/4 in parallels and left through Setup 9:
+    # its underside on or over the tallest parallels it later stands over
+    # (beside the fixed-jaw parallel it cannot drop between them and still
+    # pass between the upright jaws, the depth apart), its tip on the TOP
+    # face in each of those setups.
+    stop_base = p["end_parallel_height_mm"]
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    rod_steps = [
+        p[key] - stop_base
+        for key in ("riser_height_mm", "parallel_height_mm", "far_parallel_height_mm")
+    ]
+    if not (
+        p["stop_rod_dia_mm"] + max(rod_steps) <= rod_low + 1e-6 < rod_high
+        and p["stop_rod_dia_mm"] < depth
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over Setup 6's "
+            f"parallels leaves its underside under a later setup's, "
+            f"{max(rod_steps):.3f} higher, or it does not pass between the upright jaws"
+        )
 
     # Cutters.
     em = _shop_tool(plan, shop, "em-half")["diameter_mm"]
@@ -1103,6 +1148,15 @@ def context(
         rebate_jaw_top,
         rod_d - p["thickness_min_mm"],
     )
+    # The work stop's rod on the TOP face (X0, left) in Setups 6-9, its
+    # height set over Setup 6's 3/4 in parallels; the rebate's Z0 is the
+    # mating face, highest over the parallels on the thinnest block.
+    jaws_end_skim.append(_stop_rod(p, (-depth, 0.0), 0.0))
+    rebate_jaws.append(
+        _stop_rod(p, (-bar_after_skim, 0.0), -rod_steps[0] - p["thickness_min_mm"])
+    )
+    jaws_upright.append(_stop_rod(p, (-depth, 0.0), -rod_steps[1]))
+    jaws_far.append(_stop_rod(p, (-depth, 0.0), -rod_steps[2]))
     roof = _box("roof", (-JAW_DEPTH_MM, x_ceiling), (-bar_after_skim, 0.0), 0.0)
     floor_box = _box(
         "rebate floor", (x_floor, height + JAW_DEPTH_MM), (-bar_after_skim, 0.0), 0.0
@@ -1320,6 +1374,17 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+        # fixtures check takes the real rod, with the shop's own floor.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name in (
+                "ms-stop-block-05-end-skim",
+                "ms-stop-block-06-rebate",
+                "ms-stop-block-07-locating-end",
+                "ms-stop-block-08-far-end",
+            )
+        },
     )
     return {
         "stem": STEM,

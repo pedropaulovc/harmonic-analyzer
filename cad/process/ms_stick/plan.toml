@@ -81,9 +81,14 @@
 # Every program loads its own first tool (M6, the tool setter).
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
-# probe"): Setup 4 keeps Setup 3's Y0 and Z0 (the RULED FACE): nothing is
-# unclamped and no step shifts them for good. Setup 4 takes X0 again on
-# the milled DATUM END on purpose (Stations, above).
+# probe"): Setup 3 keeps Setup 2's Y0, the bar's rear face on the fixed
+# jaw: the blank's rear edge is bonded flush with it against the 1-2-3
+# block fence, within about .002, and the outline trims
+# outline_trim_mm (.030) off that edge, so the edge cleans up and the
+# width, both edges cut from the one Y0, does not move. Setup 4 keeps
+# Setup 3's Y0 and Z0 (the RULED FACE): nothing is unclamped and no step
+# shifts them for good. Setup 4 takes X0 again on the milled DATUM END on
+# purpose (Stations, above).
 #
 # NC (cam:ms_stick, cad/process/ms_stick/cam.py): ms-stick-01-fixture-face,
 # ms-stick-02-outline, ms-stick-03-graduations, ms-stick-04-numerals. Program names, the
@@ -464,9 +469,9 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The fixture bar as {{setup.fixture-bar-face-top}} left it, not unclamped. The blank bonded on its faced top: ScotchBlue 2090 blue painter's tape on the bar and on the blank's whole BACK, GH1200 thick CA glue between (the stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}), the marked RULED FACE up, its arrow pointing right, its rear edge flush with the bar's rear face, its ends about 2 in inside the bar's ends. Nothing else holds it: no clamp, no stop. Cut {{fluid.mill}}, an air blast at most: no flood or mist coolant and no water (the paper tape soaks and lets go)."
-zero = { offset = "`G54`", x = "{{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut)", y = "the blank's rear edge as bought", z = "the RULED FACE, touched with the 3D probe on the bonded blank ({{op.probe-z-blank}})" }
+zero = { offset = "`G54`", x = "{{process.outline_trim_mm:in.3dot}} inside the blank's right end (where the DATUM END is cut)", y = "the bar's rear face, unchanged from {{setup.fixture-bar-face-top}} (the blank's rear edge bonded flush with it)", z = "the RULED FACE, touched with the 3D probe on the bonded blank ({{op.probe-z-blank}})" }
 datum = "Program ms-stick-02-outline. The bar's top lies the blank's thickness plus the tape stack ({{process.tape_stack_mm:in.3dot}}) below the RULED FACE, and the file's depths count from the face, not the bar. The stick lies toward −X and −Y: PLAIN EDGE at Y−{{process.outline_trim_mm:in.4dot}}, RULED EDGE at Y−{{process.ruled_edge_y_mm:in.4dot}} (toward you), ZERO END at X−{{cad.zero_end_length_mm:in.4dot}}."
-diagram = { file = "diagrams/outline.svg", alt = "The blank from above, bonded on the fixture bar's top (blue tape, CA glue, blue tape) between the jaws' positions, rear edge flush with the bar's rear face; X0 at the right end, Y0 the rear edge; the 1/2 in end mill's passes: across the zero end, along the front edge, across the datum end, along the rear edge, anticlockwise, the stick on the left of every pass; every pass entered off the bar, behind its rear face or in front of its front face, the edge passes then fed across to their lines; the end mill drawn at the datum-end pass's entry, in front of the bar; the 1-2-3 bonding fence is taken away before the cut (not shown)." }
+diagram = { file = "diagrams/outline.svg", alt = "The blank from above, bonded on the fixture bar's top (blue tape, CA glue, blue tape) between the jaws' positions, rear edge flush with the bar's rear face; X0 at the right end, Y0 the bar's rear face; the 1/2 in end mill's passes: across the zero end, along the front edge, across the datum end, along the rear edge, anticlockwise, the stick on the left of every pass; every pass entered off the bar, behind its rear face or in front of its front face, the edge passes then fed across to their lines; the end mill drawn at the datum-end pass's entry, in front of the bar; the 1-2-3 bonding fence is taken away before the cut (not shown)." }
 # Top: the blank on the thickest tape stack; deepest: the through cut, into
 # the bar's top by fixture_skim_max_mm at most.
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{process.fixture_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}", "{{process.tape_stack_max_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.fixture_faced_height_mm}}", -0.2], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -503,8 +508,8 @@ steps = [
 
 [[setups.operations]]
 id = "probe-xy-blank"
-instruction = "`G54` Y0 the blank's rear edge, X0 {{process.outline_trim_mm:in.3dot}} inside its right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only."
-instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. Zero tab Y, corner TR, on the blank's rear edge, over the fixed jaw. Zero tab X, corner TR, on its right end; then `G10 L20 P1 X<the DRO X + {{process.outline_trim_mm:in.4dot}}>` (the right end at +{{process.outline_trim_mm:in.4dot}}, X0 the trim inside it)."
+instruction = "`G54` X0 {{process.outline_trim_mm:in.3dot}} inside the blank's right end: 3D probe, its ball's centre .04 below the blank's top, on the brass only. Y0 stands from {{setup.fixture-bar-face-top}}: the blank's rear edge is flush with the bar's rear face."
+instruction_detailed = "3D probe, its ball's centre .04 below the blank's top, on the brass only. Zero tab X, corner TR, on its right end; then `G10 L20 P1 X<the DRO X + {{process.outline_trim_mm:in.4dot}}>` (the right end at +{{process.outline_trim_mm:in.4dot}}, X0 the trim inside it). Y0 stands: the bar's rear face, the blank's rear edge on it."
 
 [[setups.operations]]
 id = "probe-z-blank"

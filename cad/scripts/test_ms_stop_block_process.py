@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -154,6 +155,8 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("end_grip_mm", 19.5453, "end_grip_mm"),
         ("far_grip_mm", 19.5453, "far_grip_mm"),
         ("tap_stack_max_mm", 300.0, "tap_stack_max_mm"),
+        # The work stop's rod would sit on Setup 7's taller parallels.
+        ("stop_rod_top_min_mm", 28.0, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -265,3 +268,82 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     for svg_name in ("edge.svg", "mating.svg", "rebate.svg"):
         text = (diagrams / svg_name).read_text(encoding="utf-8")
         assert 'class="part-rest"' in text, svg_name
+
+
+def _setup(setup_id: str) -> dict:
+    return next(s for s in PLAN["setups"] if s["id"] == setup_id)
+
+
+def _parallels_in(setup_id: str) -> float:
+    key = _setup(setup_id)["vise_hold"]["parallel_height_mm"]
+    return PLAN["parameters"][key.strip("{}").removeprefix("process.")]
+
+
+def test_a_parallel_change_writes_z0_by_the_nominal_step() -> None:
+    # Owner 2026-12-19: Z0 moves between parallel sizes by a G10 of the
+    # nominal height difference, no touch; G10 Z<the DRO Z + d> lowers it d.
+    step = re.compile(r"G10 L20 P1 Z<the DRO Z ([+−]) (\.\d{4})[ >]")
+    for setup_id, before, op_id in (
+        ("top-face-height", "mating-face-depth", "probe-top-face"),
+        ("locating-end-skim", "top-face-height", "square-top"),
+        ("far-end-length", "locating-end-roof-chamfer", "probe-far-end"),
+        ("far-ends-roof-chamfer", "far-end-length", "probe-far-chamfer"),
+    ):
+        op = next(o for o in _setup(setup_id)["operations"] if o["id"] == op_id)
+        text = op["instruction"] + op.get("instruction_detailed", "")
+        assert "Z zero" not in text, setup_id
+        sign, amount = step.search(text).groups()
+        lowered = float(amount) * (1 if sign == "+" else -1)
+        drop = (_parallels_in(before) - _parallels_in(setup_id)) / 25.4
+        assert lowered == pytest.approx(drop, abs=5e-5), setup_id
+
+
+def test_the_work_stop_holds_x0_on_top_from_setup_6_to_setup_9(context) -> None:
+    # Owner 2026-11-24: the work stop holds X0. Setup 6 takes X0 on TOP,
+    # then sets the rod; Setups 7-9 take no X touch, TOP pushed on the rod.
+    touch_x = re.compile(r"Zero tab X|X0 [^.;]*3D probe|3D probe X0")
+    ops = _setup("locating-end-skim")["operations"]
+    ids = [o["id"] for o in ops]
+    stop = next(i for i, o in enumerate(ops) if o.get("tool") == "work-stop")
+    touch = next(
+        i for i, o in enumerate(ops)
+        if touch_x.search(o["instruction"] + o.get("instruction_detailed", ""))
+    )
+    assert touch < stop < ids.index("skim-end-l")
+    for setup_id in ("rebate", "locating-end-roof-chamfer", "far-end-length"):
+        setup = _setup(setup_id)
+        assert "work-stop" in setup["uses"], setup_id
+        assert "X0 stands on the work stop" in setup["datum"], setup_id
+        assert setup["zero"]["x"] == "the TOP face (left)", setup_id
+        for op in setup["operations"]:
+            assert not touch_x.search(
+                op.get("instruction", "") + op.get("instruction_detailed", "")
+            ), (setup_id, op["id"])
+
+    # Files 05-08 keep out of the rod, left of X0; no other file meets it.
+    rods: dict[str, list[dict]] = {}
+    for program, check, kwargs in context["expect"]:
+        if check == "keep_out":
+            rods.setdefault(program.partition("@")[0], []).extend(
+                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
+            )
+    held = {
+        "ms-stop-block-05-end-skim",
+        "ms-stop-block-06-rebate",
+        "ms-stop-block-07-locating-end",
+        "ms-stop-block-08-far-end",
+    }
+    assert {name for name, boxes in rods.items() if boxes} == held
+    assert all(box["x"][1] == 0.0 for name in held for box in rods[name])
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_far_end_facing(tmp_path) -> None:
+    # The far end's last level, .840 over its 1-1/8 in parallels, is the
+    # lowest cut over the rod: a rod top over the plan's band lies under it.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_rod_top_max_mm"] = 29.6
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {"ms-stop-block-08-far-end.nc"}

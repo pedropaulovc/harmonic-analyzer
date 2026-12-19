@@ -50,7 +50,7 @@
   <line class="datum" x1="125" y1="150" x2="340" y2="150"/>
   <line class="datum" x1="480" y1="150" x2="658" y2="150"/>
   <path class="leader" d="M560 150 L560 56"/>
-  <text class="datum-label" x="430" y="50">Y0: the blank's rear edge, flush with the bar's rear face</text>
+  <text class="datum-label" x="430" y="50">Y0: the bar's rear face, the blank's rear edge flush on it</text>
   <text class="label" x="24" y="392">hatched: milled away, {{process.outline_trim_mm:in.2dot}} a side and the left end's surplus</text>
   <text class="label" x="24" y="410">every pass is entered in air, off the bar: behind its rear face or in front of its front face</text>
   <text class="label" x="24" y="428">T1 is drawn at pass 3's entry; with M3 the stick on the pass's left is conventional milling</text>
