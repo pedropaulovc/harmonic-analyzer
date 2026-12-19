@@ -144,8 +144,8 @@ high_relevel_max_mm = 0.1016
 foot_file_max_mm = 0.254
 # The web over Setup 4's half-notch, H down in Setup 6, has nothing under it
 # (delegated ruling (Main) 2026-12-09, option a; no precedent; #2144): two 1018 fillers, sawn from the 3/4
-# square bar (stock.1018-square-3-4: its 36 in carry about 30.4 in of other
-# plans' blanks and kerfs, leaving about 5.6), milled together in Setup 5 to
+# square bar (stock.1018-square-3-4: its 21 in left carry about 17.2 in of
+# other plans' blanks and kerfs besides these, leaving about 1.5), milled together in Setup 5 to
 # the 1/2 in pair's .500 plus the recess's depth D as read in Setup 4
 # (nominally notch_recess_mm, H's level less the half-notch's floor) less
 # .001, stand on the 1-2-3 block beside the pair under the web. A thinner
