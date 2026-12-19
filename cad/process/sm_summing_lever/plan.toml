@@ -738,7 +738,7 @@ milling_material = "steel_o1"
 
 [[setups.operations]]
 id = "probe-stub"
-instruction = "Once, before the first -37, Setup 7's 1/4 in end mill (T2) still in: Z0 from the bed to .4360 over S, both inserts (jaw top − .8335): `G10 L20 P1 Z<the DRO Z − .9360>`, then Setter reference with current tool. Then each insert: Y, F stands; E `G10 L20 P1 Y<the DRO Y + sW − .4375>` before its runs, `G10 L20 P1 Y<the DRO Y − sW + .4375>` after. X0: 3D probe (no Measure tool), Zero tab X, corner BL, on the stub's end (-38: BR, past the jaws' right end)."
+instruction = "Once, before the first -37, {{setup.insert-shanks-square}}'s 1/4 in end mill (T2) still in: Z0 from the bed to .4360 over S, both inserts (jaw top − .8335): `G10 L20 P1 Z<the DRO Z − .9360>`, then Setter reference with current tool. Then each insert: Y, F stands; E `G10 L20 P1 Y<the DRO Y + sW − .4375>` before its runs, `G10 L20 P1 Y<the DRO Y − sW + .4375>` after. X0: 3D probe (no Measure tool), Zero tab X, corner BL, on the stub's end (-38: BR, past the jaws' right end)."
 
 [[setups.operations]]
 id = "mill-stub-top"
