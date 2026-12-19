@@ -43,6 +43,13 @@ the tape stack). Every outline is run anticlockwise (the part on the
 cutter's left) and every clearing pass the outline's way, its stock on the
 left, but the die channel's opening slot, which meets both sides:
 conventional with a clockwise spindle (owner 2026-11-25).
+
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): set in the sheet's setup on the plate's left end
+and left through the former's, so the plate goes back against it and takes
+no X0 touch-off. Its rod lies between the jaws under the plate's top, and the
+former's run-outs pass over it past X0; the rod is a keep-out of both files,
+with the plan's clearance above its highest top (``_stop_rod``).
 """
 
 from __future__ import annotations
@@ -103,6 +110,9 @@ DRILL_POINT_DEG = 118.0
 # past the blank's ends.
 CLEARING_MARGIN_MM = 0.5
 CLEARING_EXTENSION_MM = 40.0
+# How far the work stop's rod is taken to run out from the plate's left end
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 # The springback window is searched in steps of this many MPa of yield.
 WINDOW_STEP_MPA = 0.05
 # The engagement check's cell (mm), finer than its 0.05 default: a full-width
@@ -177,6 +187,17 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+def _stop_rod(p: dict[str, Any], y: tuple[float, float]) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): anywhere between the jaws (``y``), out from the
+    plate's left end (X0) to the left, up to the plan's highest rod top
+    (stop_rod_top_under_plate_min_mm under the plate's top, Z0), and above
+    that the clearance the plan promises (process.stop_clear_min_mm): a
+    cutter that comes nearer the rod's top than that is a finding."""
+    top = -p["stop_rod_top_under_plate_min_mm"] + p["stop_clear_min_mm"]
+    return _box("work stop rod", (-STOP_REACH_MM, 0.0), y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -1296,6 +1317,29 @@ def context(
                 f"G0 Z{zc2:.3f}",
             ]
     boxes2 = plate_boxes(0.0, 0.0, p["spoil_cut_max_mm"])
+    # The work stop's rod (the plan's [parameters] stop_*), set in the
+    # sheet's setup on the plate's left end and left through the former's:
+    # its top far enough under the plate's top that both files' deepest cut,
+    # which runs out past X0 over it in the former, keeps the plan's
+    # clearance, and its whole end on the plate's end (its underside over the
+    # plate's underside, so over the parallels' top too).
+    rod_low = p["stop_rod_top_under_plate_min_mm"]
+    rod_high = p["stop_rod_top_under_plate_max_mm"]
+    deepest = -min(tip1, tip2)
+    if not (
+        deepest + p["stop_clear_min_mm"]
+        <= rod_low
+        < rod_high
+        <= p["plate_thickness_mm"] - p["stop_rod_dia_mm"]
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} under the plate's "
+            f"top leaves less than stop_clear_min_mm under the deepest cut, "
+            f"{deepest:.3f}, or its end off the plate's end"
+        )
+    rod = _stop_rod(p, (-plate_w, 0.0))
+    boxes1.append(rod)
+    boxes2.append(rod)
     if front_y - r2 < -plate_w or blank_w > plate_l:
         raise ValueError("the blank runs off the plate")
     _agree(plan, "former_to_x_mm", blank_w)
@@ -1557,6 +1601,12 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+        # fixtures check takes the real rod, with the shop's own floor.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS
+        },
     )
     return {
         "stem": STEM,

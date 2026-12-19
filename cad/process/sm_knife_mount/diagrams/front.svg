@@ -30,6 +30,12 @@
   <rect class="clamp" x="490.0" y="289.9" width="176.8" height="25.0"/>
   <rect class="part-rest" x="490.0" y="277.2" width="176.8" height="12.7"/>
   <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="137.2"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 38.1 px at 4 px/mm), left from Setup 2: from the left, its side 15.24 px (stop_rod_off_jaw_mm 3.81) off the fixed jaw, its end on S at X0; drawn short to a break line. The first piece's Z0 touch: the ball on the fixed-jaw parallel at X 1.4650, Y -.0900 (x 668.8, y 149.1), right of the longest piece and past the jaws drawn. -->
+  <path class="stop-rod" d="M498 155.24L515 155.24A5 19.05 0 0 1 515 193.34L498 193.34L493 187L503 180.6L493 174.3L503 167.9L493 161.6Z"/>
+  <text class="label" x="489" y="178" text-anchor="end">work stop rod</text>
+  <circle class="datum" cx="668.8" cy="149.1" r="3.5"/>
+  <text class="datum-label" x="676" y="153">Z0 touch,</text>
+  <text class="datum-label" x="676" y="169">first piece</text>
   <circle class="cutter" cx="578.4" cy="175.56" r="25.4"/>
   <line class="arrow" x1="590" y1="175.56" x2="620" y2="175.56"/>
   <line class="datum" x1="506.0" y1="140.0" x2="534.0" y2="140.0"/>
@@ -39,7 +45,8 @@
   <text class="label-halo" x="642.8" y="212.0">N</text>
   <text class="label-on-clamp" x="578.4" y="132.0" text-anchor="middle">fixed jaw (U)</text>
   <text class="label-on-clamp" x="578.4" y="306.9" text-anchor="middle">moving jaw</text>
-  <text class="label" x="490.0" y="335.0">The jaws and the rod cut short.</text>
+  <text class="label" x="490.0" y="335.0">The jaws and both rods cut short.</text>
+  <text class="label" x="40" y="432">Across the jaws the work stop's rod is behind the piece, on S (see the plan).</text>
   <text class="label" x="40.0" y="140.0">1/8 in vise rod, on</text>
   <text class="label" x="40.0" y="156.0">a 1-3/8 in parallel</text>
   <line class="leader" x1="125.0" y1="160.0" x2="157.0" y2="250.7"/>

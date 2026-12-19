@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -133,6 +134,26 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
+
+
+# A part-coordinate move (a G53 machine move is not one).
+_MOVE = re.compile(r"^G[0-3]\b.*[XYZ]")
+
+
+def test_the_seat_file_runs_in_g55_and_only_it(ctx, tmp_path) -> None:
+    """Setup 3 runs off the vise in G55 so G54 keeps the vise frame for
+    Setup 4. Every move of its file runs in G55 (the runtime restates G54
+    after each M6, so a move left there would cut at the vise bed's
+    height); every other file runs in G54 only."""
+    _post(ctx, tmp_path)
+    for name, _groups in RECIPE.PROGRAMS:
+        wcs, moves = "G54", set()
+        for line in (tmp_path / f"{name}.nc").read_text(encoding="utf-8").splitlines():
+            words = _gcode.strip_comments(line).split()
+            wcs = next((w for w in reversed(words) if w in {"G54", "G55"}), wcs)
+            if _MOVE.match(" ".join(words)):
+                moves.add(wcs)
+        assert moves == ({"G55"} if name == "mg-magnifying-bracket-02-seat" else {"G54"}), name
 
 
 @pytest.mark.parametrize(

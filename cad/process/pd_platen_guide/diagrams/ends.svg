@@ -60,4 +60,8 @@
   <text class="label" x="20" y="724">arrowed: it runs -Y across the rail to Y-0.695 in (tick). The right end's passes run +Y.</text>
   <line class="leader" x1="500" y1="694" x2="667.62" y2="592.67"/>
   <circle class="leader-dot" cx="667.62" cy="592.67" r="2"/>
+  <text class="label" x="20" y="140">Work stop's rod: drawn back</text>
+  <text class="label" x="20" y="156">{{process.stop_draw_back_mm:in.2f}} in for this file (not drawn),</text>
+  <text class="label" x="20" y="172">locked on the milled end</text>
+  <text class="label" x="20" y="188">after the taps.</text>
 </svg>

@@ -28,6 +28,9 @@
   <rect class="clamp" x="490.0" y="280.2" width="176.8" height="25.0"/>
   <rect class="part-kept" x="520.0" y="140.0" width="116.8" height="140.2"/>
   <circle class="cutter" cx="578.4" cy="175.56" r="25.4"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 38.1 px at 4 px/mm) from the left, its side 15.24 px (stop_rod_off_jaw_mm 3.81) off the fixed jaw, its end on S at X0; drawn short to a break line. Locked after the first piece's touch-offs; it stays through Setup 4. -->
+  <path class="stop-rod" d="M498 155.24L515 155.24A5 19.05 0 0 1 515 193.34L498 193.34L493 187L503 180.6L493 174.3L503 167.9L493 161.6Z"/>
+  <text class="label" x="489" y="178" text-anchor="end">work stop rod</text>
   <line class="arrow" x1="590" y1="175.56" x2="620" y2="175.56"/>
   <line class="datum" x1="506.0" y1="140.0" x2="534.0" y2="140.0"/>
   <line class="datum" x1="520.0" y1="128.0" x2="520.0" y2="154.0"/>
@@ -36,4 +39,5 @@
   <text class="label-halo" x="642.8" y="214.1">N</text>
   <text class="label-on-clamp" x="578.4" y="132.0" text-anchor="middle">fixed jaw (A)</text>
   <text class="label-on-clamp" x="578.4" y="297.2" text-anchor="middle">moving jaw</text>
+  <text class="label" x="40" y="432">Across the jaws the work stop's rod is behind the piece, on S (see the plan).</text>
 </svg>

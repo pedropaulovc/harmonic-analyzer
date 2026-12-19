@@ -44,9 +44,9 @@
   <path class="cutter" d="M539.1 60.0L539.1 143.4L528.5 149.8L517.9 143.4L517.9 60.0L521.4 57.0L525.0 60.0L528.5 57.0L532.0 60.0L535.5 57.0Z"/>
   <line class="arrow" x1="504.5" y1="64" x2="504.5" y2="96"/>
   <line class="datum" x1="581.6" y1="100" x2="581.6" y2="210.0"/>
-  <text class="datum-label" x="587.6" y="122">Y0 (L)</text>
+  <text class="datum-label" x="587.6" y="122">G55 Y0 (L)</text>
   <line class="datum" x1="469.6" y1="110" x2="485.6" y2="110"/>
-  <text class="datum-label" x="431.6" y="114">Z0</text>
+  <text class="datum-label" x="465.6" y="114" text-anchor="end">G55 Z0</text>
   <line class="leader" x1="577.6" y1="135.4" x2="611.6" y2="150.0"/>
   <text class="label" x="615.6" y="146.0">the foot's underside</text>
   <text class="label" x="615.6" y="162.0">{{cad.foot_underside_thickness_in:.3dot}} down</text>
@@ -58,7 +58,7 @@
   <text class="label" x="470" y="286">The seat from above:</text>
   <rect class="part-kept" x="470" y="300" width="162.8" height="38.1"/>
   <line class="datum" x1="632.8" y1="294" x2="632.8" y2="344"/>
-  <text class="datum-label" x="638.8" y="342">X0: F</text>
+  <text class="datum-label" x="638.8" y="342">G55 X0: F</text>
   <circle class="cutter" cx="605.8" cy="319.9" r="3.96"/>
   <circle class="holes" cx="564.7" cy="319.9" r="3.96"/>
   <line class="leader" x1="605.8" y1="324" x2="560" y2="356"/>

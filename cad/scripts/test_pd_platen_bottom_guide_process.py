@@ -13,6 +13,7 @@ catches what it guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -179,6 +180,12 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(ctx) -> N
         ("tap_stack_max_mm", 279.4, "tap_stack_max_mm"),
         ("tap_wrench_reach_max_mm", 199.517, "tap_wrench_reach_max_mm"),
         ("parallel_thickness_mm", 5.5, "reaches the parallels"),
+        # The work stop's rod: bearing under 1/8 in on the rail over the
+        # thickest shim, a drop off the band, a clearance off the lowest cut.
+        ("stop_rod_top_min_mm", 9.6, "bears"),
+        ("stop_rod_drop_min_mm", 7.9, "stop_rod_drop_min_mm"),
+        ("stop_rod_top_max_mm", 11.8, "stop_rod_drop_min_mm"),
+        ("stop_clear_min_mm", 5.2, "stop_clear_min_mm"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -205,6 +212,42 @@ def test_the_depth_stacks_leave_an_eighth_over_the_jaws_and_still_grip(stack_in,
     p["depth_jaw_air_mm"] = p["depth_target_mm"] - p["depth_grip_mm"]
     with pytest.raises(ValueError, match=detail):
         _context(plan)
+
+
+def test_g54_keeps_setup_2s_zeros_through_the_g55_setups_and_the_stop_holds_x0(ctx) -> None:
+    # Owner 2026-12-19: a setup that would overwrite G54 with another
+    # reference runs in G55, and a parallel change is a G10, not a touch;
+    # owner 2026-11-24: the work stop holds X0. Setup 2 zeros, then locks
+    # the rod; Setups 3-4 (marked end at the right) zero only G55; Setups
+    # 5-6, back in G54, take no touch-off.
+    setups = {setup["id"]: setup for setup in PLAN["setups"]}
+    underside = [op["id"] for op in setups["underside"]["operations"]]
+    assert underside.index("probe-underside") < underside.index("set-stop-underside")
+    touch = re.compile(r"Zero tab|Z zero|3D probe")
+    for sid in ("front-face", "top-face-height"):
+        assert setups[sid]["zero"]["offset"] == "`G55`", sid
+        text = " ".join(op.get("instruction_detailed", "") for op in setups[sid]["operations"])
+        assert "G10 L20 P1" not in text, sid
+    for sid, op_id in (("rear-face-depth", "probe-rear"), ("ends-length-drill-tap", "probe-ends")):
+        op = next(op for op in setups[sid]["operations"] if op["id"] == op_id)
+        assert setups[sid]["zero"]["offset"] == "`G54`", sid
+        assert not touch.search(op["instruction"] + op["instruction_detailed"]), sid
+        assert "work stop" in op["instruction"], sid
+    # The two G55 files select it before their first move (after the tool
+    # change's resume line restates G54); every other file runs in G54.
+    lines = {op[0]: op[2] for job in ctx["jobs"] for op in job["ops"]}
+    for key, body in lines.items():
+        assert (body[0] == "G55") == (key in RECIPE.WORK_OFFSETS), key
+        assert "G55" not in body[1:], key
+    # Every cutting file keeps out of the rod (drawn back in the ends file).
+    rods = {
+        program.partition("@")[0]
+        for program, check, kwargs in ctx["expect"]
+        if check == "keep_out"
+        for box in kwargs["boxes"]
+        if box["name"].startswith("work stop rod")
+    }
+    assert rods == {name for name, _ops in RECIPE.PROGRAMS if "-tap-" not in name}
 
 
 def _lines(ctx: dict, key: str) -> list[str]:

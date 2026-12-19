@@ -46,6 +46,18 @@
 # gives them from. The top skim's Z0 is the parallels' top, set from the
 # width read with the calipers (as the wheel bar's) with the probe on T.
 #
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): a zero is taken again only where its face moved. Setup 4 keeps
+# Setup 3's Z0: F is up on the same three risers, the bar only slid along
+# the jaws, and F as supplied stands over them by the bar's thickness,
+# gated .371-.375 at its end, 9 in and 18 in (Setup 1): that .004 spread is
+# a fifth of the counterbores' .180-.200 depth band from F. A touch at
+# another station along the bar would read only that same spread (neither
+# station is over the slots), so it buys nothing. X0 is picked up again in
+# Setups 4 and 5 (the bar slides, then turns end for end), Z0 again in
+# Setup 5 (the back face up).
+#
 # RV-03 (cad/config/parts/pd-support-bar.yaml machinist_exceptions,
 # delegated ruling 2026-11-21, Main): each .196 hole may sit up to .002 off
 # its MHA-SH-02 tap's line (sheet note 1). The programs cut the nominal
@@ -259,7 +271,8 @@ lying_grip_mm = 6.8453
 # widget's X zero on the end, then offset by the end skim (end_a_skim_mm);
 # the probe's effective radius (probe_radius_mm: cnc.toml cnc.touch-probe,
 # half its 2.903 mm calibrated tip) sets its approach. The Z touch-offs: over the jaws' middle in each hold
-# (z_touch_a_x_mm; z_touch_b_x_mm; Setup 5's, turned over, z_touch_c_x_mm)
+# (z_touch_a_x_mm, standing into Setup 4; Setup 2's z_touch_b_x_mm; Setup
+# 5's, turned over, z_touch_c_x_mm)
 # and over the middle of the face that is up (z_touch_top_y_mm, the
 # thickness's; z_touch_lying_y_mm, the height's). cam.py checks them all.
 end_overhang_mm = 12.7
@@ -637,8 +650,8 @@ indexing = "none"
 machine_ref = "pm-30mv"
 # Far-end jack: HHIP 3900-0266 (2-1/4 to 3-3/8 in).
 holding = "As {{setup.end-a-clamp-holes}}, the bar slid along the jaws to the right: the same three risers, F up, T against the FIXED jaw, the vise rod along the bottom edge on the outer parallel, END A to the RIGHT, the milled END A {{process.pickup_out_mm:in.2f}} in (5 3/4) out past the jaws' right side (the rule), in the air; the far end, where the slots go, stands about 5.8 in out past their left side. Tap the bar down onto the parallels while closing the vise. Under the far end, between the slots, 16.65 in from END A (about 1.1 in in from the far end), a Little Giant jack screw (2-1/4 to 3-3/8 in) on a 1-2-3 block standing on its 1 x 3 face; once the vise is closed, run it up finger-tight to the back face (2.39 in over the block): both slots are cut within .7 in of it."
-zero = { offset = "`G54`", x = "the milled END A (the pickup: the same end {{setup.end-a-clamp-holes}} cut to X0), the stations counting toward −X", y = "the fixed jaw's face (T), +Y toward it", z = "the front face F" }
-datum = "Program pd-support-bar-04-slots. Y0 is as {{op.probe-y-jaw}} set it. Slot 3 at X −{{cad.clamp_slot_3_station_in:.3dot}} and slot 4 at X −{{cad.clamp_slot_4_station_in:.3dot}}, Y −{{cad.clamp_slot_3_height_in:.3dot}} in."
+zero = { offset = "`G54`", x = "the milled END A (the pickup: the same end {{setup.end-a-clamp-holes}} cut to X0), the stations counting toward −X", y = "the fixed jaw's face (T), +Y toward it", z = "the front face F, as {{setup.end-a-clamp-holes}} set it" }
+datum = "Program pd-support-bar-04-slots. Y0 is as {{op.probe-y-jaw}} set it. Z0 stands from {{setup.end-a-clamp-holes}} (F up on the same three risers; the bar's thickness along it stays inside its {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} gate, a fifth of the counterbores' depth band). Slot 3 at X −{{cad.clamp_slot_3_station_in:.3dot}} and slot 4 at X −{{cad.clamp_slot_4_station_in:.3dot}}, Y −{{cad.clamp_slot_3_height_in:.3dot}} in."
 diagram = { file = "diagrams/slots.svg", alt = "Enlarged from above, to scale: slot 3, hatched, with the 1/8 in end mill at its first point, the cutter's centre path round the racetrack clockwise (+X along the top). Plan: the bar slid along the jaws, END A {{process.pickup_out_mm:in.2f}} in out past their right side, the slots out past their left side, the 1/8 vise rod along the bottom edge; a jack screw on a 1-2-3 block under the far end, between the slots." }
 envelope = { x_span_mm = ["{{process.bar_length_max_mm}}", "{{process.slot_cutter_dia_mm}}", 10.16], y_span_mm = ["{{process.height_target_mm}}", "{{process.slot_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.blank_thickness_mm}}", "{{process.slot_bottom_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.height_target_mm}}", along_jaws_mm = "{{process.bar_length_max_mm}}", part_height_mm = "{{cad.back_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["rest", "{{process.pickup_out_mm}}"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
@@ -652,8 +665,8 @@ gauge_checks = [{ gauge = "tape-measure", band_mm = "{{cad.far_end_length_band_m
 
 [[setups.operations]]
 id = "clamp-slots"
-instruction = "Clamp bar as Holding; probe `G54` X0 on milled END A and Z0 on F over jaws; load T7 and verify pickup centred over clamp hole 2."
-instruction_detailed = "Clamp as Holding. 3D probe. Zero tab X, corner BR: ball below F, on milled END A, from the right. Raise Z clear; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_lying_y_mm:in.4dot}}`, ball over F: Z zero + setter reference. Probe out; console `M6 T7` (1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out). Pickup check: MDI `G0 X-{{cad.clamp_hole_2_station_mm:in.4dot}} Y-{{cad.clamp_hole_2_height_mm:in.4dot}}`, `G0 Z.1969`, `G0 Z.0394` — tip centred over clamp hole 2 (off visibly: re-set X0)."
+instruction = "Clamp bar as Holding; probe `G54` X0 on milled END A (Z0 stands); load T7 and verify pickup centred over clamp hole 2."
+instruction_detailed = "Clamp as Holding. 3D probe. Zero tab X, corner BR: ball below F, on milled END A, from the right. Raise Z clear. Probe out; console `M6 T7` (1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out). Pickup check: MDI `G0 X-{{cad.clamp_hole_2_station_mm:in.4dot}} Y-{{cad.clamp_hole_2_height_mm:in.4dot}}`, `G0 Z.1969`, `G0 Z.0394` — tip centred over clamp hole 2 (off visibly: re-set X0)."
 
 [[setups.operations]]
 id = "mill-slots"

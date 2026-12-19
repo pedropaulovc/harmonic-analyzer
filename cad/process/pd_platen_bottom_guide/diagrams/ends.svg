@@ -65,4 +65,7 @@
   <circle class="leader-dot" cx="667.62" cy="592.67" r="2"/>
   <line class="datum" x1="280" y1="540" x2="340" y2="540"/>
   <text class="datum-label" x="344" y="544">Y0 (fixed jaw face, U)</text>
+  <text class="label" x="20" y="140">Work stop's rod: drawn</text>
+  <text class="label" x="20" y="156">back {{process.stop_draw_back_mm:in.2f}} in for this</text>
+  <text class="label" x="20" y="172">file, not drawn.</text>
 </svg>

@@ -18,6 +18,10 @@
   <circle class="cutter" cx="82.09" cy="181.36" r="3.15"/>
   <line class="arrow" x1="82.09" y1="188.0" x2="82.09" y2="218.0"/>
   </g>
+  <!-- The work stop's rod, Ø9.525 mm (stop_rod_dia_mm), its tip on the plate's left end (X0), centred between the jaws; 12.5 mm of its length drawn. Its top stands .060-.090 under the plate top (stop_rod_top_under_plate_*), so in plan it shows left of the plate only. -->
+  <rect class="stop-rod" x="20.0" y="344.95" width="50.0" height="38.1"/>
+  <line class="leader" x1="45.0" y1="383.05" x2="84.0" y2="566.0"/>
+  <text class="label" x="86.0" y="572.0">work stop rod on the plate's left end, its top under the plate top</text>
   <line class="datum" x1="70.0" y1="54.0" x2="70.0" y2="650.0"/>
   <text class="datum-label" x="70.0" y="50.0">X0: plate's left end</text>
   <line class="datum" x1="38.0" y1="110.0" x2="710.0" y2="110.0"/>

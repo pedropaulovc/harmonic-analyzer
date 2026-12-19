@@ -63,4 +63,10 @@
   <rect class="fixture-support" x="696.19" y="612.6" width="50.8" height="25.4"/>
   <rect class="fixture-support" x="715.24" y="529.78" width="12.7" height="82.82"/>
   <text class="title" x="20" y="514.75">From the front (1 px/mm): the end jacks as {{setup.underside}}</text>
+  <!-- The work stop's 3/8 in rod as Setup 2 locked it, its top drawn .430 in (10.92 mm) over the 1-1/4 in parallels' top, against the sawn right end, at the left. -->
+  <rect class="stop-rod" x="442" y="522.03" width="18" height="9.53"/>
+  <text class="label" x="20" y="530.75">work stop's rod, as locked in {{setup.underside}},</text>
+  <text class="label" x="20" y="546.75">on the sawn right end, at the left</text>
+  <line class="leader" x1="290" y1="538.75" x2="446" y2="528"/>
+  <circle class="leader-dot" cx="446" cy="528" r="2"/>
 </svg>

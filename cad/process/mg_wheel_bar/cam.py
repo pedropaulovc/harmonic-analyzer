@@ -655,10 +655,15 @@ def context(
         raise ValueError(
             f"mg-wheel-bar-04-right: the milled left end stands only {reach:.3f} out past the jaws"
         )
-    _agree(plan, "z_touch_left_x_mm", _mid(list(jaws_a)))
-    _agree(plan, "z_touch_right_x_mm", _mid(list(jaws_b_lo)))
-    if not jaws_b_hi[0] <= p["z_touch_right_x_mm"] <= jaws_b_lo[1]:
-        raise ValueError("mg-wheel-bar-04-right's Z touch-off is not over the jaws for every blank")
+    # The parallels carry Z0 (owner 2026-12-19: nominal heights trusted, a
+    # change between sizes is a `G10` of their difference): Setup 3 raises
+    # Setup 2's Z0 by the step, and Setup 5 stands on Setup 3's parallels and
+    # keeps it.
+    _agree(plan, "lying_z_step_mm", p["riser_height_mm"] - p["top_riser_height_mm"])
+    if p["height_riser_height_mm"] != p["riser_height_mm"]:
+        raise ValueError(
+            "mg-wheel-bar-05-height's parallels are not mg-wheel-bar-03-left's: Z0 would not stand"
+        )
     # Setup 3's hand taps under the spring tap guide: the stack's ceiling is
     # the spindle-to-table maximum less the tool-change clearance, the vise
     # bed, the parallels, the thickest bar and the collet's gauge, rounded down
