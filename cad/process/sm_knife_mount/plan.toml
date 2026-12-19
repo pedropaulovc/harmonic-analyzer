@@ -502,7 +502,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 id = "probe-back"
 instruction = "First piece: `G54` X0 left end (S), Y0 fixed jaw (A). Every piece: Z0 faced K (top high point less {{process.back_skim_mm:in.3dot}} skim). 3D probe."
-instruction_detailed = "3D probe. First piece: Zero tab Y, corner BL: on the fixed jaw beside the piece. Zero tab X, corner BL: ball .10 below top, on S. Every piece: raise Z clear; ball over top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.back_skim_mm:in.4dot}}>` (Z0 the skim below the top) and Setter reference with current tool. Console `M6 T1` (1/2 in end mill, Weldon holder, {{process.half_mill_projection_min_mm:in.2f}} in out)."
+instruction_detailed = "3D probe. First piece: Zero tab Y, corner BL: on the fixed jaw beside the piece. Zero tab X, corner BL: ball .10 below top, on S. Every piece: raise Z clear; ball over top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.back_skim_mm:in.4dot}}>` (Z0 the skim below the top), then Setter reference with current tool. Console `M6 T1` (1/2 in end mill, Weldon holder, {{process.half_mill_projection_min_mm:in.2f}} in out)."
 
 [[setups.operations]]
 id = "set-stop-back"
@@ -549,7 +549,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_width
 [[setups.operations]]
 id = "probe-underside"
 instruction = "`G54` Z0 faced U (top high point less {{process.bottom_skim_mm:in.3dot}} skim): 3D probe. X0 and Y0 stand."
-instruction_detailed = "3D probe, ball over top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.bottom_skim_mm:in.4dot}}>` (the skim) and Setter reference with current tool."
+instruction_detailed = "3D probe, ball over top's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.bottom_skim_mm:in.4dot}}>` (the skim), then Setter reference with current tool."
 
 [[setups.operations]]
 id = "face-underside-u"
@@ -630,7 +630,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "probe-s-end"
 instruction = "`G54` X0 underside U (left; blank 1), Z0 S end (every blank: high point less {{process.end_skim_mm:in.3dot}} skim): 3D probe. Y0 stands."
-instruction_detailed = "3D probe. Blank 1: Zero tab X, corner BL: ball .10 below S, on U. Every blank: raise Z clear; ball over S's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.end_skim_mm:in.4dot}}>` (the skim) and Setter reference with current tool."
+instruction_detailed = "3D probe. Blank 1: Zero tab X, corner BL: ball .10 below S, on U. Every blank: raise Z clear; ball over S's highest point: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.end_skim_mm:in.4dot}}>` (the skim), then Setter reference with current tool."
 
 [[setups.operations]]
 id = "set-stop-s-end"
@@ -742,7 +742,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-knife-mount-06-top-holes (`M6 T1`; set 2800): face top seat A (datum A, even finish) to Z {{cad.bottom_face_height_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.top_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped, the end mill still in, check height and finish. A Z0 the check shifts stays for this blank's holes; {{op.load-tap-guide}} puts it back (a blank scrapped after a shift: put it back before unclamping, the end mill still in)."
+instruction = "Run sm-knife-mount-06-top-holes (`M6 T1`; set 2800): face top seat A (datum A, even finish) to Z {{cad.bottom_face_height_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.top_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped, the end mill still in, check height and finish. A Z0 the check shifts stays for this blank's holes; {{op.load-tap-guide}} puts it back, also for a blank scrapped at a later check (scrapped at this check: back at once, the end mill still in)."
 settings = "endmill-ferrous-1-2-var-4fl-4140-ht-haas"
 inspection = "Height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} (calipers' depth rod to fixed-jaw parallel at both ends), clean, no chatter. Over: stop file, write d = reading − {{cad.bottom_face_height_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run from start and re-check. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bottom_face_height_band_mm}}" }]
@@ -835,7 +835,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "A blank whose top {{op.face-top-seat}} shifted, first Z0 back on the parallels for the next blank and {{setup.knife-bore-drill-31}}: `G10 L20 P1 Z<the DRO Z − every d written>`, then Setter reference with current tool (the drill still in). Run sm-knife-mount-07-stud-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the tap hole."
+instruction = "A blank whose top {{op.face-top-seat}} shifted (tapped or scrapped at a check above), first Z0 back on the parallels for the next blank and {{setup.knife-bore-drill-31}}: console `M6 T4`, the #25 back in the drill chuck; then `G10 L20 P1 Z<the DRO Z − every d written>`, then Setter reference with current tool. Run sm-knife-mount-07-stud-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the tap hole."
 diagram = { file = "diagrams/tap.svg", alt = "The block on edge in the vise, A up; the #10-24 tap in the T-handle wrench in the tap hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the plug tap's point to go {{process.plug_tap_point_mm:in.3dot}} below A, then the bottoming tap's to {{cad.stud_tap_thread_depth_in:.3dot}} plus its chamfer c." }
 
 [[setups.operations]]

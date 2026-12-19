@@ -488,8 +488,8 @@ instruction_detailed = "Before the blank goes in: 3D probe. Zero tab Y, corner B
 
 [[setups.operations]]
 id = "clamp-top-face"
-instruction = "Calipers bottom edge to T at blank's middle; write it down. Clamp as Holding; probe `G54` X0 ({{process.end_a_skim_mm:in.3dot}} left of sawn END A) and Z0 (parallels' top) from that reading; load T1."
-instruction_detailed = "Calipers bottom edge to T at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab X, corner BR: ball .10 below T, on sawn END A, from the right; then `G10 L20 P1 X<the DRO X + {{process.end_a_skim_mm:in.4dot}}>` (END A at the {{process.end_a_skim_mm:in.4dot}} end skim). Raise Z clear; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_top_y_mm:in.4dot}}`, ball over T: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the width read>` (T at the width over the parallels) and Setter reference with current tool. Probe out; console `M6 T1` (1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out)."
+instruction = "Calipers bottom edge to T at blank's middle; write it down. Clamp as Holding; probe `G54` X0 ({{process.end_a_skim_mm:in.3dot}} left of sawn END A) and Z0 (parallels' top) from that reading, then Setter reference with current tool (the probe); load T1."
+instruction_detailed = "Calipers bottom edge to T at blank's middle; write it down. Clamp as Holding. 3D probe. Zero tab X, corner BR: ball .10 below T, on sawn END A, from the right; then `G10 L20 P1 X<the DRO X + {{process.end_a_skim_mm:in.4dot}}>` (END A at the {{process.end_a_skim_mm:in.4dot}} end skim). Raise Z clear; MDI `G0 X{{process.z_touch_b_x_mm:in.4dot}} Y{{process.z_touch_top_y_mm:in.4dot}}`, ball over T: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the width read>` (T at the width over the parallels), then Setter reference with current tool. Probe out; console `M6 T1` (1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2f}} in out)."
 
 [[setups.operations]]
 id = "skim-top"

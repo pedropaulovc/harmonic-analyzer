@@ -2,6 +2,7 @@
   <!-- Hand picture, the elevation to scale at 4 px/mm, the plan at 1 px/mm, from the rail's sizes (the depth F to R 10.033 mm, 15.8496 mm across the jaws). 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-bottom-guide-05-ends-drill's last pass on the LEFT end, X-6.350 (its side on X0; the first of its 4, X-7.493, takes the sawn end's first 0.381 mm), parsed from the posted NC: each left-end pass plunges at Y8.890, off the rail, to Z-0.508 (end_past_mm .508 under F; levels: Z-0.508) and runs -Y across the rail to Y-24.740; the 6 right-end passes plunge at Y-24.740 and run +Y to Y8.890, the last at X276.098. The same place in both views. The rail's left end stands 56.936 mm out past the jaws' left side (vise_overhang_mm less the skim), the parallels 6 in long, centred on the jaws. Both 1-1/2 in parallels side by side against the FIXED jaw; none at the moving jaw (the hole exits fall .158 from the top face). The elevation is broken off on the right. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 6 in long, the 1-1/2 in pair of fixtures.parallels-lms-1232 (riser_height_mm 38.1). -->
   <rect class="paper" x="0" y="0" width="780" height="730"/>
   <text class="title" x="20" y="24">pd-platen-bottom-guide-05-ends-drill: the LEFT end milled to X0 with the cutter's side (to scale, 4 px/mm)</text>
+  <text class="label" x="20" y="44">work stop rod not shown (see from above)</text>
   <path class="fixture-vise" d="M467.74 470L760 470L763 473.5L760 477L763 480.5L760 484L467.74 484Z"/>
   <path class="clamp" d="M467.74 290.22L760 290.22L763 294.3L760 298.39L763 302.48L760 306.56L763 310.65L760 314.73L763 318.82L760 322.91L763 326.99L760 331.08L763 335.16L760 339.25L763 343.34L760 347.42L763 351.51L760 355.59L763 359.68L760 363.77L763 367.85L760 371.94L763 376.02L760 380.11L763 384.2L760 388.28L763 392.37L760 396.45L763 400.54L760 404.63L763 408.71L760 412.8L763 416.88L760 420.97L763 425.05L760 429.14L763 433.23L760 437.31L763 441.4L760 445.48L763 449.57L760 453.66L763 457.74L760 461.83L763 465.91L760 470L467.74 470Z"/>
   <path class="paper" d="M480.29 317.6L760 317.6L763 321.61L760 325.62L763 329.63L760 333.64L763 337.65L760 341.66L763 345.67L760 349.68L763 353.69L760 357.71L763 361.72L760 365.73L763 369.74L760 373.75L763 377.76L760 381.77L763 385.78L760 389.79L763 393.8L760 397.81L763 401.82L760 405.83L763 409.84L760 413.85L763 417.86L760 421.87L763 425.88L760 429.89L763 433.91L760 437.92L763 441.93L760 445.94L763 449.95L760 453.96L763 457.97L760 461.98L763 465.99L760 470L480.29 470Z"/>
@@ -45,6 +46,7 @@
   <rect class="clamp" x="118.46" y="524" width="158.67" height="16"/>
   <rect class="clamp" x="118.46" y="555.85" width="158.67" height="16"/>
   <rect class="part-kept" x="60" y="540" width="275.59" height="15.85"/>
+  <path class="stop-rod" d="M20 544.76L33.4 544.76A1.2 4.765 0 0 1 33.4 554.29L20 554.29L18 551.91L22 549.53L18 547.14Z"/>
   <rect class="part-removed" x="60" y="540" width="1.52" height="15.85"/>
   <circle class="cutter" cx="55.17" cy="547.92" r="6.35"/>
   <line class="datum" x1="61.52" y1="514" x2="61.52" y2="577.85"/>
@@ -65,7 +67,7 @@
   <circle class="leader-dot" cx="667.62" cy="592.67" r="2"/>
   <line class="datum" x1="280" y1="540" x2="340" y2="540"/>
   <text class="datum-label" x="344" y="544">Y0 (fixed jaw face, U)</text>
-  <text class="label" x="20" y="140">Work stop's rod: drawn</text>
-  <text class="label" x="20" y="156">back {{process.stop_draw_back_mm:in.2f}} in for this</text>
-  <text class="label" x="20" y="172">file, not drawn.</text>
+  <text class="label" x="20" y="616">work stop rod, drawn back {{process.stop_draw_back_mm:in.2f}} in for this file</text>
+  <line class="leader" x1="40" y1="604" x2="27" y2="554.29"/>
+  <circle class="leader-dot" cx="27" cy="554.29" r="2"/>
 </svg>

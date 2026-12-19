@@ -2,6 +2,7 @@
   <!-- Hand picture, the section to scale at 4 px/mm (101.6 px/in), the plan at 1 px/mm, from the rail's sizes: 15.8496 mm across the jaws, 9.6901 mm above the shim after the cut. 1/2 in end mill Ø12.7 mm (face_cutter_dia_mm, Haas 03-0060, shop endmill-ferrous-1-2-var-4fl), drawn 28.45 mm of the 36.32 it stands out of the Weldon holder (half_mill_projection_mm) to a break line, the holder not drawn; its square end drawn as the near half of its end face, an arc 12 % of its diameter deep whose lowest point is the true end. Drawn on pd-platen-bottom-guide-04-depth's pass Y-3.425 (-X) at Z9.690, the same place in both views: its last level (seven, Z13.947 to 9.690), from the thickest bar (depth_raw_max_mm 14.6558); the pass least past the rail's edges (2.925 mm over the fixed jaw's face, 3.487 mm above its top); the last, Y-17.312, is 7.812 mm past the moving jaw's face (the end mill's flat end 7.304), the first, Y1.463, 7.81 mm over the fixed jaw. Hatched: what the cut takes, from 14.6558 mm above the shim. The section is seen from the RIGHT end, the fixed jaw on the right. The vise jaws' thickness is not on record: schematic. Jaw height 44.9453 mm (vise_jaw_height_mm), jaw width 158.6738 mm (vise_jaw_width_mm); the parallels 1/8 in thick (parallel_thickness_mm), 6 in long (fixtures.parallels-lms-1232): the 1-1/2 in pair (riser_height_mm 38.1), one against each jaw, and across both their tops a 9/16 in (14.2875 mm) strip of 22 ga brass shim (consumables.brass-shim-stock-22-24-26ga, .0253 in, 0.64262 mm): 38.74262 mm (depth_stack_mm). Drawn true: the jaw tops stand 6.20268 mm over the shim (depth_grip_mm: 44.9453 - 38.74262) and the last level 3.48742 mm (depth_jaw_air_mm) over them, rule T-grip's .125 in and more (cad/config/shop-equipment cnc.toml cnc.vise-grip). -->
   <rect class="paper" x="0" y="0" width="780" height="650"/>
   <text class="title" x="20" y="24">pd-platen-bottom-guide-04-depth: F down, the rear face R faced to the depth (to scale, 4 px/mm)</text>
+  <text class="label" x="20" y="44">work stop rod not shown (see from above)</text>
   <rect class="fixture-vise" x="146.6" y="470" width="243.4" height="14"/>
   <rect class="clamp" x="146.6" y="290.22" width="90" height="179.78"/>
   <rect class="clamp" x="300" y="290.22" width="90" height="179.78"/>
@@ -34,10 +35,11 @@
   <rect class="clamp" x="518.46" y="70" width="158.67" height="16"/>
   <rect class="clamp" x="518.46" y="101.85" width="158.67" height="16"/>
   <rect class="part-kept" x="460" y="86" width="275.59" height="15.85"/>
+  <path class="stop-rod" d="M442 90.76L458.8 90.76A1.2 4.765 0 0 1 458.8 100.29L442 100.29L440 97.91L444 95.53L440 93.14Z"/>
   <circle class="cutter" cx="581.52" cy="89.42" r="6.35"/>
   <line class="arrow" x1="631.52" y1="131.85" x2="561.52" y2="131.85"/>
   <line class="datum" x1="461.52" y1="64" x2="461.52" y2="123.85"/>
-  <text class="datum-label" x="457.52" y="90" text-anchor="end">X0</text>
+  <text class="datum-label" x="457.52" y="78" text-anchor="end">X0</text>
   <text class="label" x="440" y="153.85">Arrowed: this pass runs -X, along the rail;</text>
   <text class="label" x="440" y="169.85">the passes zigzag across it, end to end.</text>
   <text class="label" x="440" y="193.85">1/2 in end mill, the file's pass Y-.1348,</text>
@@ -65,7 +67,7 @@
   <text class="label" x="20" y="536.56">jacks as {{setup.underside}}, the right end's</text>
   <text class="label" x="20" y="552.56">block turned onto its 1 x 3 face</text>
   <!-- The work stop's 3/8 in rod as Setup 2 locked it, its top drawn .430 in (10.92 mm) over the 1-1/4 in parallels' top (3.93 mm over the shim's), against the sawn LEFT end. -->
-  <rect class="stop-rod" x="442" y="522.03" width="18" height="9.53"/>
+  <path class="stop-rod" d="M442 522.03L458.8 522.03A1.2 4.765 0 0 1 458.8 531.56L442 531.56L440 529.18L444 526.8L440 524.41Z"/>
   <text class="label" x="20" y="576.56">work stop's rod on the LEFT end: X0</text>
   <text class="label" x="20" y="592.56">stands from {{setup.underside}}</text>
   <line class="leader" x1="270" y1="584.56" x2="446" y2="528"/>

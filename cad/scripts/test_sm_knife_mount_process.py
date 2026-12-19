@@ -416,11 +416,14 @@ def test_a_parallel_change_moves_z0_by_its_nominal_step() -> None:
     for op_id in ("probe-top-seat", "probe-bore"):
         assert "Z zero" not in ops[op_id].get("instruction_detailed", ""), op_id
     # The setter reference after a Z0 shift needs a tool whose length Z0
-    # reflects: Setup 6's end mill (still in) for Setup 7, and for Setup 8 a
+    # reflects: Setup 6's end mill (still in) for Setup 7, for Setup 8 a
     # cutter loaded with Measure tool before the shift (the tap guide is in
-    # after Setup 7, and the probe for the X0 pick goes in without one).
-    bore = ops["raise-z-bore"]["instruction"]
-    assert bore.index("`M6 T2`") < bore.index("`G10 L20 P1 Z")
+    # after Setup 7, and the probe for the X0 pick goes in without one), and
+    # for Setup 7's shift-back the #25 measured back in (its shank gauged the
+    # tap drill's depth).
+    for op_id in ("raise-z-bore", "load-tap-guide"):
+        text = ops[op_id]["instruction"]
+        assert re.search(r"console `M6 T\d`.*`G10 L20 P1 Z", text), op_id
     assert "end mill still in" in ops["lower-z-top-seat"]["instruction"]
 
 

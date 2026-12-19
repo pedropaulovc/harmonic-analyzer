@@ -955,7 +955,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 
 [[setups.operations]]
 id = "probe-faces"
-instruction = "Before the probe goes in, T1 still in: Z0 up to the 1-1/4 in parallels' top, written in. Then `G54` X0 LEFT end: 3D probe. Y0 stands."
+instruction = "Before the probe goes in, T1 still in: raise `G54` Z0 .750 to the 1-1/4 in parallels' top, then Setter reference with current tool. Then `G54` X0 LEFT end: 3D probe. Y0 stands."
 instruction_detailed = "Before the probe goes in, with {{setup.other-end-width-two}}'s 1/2 in end mill (T1, measured by its file's `M6`) still in: Z0 up from the 1/2 in parallels' top to the 1-1/4 in parallels': `G10 L20 P1 Z<the DRO Z − .7500>` (1-1/4 in parallels 1.2500 − 1/2 in parallels .5000), then Setter reference with current tool. Then 3D probe. Zero tab X, corner BL: on the part's LEFT end. Probe out."
 
 [[setups.operations]]
@@ -1230,7 +1230,7 @@ instruction = "Mic the column this clamp goes on (MHA-FR-03, 1020 DOM tube, 1.00
 
 [[setups.operations]]
 id = "zero-z-pair"
-instruction = "Before the probe goes in, the first pair only, the last file's tool still in: `G54` Z0 written in on the 1 in parallels' top; it stands for the others."
+instruction = "First pair only, before the probe goes in, the last file's tool still in: lower `G54` Z0 .250 to the 1 in parallels' top, then Setter reference with current tool; it stands for the others."
 instruction_detailed = "First pair only, before the probe goes in, with {{setup.fronts-drill}}'s #9 drill (T3, measured by its file's `M6`; or the last file's tool) still in: Z0 down from the 1-1/4 in parallels' top to the 1 in parallels': `G10 L20 P1 Z<the DRO Z + .2500>` (1-1/4 in parallels 1.2500 − 1 in parallels 1.0000), then Setter reference with current tool. Later pairs: Z0 stands. The file's `M6 T1` takes the 1/2 in end mill in the Weldon holder ({{process.bore_mill_projection_min_mm:in.2dot}} in out; the holder's face clears the 1-2-3 block and the fixed jaw at the bore's bottom)."
 
 [[setups.operations]]
