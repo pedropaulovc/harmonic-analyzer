@@ -1872,7 +1872,7 @@ instruction = "A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, then `G0 Z2
 
 [[setups.operations]]
 id = "set-socket-z"
-instruction = "Probe out; console `M6 T1` (the 3/8 end mill). This departs from the standing page's tool changes: Measure tool moves only `G54` Z, so `G56` and `G58` take their Z now, with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it, for T1 only."
+instruction = "Probe out; console `M6 T1` (the 3/8 end mill). `G56` and `G58` take their Z with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it; later tool changes keep them."
 
 [[setups.operations]]
 id = "mill-sockets-a2-a4"
