@@ -147,14 +147,15 @@ def _face_xy(y_mm: float, z_mm: float) -> tuple[float, float]:
 
 
 # Per-view survivors of marked-dimension import: parametric name -> sheet xy.
-# Top view: depth above, width left, bore-to-near-side (+Z) right of split face,
+# Top view: depth above (its value over a two-line callout, as the front's),
+# width left, bore-to-near-side (+Z) right of split face,
 # grip offset below, and reference bore Ø leadered from upper-right clear of axis
 # witnesses. Split-face view: ear-hole station right of bore centerline; ear
 # height (EarHoleHeight, hidden EarHeightReference sketch) and overall height
 # below. Ear height spans 16 mm vs ~40 mm text, so its block sits outside the
 # bottom-face witness with extended dimension line clear of witnesses and edges.
 TOP_KEEP = {
-    "Depth": (TOP_CENTER[0], 0.240),
+    "Depth": (TOP_CENTER[0], 0.248),
     "GripOffset": (0.236, 0.104),
     "Width": (0.140, TOP_CENTER[1]),
     "AnchorZ": (0.215, 0.151),
@@ -171,13 +172,17 @@ DIMENSION_PREFIXES = {"EarHole1Z": "2X ", "EarHoleHeight": "2X "}
 # Tighter-than-title-block features name their mates once: bore cites note 2
 # (sliding fit matched to purchased column, sh_column_clamp_fit; kept compact so
 # the bore leader stays diagonal right of the split face); grip offset cites
-# note 1; ear holes name the front arc once on HOLE_CALLOUT_BELOW. All callouts
-# sit below the value because SolidWorks drops multi-line above-callouts
+# note 1; Depth (.665 at .XXX, off the .01 grid since owner ruling 2026-12-18)
+# caps the tap's wander over the block, the screw line to the front's ear
+# holes (sh_column_clamp_fit.SCREW_LINE_SHORTFALL); ear holes name the front
+# arc once on HOLE_CALLOUT_BELOW. All callouts sit below the value because
+# SolidWorks drops multi-line above-callouts
 # (draw_dt_cone_gear_shaft._printable_above_callouts). Notes live in
 # sh_column_clamp_back_notes for feature export.
 DIMENSION_CALLOUTS = {
     "BoreDia": f"SEE NOTE {BORE_NOTE}",
     "GripOffset": f"SEE NOTE {GRIP_NOTE}",
+    "Depth": f"KEEPS TAPS IN LINE WITH\n{FRONT_ARC_MATE} EAR HOLES",
 }
 # Notes (DRAWING_NOTES) sit lower-left, left of title block (x=0.216, y<=0.070).
 NOTES_XY = (0.020, 0.070)
@@ -286,6 +291,7 @@ requirement(
         ),
         "depth_nominal": (BLOCK_DEPTH, ((_GEOM, "BLOCK_DEPTH"),)),
         "depth_from": ("mating_face", ((_SELF, "TOP_KEEP"),)),
+        "callout": (DIMENSION_CALLOUTS["Depth"], ((_SELF, "DIMENSION_CALLOUTS"),)),
     },
     precision={"depth": _P["Depth"]},
 )
