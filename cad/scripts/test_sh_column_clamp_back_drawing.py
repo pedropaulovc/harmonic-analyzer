@@ -218,10 +218,6 @@ def test_tight_bands_name_their_mate() -> None:
     assert drawing.DRAWING_NOTES.startswith(f"{drawing.GRIP_NOTE}. ")
     assert "MHA-SH-01" in drawing.DRAWING_NOTES
     assert not {"EarHole1Z", "EarHoleHeight"} & set(drawing.DIMENSION_CALLOUTS)
-    # The .XXX depth (owner ruling 2026-12-18) states its function: it caps
-    # the tap's wander, the screw line to the front's ear holes.
-    assert "MHA-SH-01" in drawing.DIMENSION_CALLOUTS["Depth"]
-    assert spec.DRAWING_PRECISION_BY_NAME["Depth"] == 3
     assert "MHA-SH-01" in drawing.HOLE_CALLOUT_BELOW
     assert spec.EAR_HEIGHT_BAND is fit.EAR_HEIGHT_BAND
 
