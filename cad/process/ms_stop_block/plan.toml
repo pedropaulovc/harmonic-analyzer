@@ -64,16 +64,27 @@
 #
 # Setup to setup (owner 2026-12-12, on the column clamp's sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
-# probe"): the vise and its fixed jaw stay put from Setup 2 to Setup 11 and
-# homing brings the stored `G54` back (standing page), so a zero is taken
-# again only where its face moved. Y0, the fixed jaw's face, stands from
-# Setup 2 through Setup 11. Z0 on the same 1-1/2 in fixed-jaw parallel
-# stands from Setup 10 into Setup 11 (Op 250's rerun puts Z0 back). Taken
-# again: every X0 (no work stop, the slice is centred by hand), every Z0 on
-# a cut face, Setup 4's, Setup 5's, Setup 6's, Setup 8's, Setup 9's and
-# Setup 10's Z0 (each setup's parallels stand at another height from the
-# last one's, the Grip note), and Setup 14's X0 and Y0 (MHA-MS-03's setup
-# comes between).
+# probe"; owner 2026-12-19: a Z0 change between parallel sizes is a `G10`
+# of the nominal step, the LittleMachineShop 1232 heights trusted): the vise
+# and its fixed jaw stay put from Setup 2 to Setup 11 and homing brings the
+# stored `G54` back (standing page), so a zero is taken again only where
+# its face moved. Y0, the fixed jaw's face, stands from Setup 2 through
+# Setup 11. Z0, the fixed-jaw parallel's top, is touched in Setups 4 and 8
+# and carried to the next parallel size by a `G10` of the nominal step:
+# Setup 5 (1-3/8 in, 1/8 down), Setup 6 (3/4 in, 5/8 down), Setup 9 (1-1/8
+# in, 1/8 up), Setup 10 (1-1/2 in, 3/8 up); Setup 11 keeps Setup 10's. A
+# rework's Z or X shift is written back before the next setup. The work
+# stop (owner ruling 2026-11-24: "Yes, use the work stop for X0";
+# [parameters] stop_*) is set against the machined TOP face in Setup 6,
+# after its X0 touch, and X0 stands on it through Setups 7, 8 and 9, which
+# take X0 on TOP on the left too. Taken again: Setups 2-5's X0 on end L (no
+# stop there: their parallels step 1/8 and 1/4 in, and a rod that cannot
+# drop between Setup 3's or 4's three parallels would have to clear the
+# tallest of them and still pass under Setup 2's .540 back skim), Setups 2
+# and 3's Z0 (a cut face), Setup 7's Z0 (the mating face, for the rebate's
+# depth), Setup 8's Z0 (Setup 7's mating face took `G54` Z), Setups 10 and
+# 11's X0 (the far and locating ends, on the right), and Setup 14's X0 and
+# Y0 (MHA-MS-03's setup comes between).
 #
 # Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
 # the jaws after the cut, never less"; cad/config/shop-equipment/cnc.toml
@@ -262,7 +273,7 @@ thumb_drill_past_mm = 0.5
 thumb_tip_height_mm = 4.51
 # Tap reaches below the face the tap enters, read on the DRO. The 4-40 plug
 # tap stops per part: the locating end's height H (Op 90) less its roof R
-# (Op 150, or Op 160 if recut) less thumb_tap_roof_clear_mm (.020), so its point is .020 under
+# (Op 160, or Op 170 if recut) less thumb_tap_roof_clear_mm (.020), so its point is .020 under
 # that roof whatever H and R read in their bands, and a plug tap's 3-5
 # thread lead ends inside the rebate, the thread full through the floor;
 # thumb_tap_reach_mm is that stop at the nominal H and R (cam.py checks
@@ -345,6 +356,27 @@ centre_drill_oal_mm = 47.625
 spindle_to_table_mm = 431.8
 tap_stack_max_mm = 274.828
 tap_wrench_reach_max_mm = 195.32
+# The work stop (owner ruling 2026-11-24, on the column clamp's sheet: "Yes,
+# use the work stop for X0 (agent's recommendation)."): the owned HHIP
+# 3900-2125 (cad/config/shop-equipment/ fixtures.work-stop-hhip-3900-2125,
+# rod 3/8 x 10 in) on the table off the vise's LEFT end, its rod centred
+# between the jaws against the TOP face, set in Setup 6 after its X0 touch
+# and left through Setup 9. Its top stands stop_rod_top_min_mm to
+# stop_rod_top_max_mm (1.125-1.155) over Setup 6's 3/4 in parallels: its
+# underside then clears the tallest parallels it later stands over (Setup
+# 7's 1-1/2 in: beside the fixed-jaw parallel it cannot drop between them
+# and still pass between the upright jaws .485 apart), and no cutter comes
+# nearer its top than stop_clear_min_mm (.050): the lowest cut over it is
+# Setup 9's far end, .840 over its 1-1/8 in parallels, .060 over the rod at
+# its highest (Setup 6's skim .075, Setup 8's chamfer point .080; Setup 7's
+# 1/8 in end mill never comes left of X0). cam.py carries the rod as a
+# keep-out of files 05-08 and refuses a band whose underside meets a later
+# setup's parallels. Setup 10 draws it back: its X0 is the far end, on the
+# right.
+stop_rod_dia_mm = 9.525
+stop_rod_top_min_mm = 28.575
+stop_rod_top_max_mm = 29.337
+stop_clear_min_mm = 1.27
 
 [plans]
 plate = "../ms_stop_plate/plan.toml"
@@ -439,6 +471,11 @@ ref = "loupe-10x-reticle"
 id = "square"
 name = "12 in combination square"
 ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
+id = "work-stop"
+name = "Work stop"
+ref = "work-stop-hhip-3900-2125"
 
 [[setups]]
 id = "saw-slice"
@@ -561,7 +598,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-03-mating (`M6 T1`; set 2800): face sawn top down to Z {{process.thickness_aim_mm:in.4dot}} in levels <= {{process.face_step_max_mm:in.3dot}} from {{process.mating_top_max_mm:in.3dot}}. Unclamp; mark face MATING (keep free of dings); caliper depth at four corners and write smallest down for {{op.mill-rebate}}'s back wall."
 settings = "stop-em-half-c360"
-inspection = "Depth {{process.thickness_min_mm:in.3dot}}–{{process.thickness_max_mm:in.3dot}}. Over (d = reading − {{process.thickness_aim_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun ({{setup.top-face-height}} takes Z0 again on its own parallels). Under: continue."
+inspection = "Depth {{process.thickness_min_mm:in.3dot}}–{{process.thickness_max_mm:in.3dot}}. Over (d = reading − {{process.thickness_aim_mm:in.3dot}}): T1 in, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; reclamp, X0, rerun ({{op.probe-top-face}} takes d back off). Under: continue."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.thickness_min_mm}}", "{{process.thickness_max_mm}}"] }]
 milling_cuts = [
   { name = "mating face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },
@@ -577,7 +614,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Two 1-3/8 in parallels, one against each jaw, as in {{setup.back-face-skim}} ({{setup.mating-face-depth}}'s 1-1/2 in parallels and the vise rod away; the top face stands at least 1/8 in over the jaw tops). The slice lying on its LOCATING EDGE on both parallels, gripped flat on the parallel MATING (to the FIXED jaw) and BACK faces, end L to the LEFT, centred. Tap it down onto both parallels while closing the vise."
 zero = { offset = "`G54`", x = "the slice's LEFT end (L)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
-datum = "Program ms-stop-block-04-height. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
+datum = "Program ms-stop-block-04-height. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); Z0 is {{setup.mating-face-depth}}'s parallels' top written 1/8 in down to these ({{op.probe-top-face}})."
 diagram = { file = "diagrams/height.svg", alt = "The slice lying locating edge down on the parallels, gripped on its mating and back faces; the 1/2 in end mill faces the top down to the height in levels." }
 envelope = { x_span_mm = ["{{process.bar_width_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{process.height_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.height_riser_height_mm}}", "{{cad.envelope_y_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{process.bar_width_mm}}", part_height_mm = "{{process.height_top_mm}}", parallel_height_mm = "{{process.height_riser_height_mm}}", overhang_mm = ["{{process.vise_bar_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -585,8 +622,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.bar_width_m
 
 [[setups.operations]]
 id = "probe-top-face"
-instruction = "`G54` X0 left end (L), Z0 parallels' top: 3D probe. Y0 stands."
-instruction_detailed = "Clamp slice as Holding. Repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L). Raise Z clear; MDI `G0 X-.5000 Y-.0900` (left of slice, over fixed-jaw parallel); ball over parallel: Z zero + setter reference."
+instruction = "`G54` Z0 1/8 in down to these parallels' top, less every d {{op.face-mating-depth}} wrote in (`G10`), then Setter reference with current tool; X0 left end (L): 3D probe. Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z + .1250 − every d {{op.face-mating-depth}} wrote in, summed>` (Z0 down from the 1-1/2 in parallels' top to these 1-3/8 in), then Setter reference with current tool. Clamp slice as Holding. Repeat {{setup.back-face-skim}}'s 3D probe X0 (left end L)."
 
 [[setups.operations]]
 id = "face-top-height"
@@ -606,14 +643,14 @@ milling_cuts = [
 id = "locating-end-skim"
 machine_kind = "other"
 title = "Locating end skim"
-uses = ["probe"]
+uses = ["probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 3/4 in parallel against each jaw (end L, skimmed, stands at least 1/8 in over the jaw tops). The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.end_grip_mm:in.3dot}} of it is in the jaws."
+holding = "A 3/4 in parallel against each jaw (end L, skimmed, stands at least 1/8 in over the jaw tops). The slice upright on them, end L UP (bar's other end down), gripped flat on the parallel BACK (to the FIXED jaw) and MATING faces, the TOP face to the LEFT, centred. Close the vise snug, square TOP (the first op), then tighten. The lower {{process.end_grip_mm:in.3dot}} of it is in the jaws. The work stop's rod goes on TOP after the X0 touch."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the back face)", z = "the parallels' top (the bar's other end)" }
-datum = "Program ms-stop-block-05-end-skim. Squares end L to both BACK and TOP so {{setup.rebate}} seats flat on the fixed jaw. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/end-skim.svg", alt = "The slice upright on two 3/4 in parallels, end L up, gripped flat on its parallel back and mating faces with the top face squared to the fixed jaw's top; the 1/2 in end mill skims end L square to the back and top faces." }
+datum = "Program ms-stop-block-05-end-skim. Squares end L to both BACK and TOP so {{setup.rebate}} seats flat on the fixed jaw. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); Z0 is {{setup.top-face-height}}'s parallels' top written 5/8 in down to these ({{op.square-top}}). The work stop set here on TOP holds X0 through {{setup.far-end-length}}."
+diagram = { file = "diagrams/end-skim.svg", alt = "The slice upright on two 3/4 in parallels, end L up, gripped flat on its parallel back and mating faces with the top face squared to the fixed jaw's top; the 1/2 in end mill skims end L square to the back and top faces. From above: the work stop's rod on the TOP face." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.bar_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.end_parallel_height_mm}}", "{{process.bar_after_skim_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.bar_width_mm}}", parallel_height_mm = "{{process.end_parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_width_mm}}"], clamp_mm = [0, "{{process.end_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
@@ -624,14 +661,24 @@ speed_kind = "other"
 tool = "square"
 drilling = "none"
 sizing = "other"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw parallel (Z zero + setter reference), raise Z. Clamp slice snug as Holding; square TOP (square head on fixed jaw's top, blade down TOP), tap until no light shows, tighten, look again."
+instruction = "Before clamping: `G10 L20 P1 Z<the DRO Z + .6250 − every excess {{op.face-top-height}} wrote in, summed>` (Z0 down from the 1-3/8 in parallels' top to these 3/4 in), then Setter reference with current tool. Clamp slice snug as Holding; square TOP (square head on fixed jaw's top, blade down TOP), tap until no light shows, tighten, look again."
 inspection = "No light between the square's blade and TOP, vise tight."
 gauge_checks = "other"
 
 [[setups.operations]]
 id = "probe-end-l"
-instruction = "`G54` X0 top face (left): 3D probe (Y0 stands; Z0 stands on the fixed-jaw parallel)."
+instruction = "`G54` X0 top face (left): 3D probe (Y0 stands; Z0 written in at {{op.square-top}})."
 instruction_detailed = "3D probe. Zero tab X, corner BL: ball .10 below the slice top, on the TOP face."
+
+[[setups.operations]]
+id = "set-stop-end-l"
+speed_kind = "other"
+tool = "work-stop"
+drilling = "none"
+sizing = "other"
+instruction = "Work stop, its base bolted to the table off the vise's LEFT end: its rod centred between the jaws, its tip on the TOP face. It stays through {{setup.far-end-length}}: X0 stands on it."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): its underside then clears {{setup.rebate}}'s 1-1/2 in parallels and its top stays under {{setup.far-end-length}}'s far end."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
 id = "skim-end-l"
@@ -649,14 +696,14 @@ milling_cuts = [
 id = "rebate"
 machine_kind = "other"
 title = "Rebate"
-uses = ["probe", "loupe"]
+uses = ["probe", "loupe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Three 1-1/2 in parallels as in {{setup.mating-face-depth}}: two under the slice and the third against the MOVING jaw, the moving-side inner parallel moved in against it. The slice lying MATING face up on the two inner parallels, gripped across its {{process.bar_after_skim_mm:in.3dot}} skimmed width: skimmed end L against the FIXED jaw, the raw far end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT, the locating edge to the right; centred on the jaws. Tap it down onto both inner parallels while closing the vise. The jaws grip only the waste beyond both final ends."
+holding = "Three 1-1/2 in parallels as in {{setup.mating-face-depth}}: two under the slice and the third against the MOVING jaw, the moving-side inner parallel moved in against it. The slice lying MATING face up on the two inner parallels, gripped across its {{process.bar_after_skim_mm:in.3dot}} skimmed width: skimmed end L against the FIXED jaw, the raw far end on the vise rod (6 in of the shop's 1/8 in O1 drill rod) lying on the outer parallel, the moving jaw on the rod, so the back face seats flat; the top face to the LEFT against the work stop's rod, the locating edge to the right. Tap it down onto both inner parallels while closing the vise. The jaws grip only the waste beyond both final ends."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (skimmed end L); +Y toward the fixed jaw", z = "the mating face" }
-datum = "Program ms-stop-block-06-rebate. Y0 stands from {{setup.back-face-skim}} (the fixed jaw). The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each end, in the waste the end facing removes."
-diagram = { file = "diagrams/rebate.svg", alt = "The slice lying mating face up, gripped across its skimmed width with skimmed end L on the fixed jaw and the 1/8 in vise rod between the raw far end and the moving jaw; the 1/8 in end mill, to scale, at the bottom of the rebate it slots along the slice beside the roof, stopping short of both ends." }
+datum = "Program ms-stop-block-06-rebate. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); X0 stands on the work stop ({{op.set-stop-end-l}}). The rebate runs along Y beside the roof, its ceiling {{process.roof_aim_mm:in.3dot}} in from X0 and its height {{process.rebate_height_aim_mm:in.4dot}}; it stops {{process.rebate_tab_mm:in.3dot}} short of each end, in the waste the end facing removes."
+diagram = { file = "diagrams/rebate.svg", alt = "The slice lying mating face up, gripped across its skimmed width with skimmed end L on the fixed jaw and the 1/8 in vise rod between the raw far end and the moving jaw, the TOP face on the work stop's rod; the 1/8 in end mill, to scale, at the bottom of the rebate it slots along the slice beside the roof, stopping short of both ends." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.slot_cutter_dia_mm}}"], y_span_mm = ["{{process.bar_after_skim_mm}}", "{{process.slot_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.rebate_back_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.small_mill_projection_min_mm}}"] }
 # Squared (rule T22): the rebate's .330 +.010/-0 depth from the mating face runs 1.11 across the jaws; machined end L (square to BACK and TOP from Setup 6) on the fixed jaw with the rod on the raw far end seats BACK flat on both parallels.
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_after_skim_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{cad.envelope_z_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "as_bought", moving_jaw_contact = "rod" }
@@ -664,8 +711,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-rebate"
-instruction = "`G54` X0 top face (left), Z0 mating face: 3D probe. Y0 stands. Sight the square 1/8 in carbide end mill's corners under a loupe (unchipped for R{{cad.rebate_corner_radius_max_in:.3dot}} MAX); console `M6 T2` (>= .60 out)."
-instruction_detailed = "3D probe. Zero tab X, corner BL: ball .10 below the mating face, on the TOP face (left). Raise Z; MDI `G0 X.2756 Y-.6150`; ball over the mating face: Z zero + setter reference. Sight 1/8 in end mill corners under loupe (unchipped for R{{cad.rebate_corner_radius_max_in:.3dot}} MAX); console `M6 T2` (>= .60 out)."
+instruction = "`G54` Z0 mating face: 3D probe. X0 stands on the work stop, Y0 stands. Sight the square 1/8 in carbide end mill's corners under a loupe (unchipped for R{{cad.rebate_corner_radius_max_in:.3dot}} MAX); console `M6 T2` (>= .60 out)."
+instruction_detailed = "3D probe. MDI `G0 X.2756 Y-.6150`; ball over the mating face: Z zero + setter reference. Sight 1/8 in end mill corners under loupe (unchipped for R{{cad.rebate_corner_radius_max_in:.3dot}} MAX); console `M6 T2` (>= .60 out)."
 
 [[setups.operations]]
 id = "gauge-eighth-mill"
@@ -703,28 +750,28 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "rework-rebate"
-instruction = "If {{op.mill-rebate}} is out of band: rebate shallow -> `G10 L20 P1 Z<the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading)>`, then Setter reference with current tool; height under (roof in band) -> `G10 L20 P1 X<the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading)>`; roof over (with height room) -> `G10 L20 P1 X<the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}})>`; re-run ms-stop-block-06-rebate, re-check, and write the new end-L roof reading down as R in place of {{op.mill-rebate}}'s. Any other miss: scrap ({{setup.saw-slice}})."
+instruction = "If {{op.mill-rebate}} is out of band: rebate shallow -> `G10 L20 P1 Z<the DRO Z + ({{process.rebate_depth_aim_mm:in.3dot}} − the reading)>`, then Setter reference with current tool; height under (roof in band) -> `G10 L20 P1 X<the DRO X − ({{process.rebate_height_aim_mm:in.3dot}} − the reading)>`; roof over (with height room) -> `G10 L20 P1 X<the DRO X + (the reading − {{process.roof_aim_mm:in.3dot}})>`; re-run ms-stop-block-06-rebate, re-check, and write the new end-L roof reading down as R in place of {{op.mill-rebate}}'s. Then X0 back on the rod for {{setup.locating-end-roof-chamfer}}: `G10 L20 P1 X<the DRO X − the net X shift written here>` (the roof's +, the height's −). Any other miss: scrap ({{setup.saw-slice}})."
 
 [[setups]]
 id = "locating-end-roof-chamfer"
 machine_kind = "other"
 title = "Locating end and its roof chamfer"
-uses = ["probe", "loupe"]
+uses = ["probe", "loupe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1 in parallel against each jaw. The slice upright on them, end L UP, gripped on the mating face and the back face (the BACK face to the fixed jaw), the TOP face to the LEFT, centred on the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
+holding = "A 1 in parallel against each jaw. The slice upright on them, end L UP, gripped on the mating face and the back face (the BACK face to the fixed jaw), the TOP face to the LEFT against the work stop's rod, centred between the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.upright_grip_mm:in.3dot}} of it is in the jaws."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the back face)", z = "the parallels' top (the bar's other end)" }
-datum = "Program ms-stop-block-07-locating-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/locating-end.svg", alt = "The slice upright on two 1 in parallels, end L up, gripped on its mating and back faces; the 1/2 in end mill, to scale, faces the end down to the locating end in levels, opening the rebate." }
+datum = "Program ms-stop-block-07-locating-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); X0 stands on the work stop ({{op.set-stop-end-l}})."
+diagram = { file = "diagrams/locating-end.svg", alt = "The slice upright on two 1 in parallels, end L up, gripped on its mating and back faces; the 1/2 in end mill, to scale, faces the end down to the locating end in levels, opening the rebate. From above: the TOP face on the work stop's rod." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_after_skim_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.locating_chamfer_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.bar_after_skim_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bar_after_skim_mm}}"], clamp_mm = [0, "{{process.upright_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "probe-locating-end"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw parallel (Z zero + setter reference), raise Z. Clamp slice as Holding; 3D probe X0 top face (left). Y0 stands."
-instruction_detailed = "Before clamping, jaws open: 3D probe, ball over the fixed-jaw parallel: Z zero + setter reference; raise Z. Clamp slice as Holding. 3D probe. Zero tab X, corner BL: ball .10 below the slice top, on the TOP face."
+instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw parallel (Z zero + setter reference), raise Z. Clamp slice as Holding, its TOP face on the work stop's rod: X0 stands. Y0 stands."
+instruction_detailed = "Before clamping, jaws open: 3D probe, ball over the fixed-jaw parallel: Z zero + setter reference; raise Z. Clamp slice as Holding, the TOP face pushed against the work stop's rod."
 
 [[setups.operations]]
 id = "face-locating-end"
@@ -758,31 +805,31 @@ gauge_checks = "other"
 milling_cuts = [
   { name = "locating chamfer", kind = "side", phase = "finish", cutter_dia_mm = 6.35, axial_doc_mm = "{{process.chamfer_tip_depth_mm}}", radial_woc_mm = "{{process.chamfer_tip_depth_mm}}", stations_mm = "{{process.far_top_mm}}" },
 ]
-diagram = { file = "diagrams/chamfer-locating.svg", alt = "From the front: the 90° chamfer mill, to scale, its point {{process.chamfer_offset_mm:in.3dot}} outside the top face and {{process.chamfer_tip_depth_mm:in.3dot}} below the locating end, cutting the roof's corner in one pass across the jaws, above the moving jaw." }
+diagram = { file = "diagrams/chamfer-locating.svg", alt = "From the front: the 90° chamfer mill, to scale, its point {{process.chamfer_offset_mm:in.3dot}} outside the top face and {{process.chamfer_tip_depth_mm:in.3dot}} below the locating end, cutting the roof's corner in one pass across the jaws, above the moving jaw; the work stop's rod on the top face, its top above the moving jaw." }
 
 [[setups.operations]]
 id = "recut-locating-chamfer"
-instruction = "Only if the leg read under: clamp it again as Holding says and repeat the 3D probe's X0 (Y0 stands; Z0 stands on the parallels). `G10 L20 P1 X<the DRO X − ({{cad.roof_chamfer_1_size_in:.3dot}} − the reading)>`, the chamfer mill that far into the corner (the end facing cuts air). Run ms-stop-block-07-locating-end again and read the leg again as above."
+instruction = "Only if the leg read under: clamp it again as Holding says, against the rod (X0 and Y0 stand; Z0 stands on the parallels). `G10 L20 P1 X<the DRO X − ({{cad.roof_chamfer_1_size_in:.3dot}} − the reading)>`, the chamfer mill that far into the corner (the end facing cuts air). Run ms-stop-block-07-locating-end again and read the leg again as above. Leg in band: `G10 L20 P1 X<the DRO X + the X taken off here>`: X0 back on the rod for {{setup.far-end-length}}."
 
 [[setups]]
 id = "far-end-length"
 machine_kind = "other"
 title = "Far end to the length"
-uses = ["probe"]
+uses = ["probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1-1/8 in parallel against each jaw, not {{setup.locating-end-roof-chamfer}}'s 1 in (on them the finished far end would stand only .070 over the jaw tops). The slice upright on them as in {{setup.locating-end-roof-chamfer}}, turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT, centred."
+holding = "A 1-1/8 in parallel against each jaw, not {{setup.locating-end-roof-chamfer}}'s 1 in (on them the finished far end would stand only .070 over the jaw tops). The slice upright on them as in {{setup.locating-end-roof-chamfer}}, turned end for end: the locating end down on both parallels, gripped on the mating face and the back face (the MATING face to the fixed jaw), the TOP face to the LEFT against the work stop's rod, centred between the jaws."
 zero = { offset = "`G54`", x = "the TOP face (left)", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating end)" }
-datum = "Program ms-stop-block-08-far-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
-diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1-1/8 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels." }
+datum = "Program ms-stop-block-08-far-end. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); X0 stands on the work stop ({{op.set-stop-end-l}}); Z0 is {{setup.locating-end-roof-chamfer}}'s parallels' top written 1/8 in up to these ({{op.probe-far-end}})."
+diagram = { file = "diagrams/far-end.svg", alt = "The block upright on two 1-1/8 in parallels, the locating end down; the 1/2 in end mill, to scale, faces the far end down to the length in levels. From above: the TOP face on the work stop's rod." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.far_parallel_height_mm}}", "{{process.far_top_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.far_parallel_height_mm}}", "{{cad.envelope_x_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.far_top_mm}}", parallel_height_mm = "{{process.far_parallel_height_mm}}", overhang_mm = ["{{process.vise_height_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.far_top_mm}}"], clamp_mm = [0, "{{process.far_grip_mm}}"], section_mm = { x = "{{cad.envelope_y_mm}}", y = "{{cad.envelope_z_mm}}" }, vise_left = "other" }
 
 [[setups.operations]]
 id = "probe-far-end"
-instruction = "Before the slice goes back in: {{op.face-locating-end}} faced {{op.skim-end-l}}'s L away; mark L again with marking fluid on the faced locating end. Swap the 1 in parallels for the 1-1/8 in pair; jaws open: 3D probe `G54` Z0 on the fixed-jaw parallel (Z zero + setter reference), raise Z. Then clamp the slice as Holding says and repeat {{setup.locating-end-roof-chamfer}}'s 3D probe X0 on the top face (left). Y0 stands."
+instruction = "Before the slice goes back in: {{op.face-locating-end}} faced {{op.skim-end-l}}'s L away; mark L again with marking fluid on the faced locating end. Swap the 1 in parallels for the 1-1/8 in pair; `G10 L20 P1 Z<the DRO Z − .1250>` (Z0 up from the 1 in parallels' top to the 1-1/8 in), then Setter reference with current tool. Then clamp the slice as Holding says, its TOP face on the work stop's rod: X0 stands. Y0 stands."
 
 [[setups.operations]]
 id = "face-far-end"
@@ -802,14 +849,14 @@ milling_cuts = [
 id = "far-ends-roof-chamfer"
 machine_kind = "other"
 title = "Far end's roof chamfer"
-uses = ["probe", "loupe"]
+uses = ["probe", "loupe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # Not upright: there the chamfer mill's point stood 0.525 mm over the jaws (issue #3607).
-holding = "A 1-1/2 in parallel against each jaw again, not {{setup.top-face-height}}'s 1-3/8 in (on them the chamfer mill's point would stand only .116 over the jaw tops). The block lying as in {{setup.top-face-height}}, on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
+holding = "A 1-1/2 in parallel against each jaw again, not {{setup.top-face-height}}'s 1-3/8 in (on them the chamfer mill's point would stand only .116 over the jaw tops); the work stop's rod drawn back 1 in clear (X0 is the far end now). The block lying as in {{setup.top-face-height}}, on its LOCATING EDGE, the TOP face up, gripped on the mating face (to the FIXED jaw) and the back face; the far end to the RIGHT; centred on the jaws. Tap it down onto both parallels while closing the vise. Not upright: there the finished far end stands too little over the jaws for the chamfer mill's point."
 zero = { offset = "`G54`", x = "the far end (RIGHT), the block to −X", y = "the fixed jaw's face (the mating face)", z = "the parallels' top (the locating edge)" }
-datum = "Program ms-stop-block-09-far-chamfer. Y0 stands from {{setup.back-face-skim}} (the fixed jaw)."
+datum = "Program ms-stop-block-09-far-chamfer. Y0 stands from {{setup.back-face-skim}} (the fixed jaw); Z0 is {{setup.far-end-length}}'s parallels' top written 3/8 in up to these ({{op.probe-far-chamfer}})."
 diagram = { file = "diagrams/chamfer-far.svg", alt = "The block lying locating edge down on the parallels, top face up, mating face to the fixed jaw, the far end to the right; the chamfer mill's point below the top face, its axis just outside the far end, runs across the jaws and chamfers the roof's far corner." }
 envelope = { x_span_mm = ["{{cad.envelope_x_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.envelope_z_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.envelope_y_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.far_chamfer_tip_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.envelope_z_mm}}", along_jaws_mm = "{{cad.envelope_x_mm}}", part_height_mm = "{{cad.envelope_y_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_length_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -817,8 +864,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_x_mm}}
 
 [[setups.operations]]
 id = "probe-far-chamfer"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw parallel (Z zero + setter reference), raise Z. Clamp block as Holding; 3D probe X0 far end (right). Y0 stands."
-instruction_detailed = "Before clamping, jaws open: 3D probe, ball over the fixed-jaw parallel: Z zero + setter reference; raise Z. Clamp block as Holding. 3D probe. Zero tab X, corner BR: on the far end (RIGHT), from the right."
+instruction = "Before clamping: `G54` Z0 3/8 in up to these parallels' top, and up every excess {{op.face-far-end}} wrote in (`G10`), then Setter reference with current tool. Clamp block as Holding; 3D probe X0 far end (right). Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .3750 − every excess {{op.face-far-end}} wrote in, summed>` (Z0 up from the 1-1/8 in parallels' top to these 1-1/2 in), then Setter reference with current tool. Clamp block as Holding. 3D probe. Zero tab X, corner BR: on the far end (RIGHT), from the right."
 
 [[setups.operations]]
 id = "chamfer-far-roof"

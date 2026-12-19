@@ -240,6 +240,9 @@ TABLE_HALF_WIDTH_MM = 8.25 * IN / 2
 # The parallels (LittleMachineShop 1232), 6 in long, 1/8 thick.
 PARALLEL_LENGTH_MM = 6 * IN
 PARALLEL_THICKNESS_MM = 3.175
+# How far the work stop's rod is kept out to the left of X0 (Setup 13's
+# boss left end): past every reach of files 13 and 14.
+STOP_REACH_MM = 4 * IN
 # A step clamp (LMS 1268 kit) as the pictures draw it: a 5/8 strap, its toe
 # biting 8 mm onto the face, its heel an inch past the stud on its step
 # block; a 3/4 strap thickness and the 3/8-16 flange nut's .87 flange
@@ -1765,10 +1768,30 @@ def context(
     crest = boss_r
     clear = crest + CLEAR_MM
     boss_stock = ((0.0, boss_len), (-boss_r, boss_r), (-boss_r, boss_r))
+    # The work stop's rod (owner ruling 2026-11-24: "Yes, use the work stop
+    # for X0"; process.stop_*), set on B1's left end after its touch-offs
+    # for B2-B4: between the 3/4 parallels under the axis, its top the
+    # plan's band over the parallels' top (sqrt(R^2 - (R - t)^2) under the
+    # axis, the boss resting on their inner edges). Its tip must bear on
+    # the end face: its top under the 33/64 bore, its underside inside the
+    # Ø. Every cutter keeps process.stop_clear_min_mm over it.
+    par_top = -math.sqrt(boss_r**2 - (boss_r - PARALLEL_THICKNESS_MM) ** 2)
+    rod_dia = p["stop_rod_dia_mm"]
+    rod_low, rod_high = par_top + p["stop_rod_top_min_mm"], par_top + p["stop_rod_top_max_mm"]
+    if not (rod_low < rod_high <= -pre_bore_r and rod_low - rod_dia >= -boss_r):
+        raise ValueError(
+            "the stop rod's top band over the parallels leaves its tip off the boss's end face "
+            f"(its top {rod_low:.3f} to {rod_high:.3f} mm from the axis; the bore's radius {pre_bore_r:.3f}, "
+            f"the boss's {boss_r:.3f}, the rod Ø{rod_dia:.3f})"
+        )
+    rod_y = (-(boss_r - PARALLEL_THICKNESS_MM), boss_r - PARALLEL_THICKNESS_MM)
+    stop_rod = {"name": "the work stop's rod", "x": (-STOP_REACH_MM, 0.0), "y": tuple(map(_r, rod_y)),
+                "z_top": _r(rod_high + p["stop_clear_min_mm"])}
+    rod_keep = {"boxes": [stop_rod]}
     section(name, "em-5-16", "boss counterbore", crest, [[
         "boss_cbore", "counterbore the crest",
         _bores(centre, [cbore_r - dia("em-5-16") / 2], _levels(crest, cbore_floor, p["cbore_level_mm"]), crest, clear, plunge=True),
-    ]], boss_stock)
+    ]], boss_stock, keep=rod_keep)
     # The drills start from the counterbore's floor (file 13 cut it), their
     # chuck staying over the crest.
     name = "fr-top-frame-14-boss-cross"
@@ -1776,7 +1799,7 @@ def context(
     section(name, "drill-4", "boss clearance", cbore_floor, [[
         "boss_clear", "drill #4 through the near wall into the pre-bore",
         _pecked(centre, cbore_floor, clear_tip, None, clear),
-    ]], boss_stock, {**hole, "z_bottom": _r(clear_tip)}, over=crest)
+    ]], boss_stock, {**hole, "z_bottom": _r(clear_tip)}, keep=rod_keep, over=crest)
     d21 = dia("drill-21")
     if p["tap21_peck_mm"] > d21 + 1e-6:
         raise ValueError("the #21 pecks more than one diameter")
@@ -1785,7 +1808,7 @@ def context(
     section(name, "drill-21", "boss far wall", cbore_floor, [[
         "boss_tapdrill", "drill #21 across the pre-bore and through the far wall",
         _pecked(centre, cbore_floor, far_tip, p["tap21_peck_mm"], clear, start=-pre_bore_r + PECK_REENTRY_MM),
-    ]], boss_stock, {**hole, "z_bottom": _r(far_tip)}, pecks={"z_top": _r(-pre_bore_r), **tap21_pecks}, over=crest)
+    ]], boss_stock, {**hole, "z_bottom": _r(far_tip)}, keep=rod_keep, pecks={"z_top": _r(-pre_bore_r), **tap21_pecks}, over=crest)
 
     # --- 15: one side rail standing on end on the table, its inner side
     # clamped to the rail upright, after its copes (07): the pin hole in the cope's deepest
@@ -2008,6 +2031,7 @@ def context(
         box("the vise bed", (xc - jaw_half, xc + jaw_half), (-boss_r, boss_r), (None, bed)),
         box("the fixed-jaw parallel", (xc - par_half, xc + par_half), (boss_r - par_t, boss_r), (bed, bed + par)),
         box("the moving-jaw parallel", (xc - par_half, xc + par_half), (-boss_r, -boss_r + par_t), (bed, bed + par)),
+        box("the work stop's rod", stop_rod["x"], rod_y, (rod_high - rod_dia, rod_high)),
     ]
     for program in ("fr-top-frame-13-boss-counterbore", "fr-top-frame-14-boss-cross"):
         fixtures[program] = {"solids": boss_vise}

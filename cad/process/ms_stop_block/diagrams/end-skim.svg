@@ -37,6 +37,12 @@
   <text class="label-on-clamp" x="648.2" y="86.0" text-anchor="middle">fixed jaw</text>
   <rect class="part-kept" x="570.0" y="100.0" width="156.5" height="134.1"/>
   <line class="active-face" x1="570.0" y1="100.0" x2="570.0" y2="234.1"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 104.8 px at 11 px/mm) from the left, centred between the jaws, its tip on the TOP face at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M515 114.7L570 114.7L570 219.4L515 219.4L509 193.2L521 167.1L509 140.9Z"/>
+  <line class="leader" x1="514" y1="278" x2="528" y2="214"/>
+  <circle class="leader-dot" cx="528" cy="214" r="2.5"/>
+  <text class="label" x="330.0" y="290.0">work stop rod on TOP, set</text>
+  <text class="label" x="330.0" y="306.0">after the X0 touch</text>
   <text class="label" x="564.0" y="254.1">TOP face (X0), squared to the</text>
   <text class="label" x="564.0" y="270.1">fixed jaw's top before cutting</text>
   <text class="label" x="639.7" y="228.1">MATING</text>
@@ -46,5 +52,6 @@
   <text class="datum-label" x="100.0" y="257.8" text-anchor="end">Z0 (parallels)</text>
   <line class="datum" x1="558.0" y1="100.0" x2="582.0" y2="100.0"/>
   <line class="datum" x1="570.0" y1="88.0" x2="570.0" y2="112.0"/>
-  <text class="datum-label" x="556.0" y="116.0" text-anchor="end">X0 (TOP) Y0</text>
+  <text class="datum-label" x="556.0" y="111.0" text-anchor="end">X0 (TOP) Y0</text>
+  <text class="label" x="16.0" y="388.0">Work stop rod not shown in the section.</text>
 </svg>

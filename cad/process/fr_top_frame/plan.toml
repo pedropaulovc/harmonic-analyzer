@@ -64,15 +64,24 @@
 #
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
-# probe"): homing brings the stored `G54` back (standing page), so a zero is
-# taken again only where its face moved. Y0, the fixed jaw, stands from
-# Setup 3 through Setup 11 (the vise stays put). Z0 stands from Setup 8 into
-# Setup 9 (EAST's top down on the same 1/2 in parallels, the same height
-# reading). Z0, the blocks' top, stands from Op 560 through Setup 20: the
-# bars and their four blocks stay put while the frame is turned and rolled
-# over on them. Taken again: every other Z0 (each on another piece, face or
-# parallels) and every X0, and every zero after the vise comes off (Setups
-# 12-14).
+# probe"; owner 2026-12-19: a Z0 change between parallel sizes is a `G10` of
+# the nominal height difference, the LittleMachineShop 1232 parallels'
+# heights trusted): homing brings the stored `G54` back (standing page), so
+# a zero is taken again only where its face moved. Y0, the fixed jaw, stands
+# from Setup 3 through Setup 11 (the vise stays put). Z0, the 1/2 in
+# parallels' top Setup 3 finds (R1's top less its calipered height), stands
+# from Setup 3 through Setup 9: the pieces change, the parallels' top does
+# not; Setup 10 writes it 1/8 in up to the 5/8 in parallels and Setup 11
+# 1/8 in back down to the 1/2 in. Z0, the blocks' top, stands from Op 560
+# through Setup 20: the bars and their four blocks stay put while the frame
+# is turned and rolled over on them. Setup 13 (the vise back on, every zero
+# taken on B1) sets the work stop (owner ruling 2026-11-24: "Yes, use the
+# work stop for X0"; [parameters] stop_*) on B1's left end: B2-B4 go
+# against it for X0, keep Z0 (the axis on the parallels' edges) and move Y0
+# by half the logged Ø difference. Setup 14's first cope's Y0, the
+# upright's front face, stands for the other three. Taken again: every
+# other X0 (each piece placed anew by its sawn or faced ends), Setup 12's
+# zeros (vise off), Setup 14's X0 and Z0 at every cope.
 #
 # Stress-relief watch item (Q22/Q54): the faces are finished after a night
 # unclamped; the drift the welds can still leave is estimated at .0005-.0015
@@ -224,6 +233,20 @@ tap21_feed_mm = 44.704
 # from its top end, the drawing's .90 plus the top's .060 allowance.
 boss_parallel_height_mm = 19.05
 boss_cross_from_top_mm = 24.384
+# The work stop's rod (tools.work-stop-hhip-3900-2125, 3/8 in; owner ruling
+# 2026-11-24: "Yes, use the work stop for X0"), set after B1's touch-offs
+# with its tip on B1's left end, lies between the 3/4 parallels under the
+# axis: its top stop_rod_top_min_mm to stop_rod_top_max_mm (.025-.150) over
+# the parallels' top, which stands 11.45 mm (sqrt(R^2 - (R - 1/8)^2)) under
+# the axis, so the rod's tip bears on the end face clear of the 33/64 bore
+# (its top 7.64 mm under the axis at most, the bore's radius 6.55) and
+# inside the Ø (its underside 20.34 mm under it at most, R 22.23); cam.py
+# refuses a band that leaves either, and keeps every cutter
+# stop_clear_min_mm off the rod (programs 13 and 14).
+stop_rod_dia_mm = 9.525
+stop_rod_top_min_mm = 0.635
+stop_rod_top_max_mm = 3.81
+stop_clear_min_mm = 1.27
 # Setup 14 (Q64 A): the pin hole in each side rail's cope, as far from the
 # inner side as the cope's centre and as far below the pre-weld top as the
 # boss's hole below the boss's pre-weld top (.72 + .060), this deep at full
@@ -429,6 +452,10 @@ ref = "centre-drills-carbide-60"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+[[tools]]
+id = "work-stop"
+name = "work stop"
+ref = "work-stop-hhip-3900-2125"
 [[tools]]
 id = "er16"
 name = "ER16 collet chuck, R8"
@@ -778,9 +805,9 @@ uses = ["probe", "jack-screws", "blocks-123"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper R1's width across its sides (its 1-1/2) and write it down: {{op.probe-rails-outer}}'s Z. On 1/2 parallels, R1 and R2 on their sides, undersides together in the middle, R2's top against the fixed jaw, R1's toward the moving jaw (so each rail's slot comes out on its inner face toward EAST's end); ends level, centred along the jaws, a 1-2-3 block and two jack screws at each end as {{setup.vise-rails-crossbars-tops}}. File 02 cuts the outer sides (up), both rails' marked ends to your left (−X); file 03 after turning both rails over end for end, their marked ends then to your right (+X): file 03 cuts the land slot .59 right of X0, so on both rails the slot lies .59 toward the marked end, the end that goes to EAST at the fit-up."
-zero = { offset = "`G54`", x = "midway between R1's ends", y = "the fixed jaw (unchanged)", z = "the parallels' top" }
-datum = "fr-top-frame-02 and -03."
+holding = "First caliper R1's and R2's widths across their sides (their 1-1/2; {{op.probe-rails-outer}}'s check). On 1/2 parallels, R1 and R2 on their sides, undersides together in the middle, R2's top against the fixed jaw, R1's toward the moving jaw (so each rail's slot comes out on its inner face toward EAST's end); ends level, centred along the jaws, a 1-2-3 block and two jack screws at each end as {{setup.vise-rails-crossbars-tops}}. File 02 cuts the outer sides (up), both rails' marked ends to your left (−X); file 03 after turning both rails over end for end, their marked ends then to your right (+X): file 03 cuts the land slot .59 right of X0, so on both rails the slot lies .59 toward the marked end, the end that goes to EAST at the fit-up."
+zero = { offset = "`G54`", x = "midway between R1's ends", y = "the fixed jaw (unchanged)", z = "the parallels' top (unchanged)" }
+datum = "fr-top-frame-02 and -03. Z0 stands from {{setup.vise-rails-crossbars-tops}} (the 1/2 in parallels' top)."
 diagram = { file = "diagrams/p02.svg", alt = "Files 02 and 03, to scale: the end view, two rails on their sides on the parallels, undersides meeting at Y-1.5625; the 1/2 in end mill cutting the rebate on each rail's upper side, the 1/4 in ball the root; and the land slot at the crossbar's place." }
 envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 12.7, 5.08], y_span_mm = [79.375, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.1], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 79.375, along_jaws_mm = "{{process.rail_blank_length_mm}}", part_height_mm = 38.1, parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [107.99, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -788,8 +815,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-187.325, 187.325], supports
 
 [[setups.operations]]
 id = "probe-rails-outer"
-instruction = "3D probe .25 below R1's upper side, on its ends: X0 midway; Z on R1's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below R1's upper side: X0 midway between its ends, the left first (Reading a size). Ball on R1's upper side at its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + R1's measured width>` (its upper side at its width) and Setter reference with current tool."
+instruction = "3D probe .25 below R1's upper side, on its ends: X0 midway. Z0 stands."
+instruction_detailed = "3D probe, ball .25 below R1's upper side: X0 midway between its ends, the left first (Reading a size). Z0 stands: the 1/2 in parallels' top."
 inspection = "R1's and R2's widths, read before loading, {{cad.rails_flange_width_min_in:.2dot}}–{{cad.rails_flange_width_max_in:.2dot}}: the drawing's flange, left as bought. Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rails_flange_width_band_mm}}" }]
 
@@ -865,9 +892,9 @@ uses = ["probe", "jack-screws", "blocks-123"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper the rail's height, top to underside, and write it down: {{op.probe-rail-cope}}'s Z. Before the first cope, paint-mark each rail mid-length on its outer side's flange (the as-bought strip under the top; the slot is on the inner side): R1 FRONT or R2 REAR as its end mark says, and an arrow toward the slot's end (the marked end): the copes cut the end marks away. One rail top down, its top flange on 1/2 parallels and gripped across the flange, its outer side (R1's FRONT face, R2's REAR face) against the fixed jaw, the end to cope 7/8 out past the vise's right jaw end; a jack screw on a 1-2-3 block under the far end, as {{setup.vise-rails-crossbars-tops}}. Run the file once per end: R1 then R2. For the second end the rail is turned end for end, top still down, its inner side now on the fixed jaw (the cope is centred on the rail, so the same file serves)."
-zero = { offset = "`G54`", x = "midway between the rail's ends (the cope's centre 7.756 from it, beyond the right end)", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-04."
+holding = "Before the first cope, paint-mark each rail mid-length on its outer side's flange (the as-bought strip under the top; the slot is on the inner side): R1 FRONT or R2 REAR as its end mark says, and an arrow toward the slot's end (the marked end): the copes cut the end marks away. One rail top down, its top flange on 1/2 parallels and gripped across the flange, its outer side (R1's FRONT face, R2's REAR face) against the fixed jaw, the end to cope 7/8 out past the vise's right jaw end; a jack screw on a 1-2-3 block under the far end, as {{setup.vise-rails-crossbars-tops}}. Run the file once per end: R1 then R2. For the second end the rail is turned end for end, top still down, its inner side now on the fixed jaw (the cope is centred on the rail, so the same file serves)."
+zero = { offset = "`G54`", x = "midway between the rail's ends (the cope's centre 7.756 from it, beyond the right end)", y = "the fixed jaw", z = "the parallels' top (unchanged)" }
+datum = "fr-top-frame-04. Z0 stands from {{setup.vise-rails-crossbars-tops}} (the 1/2 in parallels' top)."
 diagram = { file = "diagrams/p04.svg", alt = "File 04, to scale: from above, the rail's right end past the jaws, the cope's R.875 arc and the 3/8 in end mill's climb arcs inside it, the jaws and parallels; the cope's centre .381 beyond the rail's end." }
 envelope = { x_span_mm = ["{{process.rail_blank_length_mm}}", 9.525, 5.08], y_span_mm = [38.1, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 38.1, along_jaws_mm = "{{process.rail_blank_length_mm}}", part_height_mm = "{{process.preweld_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["rest", 22.225], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -875,8 +902,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.rail_blank_
 
 [[setups.operations]]
 id = "probe-rail-cope"
-instruction = "3D probe .25 below the rail's upper face (its underside): first end, X0 midway between the rail's ends; Z on the upper face, the rail's measured height. Second end (turned end for end): X off the first cope's innermost point."
-instruction_detailed = "3D probe, ball .25 below the rail's upper face: X0 midway between its ends, the left first (Reading a size). Ball on the upper face at its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + the rail's measured height>` (the upper face at its height) and Setter reference with current tool. Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left): Zero tab X, corner BL, on its innermost point; then `G10 L20 P1 X<the DRO X − 6.8810>` (the innermost point at cope centre −7.7560 + cope radius .8750)."
+instruction = "3D probe .25 below the rail's upper face (its underside): first end, X0 midway between the rail's ends. Second end (turned end for end): X off the first cope's innermost point. Z0 stands."
+instruction_detailed = "3D probe, ball .25 below the rail's upper face: X0 midway between its ends, the left first (Reading a size). Second end, the rail turned end for end: ball .25 below the upper face on the rail's centre line in the first cope (now on the left): Zero tab X, corner BL, on its innermost point; then `G10 L20 P1 X<the DRO X − 6.8810>` (the innermost point at cope centre −7.7560 + cope radius .8750). Z0 stands: the 1/2 in parallels' top."
 
 [[setups.operations]]
 id = "mill-rail-copes"
@@ -900,9 +927,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper EAST's height, TOP to the face opposite, and write it down: {{op.probe-side-tops}}'s Z. On 1/2 parallels: EAST (2 in square) against the fixed jaw, its marked inner face on the jaw; then WEST, 2 in up. Ends level, centred along the jaws."
-zero = { offset = "`G54`", x = "midway between EAST's ends", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-05."
+holding = "On 1/2 parallels: EAST (2 in square) against the fixed jaw, its marked inner face on the jaw; then WEST, 2 in up. Ends level, centred along the jaws."
+zero = { offset = "`G54`", x = "midway between EAST's ends", y = "the fixed jaw", z = "the parallels' top (unchanged)" }
+datum = "fr-top-frame-05. Z0 stands from {{setup.vise-rails-crossbars-tops}} (the 1/2 in parallels' top)."
 diagram = { file = "diagrams/p05.svg", alt = "File 05, to scale: from above, EAST against the fixed jaw and WEST beside it; the 1/2 in end mill's rows over both." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [88.9, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.bar_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 88.9, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.bar_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -910,8 +937,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 id = "probe-side-tops"
-instruction = "3D probe .25 below EAST's top on its ends: X0 midway; Z on its top, the measured height."
-instruction_detailed = "3D probe, ball .25 below EAST's top: X0 midway between its ends, the left first (Reading a size). Ball on EAST's middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + EAST's measured height>` (its top at its height) and Setter reference with current tool."
+instruction = "3D probe .25 below EAST's top on its ends: X0 midway. Z0 stands."
+instruction_detailed = "3D probe, ball .25 below EAST's top: X0 midway between its ends, the left first (Reading a size). Z0 stands: the 1/2 in parallels' top."
 
 [[setups.operations]]
 id = "mill-side-tops"
@@ -925,7 +952,7 @@ settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "side rails top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-99.695, 99.695] },
 ]
-inspection = "EAST {{process.east_preweld_height_mm:in.4dot}} and WEST {{process.preweld_height_mm:in.4dot}} high, each ±.005 (calipers at both ends and the middle). If one is high: run the file again, its Z set on its top as {{op.probe-side-tops}}'s, from its own measured height. If one is low: stop and note it in the logbook."
+inspection = "EAST {{process.east_preweld_height_mm:in.4dot}} and WEST {{process.preweld_height_mm:in.4dot}} high, each ±.005 (calipers at both ends and the middle). If one is high: tap it down on the parallels and run the file again; still high: Z on its top as {{op.probe-bar-tops}}'s, from its measured height, and run again. If one is low: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [45.7708, 46.0248] }, { gauge = "calipers", band_mm = [39.5605, 39.8145] }]
 
 # ---------------------------------------------------------------- Setup 7
@@ -937,9 +964,9 @@ uses = ["probe"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper WEST's width across its sides (its 1-1/2) and write it down: {{op.probe-side-inner}}'s Z. On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of EAST's middle, toward the marked end. Centred along the jaws, WEST's ends about level with EAST's (the file runs .35 past each end)."
-zero = { offset = "`G54`", x = "midway between EAST's ends (file 07 copes from the same ends)", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-06."
+holding = "On 1/2 parallels, both on their outer sides, inner sides up: WEST's top against the fixed jaw, then EAST, its top (the face file 05 milled) toward the moving jaw and its marked end to your right (+X): file 06 leaves the hub's rib standing .12 right of EAST's middle, toward the marked end. Centred along the jaws, WEST's ends about level with EAST's (the file runs .35 past each end)."
+zero = { offset = "`G54`", x = "midway between EAST's ends (file 07 copes from the same ends)", y = "the fixed jaw", z = "the parallels' top (unchanged)" }
+datum = "fr-top-frame-06. Z0 stands from {{setup.vise-rails-crossbars-tops}} (the 1/2 in parallels' top)."
 diagram = { file = "diagrams/p06.svg", alt = "File 06, to scale: the end view, WEST and EAST on their outer sides, tops facing each other's way as held; the 1/2 in end mill cutting the inner rebates to the flanges, the ball the roots." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -947,8 +974,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 id = "probe-side-inner"
-instruction = "3D probe .25 below EAST's upper side on its ends: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below EAST's upper side: X0 midway between EAST's ends, the left first (Reading a size). Ball on WEST's upper side at its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + WEST's measured width>` (its upper side at its width) and Setter reference with current tool."
+instruction = "3D probe .25 below EAST's upper side on its ends: X0 midway. Z0 stands."
+instruction_detailed = "3D probe, ball .25 below EAST's upper side: X0 midway between EAST's ends, the left first (Reading a size). Z0 stands: the 1/2 in parallels' top."
 
 [[setups.operations]]
 id = "mill-side-inner"
@@ -991,9 +1018,9 @@ machine_ref = "pm-30mv"
 # only WEST's lip and .09 of its flange over the rebate (and EAST's flange
 # would stand .16 above the fixed jaw). Tops down, both flanges (.38) sit in
 # the jaws on the parallels; the copes go through, so the file is the same.
-holding = "First caliper EAST's height, top to underside, and write it down: {{op.probe-side-copes}}'s Z. Tops down on 1/2 parallels, gripped across the flanges: EAST at the fixed jaw on its inner side (the side file 06 rebated round the rib), WEST beside it, its inner side against EAST; ends level, centred."
-zero = { offset = "`G54`", x = "midway between EAST's ends", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-07."
+holding = "Tops down on 1/2 parallels, gripped across the flanges: EAST at the fixed jaw on its inner side (the side file 06 rebated round the rib), WEST beside it, its inner side against EAST; ends level, centred."
+zero = { offset = "`G54`", x = "midway between EAST's ends", y = "the fixed jaw", z = "the parallels' top (unchanged)" }
+datum = "fr-top-frame-07. Z0 stands from {{setup.vise-rails-crossbars-tops}} (the 1/2 in parallels' top)."
 diagram = { file = "diagrams/p07.svg", alt = "File 07, to scale: from above, WEST and EAST tops down, their undersides up; the four R.875 copes at their ends, each centred .675 in from its rail's inner side, and the 3/8 in end mill's climb arcs inside each." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 9.525, 5.08], y_span_mm = [84.1375, 9.525], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 84.1375, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_preweld_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -1001,8 +1028,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 id = "probe-side-copes"
-instruction = "3D probe .25 below EAST's upper face (its underside) on its ends: X0 midway; Z on EAST's upper face, its measured height."
-instruction_detailed = "3D probe, ball .25 below EAST's upper face: X0 midway between its ends, the left first (Reading a size). Ball on EAST's upper face at its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + EAST's measured height>` (its upper face at its height) and Setter reference with current tool."
+instruction = "3D probe .25 below EAST's upper face (its underside) on its ends: X0 midway. Z0 stands."
+instruction_detailed = "3D probe, ball .25 below EAST's upper face: X0 midway between its ends, the left first (Reading a size). Z0 stands: the 1/2 in parallels' top."
 
 [[setups.operations]]
 id = "mill-side-copes"
@@ -1028,7 +1055,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "EAST alone, underside up, on 1/2 parallels; its inner side (rebated, the rib standing) against the fixed jaw, the rib (.12 off the middle) toward your left (−X); centred along the jaws."
 zero = { offset = "`G54`", x = "midway between the copes' centres (EAST's middle)", y = "the fixed jaw", z = "the parallels' top (EAST's top, down)" }
-datum = "fr-top-frame-08. Z0 stands from {{setup.vise-east-west-rails-3}} (EAST's top down on the same 1/2 in parallels)."
+datum = "fr-top-frame-08. Z0 stands from {{setup.vise-rails-crossbars-tops}} (EAST's top down on the same 1/2 in parallels)."
 diagram = { file = "diagrams/p08.svg", alt = "File 08, to scale: from above, EAST underside up; the hub's barrel, plate and ramps left standing in the middle, the 1/2 in end mill's levels round them down to the flange's underside." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.east_faced_width_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.east_preweld_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 26.67], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.east_faced_width_mm}}", along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_preweld_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -1067,9 +1094,9 @@ machine_ref = "pm-30mv"
 # rails' .375 inner rebate above them, so the small screw jacks (23-30 mm
 # closed to open) under the webs need 25.4 there; on the 1/2 pair it was
 # 22.225, under their closed height (round 4).
-holding = "First caliper WEST's width, outer side to the inner face of its flange, and write it down: {{op.probe-side-outer}}'s Z. On the 6 in 5/8 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end). Jaw tight, then the two small screw jacks (.91 to 1.18 in) on the vise bed, one under each web's free edge at X+1.0 (clear of the hub; each web's underside is 1.00 above the bed), run up finger snug."
+holding = "On the 6 in 5/8 parallels, outer sides up: WEST's top against the fixed jaw, EAST's hub layer against WEST's underside, EAST's top toward the moving jaw and its hub to your left (−X), so the set boss, spot face and #7 at X−.1216 fall on the hub file 08 left there. Centred along the jaws, WEST's copes about level with EAST's (the file runs .35 past each end). Jaw tight, then the two small screw jacks (.91 to 1.18 in) on the vise bed, one under each web's free edge at X+1.0 (clear of the hub; each web's underside is 1.00 above the bed), run up finger snug."
 zero = { offset = "`G54`", x = "midway between EAST's copes (its middle, as {{setup.vise-east-rails-underside}})", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-09 and -10."
+datum = "fr-top-frame-09 and -10. Z0 is {{setup.vise-east-rails-underside}}'s 1/2 in parallels' top written 1/8 in up to these ({{op.probe-side-outer}})."
 diagram = { file = "diagrams/p09.svg", alt = "File 09, to scale: the end view, WEST and EAST on their inner sides on the 5/8 parallels, a small screw jack under each web's free edge; the 1/2 in end mill cutting the outer rebates (the outer sides faced first)." }
 envelope = { x_span_mm = ["{{process.side_blank_length_mm}}", 12.7, 5.08], y_span_mm = [85.585, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.outer_parallel_height_mm}}", "{{process.east_faced_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.outer_parallel_height_mm}}", 15.611], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_projection_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 85.585, along_jaws_mm = "{{process.side_blank_length_mm}}", part_height_mm = "{{process.east_faced_width_mm}}", parallel_height_mm = "{{process.outer_parallel_height_mm}}", overhang_mm = [20.36, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -1077,8 +1104,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-99.695, 99.695], supports_m
 
 [[setups.operations]]
 id = "probe-side-outer"
-instruction = "3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway; Z on WEST's upper side, its measured width."
-instruction_detailed = "3D probe, ball .25 below EAST's upper side: X0 midway between EAST's copes' innermost points, touching toward +X in its left cope first, raising to cross over, then toward −X in its right (Reading a size). Ball on WEST's upper side at its middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + WEST's measured width>` (its upper side at its width) and Setter reference with current tool."
+instruction = "`G54` Z0 1/8 in up to these parallels' top (`G10`), then Setter reference with current tool; 3D probe .25 below EAST's upper side on its copes' innermost points: X0 midway."
+instruction_detailed = "`G10 L20 P1 Z<the DRO Z − .1250>` (Z0 up from the 1/2 in parallels' top to these 5/8 in), then Setter reference with current tool. 3D probe, ball .25 below EAST's upper side: X0 midway between EAST's copes' innermost points, touching toward +X in its left cope first, raising to cross over, then toward −X in its right (Reading a size)."
 
 [[setups.operations]]
 id = "mill-side-outer"
@@ -1181,9 +1208,9 @@ uses = ["probe", "parallels-6"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "First caliper CB's width across its sides (its 2-1/2) and write it down: {{op.probe-crossbar-side}}'s Z. CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 12 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
+holding = "CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 12 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
 zero = { offset = "`G54`", x = "midway between CB's ends", y = "the fixed jaw", z = "the parallels' top" }
-datum = "fr-top-frame-11."
+datum = "fr-top-frame-11. Z0 is {{setup.vise-east-west-rails-4}}'s 5/8 in parallels' top written 1/8 in down to these ({{op.probe-crossbar-side}})."
 diagram = { file = "diagrams/p11.svg", alt = "File 11, to scale: from above, CB on its side; the 1/2 in end mill's rows along Y between the pocket's ends, cutting the side down to the web, the ball the root along the flange; the parallels reaching past the pocket's ends." }
 envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 12.7, 5.08], y_span_mm = ["{{process.preweld_height_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.crossbar_blank_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", 38.227], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.em_half_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 39.6875, along_jaws_mm = "{{process.crossbar_blank_length_mm}}", part_height_mm = "{{process.crossbar_blank_width_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = [25.44, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -1191,8 +1218,8 @@ beam = { axis = "x", hold = "between", extent_mm = [-104.775, 104.775], supports
 
 [[setups.operations]]
 id = "probe-crossbar-side"
-instruction = "3D probe .25 below CB's upper side on its ends: X0 midway; Z on its side, the measured width."
-instruction_detailed = "3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size). Ball on CB's middle: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + CB's measured width>` (its upper side at its width) and Setter reference with current tool."
+instruction = "Console `M6 T1` (Measure tool), then `G54` Z0 1/8 in down to these parallels' top (`G10`), then Setter reference with current tool; 3D probe .25 below CB's upper side on its ends: X0 midway."
+instruction_detailed = "Console `M6 T1` (the 1/2 in end mill, Measure tool: Z0 stands). `G10 L20 P1 Z<the DRO Z + .1250>` (Z0 down from the 5/8 in parallels' top to these 1/2 in), then Setter reference with current tool. 3D probe, ball .25 below CB's upper side: X0 midway between its ends, the left first (Reading a size)."
 
 [[setups.operations]]
 id = "mill-crossbar-sides"
@@ -1280,14 +1307,14 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}
 id = "vise-bosss-cross-holes"
 machine_kind = "other"
 title = "Vise: each boss's cross holes, before welding (files 13, 14)"
-uses = ["probe", "parallels-6"]
+uses = ["probe", "parallels-6", "work-stop"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise back on the table, square to X as {{setup.vise-rails-crossbars-tops}}. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top ({{op.mill-boss-counterbore}} marks it)."
-zero = { offset = "`G54`", x = "the boss's left end (its top)", y = "the boss's axis", z = "the boss's axis" }
-datum = "fr-top-frame-13 and -14."
-diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end." }
+holding = "Vise back on the table, square to X as {{setup.vise-rails-crossbars-tops}}. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top ({{op.mill-boss-counterbore}} marks it). B2–B4: that end pushed against the work stop's rod, which B1 set ({{op.probe-boss-crest}})."
+zero = { offset = "`G54`", x = "the boss's left end (its top): B1's touched, B2–B4's on the work stop", y = "the boss's axis", z = "the boss's axis" }
+datum = "fr-top-frame-13 and -14. B1 takes every zero. B2–B4: X0 on the work stop; Z0 stands (the axis, on the parallels' edges, rises .28 × half the Ø difference: under .0015 across the Ø's .010 band); Y0 moves by half the Ø difference (the axis lies half the Ø off the fixed jaw)."
+diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end, the work stop's rod on that end, between the parallels (B1 sets it)." }
 envelope = { x_span_mm = ["{{process.boss_faced_length_mm}}", 7.9375], y_span_mm = [44.45, 7.9375], work_top_mm = ["{{process.vise_bed_height_mm}}", 52.723], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 6.07], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 44.45, along_jaws_mm = "{{process.boss_faced_length_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.boss_parallel_height_mm}}", overhang_mm = [-54.83, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The boss gripped along its whole length between the jaws and the
@@ -1298,8 +1325,10 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.boss_faced_len
 
 [[setups.operations]]
 id = "probe-boss-crest"
-instruction = "3D probe .20 below the crest: X0 its left end; Y0 midway across it; Z on the crest, half its Ø logged at {{op.face-boss-end-b}}."
-instruction_detailed = "3D probe, ball .20 below the crest, left of the left end: Zero tab X, corner BL, on the left end. Ball .20 below the crest at X.5000: Y0 midway between the near and far sides, the near first (Reading a size); raise, `G0 Y0`. Ball on the crest at X.5000: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + half its Ø logged at {{op.face-boss-end-b}}>` (the crest at half its Ø over the axis) and Setter reference with current tool."
+instruction = "B1: 3D probe .20 below the crest: X0 its left end; Y0 midway across it; Z on the crest, half its Ø logged at {{op.face-boss-end-b}}; then the work stop's rod on its left end. B2–B4: against the rod, X0 and Z0 stand; Y0 by half the Ø difference."
+instruction_detailed = "B1: 3D probe, ball .20 below the crest: Zero tab X, corner BL, on the left end; at X.5000, Y0 midway between the sides, the near first (Reading a size); raise, `G0 Y0`; ball on the crest at X.5000: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + half its logged Ø>`, then Setter reference with current tool. Work stop, base off the vise's LEFT end, rod between the parallels: tip on the left end, below the bore; locked. B2–B4, against the rod: X0, Z0 stand; d = (its Ø − the last boss's Ø) ÷ 2; `G10 L20 P1 Y<the DRO Y + d>`."
+inspection = "B1: the rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): its tip then bears on the end face, clear of the bore."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
 id = "mill-boss-counterbore"
@@ -1328,7 +1357,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Run fr-top-frame-14-boss-cross (`M6 T15`, the #4 drill in the drill chuck, 1.25 out; set 1100): the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the 33/64 bore."
-diagram = { file = "diagrams/boss-cross-4.svg", alt = "{{op.drill-boss-clearance}}, to scale: the #4 in the drill chuck, 1.25 out, from the counterbore floor through the near wall into the 33/64 bore; from above, the hole .960 from the boss's left end." }
+diagram = { file = "diagrams/boss-cross-4.svg", alt = "{{op.drill-boss-clearance}}, to scale: the #4 in the drill chuck, 1.25 out, from the counterbore floor through the near wall into the 33/64 bore; from above, the hole .960 from the boss's left end, the work stop's rod on that end (B1 sets it)." }
 rpm = 1100
 feed = "3.3 in/min"
 milling_cuts = [
@@ -1352,7 +1381,7 @@ drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
 instruction = "Same file, `M6 T16` (the #21 drill in the drill chuck, 2.00 out; set 1100): on across the 33/64 bore and through the far wall, pecked .15, breaking out between the parallels. Unclamp; the next boss from {{op.probe-boss-crest}}."
-diagram = { file = "diagrams/boss-cross-21.svg", alt = "{{op.drill-boss-tap-hole}}, to scale: the #21 in the drill chuck, 2.00 out, down the #4 clearance, across the 33/64 bore and through the far wall, breaking out between the parallels." }
+diagram = { file = "diagrams/boss-cross-21.svg", alt = "{{op.drill-boss-tap-hole}}, to scale: the #21 in the drill chuck, 2.00 out, down the #4 clearance, across the 33/64 bore and through the far wall, breaking out between the parallels; from above, the work stop's rod on the boss's left end (B1 sets it)." }
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
 milling_cuts = [
@@ -1387,8 +1416,8 @@ machine_ref = "pm-30mv"
 # you put the foot's clamps within 10 mm of the bracket; turned a quarter
 # the pin holes lie 75-96 mm behind the front edge (#4225).
 holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up, turned a quarter so it stands along Y (the rail and the drill then sit over the table's middle, inside the spindle's reach): its face toward your right (+X), its foot to your left, centred on the middle T-slot and held down by two step clamps from the left, toes on the foot between its webs, one each side of the slot, both studs in the middle T-slot beyond the foot's free edge, the straps splayed to their toes. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along X, 1 in along Y), centred on the plate, its tapped 1 in face on the plate, bolted from the left by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table in front of the upright, the cope to be drilled up, its inner side flat on the upright's front face. First cope: its top face flush with the upright's right end, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about Y, its inner side still on the upright: its underside flush with that end, its top face toward the plate, .44 clear of it; EAST's hub stands past the end, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.89 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block lying on a 1 × 3 face (2 in up) on the table against the face flush with the upright's end (the top face, then the underside), the rail pressed square to it (no light between)."
-zero = { offset = "`G54`", x = "the rail's top face at the first cope (the upright's right end); at the second, turned, the top face at X−1.5600, so the file's X−.7800 is .780 from it either way", y = "the rail's inner side (the upright's front face)", z = "the cope's deepest point" }
-datum = "fr-top-frame-15."
+zero = { offset = "`G54`", x = "the rail's top face at the first cope (the upright's right end); at the second, turned, the top face at X−1.5600, so the file's X−.7800 is .780 from it either way", y = "the rail's inner side (the upright's front face): taken at the first cope, standing for the rest", z = "the cope's deepest point" }
+datum = "fr-top-frame-15. Y0, taken at the first cope, stands for the other three: each rail's inner side is clamped flat to the bolted upright's front face, which does not move."
 diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from your left (the plate's side), the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the upper clamp .89 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
 envelope = { x_span_mm = ["{{process.east_preweld_height_mm}}", 4.7625], y_span_mm = ["{{process.east_blank_width_mm}}", 4.7625], work_top_mm = ["{{process.side_blank_length_mm}}"], deepest_cut_mm = [175.58], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 25.4], shortest_tool_mm = ["{{process.er16_projection_mm}}", "{{process.pin_drill_projection_mm}}"] }
 vise_hold = "other"
@@ -1402,8 +1431,8 @@ beam = { axis = "y", hold = "between", extent_mm = [0, 41.275], supports_mm = [0
 
 [[setups.operations]]
 id = "probe-side-cope-pin"
-instruction = "3D probe .25 below the cope's deepest point: Y0 the inner side; X0 the top face (second cope: the top face X−1.5600); Z0 on the cope's deepest point."
-instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face: Zero tab Y, corner TR, on the inner side. Raise; ball beyond the top face at Y−{{process.pin_from_inner_mm:in.3dot}}, .25 below: Zero tab X, corner TR, on the top face; second cope, the top face toward the plate: Zero tab X, corner BL, on the top face, then `G10 L20 P1 X<the DRO X − 1.5600>` (the top face at −1.5600). Raise; `G0 X-.5000 Y-{{process.pin_from_inner_mm:in.4dot}}`; ball down onto the cope: Z zero + setter reference."
+instruction = "3D probe .25 below the cope's deepest point: Y0 the inner side (first cope only: it stands); X0 the top face (second cope: the top face X−1.5600); Z0 on the cope's deepest point."
+instruction_detailed = "3D probe, ball .25 below the cope's deepest point, .20 in from the top face; first cope only: Zero tab Y, corner TR, on the inner side (the upright's face: Y0 stands for the other three copes). Raise; ball beyond the top face at Y−{{process.pin_from_inner_mm:in.3dot}}, .25 below: Zero tab X, corner TR, on the top face; second cope, the top face toward the plate: Zero tab X, corner BL, on the top face, then `G10 L20 P1 X<the DRO X − 1.5600>` (the top face at −1.5600). Raise; `G0 X-.5000 Y-{{process.pin_from_inner_mm:in.4dot}}`; ball down onto the cope: Z zero + setter reference."
 
 [[setups.operations]]
 id = "spot-pin-hole"

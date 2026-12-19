@@ -489,7 +489,7 @@ OP_REFERENCES = {
     ("Op 110", 220): "peel its tape",
     ("Op 110", 90): "Degrease the bar's faced top",
     ("Op 110", 110): "push the blank hard",
-    ("Op 110", 120): "`G54` Y0 the blank's rear edge",
+    ("Op 110", 120): "Y0 stands from",
     ("Op 140", 110): "free the blank with a razor blade",
     ("Setup 3 zero", 130): "Z0 is now the face itself",
     ("Setup 4 zero", 170): "`G54` X0 on the milled DATUM END",
