@@ -763,7 +763,7 @@ def context(
             f"the stop rod's centre band {p['stop_rod_y_min_mm']:.3f}-"
             f"{p['stop_rod_y_max_mm']:.3f} from the fixed jaw puts it within "
             f"{STOP_SIDE_MM:.3f} of Setup 4's inner parallels "
-            f"({t:.3f}-{inboard_level - t:.3f} apart)"
+            f"(at {t:.3f} and {inboard_level - t:.3f} from it)"
         )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
@@ -784,7 +784,6 @@ def context(
                 f"{what}: the Weldon holder's face {projection:g} out comes to "
                 f"{top - deepest - projection:.3f} above the stock top"
             )
-    t = p["parallel_thickness_mm"]
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_lying_inset_mm", blank_max),
