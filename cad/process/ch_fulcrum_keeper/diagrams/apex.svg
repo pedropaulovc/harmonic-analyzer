@@ -15,7 +15,14 @@
   <circle class="datum" cx="330" cy="154.7" r="3.5"/>
   <text class="datum-label" x="336" y="150.7">X0: I</text>
   <circle class="datum" cx="332" cy="380" r="3.5"/>
-  <text class="datum-label" x="338" y="374">Z0 the parallels' top (the seat)</text>
+  <line class="leader" x1="360" y1="396" x2="333" y2="381"/>
+  <circle class="leader-dot" cx="333" cy="381" r="2"/>
+  <text class="datum-label" x="364" y="400">Z0 the parallels' top (the seat)</text>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 66.68 px at 7 px/mm) from the right, between the jaws behind the moving jaw, its top 10.35 over the parallels (inside stop_rod_top_min/max_mm 9.525-11.176), its end on I at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M380 307.55L337 307.55A7 33.34 0 0 0 337 374.23L380 374.23L385 364.7L375 355.2L385 345.6L375 336.1L385 326.6L375 317.1Z"/>
+  <line class="leader" x1="392" y1="341" x2="370" y2="346"/>
+  <circle class="leader-dot" cx="370" cy="346" r="2"/>
+  <text class="label" x="396" y="345">work stop rod, moved to I (right end)</text>
   <line class="leader" x1="318" y1="300" x2="392" y2="296"/>
   <circle class="leader-dot" cx="318" cy="300" r="2"/>
   <text class="datum-label" x="396" y="300">Y0 (F, the fixed jaw, behind)</text>

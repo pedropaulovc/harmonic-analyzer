@@ -11,6 +11,12 @@
   <line class="active-face" x1="123.42" y1="148.4" x2="123.42" y2="240.59"/>
   <line class="active-face" x1="60" y1="148.4" x2="123.42" y2="148.4"/>
   <line class="hidden" x1="30" y1="254.7" x2="503.51" y2="254.7"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 104.78 px at 11 px/mm) from the left, between the jaws behind the moving jaw, its top 10.35 over the parallels (inside stop_rod_top_min/max_mm 9.525-11.176), its end on the seat at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M10 216.15L51 216.15A9 52.39 0 0 1 51 320.93L10 320.93L5 307.8L15 294.7L5 281.6L15 268.5L5 255.4L15 242.3L5 229.2Z"/>
+  <line class="leader" x1="20" y1="64" x2="22" y2="236"/>
+  <circle class="leader-dot" cx="22" cy="236" r="2"/>
+  <text class="label" x="24" y="44">work stop rod, moved back</text>
+  <text class="label" x="24" y="60">to the seat (left end)</text>
   <rect class="holes" x="301.6" y="240.59" width="71.2" height="89.41"/>
   <rect class="holes" x="60" y="185.3" width="63.42" height="26.8"/>
   <text class="label" x="523.51" y="152.4">foot tip Z {{cad.foot_tip_length_mm:in.4dot}}</text>

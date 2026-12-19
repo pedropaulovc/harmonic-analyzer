@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -158,6 +159,9 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("strap_gap_mm", 4.0, "strap_gap_mm"),
         ("pad_grip_mm", 2.0828, "pad_grip_mm"),
         ("pad_reach_mm", 15.0, "pad_reach_mm"),
+        # The work stop's rod: under the jaw tops, over Setup 3's parallels.
+        ("stop_rod_top_min_mm", 12.0, "stop rod"),
+        ("stop_rod_top_max_mm", 26.0, "stop rod"),
         ("vise_pad_inset_mm", -45.0469, "vise_pad_inset_mm"),
         ("pad_finish_min_mm", 4.191, "pad_finish_min_mm"),
     ],
@@ -415,3 +419,60 @@ def test_a_bounded_face_narrower_than_the_cutter_is_refused() -> None:
     assert RECIPE._between_stations((-12.7, 0.0), 6.35, 6.35) == [-6.35]
     with pytest.raises(ValueError, match="narrower than the cutter"):
         RECIPE._between_stations((-10.0, 0.0), 6.35, 6.35)
+
+
+def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> None:
+    # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
+    # only where its face moved; owner 2026-11-24: the work stop holds X0.
+    # Setups 2, 4 and 5 take their zeros on blank 1 before setting the rod;
+    # Setup 3 keeps Setup 2's rod and takes no touch-off at all.
+    setups = {s["id"]: s for s in PLAN["setups"]}
+    touch = re.compile(r"3D probe|Zero tab|Z zero|`G54` [XZ]0")
+    for name in ("near-end-depth", "face-e-width", "seat-hold-down-hole", "step-strap-arbor-bore"):
+        setup = setups[name]
+        operations = setup["operations"]
+        stops = [i for i, op in enumerate(operations) if op.get("tool") == "work-stop"]
+        touches = [
+            i
+            for i, op in enumerate(operations)
+            if touch.search(op["instruction"] + op.get("instruction_detailed", ""))
+        ]
+        if name == "face-e-width":
+            assert not stops and not touches
+            assert "work stop stand from" in setup["datum"]
+            continue
+        (stop,) = stops
+        assert touches and max(touches) < stop, name
+        assert "Blank 1" in operations[stop]["instruction"], name
+
+    # Setups 2-5's programs keep out of the rod, on the side its X0 face
+    # names, with the plan's clearance over the rod's highest top.
+    ctx = _context()
+    rods: dict[str, list[dict]] = {}
+    for program, check, kwargs in ctx["expect"]:
+        if check == "keep_out":
+            rods.setdefault(program.partition("@")[0], []).extend(
+                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
+            )
+    held = {name: boxes for name, boxes in rods.items() if boxes}
+    assert set(held) == {
+        "dt-arbor-pedestal-01-depth",
+        "dt-arbor-pedestal-02-width",
+        "dt-arbor-pedestal-03-seat",
+        "dt-arbor-pedestal-04-step-bore",
+    }
+    for name, boxes in held.items():
+        left = name == "dt-arbor-pedestal-03-seat"
+        assert all((box["x"][1] == 0.0) == left for box in boxes), name
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_near_end_cut(tmp_path) -> None:
+    # The near end, faced to 1.160 over Setup 2's parallels, is the lowest
+    # cut over the rod: a rod top over the plan's band lies under it.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_rod_top_max_mm"] = 23.5
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {"dt-arbor-pedestal-01-depth.nc"}

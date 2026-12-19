@@ -42,4 +42,6 @@
   <text class="datum-label" x="440" y="346">X0 (the blank's right end: this face)</text>
   <line class="leader" x1="436" y1="342" x2="280" y2="220"/>
   <circle class="leader-dot" cx="280" cy="220" r="2"/>
+  <text class="label" x="440" y="212">Work stop rod not shown: on this RIGHT end,</text>
+  <text class="label" x="440" y="228">set in {{setup.near-end-depth}}</text>
 </svg>

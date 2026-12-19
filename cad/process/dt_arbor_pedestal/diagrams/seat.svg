@@ -30,6 +30,10 @@
   <text class="label" x="78.19" y="249.16" text-anchor="end">jaw tops</text>
   <text class="label" x="470" y="218">The seat from above:</text>
   <rect class="part-kept" x="520" y="236" width="88.39" height="71.63"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 28.58 px at 3 px/mm) from the left, centred on N across the width, its end on N at X0, under the jaw tops; drawn short to a break line. -->
+  <path class="stop-rod" d="M480 257.53L516 257.53A4 14.29 0 0 1 516 286.1L480 286.1L475 280.4L485 274.7L475 269L485 263.2Z"/>
+  <text class="label" x="470" y="276" text-anchor="end">work stop rod on N</text>
+  <text class="label" x="294" y="200">work stop rod not shown here (see from above)</text>
   <line class="datum" x1="520" y1="230" x2="520" y2="313.63"/>
   <text class="datum-label" x="514" y="311.63" text-anchor="end">X0: N (plumbed)</text>
   <line class="datum" x1="514" y1="236" x2="614.39" y2="236"/>

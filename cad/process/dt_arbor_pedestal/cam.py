@@ -60,6 +60,14 @@ Work frames (G54), each set in its setup:
 - dt-arbor-pedestal-08-outline: X0 the part's centre between W and E, Y0 the fixed jaw (the seat),
   Z0 the parallel's top (the near end).
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): in Setups 2-5 the owned work stop's rod lies
+between the jaws against the face X0 names (the blank's right end in
+Setups 2-3, N on the left in Setup 4, the seat on the right in Setup 5), so
+the second blank takes no X0 touch-off. The rod is a keep-out of those
+setups' programs, with the plan's clearance above its highest top
+(``_stop_rod``).
+
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
 plunges beside the stock at the cutting feed, real G0 above the stock; the
 outline climbs (ball screws). The step's passes cut conventional (#3691: the
@@ -159,6 +167,9 @@ PARALLEL_LENGTH_MM = 6 * IN
 OUTLINE_TOL_MM = 0.01
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# How far the work stop's rod is taken to run out from the face it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 # A drill may sit this far outside its hole's band (the band's inch limits
 # and the tool's inch size each rounded to mm).
 BAND_TOL_MM = 0.001
@@ -270,6 +281,23 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+def _stop_rod(
+    p: dict[str, Any],
+    side: int,
+    y: tuple[float, float],
+    base: float = 0.0,
+) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): anywhere between the jaws (``y``), out from X0 on
+    its ``side`` (-1 left, +1 right), from the parallels' top (``base``) up to
+    the plan's highest rod top, and above that the clearance the plan
+    promises (process.stop_clear_min_mm): a cutter that comes nearer the
+    rod's top than that is a finding."""
+    x = (-STOP_REACH_MM, 0.0) if side < 0 else (0.0, STOP_REACH_MM)
+    top = base + p["stop_rod_top_max_mm"] + p["stop_clear_min_mm"]
+    return _box("work stop rod", x, y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -840,6 +868,23 @@ def context(
     # the bore (the vise does not close across it).
     seat_grip = jaw - p["seat_parallel_height_mm"]
     _agree(plan, "seat_grip_mm", seat_grip)
+    # The work stop's rod (the plan's [parameters] stop_*): its top under
+    # Setup 2's lying jaw tops and Setup 4's upright ones (the square's head
+    # stands on them); set in Setup 2 and left through Setup 3, whose 1 in
+    # parallels stand the step higher, its underside still on or over them.
+    width_step = p["width_riser_height_mm"] - p["depth_riser_height_mm"]
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    if not (
+        p["stop_rod_dia_mm"] + width_step
+        <= rod_low
+        < rod_high
+        < min(depth_grip, seat_grip)
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the "
+            f"parallels reaches the jaw tops or leaves its underside under "
+            f"Setup 3's parallels, {width_step:.3f} higher"
+        )
     for key, proud, what in (
         ("seat_proud_max_mm", upright_top - seat_grip, "the faced seat"),
         ("top_proud_mm", top - upright_grip, "the faced top end"),
@@ -1380,6 +1425,13 @@ def context(
         ],
         "pad": jaws(pad_grip - pad_min, (0.0, pad_w), (-pad_blank_min, 0.0)),
     }
+    # The work stop's rod: on the right (the blank's right end, the seat) in
+    # Setups 2, 3 and 5, on the left (N) in Setup 4. Setup 3 keeps Setup 2's
+    # rod, set over the lower parallels.
+    keep["depth"].append(_stop_rod(p, 1, (-bar_x_max, 0.0)))
+    keep["width"].append(_stop_rod(p, 1, (-depth_top_max, 0.0), -width_step))
+    keep["seat"].append(_stop_rod(p, -1, (-width, 0.0), -(blank_min - seat_skim)))
+    keep["step"].append(_stop_rod(p, 1, (-width, 0.0)))
     bore_keep = keep["step"] + parallels((-upright_top, 0.0), (-width, 0.0))
     # In dt-arbor-pedestal-08-outline the foot stands to the far face: the outline's cutter
     # misses it. The pad, the widest bar centred to PAD_PLACE_MM and the
@@ -1603,6 +1655,17 @@ def context(
         numbers=numbers,
         jobs=jobs,
         overrides={
+            # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+            # fixtures check takes the real rod, with the shop's own floor.
+            **{
+                name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+                for name in (
+                    "dt-arbor-pedestal-01-depth",
+                    "dt-arbor-pedestal-02-width",
+                    "dt-arbor-pedestal-03-seat",
+                    "dt-arbor-pedestal-04-step-bore",
+                )
+            },
             # Inflated pad keep-out (+PAD_PLACE_MM); actual pad clears by 3.50 mm, inflated box by 0.964 mm.
             "dt-arbor-pedestal-08-outline": {"side_clearances": {"pad": 0.9}},
         },
