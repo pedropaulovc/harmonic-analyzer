@@ -137,11 +137,6 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("pivot_apex_x_mm", -7.5, "pivot_apex_x_mm"),
         ("probe_depth_mm", 2.54, "below the jaw tops"),
         ("parallel_thickness_mm", 6.35, "parallel's inner edge"),
-        # The work stop's rod: wider than the jaws' gap, resting on their
-        # edges for every thickness, the apex inside its end's rim.
-        ("stop_rod_dia_mm", 9.0, "drops between the jaws"),
-        ("stop_rod_top_min_mm", 5.8, "stop rod's top band"),
-        ("stop_rod_top_max_mm", 9.4, "stop rod's top band"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -223,52 +218,15 @@ def test_a_seeded_fault_in_a_program_is_caught(
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
 
 
-def test_strap_1_takes_the_zeros_and_strap_2_goes_against_the_work_stop(context) -> None:
+def test_setup_4_keeps_y0_and_checks_strap_2_seating_before_its_z0_is_trusted() -> None:
     # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
-    # only where its face moved; owner 2026-11-24: the work stop holds X0.
-    # Setup 4 takes Y0 from Setup 2's fixed jaw, strap 1's X0 and Z0 before
-    # the rod is set, and nothing on strap 2.
+    # only where its face moved. Y0 stands from Setup 2's fixed jaw; strap 2
+    # carries strap 1's Z0 only behind a seating check against a reading
+    # taken on strap 1 before its seat is cut.
     (setup,) = (s for s in PLAN["setups"] if s["id"] == "follower-seat-edge")
-    ops = [op["id"] for op in setup["operations"]]
-    touches = [
-        op["id"]
-        for op in setup["operations"]
-        if "Zero tab" in op.get("instruction_detailed", "")
-        or "3D probe" in op["instruction"]
-    ]
-    (stop,) = (op for op in setup["operations"] if op.get("tool") == "work-stop")
-    assert touches == ["probe-seat-edge"]
-    assert ops.index("probe-seat-edge") < ops.index(stop["id"]) < ops.index("repeat-seat-strap-2")
-    assert "Zero tab Y" not in setup["operations"][0]["instruction_detailed"]
-    assert stop["instruction"].startswith("Strap 1")
-
-    # Only the on-edge program keeps out of the rod, every section of it,
-    # the rod left of the smallest pivot apex.
-    rods: dict[str, list[dict]] = {}
-    for program, check, kwargs in context["expect"]:
-        if check == "keep_out":
-            rods.setdefault(program, []).extend(
-                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
-            )
-    assert {p for p, boxes in rods.items() if boxes} == {
-        "dt-pinion-bracket-04-edge@0",
-        "dt-pinion-bracket-04-edge@1",
-        "dt-pinion-bracket-04-edge@2",
-    }
-    radius_min = FEATURES["features"]["pivot_end"]["radius"][0]
-    assert all(
-        box["x"][1] == -radius_min for boxes in rods.values() for box in boxes
-    )
-
-
-def test_a_cut_moved_onto_the_work_stop_rod_is_caught(context, tmp_path) -> None:
-    # The seat's spot moved left of the pivot apex, where the rod lies.
-    seeded = _seed(
-        context,
-        "edge_spot",
-        lambda line: line.startswith("G0 X"),
-        lambda line: "G0 X-9.000 Y-4.572",
-    )
-    _post(seeded, tmp_path)
-    hits = [f for f in _findings(seeded, tmp_path) if f.check == "keep_out"]
-    assert hits and all("work stop rod" in str(f) for f in hits)
+    ops = {op["id"]: op for op in setup["operations"]}
+    order = list(ops)
+    assert "Zero tab Y" not in ops["probe-seat-edge"]["instruction_detailed"]
+    assert order.index("probe-seat-edge") < order.index("read-seat-flank") < order.index("spot-seat")
+    (check,) = ops["repeat-seat-strap-2"]["gauge_checks"]
+    assert check["gauge"] == "calipers" and check["offset_band_mm"] == [-0.0762, 0.0762]

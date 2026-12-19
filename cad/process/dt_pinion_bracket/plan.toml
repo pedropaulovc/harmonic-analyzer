@@ -44,40 +44,29 @@
 # Zeroing: every touch-off is the 3D probe (spindle off).
 # dt-pinion-bracket-02-flat's Z0 is face A, set from the probe on face B and the blank's
 # thickness (calipers). dt-pinion-bracket-04-edge's X0 is the pivot
-# bore's axis, found on strap 1 as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
+# bore's axis, found on each strap as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
 # that end round the reamed bore from the same zero.
 #
 # Strap to strap inside one setup (Setup 4): the fixed jaw (Y0) and the
-# parallels under the far flank do not move when a strap is changed, and
-# the work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
-# use the work stop for X0 (agent's recommendation)."; [parameters] stop_*)
-# holds X0. Strap 1 takes the touch-offs, then the stop's 3/8 in rod is laid
-# along the jaws on both jaw tops' inner edges and locked with its end on
-# strap 1's pivot apex: the jaws stand the strap's .350-.370 thickness apart,
-# so the rod cannot drop between them and they centre it, and the apex
-# stands only about .020-.040 over the jaw tops, so a rod held clear of them
-# would meet it at its end's rim. Strap 2, off the same faced blank, closes
-# the jaws to the same gap; it goes in against the rod and takes no
-# touch-off. A round end pushed against the rod's flat end touches it on the
-# line square to the rod, and face A on the fixed jaw and the far flank on
-# the parallels hold the rest, so strap 2's bore lies its own radius right of
-# the rod's end: X0 moves by the difference of the radii written on the
-# straps (`G10`). Strap 1's radius cancels, leaving the probe and the radius
-# reading the old touch-off used, against the seat height's ±.005. Z0 carries
-# over: the seat flank is the far flank plus the width, cut round both straps
-# by one program, and the seat's depth band is .020 wide; strap 2's seating
-# is checked instead, the calipers' depth rod reading the seat flank over the
-# fixed jaw's top within .003 of strap 1's. Each strap's seat is gauged
-# before it leaves the vise.
+# parallels under the far flank do not move when a strap is changed. Each
+# strap takes its own X0 on its pivot apex (no work stop: on edge the apex
+# stands only about .020-.040 over the jaw tops and the jaws stand the
+# strap's .350-.370 apart, so the 3/8 in rod can neither clear the jaws nor
+# drop between them; a rod riding the jaw edges is not a stop). Z0 carries
+# over: the seat flank is the far flank plus the width, cut round both
+# straps by one program, and the seat's depth band is .020 wide; strap 2's
+# seating is checked instead, the calipers' depth rod reading the seat flank
+# over the fixed jaw's top within .003 of strap 1's. Each strap's seat is
+# gauged before it leaves the vise.
 #
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
 # probe"): the vise and its fixed jaw stay put and homing brings the stored
 # `G54` back (standing page), so a zero is taken again only where its face
 # moved. Y0, the fixed jaw's face, stands from Setup 2 into Setup 4 (face A
-# goes against the same jaw; the parallels stay). Taken again in Setup 4, on
-# strap 1: X0 (the pivot bore, found from the round Setup 2 cut about it) and
-# Z0 (the seat flank, a face the outline cut).
+# goes against the same jaw; the parallels stay). Taken again in Setup 4:
+# X0 on each strap (the pivot bore, found from the round Setup 2 cut about
+# it) and Z0 on strap 1 (the seat flank, a face the outline cut).
 #
 # NC (cam:dt_pinion_bracket, cad/process/dt_pinion_bracket/cam.py): dt-pinion-bracket-02-flat
 # and dt-pinion-bracket-04-edge. Program names, the [parameters] and the milling_cuts names
@@ -100,7 +89,7 @@ standing = true
 title = "This job"
 rows = [
   ["Route", "One blank makes both straps: {{setup.face-b-straps-bores}} runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-03-outline; {{setup.saw-strap-free-file}} saws the straps apart; {{setup.follower-seat-edge}} runs dt-pinion-bracket-04-edge once per strap."],
-  ["Zeros", "Y0 stands from {{setup.face-b-straps-bores}} into {{setup.follower-seat-edge}}. There strap 1 takes X0 and Z0, then the work stop's rod is locked on its pivot apex; strap 2 goes in against the rod and takes no touch-off: X0 moves by the difference of the radii written on the straps, and Z0 stands once its seat flank reads like strap 1's over the fixed jaw."],
+  ["Zeros", "Y0 stands from {{setup.face-b-straps-bores}} into {{setup.follower-seat-edge}}. There each strap takes its own X0 on its pivot apex; strap 1 takes Z0 and strap 2 keeps it once its seat flank reads like strap 1's over the fixed jaw."],
 ]
 
 [cad]
@@ -278,29 +267,6 @@ reamer_long_oal_mm = 152.4
 drill_26_oal_mm = 73.025
 # The trade-size 1 centre drill, 1-1/4 in overall.
 centre_drill_oal_mm = 31.75
-# The work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet:
-# "Yes, use the work stop for X0 (agent's recommendation)."): the owned HHIP
-# 3900-2125 (cad/config/shop-equipment/ fixtures.work-stop-hhip-3900-2125,
-# rod 3/8 x 10 in) on the table off the vise's LEFT end, its rod along the
-# jaws, its end on strap 1's pivot apex (dt-pinion-bracket-04-edge); set
-# after strap 1's touch-offs, strap 2 pushed against it. On edge the pivot
-# apex stands only R − grip_mm (about .020-.040) over the jaw tops, and the
-# jaws stand the strap's thickness (.350-.370) apart: the rod cannot go
-# between them, and a rod held clear of them would meet the apex at its
-# end's rim. So it rests on both jaw tops' inner edges, sunk between them and
-# centred by them, its top stop_rod_top_min_mm to stop_rod_top_max_mm
-# (.190-.260) over the jaw tops (.218-.255 over square edges for the band's
-# thicknesses, less over chamfered ones): the apex bears on its flat end
-# .135 or more inside the rim. Strap 2 comes off the same faced blank and
-# closes the jaws to the same gap. No cutter comes nearer the rod than
-# stop_clear_min_mm (.250): the nearest cut, the seat's finishing turn, stays
-# .486 right of the rod's end, and the rod's top stays .061 or more under the
-# seat flank. cam.py checks the band and carries the rod as a keep-out of
-# dt-pinion-bracket-04-edge at its highest top plus that clearance.
-stop_rod_dia_mm = 9.525
-stop_rod_top_min_mm = 4.826
-stop_rod_top_max_mm = 6.604
-stop_clear_min_mm = 6.35
 
 [[tools]]
 id = "em-half"
@@ -362,11 +328,6 @@ ref = "reamers-adjustable-lms-5948"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
-
-[[tools]]
-id = "work-stop"
-name = "Work stop"
-ref = "work-stop-hhip-3900-2125"
 
 [[setups]]
 id = "saw-blank"
@@ -577,28 +538,22 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 # The 1-1/2 in parallels, as Setup 2: no change of parallels between them.
-holding = "The same parallels. One strap on edge, its far flank down on both parallels, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws (strap 2: its pivot apex pushed firmly against the work stop's rod). Tap it down onto both parallels while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
+holding = "The same parallels. One strap on edge, its far flank down on both parallels, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
 zero = { offset = "`G54`", x = "the pivot bore's axis", y = "the fixed jaw's face (face A), +Y toward it", z = "the seat flank" }
-datum = "Program dt-pinion-bracket-04-edge. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw). Strap 2: against the work stop; X0 moved by the radii, Y0 and Z0 stand. Seat at X {{cad.follower_seat_height_in:.3f}}, Y −{{cad.follower_seat_station_in:.3f}} in."
-diagram = { file = "diagrams/edge.svg", alt = "dt-pinion-bracket-04-edge T7, to scale: a section through the seat from the front, the strap on edge on the parallels, the seat flank up at Z0, the pivot end at the left (X0 on its bore), face A at the fixed jaw behind; the work stop's 3/8 rod from the left, resting on the jaw tops' edges, its end on the pivot apex; the #26 at X {{cad.follower_seat_height_mm:in.4dot}}, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor. Beside it, a section at the seat seen from the right end, face A at the fixed jaw on the right, the rod's end hidden behind the strap." }
+datum = "Program dt-pinion-bracket-04-edge. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw). Strap 2: X0 again on its own apex; Y0 and Z0 stand. Seat at X {{cad.follower_seat_height_in:.3f}}, Y −{{cad.follower_seat_station_in:.3f}} in."
+diagram = { file = "diagrams/edge.svg", alt = "dt-pinion-bracket-04-edge T7, to scale: a section through the seat from the front, the strap on edge on the parallels, the seat flank up at Z0, the pivot end at the left (X0 on its bore), face A at the fixed jaw behind; the #26 at X {{cad.follower_seat_height_mm:in.4dot}}, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor. Beside it, a section at the seat seen from the right end, face A at the fixed jaw on the right." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.broad_face_b_thickness_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}", "{{process.seat_floor_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_26_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.broad_face_b_thickness_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.strap_width_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_strap_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}"], clamp_mm = [0, "{{cad.envelope_y_mm}}"], section_mm = { y = "{{cad.broad_face_b_thickness_mm}}", z = "{{process.strap_width_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
 id = "probe-seat-edge"
-instruction = "Strap 1: `G54` X0 the pivot bore's axis (radius R written on face B in {{setup.saw-strap-free-file}} right of the pivot apex), Z0 the seat flank: 3D probe. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw)."
-instruction_detailed = "Strap 1: 3D probe. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
+instruction = "`G54` X0 the pivot bore's axis (radius R written on face B in {{setup.saw-strap-free-file}} right of the pivot apex); strap 1 also Z0 the seat flank: 3D probe. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw)."
+instruction_detailed = "3D probe. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Strap 1 only: raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
-id = "set-stop-seat"
-speed_kind = "other"
-tool = "work-stop"
-drilling = "none"
-sizing = "other"
-instruction = "Strap 1: work stop, its base bolted to the table off the vise's LEFT end: its rod along the jaws, laid on both jaw tops' inner edges (it sinks between them, centred), its end on the pivot apex; lock it. Then the calipers' depth rod: the seat flank's height over the fixed jaw's top at each end of the flank; write both readings down (strap 2's seat check, {{op.repeat-seat-strap-2}})."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the jaw tops (depth rod beside it): it rests on both jaw edges. Higher: lower it onto them. Push strap 2's pivot apex firmly against the rod."
-gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
+id = "read-seat-flank"
+instruction = "Strap 1, before the file: the calipers' depth rod, the seat flank's height over the fixed jaw's top at each end of the flank; write both readings down (strap 2's seat check, {{op.repeat-seat-strap-2}})."
 
 [[setups.operations]]
 id = "spot-seat"
@@ -637,7 +592,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T6`: the 1/8 in end mill plunges to the seat's floor at Z {{process.seat_floor_z_mm:in.4f}}, circles once at Ø{{process.seat_floor_dia_mm:in.3dot}} and once at Ø{{process.seat_finish_dia_mm:in.4dot}}, the band's middle (a plunged 1/8 cuts only .125); set 2800. When the file has ended, spindle off at its switch, stopped, still clamped: blow the seat clean and gauge it: the .157 pin to the floor, the .160 pin, and the calipers' depth rod from the flank to the floor."
-diagram = { file = "diagrams/edge-mill.svg", alt = "dt-pinion-bracket-04-edge T6, to scale: the 1/8 end mill at the seat's floor, Z{{process.seat_floor_z_mm:in.4dot}}, on its Ø{{process.seat_finish_dia_mm:in.4dot}} finishing circle; the work stop's rod on the pivot apex as in the drill's picture." }
+diagram = { file = "diagrams/edge-mill.svg", alt = "dt-pinion-bracket-04-edge T6, to scale: the 1/8 end mill at the seat's floor, Z{{process.seat_floor_z_mm:in.4dot}}, on its Ø{{process.seat_finish_dia_mm:in.4dot}} finishing circle." }
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "seat", kind = "plunge", phase = "finish", cutter_dia_mm = 3.175, flutes = 3, stations_mm = "{{cad.follower_seat_y_from_min_mm}}" },
@@ -654,8 +609,8 @@ instruction = "If the .157 pin is refused: clear the chips and gauge again. Stil
 
 [[setups.operations]]
 id = "repeat-seat-strap-2"
-instruction = "Unclamp; strap 2 in as Holding says, its pivot apex pushed firmly against the work stop's rod, tapped down while closing the vise. No touch-off: Y0 stands; X0 `G10 L20 P1 X<the DRO X − (R2 − R1)>` (R1, R2 the radii written on straps 1 and 2: its bore lies R2 right of the rod's end, strap 1's lay R1); Z0 stands (if {{op.recut-seat}} shifted it for strap 1, shift it back: `G10 L20 P1 Z<the DRO Z − that shift>`, then Setter reference with current tool). Check its seating, then run {{op.spot-seat}} to {{op.recut-seat}} again."
-inspection = "Seat flank over the fixed jaw's top at each end of the flank (calipers' depth rod) within .003 of strap 1's reading there. Off: unclamp, clear any chip off the far flank and the parallels, push the apex back on the rod, tap down, check again."
+instruction = "Unclamp; strap 2 in as Holding says, tapped down while closing the vise. Y0 stands; X0 again on its own apex and the radius written on its face B ({{op.probe-seat-edge}}); Z0 stands (if {{op.recut-seat}} shifted it for strap 1, shift it back: `G10 L20 P1 Z<the DRO Z − that shift>`, then Setter reference with current tool). Check its seating, then run {{op.spot-seat}} to {{op.recut-seat}} again."
+inspection = "Seat flank over the fixed jaw's top at each end of the flank (calipers' depth rod) within .003 of strap 1's reading there. Off: unclamp, clear any chip off the far flank and the parallels, tap down, check again."
 gauge_checks = [{ gauge = "calipers", offset_band_mm = [-0.0762, 0.0762] }]
 
 [[setups]]
