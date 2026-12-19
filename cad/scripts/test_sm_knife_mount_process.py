@@ -415,6 +415,13 @@ def test_a_parallel_change_moves_z0_by_its_nominal_step() -> None:
         assert float(value) == pytest.approx(abs(rise), abs=5e-5), op_id
     for op_id in ("probe-top-seat", "probe-bore"):
         assert "Z zero" not in ops[op_id].get("instruction_detailed", ""), op_id
+    # The setter reference after a Z0 shift needs a tool whose length Z0
+    # reflects: Setup 6's end mill (still in) for Setup 7, and for Setup 8 a
+    # cutter loaded with Measure tool before the shift (the tap guide is in
+    # after Setup 7, and the probe for the X0 pick goes in without one).
+    bore = ops["raise-z-bore"]["instruction"]
+    assert bore.index("`M6 T2`") < bore.index("`G10 L20 P1 Z")
+    assert "end mill still in" in ops["lower-z-top-seat"]["instruction"]
 
 
 def test_a_work_stop_rod_set_too_high_meets_the_depth_cut(tmp_path) -> None:

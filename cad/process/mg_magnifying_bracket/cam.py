@@ -135,14 +135,17 @@ PLAN_TOL_MM = 0.01
 # the vise runs in G55, so G54, the vise frame, survives into Setup 4). The
 # grbl post opens in G54 and the runtime restates G54 after every M6
 # (_gcode.RESUME_LINE), so each of its sections names G55 before it moves,
-# as fr_harmonic_base's socket files name theirs.
+# as fr_harmonic_base's socket files name theirs, and goes back to G54
+# after its last move: the plan takes the setter reference on G54
+# (probe-seat), and every M6's Measure tool checks the active offset's Z
+# against it (it shifts every offset's Z, G55 with it).
 SEAT_WCS = "G55"
 
 
 def _in_seat_wcs(lines: list[str]) -> list[str]:
     """A section of mg-magnifying-bracket-02-seat: ``lines`` in
-    :data:`SEAT_WCS`."""
-    return [SEAT_WCS, *lines]
+    :data:`SEAT_WCS`, then back to G54 for the M6 after it."""
+    return [SEAT_WCS, *lines, "G54"]
 
 
 def _plan_operations(plan: dict[str, Any]):

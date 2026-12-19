@@ -85,8 +85,13 @@
 # that end back on the left. Setups 3-4 have the marked LEFT end at the
 # right (the sawn right end against the rod), so they run in `G55`, every
 # zero of theirs taken there (the probe widget and Measure tool work in the
-# active offset; Measure tool moves every offset's Z by the tool's length),
-# and `G54` survives. Setup 6 draws the rod back for its file, which mills
+# active offset; Measure tool moves every offset's Z by the tool's length).
+# The probe goes in for them with Measure tool, `G54` active (console `M6
+# T99`), so `G54` Z carries its length; after the `G55` zeros the setter
+# reference goes back on `G54` (MDI `G54`, Setter reference with current
+# tool), where the file's `M6` measures: `G54` survives. A `G55` rework
+# shift moves no `G54` Z and takes no setter reference. Setup 6 draws the
+# rod back for its file, which mills
 # that end to X0, and locks it on the milled end before unclamping: it
 # holds X0 for Setup 7.
 # Z0: `G54` Z0 stays on Setup 2's skimmed U, which stood the U-to-top
@@ -573,8 +578,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-front"
-instruction = "In `G55` (`G54` kept for {{setup.rear-face-depth}}): copy `G54` Y0; probe X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right) and Z0 (high point less {{process.front_skim_mm:in.3dot}}): 3D probe."
-instruction_detailed = "`G54` active: `G10 L20 P2 Y<the DRO Y>` (`G55` Y0 on the fixed jaw, as `G54`'s). MDI `G55`: the widget's zeros now go to `G55`. 3D probe. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P2 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; ball over face up at both ends and middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G55` Z, mm). Then `G10 L20 P2 Z<the DRO Z + d>`, d = {{process.front_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the high point at +{{process.front_skim_mm:in.4dot}}, the skim), and Setter reference with current tool. Probe out."
+instruction = "In `G55` (`G54` kept for {{setup.rear-face-depth}}): copy `G54` Y0; console `M6 T99` (Measure tool); probe X0 ({{process.left_end_skim_mm:in.3dot}} left of marked LEFT end at right) and Z0 (high point less {{process.front_skim_mm:in.3dot}}); setter reference back on `G54`."
+instruction_detailed = "`G54` active: `G10 L20 P2 Y<the DRO Y>` (`G55` Y0 as `G54`'s, the fixed jaw). Console `M6 T99` (3D probe, Measure tool). MDI `G55`: the widget's zeros go to `G55`. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P2 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (the end skim). Raise Z clear; ball over face up at both ends and middle: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G55` Z, mm). Then `G10 L20 P2 Z<the DRO Z + d>`, d = {{process.front_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4. MDI `G54`, then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 id = "face-front"
@@ -607,8 +612,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-top-rough"
-instruction = "Before clamping: mic U to top at middle; write it down as t (kept for {{setup.rear-face-depth}}). Clamp as Holding; in `G55`, probe X0 (at right) and Z0 (parallels' top) from t. Y0 stands."
-instruction_detailed = "Mic U to top at blank's middle; write it down as t ({{setup.rear-face-depth}} uses it). Clamp as Holding. MDI `G55`: the widget's zeros go to `G55`. 3D probe. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P2 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (marked LEFT end at +{{process.left_end_skim_mm:in.4dot}}, the end skim). Raise Z clear; MDI `G0 X-5.3100 Y-.2250`, ball over top: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + t>` (the top at t over the parallels) and Setter reference with current tool. Probe out."
+instruction = "Before clamping: mic U to top at middle; write it down as t (kept for {{setup.rear-face-depth}}). Clamp as Holding; MDI `G54`, console `M6 T99` (Measure tool); in `G55`, probe X0 (at right) and Z0 (parallels' top) from t; setter reference back on `G54`. Y0 stands."
+instruction_detailed = "Mic U to top at blank's middle; write it down as t ({{setup.rear-face-depth}} uses it). Clamp as Holding. MDI `G54`; console `M6 T99` (3D probe, Measure tool). MDI `G55`: the widget's zeros go to `G55`. Zero tab X, corner BR: on the marked LEFT end (at right), from the right; then `G10 L20 P2 X<the DRO X + {{process.left_end_skim_mm:in.4dot}}>` (the end skim). Raise Z clear; MDI `G0 X-5.3100 Y-.2250`, ball over top: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + t>` (the top at t over the parallels). MDI `G54`, then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 id = "rough-top"

@@ -228,6 +228,12 @@ def test_g54_keeps_setup_2s_zeros_through_the_g55_setups_and_the_stop_holds_x0(c
         assert setups[sid]["zero"]["offset"] == "`G55`", sid
         text = " ".join(op.get("instruction_detailed", "") for op in setups[sid]["operations"])
         assert "G10 L20 P1" not in text, sid
+        # The probe goes in by Measure tool in G54 (G54 Z carries its
+        # length) before the G55 zeros, and the setter reference goes back
+        # on G54 after them, where the file's M6 measures.
+        assert text.index("Measure tool") < text.index("MDI `G55`"), sid
+        tail = text[text.rindex("G10 L20 P2 Z") :]
+        assert tail.index("MDI `G54`") < tail.index("Setter reference with current tool"), sid
     for sid, op_id in (("rear-face-depth", "probe-rear"), ("ends-length-drill-tap", "probe-ends")):
         op = next(op for op in setups[sid]["operations"] if op["id"] == op_id)
         assert setups[sid]["zero"]["offset"] == "`G54`", sid

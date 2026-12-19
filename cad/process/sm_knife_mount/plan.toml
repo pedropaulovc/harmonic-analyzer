@@ -593,9 +593,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-knife-mount-03-front (`M6 T1`; set 2800): face top to Z {{cad.back_face_depth_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.front_top_max_mm:in.3dot}} (thinner bar cuts air first). Once in band, a Z0 the check shifted goes back: `G10 L20 P1 Z<the DRO Z − every d>`, then Setter reference with current tool. Unclamp, mark F and piece number (1, 2 or T); coupon T waits for {{setup.knife-bore-drill-31}}; next piece against the work stop, straight to this run."
+instruction = "Run sm-knife-mount-03-front (`M6 T1`; set 2800): face top to Z {{cad.back_face_depth_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.front_top_max_mm:in.3dot}} (thinner bar cuts air first). If the check shifted Z0 (in band or scrapped), Z0 back before unclamping, the end mill still in: `G10 L20 P1 Z<the DRO Z − every d>`, then Setter reference with current tool. Unclamp, mark F and piece number (1, 2 or T); coupon T waits for {{setup.knife-bore-drill-31}}; next piece against the work stop, straight to this run."
 settings = "endmill-ferrous-1-2-var-4fl-4140-ht-haas"
-inspection = "Still clamped: depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (calipers' depth rod to fixed-jaw parallel at both ends). Over: write d = reading − {{cad.back_face_depth_in:.3dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run and re-check. Under: scrap (coupon: saw another)."
+inspection = "Still clamped, the end mill in: depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} (calipers' depth rod to fixed-jaw parallel at both ends). Over: write d = reading − {{cad.back_face_depth_in:.3dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run and re-check. Under: scrap (coupon: saw another)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.back_face_depth_band_mm}}" }]
 milling_cuts = [
   { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.front_top_max_mm}}" },
@@ -693,9 +693,9 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-knife-mount-05-width (`M6 T1`; set 2800): face N to Z {{cad.minus_x_side_width_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.end_top_max_mm:in.3dot}} (shorter blank cuts air first). Once in band, a Z0 the check shifted goes back (blank 2 and {{setup.top-seat-a-height}} take it): `G10 L20 P1 Z<the DRO Z − every d>`, then Setter reference with current tool. Unclamp and mark N; blank 2 against the work stop, straight to this run."
+instruction = "Run sm-knife-mount-05-width (`M6 T1`; set 2800): face N to Z {{cad.minus_x_side_width_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.end_top_max_mm:in.3dot}} (shorter blank cuts air first). If the check shifted Z0 (in band or scrapped), Z0 back before unclamping, the end mill still in (blank 2 and {{setup.top-seat-a-height}} take it): `G10 L20 P1 Z<the DRO Z − every d>`, then Setter reference with current tool. Unclamp and mark N; blank 2 against the work stop, straight to this run."
 settings = "endmill-ferrous-1-2-var-4fl-4140-ht-haas"
-inspection = "Still clamped: width {{cad.minus_x_side_width_min_in:.3dot}}–{{cad.minus_x_side_width_max_in:.3dot}} (calipers' depth rod from N to fixed-jaw parallel at both sides). Over: write d = reading − {{cad.minus_x_side_width_in:.3dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run and re-check. Under: scrap."
+inspection = "Still clamped, the end mill in: width {{cad.minus_x_side_width_min_in:.3dot}}–{{cad.minus_x_side_width_max_in:.3dot}} (calipers' depth rod from N to fixed-jaw parallel at both sides). Over: write d = reading − {{cad.minus_x_side_width_in:.3dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run and re-check. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.minus_x_side_width_band_mm}}" }]
 milling_cuts = [
   { name = "width", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.end_top_max_mm}}" },
@@ -719,7 +719,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.top_top_max
 
 [[setups.operations]]
 id = "lower-z-top-seat"
-instruction = "Before blank 1: `G10 L20 P1 Z<the DRO Z + .2500>` (Z0 down from {{setup.n-end-width}}'s 1 in parallels' top to the 3/4 in parallels'), then Setter reference with current tool. Y0 stands."
+instruction = "Before blank 1, {{setup.n-end-width}}'s end mill still in (before the probe goes in): `G10 L20 P1 Z<the DRO Z + .2500>` (Z0 down from {{setup.n-end-width}}'s 1 in parallels' top to the 3/4 in parallels'), then Setter reference with current tool. Y0 stands."
 
 [[setups.operations]]
 id = "probe-top-seat"
@@ -742,7 +742,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-knife-mount-06-top-holes (`M6 T1`; set 2800): face top seat A (datum A, even finish) to Z {{cad.bottom_face_height_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.top_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped, check height and finish. A Z0 the check shifts stays for this blank's holes; {{op.load-tap-guide}} puts it back."
+instruction = "Run sm-knife-mount-06-top-holes (`M6 T1`; set 2800): face top seat A (datum A, even finish) to Z {{cad.bottom_face_height_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.top_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped, the end mill still in, check height and finish. A Z0 the check shifts stays for this blank's holes; {{op.load-tap-guide}} puts it back (a blank scrapped after a shift: put it back before unclamping, the end mill still in)."
 settings = "endmill-ferrous-1-2-var-4fl-4140-ht-haas"
 inspection = "Height {{cad.bottom_face_height_min_in:.3dot}}–{{cad.bottom_face_height_max_in:.3dot}} (calipers' depth rod to fixed-jaw parallel at both ends), clean, no chatter. Over: stop file, write d = reading − {{cad.bottom_face_height_mm:in.4dot}}; `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; re-run from start and re-check. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bottom_face_height_band_mm}}" }]
@@ -887,7 +887,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "raise-z-bore"
-instruction = "Before the first piece, the 3D probe in: `G10 L20 P1 Z<the DRO Z − .7500>` (Z0 up from {{setup.top-seat-a-height}}'s 3/4 in parallels' top to the 1-1/2 in parallels'), then Setter reference with current tool. Y0, the fixed jaw, stands."
+instruction = "Before the first piece, before the probe goes in: console `M6 T2` (the #2 centre drill) with Measure tool, then `G10 L20 P1 Z<the DRO Z − .7500>` (Z0 up from {{setup.top-seat-a-height}}'s 3/4 in parallels' top to the 1-1/2 in parallels'), then Setter reference with current tool. Y0, the fixed jaw, stands."
 
 [[setups.operations]]
 id = "probe-bore"

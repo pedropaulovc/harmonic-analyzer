@@ -57,12 +57,12 @@
 # vise; Setup 7 saws the nose off the mill), so Setup 2's Y0, the fixed
 # jaw's face, stands through Setup 9. Setup 3, off the vise, runs in `G55`
 # (owner 2026-12-19: a setup that would overwrite `G54` with a non-vise
-# reference runs in `G55`, so `G54` survives): its zeros, its setter
-# reference and its file are all in `G55` (the file names `G55` again after
-# each `M6`). The Measure tool shifts every offset's Z by the tool-length
-# difference (cncjs-probe 0.2.4; Main 2026-12-19), so back on the vise
-# Setup 4 selects `G54`, takes Setter reference with current tool, and
-# Setup 2's zeros stand. Z0
+# reference runs in `G55`, so `G54` survives): the probe goes in with
+# Measure tool while `G54` is active, its zeros go to `G55`, and the setter
+# reference goes back on `G54` before the file runs; the file cuts in `G55`
+# and is back in `G54` at each `M6`. The Measure tool shifts every offset's
+# Z by the tool-length difference (cncjs-probe 0.2.4; Main 2026-12-19), so
+# `G55` follows each tool and Setup 2's zeros stand into Setup 4. Z0
 # moves between supports by the nominal parallel heights (owner 2026-12-19:
 # LittleMachineShop 1232 parallels, nominal heights trusted; the
 # sh_column_clamp raise), written in with `G10`, then Setter reference with
@@ -582,12 +582,12 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "square-plate"
-instruction = "Before the blank goes on: MDI `G55` (`G54` keeps {{setup.free-end-f-foots}}'s zeros). Square the plate's face along X and set `G55` Y0 on it: jog over its face and its left and right ends (the X and Y travel reach the whole blank); 3D probe near the left end, ball .10 below the top: Zero tab Y, corner BL; then near the right end the face's place as Reading a size reckons it ((last − first) ÷ 25.4), the zero not put back: the steps below set it again. Tap the plate round and take both again until that place is within .001 of 0; step clamps tight. Then near one end once more: Zero tab Y, corner BL (the plate's face, where L will lie)."
+instruction = "Before the blank goes on, `G54` active: console `M6 T99` (3D probe, Measure tool); MDI `G55` (`G54` keeps {{setup.free-end-f-foots}}'s zeros). Square the plate's face along X and set `G55` Y0 on it: jog over its face and its left and right ends (the X and Y travel reach the whole blank); 3D probe near the left end, ball .10 below the top: Zero tab Y, corner BL; then near the right end the face's place as Reading a size reckons it ((last − first) ÷ 25.4), the zero not put back. Tap the plate round and take both again until that place is within .001 of 0; step clamps tight. Then near one end once more: Zero tab Y, corner BL (the plate's face, where L will lie)."
 
 [[setups.operations]]
 id = "probe-seat"
-instruction = "Load and clamp the blank (Holding). 3D probe, `G55` active: `G55` X0 the free end F (Y0 stands from {{op.square-plate}}); `G55` Z0 the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim."
-instruction_detailed = "Load and clamp the blank (Holding). `G55` active; Y0 stands from {{op.square-plate}} (blank stands above plate, no room beside it). 3D probe. Zero tab X, corner BR: ball .10 below sawn top, on F (RIGHT side), from the right. Raise Z clear, then ball over the sawn top's high point: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + .0200>` (the high point at the {{process.seat_skim_mm:in.3dot}} skim) and Setter reference with current tool."
+instruction = "Load and clamp the blank (Holding). 3D probe, `G55` active: `G55` X0 the free end F (Y0 stands from {{op.square-plate}}); `G55` Z0 the faced seat, the sawn top's high point less the {{process.seat_skim_mm:in.3dot}} skim; setter reference back on `G54`."
+instruction_detailed = "Load and clamp the blank (Holding). `G55` active; Y0 stands from {{op.square-plate}} (blank stands above plate, no room beside it). 3D probe. Zero tab X, corner BR: ball .10 below sawn top, on F (RIGHT side), from the right. Raise Z clear, then ball over the sawn top's high point: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + .0200>` (the high point at the {{process.seat_skim_mm:in.3dot}} skim). MDI `G54`, then Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 id = "face-seat"
@@ -595,7 +595,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800); it runs in `G55` (proving it in air, the 1.0000 shift goes on `G55`: `P2`). Face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
+instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): each cut in `G55`, each `M6` back in `G54` (proving it in air, the 1.0000 shift and its return go on `G55`: `P2`, no setter reference). Face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; the file then stops at its `M6 T2`."
 inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
@@ -609,7 +609,7 @@ id = "rework-seat"
 # off is safe while the blank, faced seat to sawn end, is still at least
 # blank_length_min_in: it then ends at blank_length_min_in less one skim, the
 # shortest blank the notch's end and the jaws' waste were posted for.
-instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says. `G55` Y0 stands from {{op.square-plate}} (the plate is not moved); pick up `G55` X0 and Z0 again as {{op.probe-seat}}, and run {{op.face-seat}} again (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from {{setup.saw-blank}}."
+instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says. `G55` Y0 stands from {{op.square-plate}} (the plate is not moved); `G54` active, console `M6 T99` (Measure tool), MDI `G55`, pick up `G55` X0 and Z0 again as {{op.probe-seat}} (it ends on `G54`), and run {{op.face-seat}} again (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from {{setup.saw-blank}}."
 
 [[setups.operations]]
 id = "spot-mounting-holes"
@@ -775,7 +775,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "rework-side-l"
-instruction = "Width over {{cad.high_side_width_max_in:.3dot}} or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: skim e off L, with e between max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}) and min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}) (none fits, or any under band: scrap). End mill still in: `G10 L20 P1 Z<the DRO Z + e>`, then Setter reference with current tool; reclamp, 3D probe X0 on O (Zero tab X, corner BR, ball .10 below top), rerun mg-magnifying-bracket-04-low and re-measure. Then `G10 L20 P1 Z<the DRO Z − e>`, then Setter reference with current tool: Z0 goes back to the parallels' top for {{setup.neck-thickness-inside-corner}}."
+instruction = "Width over {{cad.high_side_width_max_in:.3dot}} or a hole over {{cad.mounting_hole_1_lateral_max_in:.3dot}} from L: skim e off L, with e between max(width − {{cad.high_side_width_max_in:.3dot}}, larger hole − {{cad.mounting_hole_1_lateral_max_in:.3dot}}) and min(width − {{cad.high_side_width_min_in:.3dot}}, smaller hole − {{cad.mounting_hole_1_lateral_min_in:.3dot}}) (none fits, or any under band: scrap). End mill still in: `G10 L20 P1 Z<the DRO Z + e>`, then Setter reference with current tool; reclamp, 3D probe X0 on O (Zero tab X, corner BR, ball .10 below top), rerun mg-magnifying-bracket-04-low and re-measure (again with a new e while still over). In band: the end mill still in from the rerun, `G10 L20 P1 Z<the DRO Z − s>`, s every e taken added up, then Setter reference with current tool: Z0 goes back to the parallels' top for {{setup.neck-thickness-inside-corner}}."
 
 [[setups.operations]]
 id = "fix-foot"
