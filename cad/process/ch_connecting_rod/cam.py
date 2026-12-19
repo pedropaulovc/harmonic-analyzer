@@ -35,6 +35,14 @@ shank's four corners' R.065 (.060-.070; owner ruling 2026-11-23, tool audit
 Q9: no 5/64 cutter). A switch to a plate fixture replaces ch-connecting-rod-08-outline and its setup
 only.
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): the owned work stop's rod lies between the jaws
+left of X0, its end on the seam between the two blanks, bearing on both
+left ends; the first load's X0 holds for every load and through every
+turn of the stack. The rod is a keep-out of every program, with the plan's
+clearance above its highest top, on the seam only: the outline's arc in
+front of each ring cuts a hair past the left ends, an inch from the seam.
+
 Work frames (G54): X0 the blanks' left ends (flush), Y0 the fixed jaw, blank
 k's centre line at Y −(k + ½) × the pitch, the ring's centre
 ``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-08-outline): Z0 the
@@ -115,6 +123,9 @@ CLEAR_MM = 5.0
 PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face.
 JAW_DEPTH_MM = IN
+# How far the work stop's rod is taken to run out from the ends it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 # How far the cutter centre may stray from its offset round the outline.
 OUTLINE_TOL_MM = 0.05
 # The 1/8 in outline and the 1/2 in fork contour overlap this far along the
@@ -610,6 +621,20 @@ def context(
     _agree(plan, "jaw_top_mm", jaw_top)
     if jaw_top < shop["limits"]["vise_grip_min_mm"]:
         raise ValueError("the jaws grip the blanks less than the shop's minimum")
+    # The work stop's rod (the plan's stop_* parameters), its end on both
+    # blanks' left ends at the seam, set by its depth under the first load's
+    # top (any blank the thickness gate passes): its top under the zones'
+    # floors that run off the left ends (the keep-outs below hold them to
+    # the plan's clearance), its underside under the plate's top, so it
+    # bears on each end from the plate up.
+    _agree(plan, "stop_rod_top_min_mm", t_min - p["stop_rod_under_top_max_mm"])
+    _agree(plan, "stop_rod_top_max_mm", t_max - p["stop_rod_under_top_min_mm"])
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    if not (rod_high - p["stop_rod_dia_mm"] < 0.0 < rod_low < rod_high <= t_min):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the plate "
+            f"stands over the thinnest blank or leaves its underside over the plate"
+        )
     # The plate's width, one long edge milled (#3652, D44): under the
     # narrowest load, so the jaws grip the blanks, not the plate; over the
     # widest load less a parallel, so its far edge stays on the moving
@@ -1817,6 +1842,24 @@ def context(
 
     jaws2 = jaws(jaw_top)
     jaws1 = jaws(jaw_top - t_min)
+    # The work stop's rod, left of X0 on the seam (within the plan's place
+    # tolerance across), from the vise up to its highest top, and above that
+    # the clearance the plan promises: with F up over the plate's top (Z0),
+    # with D up over face D (Z0) of the thinnest blank.
+    rod_half = p["stop_rod_dia_mm"] / 2 + p["stop_seam_tol_mm"]
+
+    def stop_rod(top: float) -> list[dict[str, Any]]:
+        return [
+            _box(
+                "work stop rod",
+                (-STOP_REACH_MM, 0.0),
+                (-pitch - rod_half, -pitch + rod_half),
+                top + p["stop_clear_min_mm"],
+            )
+        ]
+
+    jaws2 += stop_rod(rod_high)
+    jaws1 += stop_rod(rod_high - t_min)
 
     def frames_of(top: float) -> list[dict[str, Any]]:
         out = []
@@ -2402,6 +2445,12 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # The rod's keep-out box adds stop_clear_min_mm over its top; the
+        # fixtures check takes the real rod, with the shop's own floor.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS
+        },
     )
     return {
         "stem": STEM,

@@ -1,10 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Setup 4: turned over, A up; outline on seven tabs, roots. Styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 410" width="640" height="410" font-family="sans-serif" font-size="12">
-<rect class="paper" width="640" height="410"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 428" width="640" height="428" font-family="sans-serif" font-size="12">
+<rect class="paper" width="640" height="428"/>
 <text class="label" x="20" y="20">Side A up: outline on tabs (top view)</text>
 <rect class="clamp" x="89" y="34" width="413" height="26"/>
 <text class="label" x="510" y="51">fixed jaw</text>
+<!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 24.77 px at 2.6 px/mm), left from Setup 2: its tip on the plate's LEFT end at X0, under the plate's top, about 2 in in front of the fixed jaw; drawn short to a break line. -->
+<path class="stop-rod" d="M40 179.62L12 179.62L7 185.81L17 192L7 198.19L12 204.38L40 204.38Z"/>
 <rect class="fixture-plate" x="40" y="60" width="396" height="260.9" fill-opacity="0.4"/>
 <rect class="part-rest" x="40" y="60.0" width="511.8" height="66.0"/>
 <path class="part-kept" d="M80.3 80.8 L433.9 80.8 L526.0 82.0 A11.0 11.0 0 0 1 526.0 104.0 L433.9 105.2 L80.3 105.2 A15.5 15.5 0 1 1 80.3 80.8 Z"/>
@@ -39,6 +41,7 @@
 <circle class="leader-dot" cx="436" cy="318" r="2"/>
 <text class="label" x="130" y="370">spoil plate (dashed outline, 6 x 3.95 in); A up</text>
 <text class="label" x="10" y="390">outline on 7 tabs per lever (small squares)</text>
+<text class="label" x="10" y="408">work stop rod: left of X0, its tip on the plate's end under its top (from {{setup.side-b-face-pocket}})</text>
 <rect class="clamp" x="51.2" y="89.0" width="5" height="8"/>
 <rect class="clamp" x="119.4" y="73.6" width="6.6" height="6"/>
 <rect class="clamp" x="197.4" y="106.4" width="6.6" height="6"/>

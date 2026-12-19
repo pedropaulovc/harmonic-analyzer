@@ -628,7 +628,17 @@ steps = [
 # 2026-12-13, #4540 / PR #4549 Option A) at X ±1.00, Y -.11 from the hub axis.
 # Sliding the two gap blocks out to 2.500 apart once for the lot clears both
 # #47 holes by .211 in while preserving the tight .500 gap stiffness for
-# Setups 3-4 hub facing and F-bore drilling.
+# Setups 3-4 hub facing and F-bore drilling. Z0 is touched on the first
+# arm only (owner 2026-12-12, on the column clamp's sheet: "the offsets are
+# still valid no need to redo probe"): the blocks and clamps stand for the
+# lot, so a later arm's strap top differs from the first's by the strap's
+# thickness band alone (.097-.099), and Setup 5 only spots and drills
+# through: .002 moves the Ø.063 spot's diameter by .0023 (60° point) and the
+# #47's exit past the underside by .002 of its .020. The first arm's probe
+# goes in unmeasured and sets Z0 before anything reads Z; each later arm's
+# goes in with Measure tool (Z0 carries to it from T4), and every arm trams
+# the concave edge at that Z0 with no Z touch, so no setter reference is
+# ever taken with a probe whose length `G54` Z does not hold.
 [[setups]]
 id = "drill-ref-holes"
 machine_kind = "other"
@@ -639,7 +649,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. The two Taytools 1-2-3 gap blocks of {{setup.first-hub-end-height}} (2 in up, 3 in along X) slid apart to 2.500 (inner ends {{process.ref_block_inner_x_mm:in.3f}} from the gap's middle); tip block not needed. Arm flat across both blocks, strap face 2 up, concave edge to the back, hub and both #47 reference holes in the gap; step clamps over the blocks at X ±{{process.ref_clamp_x_mm:in.2f}}."
 zero = { offset = "`G54` per arm", x = "the hub's axis; +X toward the rod-pin end", y = "the hub's axis", z = "the strap's top face" }
-datum = "Program ch-rocker-arm-03-ref-holes. The top edge trammed along X; X0 Y0 on hub top end; Z0 by 3D probe on strap over left block."
+datum = "Program ch-rocker-arm-03-ref-holes. The top edge trammed along X; X0 Y0 on hub top end every arm; Z0 by 3D probe on strap over left block, first arm only (later arms: it stands, the probe measured onto it)."
 diagram = { file = "diagrams/ref-holes.svg", alt = "Section from the front: the strap across the two 1-2-3 gap blocks slid 2.500 apart, hub centred in the gap, the #47 drill through the two low reference holes at X ±1.00 into the gap clear of both blocks." }
 envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_height_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.rod_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"] }
 vise_hold = "other"
@@ -651,9 +661,13 @@ instruction = "Once for the lot: slide the two gap blocks to 2.500 apart (steel 
 
 [[setups.operations]]
 id = "clamp-tram-ref"
+instruction = "Per arm: lay strap face 2 up across both gap blocks, concave edge to the back, hub centred in gap; clamp light. First arm: 3D probe in (console `M6 T99`, no Measure tool), Z0 on strap over left block, ~1.5 in left of the hub. Later arms: 3D probe in (console `M6 T99`, Measure tool: Z0 stands)."
+
+[[setups.operations]]
+id = "tram-ref-edge"
 steps = [
-  { kind = "action", text = "Per arm: lay strap face 2 up across both gap blocks, concave edge to the back, hub centred in gap; clamp light. 3D probe X0 Y0 on hub top end; tram concave edge at X −5.2500 and +5.2500 ({{op.tram-arm}})." },
-  { kind = "check", text = "The two Y places within .005; snug clamps, re-probe X0 Y0 on hub top end and Z0 on strap over left block (~1.5 in left of X0)." },
+  { kind = "action", text = "X0 Y0 on hub top end; tram the concave edge at X −5.2500 and +5.2500: at each, .20 off it, Z −.1100 (no Z touch), its place on Y toward −Y (Y0 kept)." },
+  { kind = "check", text = "The two Y places within .005; snug clamps, re-probe X0 Y0 on hub top end." },
   { kind = "stop", text = "Out of .005: tap the high end round about the hub, re-probe X0 Y0 and recheck." },
 ]
 

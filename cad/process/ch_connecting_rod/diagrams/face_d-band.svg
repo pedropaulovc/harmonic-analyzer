@@ -13,6 +13,10 @@
   <text class="label-on-clamp" x="232" y="76.6" text-anchor="middle">fixed jaw</text>
   <text class="label-on-clamp" x="232" y="334.84" text-anchor="middle">moving jaw</text>
   <path class="hidden" d="M40 81.52H405.76V322.32H40Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 22.86 px at 2.4 px/mm) from the left, between the jaws, its end on both blanks' left ends at X0 on the seam between them, left from Setup 2, every load against it; drawn short to a break line. -->
+  <path class="stop-rod" d="M40 190.47L11 190.47L6 196.19L16 201.9L6 207.62L11 213.33L40 213.33Z"/>
+  <text class="label" x="4" y="174">work</text>
+  <text class="label" x="4" y="188">stop</text>
   <line class="datum" x1="40" y1="51.2" x2="40" y2="347.84"/>
   <text class="datum-label" x="38" y="360.84" text-anchor="middle">X0</text>
   <text class="label" x="26" y="144.96" text-anchor="middle">2</text>

@@ -7,10 +7,14 @@
 <g transform="translate(70 0)">
 <!-- The 1-2-3 block that flushes the left ends, as in Setup 2: first
      across blanks 1-3 and the plate's left edge, then (dashed) 2-4. -->
+<!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 24.77 px at 2.6 px/mm) from the left, between the jaws, its tip on the plate's LEFT end at X0, under the plate's top, about 2 in in front of the fixed jaw (under blanks 2 and 3); drawn short to a break line. The 1-2-3 block bears on the plate's end over it. -->
+<path class="stop-rod" d="M40 179.62L-52 179.62L-57 185.81L-47 192L-57 198.19L-52 204.38L40 204.38Z"/>
 <rect class="fixture-support" x="-26.04" y="60" width="66.04" height="198.12"/>
 <rect class="hidden" x="-26.04" y="126" width="66.04" height="198.12" fill="none"/>
 <text class="label" x="-66" y="38">1-2-3 block,</text>
 <text class="label" x="-66" y="52">set twice</text>
+<line class="leader" x1="-58" y1="332" x2="-54" y2="206"/>
+<text class="label" x="-66" y="346">work stop rod</text>
 <rect class="clamp" x="89" y="34" width="413" height="26"/>
 <text class="label" x="510" y="51">fixed jaw</text>
 <rect class="fixture-plate" x="40" y="60" width="396" height="260.9" fill-opacity="0.4"/>

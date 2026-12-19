@@ -30,6 +30,13 @@ the two bar-to-hub roots at its own radius, R.0625, inside the drawing's
 cutter), and ch-channel-lever-07-hub, on the same tool, rounds the hubs above and below the
 plate. A switch to a plate fixture replaces ch-channel-lever-06-outline, ch-channel-lever-07-hub and their setup only.
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): the owned work stop's rod lies between the jaws
+with its tip on the spoil plate's left end at X0, wholly under the plate's
+top, so the plate, never gripped, keeps its place in X and every load's
+ends, flushed to it, come back to the first load's X0. The rod is a
+keep-out of every program, with the plan's clearance above its highest top.
+
 Work frames (G54), each set in its setup: X0 the blanks' left ends (flush),
 Y0 the fixed jaw, Z0 the spoil plate's top. Blank k's centre line is Y
 −(k + ½) × the pitch; the hub centre is ``hub_from_end_mm`` from the left
@@ -114,6 +121,9 @@ RIGID_REACH_MAX_MM = IN
 # (shop-equipment fixtures.parallels-lms-1232; owner ruling 2026-12-10: no
 # other set): every parallel the plan stands on is one of them.
 LMS_1232_HEIGHTS_MM = tuple(n * IN / 8 for n in range(4, 14))
+# How far the work stop's rod is taken to run out from the plate's end it
+# touches (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -544,6 +554,20 @@ def context(
             )
     # The thinnest plate the band accepts.
     plate_t_min = p["vise_jaw_height_mm"] - under - jaw_top_max
+    # The work stop's rod (the plan's stop_* parameters) on the plate's LEFT
+    # end at X0, wholly under its top: its top at least stop_rod_drop_min_mm
+    # under the plate's top, its underside still on the thinnest plate's end.
+    rod_drop_min, rod_drop_max = p["stop_rod_drop_min_mm"], p["stop_rod_drop_max_mm"]
+    if not (
+        0.0
+        < rod_drop_min
+        < rod_drop_max
+        <= p["spoil_plate_thickness_min_mm"] - p["stop_rod_dia_mm"]
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_drop_min:.3f}-{rod_drop_max:.3f} under "
+            f"the plate's top does not keep the rod on the plate's end"
+        )
     # The plate is faced alone on the 1-1/2 in parallels: the jaws grip it at
     # least the shop's minimum and its faced top stands the jaw-clearance
     # floor over them, so the cutter runs off every edge and leaves no lip at
@@ -1201,7 +1225,9 @@ def context(
 
     # Keep-outs: the jaws beside the load from Z0 to their top, the hubs'
     # bosses under the hub face. The jaws stand at the band's high end, the
-    # thinnest accepted plate: its box holds the low end's.
+    # thinnest accepted plate: its box holds the low end's. The work stop's
+    # rod, anywhere between the jaws left of X0, from under the plate's top
+    # to its highest top plus the clearance the plan promises.
     jaws = [
         _box(
             "moving jaw",
@@ -1210,6 +1236,14 @@ def context(
             jaw_top_max,
         ),
         _box("fixed jaw", (jaw_x0, jaw_x0 + jaw_w), (0.0, JAW_DEPTH_MM), jaw_top_max),
+    ]
+    holding = jaws + [
+        _box(
+            "work stop rod",
+            (-STOP_REACH_MM, 0.0),
+            (-load, 0.0),
+            -rod_drop_min + p["stop_clear_min_mm"],
+        )
     ]
     bosses = [
         {
@@ -1276,7 +1310,7 @@ def context(
                 "overhang": overhang,
             },
         ],
-        [name, "keep_out", {"radius": r, "boxes": jaws}],
+        [name, "keep_out", {"radius": r, "boxes": holding}],
     ]
     for name, floor, ring_floor in (
         ("ch-channel-lever-02-pocket-b", floor_b, ring_levels_b[-1]),
@@ -1299,7 +1333,7 @@ def context(
                 [
                     f"{name}@{k}",
                     "keep_out",
-                    {"radius": radius, "boxes": jaws, "circles": bosses},
+                    {"radius": radius, "boxes": holding, "circles": bosses},
                 ],
             ]
         # Every level reaches the hub's arc and both rings from the slot at
@@ -1412,7 +1446,7 @@ def context(
                     ),
                     ("vertical_below_top", {"z_top": top}),
                     ("air_feed", {"z_top": top}),
-                    ("keep_out", {"radius": radius, "boxes": jaws}),
+                    ("keep_out", {"radius": radius, "boxes": holding}),
                 )
             ]
     name = "ch-channel-lever-06-outline"
@@ -1432,7 +1466,7 @@ def context(
                 "part": "left",
             },
         ],
-        [name, "keep_out", {"radius": r8, "boxes": jaws}],
+        [name, "keep_out", {"radius": r8, "boxes": holding}],
     ]
     # ch-channel-lever-07-hub carries on with ch-channel-lever-06-outline's 1/8 in end mill: no M6 at all.
     name = "ch-channel-lever-07-hub"
@@ -1451,7 +1485,7 @@ def context(
                 "part": "left",
             },
         ],
-        [name, "keep_out", {"radius": r8, "boxes": jaws}],
+        [name, "keep_out", {"radius": r8, "boxes": holding}],
     ]
 
     import _cam_fixtures
@@ -1463,6 +1497,12 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # The rod's keep-out box adds stop_clear_min_mm over its top; the
+        # fixtures check takes the real rod, with the shop's own floor.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS
+        },
     )
     return {
         "stem": STEM,

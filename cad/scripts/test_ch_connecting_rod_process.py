@@ -379,58 +379,79 @@ def test_each_setup_places_the_pair_by_blank_number() -> None:
     )
 
 
-def test_x0_is_reprobed_on_the_blank_at_every_clamping_and_reseat() -> None:
-    """#3322: the support plate is narrower than the load and never gripped, so
-    every clamping and reseat (Setups 2, 3 and 4, plus the Setup 3 reseat and
-    the first-load reclamp before bore/slot/pin/outline) re-probes G54 X0 on
-    the left end of the blank against the fixed jaw instead of carrying X0 on
-    the plate's edge across loads."""
-    text = _process_plans.plan_path(STEM).read_text(encoding="utf-8")
-    assert "at the same X0" not in text
-    assert "X0 is picked up once" not in text
+def test_x0_is_touched_once_and_the_work_stop_holds_the_left_ends(tmp_path) -> None:
+    """Owner 2026-12-12: a zero is taken again only where its face moved;
+    2026-11-24: the work stop holds X0; 2026-12-19: fixed-jaw Y is
+    arithmetic. The unclamped plate cannot carry X0, so X0 is touched on
+    Setup 2's first load, the rod is set on both left ends after it, and
+    every later load, turned-over stack and reseat goes against the rod with
+    no X touch; Setups 3 and 4 move Y0 from the jaw's written G54 Y."""
     resolved = _process_plans.resolve_plan_refs(PLAN)
     face_f, face_d, finish_f, fork, outline = resolved["setups"][1:6]
-    # Setups 2, 3 and 4 zero X on the clamped fixed-jaw blank; Setups 5 and 6
-    # share Setup 4's clamping.
-    for setup in (face_f, face_d, finish_f):
-        assert "left end of the blank against the fixed jaw" in setup["zero"]["x"]
-    assert fork["zero"]["x"] == "unchanged from Setup 4"
-    assert outline["zero"]["x"] == "unchanged from Setup 4"
-    # Setup 2: Op 90 probes X0 every load; Op 130 loops back to Op 90.
-    op90 = face_f["operations"][5]
-    assert "Every load:" in op90["instruction"]
-    assert "Zero tab X, corner BL" in op90["instruction_detailed"]
-    assert "from Op 90" in face_f["operations"][-1]["instruction"]
-    # Setup 3: Op 150 probes Z0 and X0 after clamping; Op 180 re-probes X0
-    # after the release-and-reseat.
-    op150 = face_d["operations"][1]
-    assert "Z zero + setter reference" in op150["instruction_detailed"]
-    assert "Zero tab X, corner BL" in op150["instruction_detailed"]
-    op180 = face_d["operations"][4]
-    assert "Release and reseat" in op180["instruction"]
-    assert "Zero tab X, corner BL" in op180["instruction"]
-    # Setup 4: Op 220 probes Y0, Z0 and X0 on load 1; owner ruling 2026-12-11
-    # (#3316) dropped Setup 4's unclamped first-load mic/reseat before the
-    # bore so the load stays clamped through Setup 6, and
-    # Setup 7 checks every rod's ring thickness and the first rod's shank
-    # thickness. Setup 6 Op 450 probes Z0 and X0 for each later load.
-    op220 = finish_f["operations"][0]
-    assert "Zero tab X, corner BL" in op220["instruction_detailed"]
+    ids = [op["id"] for op in face_f["operations"]]
+    (stop,) = [op for op in face_f["operations"] if op.get("tool") == "work-stop"]
+    assert ids.index("probe-y-z-face-f") < ids.index("clamp-probe-x-face-f")
+    assert ids.index("clamp-probe-x-face-f") + 1 == ids.index(stop["id"])
+    x0 = face_f["operations"][ids.index("clamp-probe-x-face-f")]
+    assert "Zero tab X, corner BL" in x0["instruction_detailed"]
+    assert "First load only" in x0["instruction"]
+    assert "Status: write `G54` Y" in face_f["operations"][ids.index("probe-y-z-face-f")]["instruction_detailed"]
+    assert [check["gauge"] for check in stop["gauge_checks"]] == ["calipers"]
+    for setup in (face_d, finish_f, fork, outline):
+        for op in setup["operations"]:
+            text = op.get("instruction", "") + op.get("instruction_detailed", "")
+            assert "Zero tab X" not in text and "Zero tab Y" not in text, op["id"]
+    # Y0 from the written jaw value, read back.
+    flip = next(op for op in face_d["operations"] if op["id"] == "probe-y-flip-pair")
+    back = next(op for op in finish_f["operations"] if op["id"] == "probe-zero-finish-f")
+    assert "d = (N − J) ÷ 25.4 + (W − 4.0000)" in flip["instruction_detailed"]
+    assert "`G10 L20 P1 Y<the DRO Y + (N − J) ÷ 25.4>`" in back["instruction_detailed"]
+    # Each clamping against the rod is checked closed on it.
+    for op_id, setup in (
+        ("clamp-probe-x-face-f", face_f),
+        ("probe-y-flip-pair", face_d),
+        ("reseat-blanks", face_d),
+        ("probe-zero-finish-f", finish_f),
+        ("unload-next-pair", outline),
+    ):
+        op = next(op for op in setup["operations"] if op["id"] == op_id)
+        assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.0508}], op_id
+    # Setup 4's clamping holds through Setup 6 (owner ruling 2026-12-11,
+    # #3316), and Setup 7 gauges every rod's ring and the shank thickness.
     for op in finish_f["operations"]:
         assert "unclamp" not in op.get("instruction", "").lower()
-    inspect_bench = PLAN["setups"][6]
     bench_checks = {
         check["band_mm"]
-        for op in inspect_bench["operations"]
+        for op in PLAN["setups"][6]["operations"]
         for check in op.get("gauge_checks", ())
-        if isinstance(check, dict) and "band_mm" in check
+        if isinstance(check, dict) and isinstance(check.get("band_mm"), str)
     }
     assert "{{cad.ring_far_face_thickness_band_mm}}" in bench_checks
     assert "{{cad.shank_far_face_thickness_band_mm}}" in bench_checks
-    op120 = face_f["operations"][8]
-    assert op120["inspection"].index("G10 L20 P1 Z") < op120["inspection"].index("Z-free `M6 T99`")
-    op450 = outline["operations"][-1]
-    assert "Zero tab X, corner BL" in op450["instruction"]
+
+    # Every program keeps out of the rod, on the seam only; F's finished ring
+    # face, the lowest cut over it, meets a rod promised a clearance more
+    # than the zones' floors leave.
+    ctx = _context()
+    rods = [
+        (program.partition("@")[0], box)
+        for program, check, kwargs in ctx["expect"]
+        if check == "keep_out"
+        for box in kwargs["boxes"]
+        if box["name"] == "work stop rod"
+    ]
+    assert {program for program, _box in rods} == {name for name, _ops in RECIPE.PROGRAMS}
+    pitch = PLAN["parameters"]["blank_pitch_mm"]
+    for _program, box in rods:
+        assert box["x"][1] == 0.0
+        assert box["y"][0] < -pitch < box["y"][1] and box["y"][1] - box["y"][0] < pitch / 2
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_clear_min_mm"] = 1.5
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program.partition("@")[0] for f in hits} == {"ch-connecting-rod-05-finish-2.nc"}
 
 
 _NUMBER_LABEL = re.compile(
@@ -674,6 +695,8 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
         ({"slot_light_mm": 7.366}, "slot_light_mm"),
         ({"end_trim_run_past_mm": 0.254}, "thickest blank plus its run-past"),
         ({"end_trim_step_mm": 2.0}, "even step"),
+        ({"stop_rod_under_top_min_mm": 2.0}, "stop_rod_top_max_mm"),
+        ({"stop_rod_dia_mm": 3.5}, "stop rod's top band"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(changes, detail) -> None:

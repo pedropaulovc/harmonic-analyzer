@@ -58,10 +58,16 @@
 # Zeroing: Z0 the spoil plate's bare top before the blanks go on, the 3D
 # probe on it, kept for every load (the tool setter measures each
 # M6, holder swaps included); Y0 the fixed jaw, 3D probe, kept for side B
-# and touched again on the jaw for each side-A load, shifted by its width
-# (the load is turned over as one stack, so every centre line moves by the
-# same amount); X0 the left end of the blank against the fixed jaw, 3D
-# probe, picked up again on every load and after the flip.
+# and, for each side-A load, shifted by its width with `G10` from the jaw's
+# `G54` Y written in Setup 2 (the load is turned over as one stack, so every
+# centre line moves by the same amount; no second touch on the jaw); X0 the
+# left end of the blank against the fixed jaw, 3D probe, on the first load
+# only. Owner 2026-12-12 (on the column clamp's sheet: "the offsets are
+# still valid no need to redo probe") and 2026-12-19 (fixed-jaw Y is
+# arithmetic, not a touch). The spoil plate is never gripped, so the work
+# stop's rod on its LEFT end holds it in X (the stop_* parameters); every
+# load's ends are flushed to that end, so every later load, and side A
+# after the flip, comes back to the first load's X0.
 #
 # NC (cam:ch_channel_lever, cad/process/ch_channel_lever/cam.py):
 # ch-channel-lever-01-face-b, ch-channel-lever-02-pocket-b, ch-channel-lever-03-bore, ch-channel-lever-04-holes, ch-channel-lever-05-pocket-a,
@@ -91,7 +97,7 @@ rows = [
   ["Faces", "B, the hub's near face, is faced in {{setup.side-b-face-pocket}}; A, the far face, stays as bought. Mark A on each blank in {{setup.saw-mic-blanks-spoil}} and keep it readable."],
   ["Words", "The plate is the aluminium spoil plate the blanks lie on (Z0). The web is the lever's thin section along its bar: the drawing's {{cad.plate_far_face_thickness_nominal_in:.3dot}} section, sliding fit in the notch of MHA-CH-01 ({{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick)."],
   ["Order", "{{setup.side-b-face-pocket}} for all the loads; then Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} back to back on each load (the same clamping) before the next load."],
-  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while the vise, parallels and plate stay put; Y0 is the fixed jaw's face in {{setup.side-b-face-pocket}} and is set again for each {{setup.side-a-pocket}} load from its width ({{op.probe-y-side-a}}); X0 is picked up on every load."],
+  ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while vise, parallels and plate stay put. Y0: the fixed jaw, shifted by each {{setup.side-a-pocket}} load's width ({{op.probe-y-side-a}}, arithmetic). X0: probed on the first load; the plate's LEFT end stays on the work stop's rod, each load flushed to it."],
 ]
 
 [cad]
@@ -234,6 +240,32 @@ vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 jaw_top_min_mm = 6.0198
 jaw_top_max_mm = 6.604
+# The work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet:
+# "Yes, use the work stop for X0 (agent's recommendation)."): the owned
+# HHIP 3900-2125 (cad/config/shop-equipment/ fixtures.work-stop-hhip-3900-2125,
+# rod 3/8 x 10 in), its base bolted to the table off the vise's LEFT end, its
+# rod lying between the jaws with its end on the spoil plate's LEFT end,
+# about 2 in in front of the fixed jaw (under blanks 2 and 3), set once a lot
+# before the first load goes on. The plate is never gripped (narrower than
+# the load) and is stoned between loads, so the rod is what keeps it in X:
+# each load pushes the plate's end back onto the rod, and the 1-2-3 block
+# that flushes the blanks' ends, set across blanks 1-3 and then 2-4 (both
+# over the rod), 2 in up with its lower face resting on the rod's top,
+# bears on the plate's end above the rod too. The first load's
+# touch-off on its fixed-jaw blank then holds for every later load, and for
+# side A after the flip (the ends stay left). The rod lies wholly on the
+# plate's end, under its top: its top stop_rod_drop_min_mm to
+# stop_rod_drop_max_mm (.050-.130) under the plate's top, its underside
+# (.425-.505 under it) still on the thinnest plate's end (.515). Nothing is
+# cut past X0 below the plate's top (the round of the hub, the only cut
+# there, stays inside X0), and the only cut over the rod, B's facing at the
+# hub's .3005 over the plate, stands .350 or more over the rod's top, more
+# than stop_clear_min_mm (.250). cam.py carries the rod as a keep-out of
+# every program at that height plus that clearance, and checks the band.
+stop_rod_dia_mm = 9.525
+stop_rod_drop_min_mm = 1.27
+stop_rod_drop_max_mm = 3.302
+stop_clear_min_mm = 6.35
 # The jaws centred on the shortest blank: their left side from X0.
 jaw_start_mm = 19.0881
 jaw_end_mm = 177.7619
@@ -401,6 +433,10 @@ ref = "sanding-roll-220"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+[[tools]]
+id = "work-stop"
+name = "Work stop"
+ref = "work-stop-hhip-3900-2125"
 
 [[tools]]
 id = "steel-wool"
@@ -461,14 +497,14 @@ feed = "saw arm lowered by hand"
 id = "side-b-face-pocket"
 machine_kind = "other"
 title = "Side B: face, pocket, bore and holes"
-uses = ["stone", "feeler", "probe"]
+uses = ["stone", "feeler", "probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "A 1 in pair of the 6 in parallels on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot). The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
-zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (picked up on every load), +X toward the blanks' right ends", y = "the fixed jaw's face, +Y toward the fixed jaw: the blanks lie at −Y", z = "the spoil plate's top" }
-datum = "Programs ch-channel-lever-01-face-b (T1), ch-channel-lever-02-pocket-b (T1, T2), ch-channel-lever-03-bore (T3, T6, T7), ch-channel-lever-04-holes (T4, T5)."
-diagram = { file = "diagrams/side_b.svg", alt = "Four blanks across the vise jaws on the spoil plate, B up, still whole rectangles (the outline comes in {{setup.side-a-outline-tabs}}); left of their left ends the 1-2-3 block that flushes them, its 3 in edge across blanks 1–3 and the plate's left edge, then (dashed) across blanks 2–4; what this setup cuts is hatched: B faced all over, each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, the two 1/8 in rings round the hub at ±55°, then the bore at the hub and the pin and spring holes on the centre line. A 2.5 x detail shows one hub. A section across the jaws shows what rests on what: the 1 in parallels on the vise bed, one against each jaw; the 5/8 in plate faced to .520 on them, against the fixed jaw, its milled edge short of the moving jaw; the blanks on the plate, gripped by the jaws, whose top stands .237–.260 above the plate; T1 facing B on a row over blank 2." }
+holding = "A 1 in pair of the 6 in parallels on the bed of the 6 in PM vise, one against each jaw; on them the spoil plate, faced side up, 6 in along X, LEFT end to the left, its as-bought long edge against the fixed jaw (the plate ops below set it there once a lot), its LEFT end on the work stop's rod. The jaws grip the four blanks of a load, never the plate; their top stands .237–.260 above the plate's top, at least .040 under the faced B face, so T1 passes over them."
+zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (the first load; later loads are flushed to the plate's end on the work stop's rod), +X toward the blanks' right ends", y = "the fixed jaw's face, +Y toward the fixed jaw: the blanks lie at −Y", z = "the spoil plate's top" }
+datum = "Programs ch-channel-lever-01-face-b (T1), ch-channel-lever-02-pocket-b (T1, T2), ch-channel-lever-03-bore (T3, T6, T7), ch-channel-lever-04-holes (T4, T5). Later loads: X0, Y0 and Z0 stand."
+diagram = { file = "diagrams/side_b.svg", alt = "Four blanks across the vise jaws on the spoil plate, B up, still whole rectangles (the outline comes in {{setup.side-a-outline-tabs}}); left of their left ends the work stop's rod, its tip on the plate's left end about 2 in in front of the fixed jaw, under the plate's top, and the 1-2-3 block that flushes the ends, its 3 in edge across blanks 1–3 over the rod, then (dashed) across blanks 2–4; what this setup cuts is hatched: B faced all over, each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, the two 1/8 in rings round the hub at ±55°, then the bore at the hub and the pin and spring holes on the centre line. A 2.5 x detail shows one hub. A section across the jaws shows what rests on what: the 1 in parallels on the vise bed, one against each jaw; the 5/8 in plate faced to .520 on them, against the fixed jaw, its milled edge short of the moving jaw; the blanks on the plate, gripped by the jaws, whose top stands .237–.260 above the plate; T1 facing B on a row over blank 2." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.drill_f_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_min_mm}}"], supports_mm = ["{{process.jaw_start_mm}}", "{{process.jaw_end_mm}}"], section_mm = { y = "{{process.blank_pitch_mm}}", z = "{{process.blank_thickness_min_mm}}" } }
@@ -532,17 +568,29 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.jaw_top_min_mm}}", "
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "Open the vise a quarter turn, jaws just off the plate (keep the moving parallel flush under its milled edge). T1 out, 3D probe in (`M6 T99`): set `G54` Z0 on the spoil plate's top and Y0 on the fixed jaw's face (from the blanks' side). The plate is not lifted again this lot; if moved after {{op.mike-hub}}, re-probe Z0 to the sum of written shifts, then Y0."
-instruction_detailed = "Open the vise a quarter turn, jaws just off the plate (if the moving parallel moved with the jaw, slide it back flush under the milled edge). T1 out, 3D probe in: console `M6 T99`. Ball over the plate's top: Z zero + setter reference (stays for every load and both sides; if the plate or a parallel moves after {{op.mike-hub}}, re-touch the same way, then `G10 L20 P1 Z<the DRO Z + the sum of written shifts>` (the plate's top at that sum) and Setter reference with current tool). Then ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face (stays for every {{setup.side-b-face-pocket}} load)."
+instruction = "Open the vise a quarter turn, jaws just off the plate (keep the moving parallel flush under its milled edge). T1 out, 3D probe in (`M6 T99`): set `G54` Z0 on the spoil plate's top and Y0 on the fixed jaw's face (from the blanks' side), and write the jaw's `G54` Y. The plate is not lifted again this lot; if moved after {{op.mike-hub}}, push it back onto the work stop's rod and re-probe Z0 to the sum of written shifts."
+instruction_detailed = "Open the vise a quarter turn, jaws just off the plate (if the moving parallel moved with the jaw, slide it back flush under the milled edge). T1 out, 3D probe in: console `M6 T99`. Ball over the plate's top: Z zero + setter reference (stays for every load and both sides; if the plate or a parallel moves after {{op.mike-hub}}, push the plate back onto the rod, re-touch, then `G10 L20 P1 Z<the DRO Z + the sum of written shifts>` (the plate's top at that sum) and Setter reference with current tool). Then ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face. Status: write `G54` Y (mm): J ({{op.probe-y-side-a}} shifts from it)."
+
+[[setups.operations]]
+id = "set-stop-plate"
+speed_kind = "other"
+tool = "work-stop"
+drilling = "none"
+sizing = "other"
+instruction = "Every lot, the plate alone (vise a quarter turn open): work stop, its base bolted to the table off the vise's LEFT end, its rod between the jaws about 2 in in front of the fixed jaw (under blanks 2 and 3 once they go on), its tip pushed on the plate's LEFT end, wholly under the plate's top. Lock it; it stays for every load and side A."
+inspection = "Rod's top {{process.stop_rod_drop_min_mm:in.3dot}}–{{process.stop_rod_drop_max_mm:in.3dot}} under the plate's top (the calipers' end on the plate's top at its LEFT end, the depth rod down onto the rod's top): the 1-2-3 block, resting on it, bears on the plate's end above it, and no cut comes near it. Over or under: loosen the rod, set it again and re-check."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_drop_min_mm}}", "{{process.stop_rod_drop_max_mm}}"] }]
 
 [[setups.operations]]
 id = "load-blanks-b-up"
-instruction = "Every load: brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3 and the plate's left edge, then across blanks 2–4); feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
+instruction = "Every load: push the plate's LEFT end onto the work stop's rod and brush the plate clean of chips and burrs. Lay the load's four blanks side by side across the jaws on it, B up, numbers to the left, the lowest number against the fixed jaw. Flush the left ends with a 1-2-3 block's 3 in edge set twice, overlapping (across blanks 1–3, then across blanks 2–4), its 2 in side up and down and its lower face resting on the rod's top, so its face bears on the plate's left end above the rod and on the blanks' ends; feel all four ends flush. Close the vise on the blanks, tapping them down onto the plate; take the block away."
+inspection = "Closed: a .002 leaf does not enter between the rod's tip and the plate's LEFT end. Enters: open the vise, push the plate onto the rod, flush the ends again and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 id = "probe-x-side-b"
-instruction = "Every load: `G54` X0 the left end of the blank against the fixed jaw: the 3D probe (in from {{op.probe-z-y-plate}} or {{op.stone-plate-side-b}}), from the left."
-instruction_detailed = "3D probe, its ball .10 below the blanks' top: Zero tab X, corner BL, on the left end of the blank against the fixed jaw."
+instruction = "First load only: `G54` X0 the left end of the blank against the fixed jaw: the 3D probe (in from {{op.probe-z-y-plate}}), from the left. Later loads and side A: X0 stands (their ends flushed to the plate's end on the rod)."
+instruction_detailed = "First load only. 3D probe, its ball .10 below the blanks' top: Zero tab X, corner BL, on the left end of the blank against the fixed jaw."
 
 [[setups.operations]]
 id = "face-b"
@@ -698,7 +746,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-hole-places"
 instruction = "First load only, still clamped: each hole's place, a shank standing in it. Drill chuck out; the 3D probe in (console `M6 T99`)."
-inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: this load's four are scrap; check X0 ({{op.probe-x-side-b}}) before the next load."
+inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.spring_hole_location_band_mm}}" },
@@ -712,37 +760,34 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "stone-plate-side-b"
-instruction = "Later loads: the drill chuck out. The 3D probe in (console `M6 T99`; on the first load it is in from {{op.check-hole-places}}) for the next X0 or Y0 touch. Brush the plate clean and stone its top flat round the drilled hub and hole stations with the two-grit stone; check it with the 6 in rule as in {{op.deburr-plate}}. The moving parallel still under the plate's milled edge (moved: slide it back flush). Repeat this setup from {{op.load-blanks-b-up}} for the next four, skipping the first-load-only ops: Y0 and Z0 stay. After the last load the plate is stoned and checked here, ready for {{setup.side-a-pocket}}."
+instruction = "Later loads: brush the plate clean and stone its top flat round the drilled hub and hole stations with the two-grit stone; check it with the 6 in rule as in {{op.deburr-plate}}. The moving parallel still under the plate's milled edge (moved: slide it back flush). Repeat this setup from {{op.load-blanks-b-up}} for the next four, skipping the first-load-only ops: X0, Y0 and Z0 stay (no touch-off; the next file's `M6` loads its own tool). After the last load the plate is stoned and checked here, ready for {{setup.side-a-pocket}}."
 
 [[setups]]
 id = "side-a-pocket"
 machine_kind = "other"
 title = "Side A: pocket"
-uses = ["probe"]
+uses = ["feeler", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The load's four blanks from {{setup.side-b-face-pocket}} (side B done and deburred, in their order), turned over together as one stack about its length: A up, B on the spoil plate. The blank that was against the fixed jaw now lies against the moving jaw; the numbers stay at the left ends. The plate and parallels as in {{setup.side-b-face-pocket}}; the jaws grip the blanks only."
-zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load)", y = "the fixed jaw's face shifted by this load's width ({{op.probe-y-side-a}})", z = "unchanged from {{setup.side-b-face-pocket}} (the spoil plate's top)" }
-datum = "Program ch-channel-lever-05-pocket-a (T1, T2)."
-diagram = { file = "diagrams/side_a_pocket.svg", alt = "The load turned over as one stack, A up, on the spoil plate, the blanks still whole rectangles (the outline comes in {{setup.side-a-outline-tabs}}); left of their left ends the 1-2-3 block that flushes them, as in {{setup.side-b-face-pocket}} (across blanks 1–3 and the plate's left edge, then dashed across blanks 2–4); what this setup cuts is hatched: each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, and the two 1/8 in rings round the hub at ±55°, to the web's far face. The bore and holes from {{setup.side-b-face-pocket}} show through. A 2.5 x detail shows one hub." }
+zero = { offset = "`G54`", x = "unchanged from {{setup.side-b-face-pocket}} (the ends flushed to the plate's end on the work stop's rod)", y = "the fixed jaw's face shifted by this load's width ({{op.probe-y-side-a}})", z = "unchanged from {{setup.side-b-face-pocket}} (the spoil plate's top)" }
+datum = "Program ch-channel-lever-05-pocket-a (T1, T2). No touch-off: X0 and Z0 stand from {{setup.side-b-face-pocket}}; Y0 is shifted from the jaw's written `G54` Y."
+diagram = { file = "diagrams/side_a_pocket.svg", alt = "The load turned over as one stack, A up, on the spoil plate, the blanks still whole rectangles (the outline comes in {{setup.side-a-outline-tabs}}); left of their left ends the work stop's rod on the plate's left end, about 2 in in front of the fixed jaw, and the 1-2-3 block that flushes the ends over it, as in {{setup.side-b-face-pocket}} (across blanks 1–3, then dashed across blanks 2–4); what this setup cuts is hatched: each blank's 1/2 in slot along its centre line from past the right end to the hub with its arc round the hub at ±25°, and the two 1/8 in rings round the hub at ±55°, to the web's far face. The bore and holes from {{setup.side-b-face-pocket}} show through. A 2.5 x detail shows one hub." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.blank_length_min_mm}}"], supports_mm = ["{{process.jaw_start_mm}}", "{{process.jaw_end_mm}}"], section_mm = { y = "{{process.frame_strips_width_mm}}", z = "{{process.hub_thickness_mm}}" } }
 
 [[setups.operations]]
 id = "probe-y-side-a"
-instruction = "Every load, before its four go in (the vise open, the spoil plate alone on the parallels): the 3D probe in (console `M6 T99`; already in after {{op.stone-plate-side-b}}). `G54` Y0 from W, this load's width, with the 3D probe on the fixed jaw's face as in {{setup.side-b-face-pocket}}. Z0 stays."
-instruction_detailed = "The 3D probe in: console `M6 T99` (already in after {{op.stone-plate-side-b}}). W = the sum of the four widths written on this load's blanks in {{setup.saw-mic-blanks-spoil}}. Its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face from the blanks' side; then `G10 L20 P1 Y<the DRO Y + (W − 4.0000)>` (the jaw's face at W − 4.0000), which moves Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y<the DRO Y − .0060>` (W 3.9940 − 4.0000 nominal)."
+instruction = "Every load, before its four go in: `G54` Y0 from W, this load's width, by `G10` from J, the jaw's `G54` Y written in {{op.probe-z-y-plate}} (the fixed jaw has not moved: no touch). Z0 stays."
+instruction_detailed = "W = the sum of the four widths written on this load's blanks in {{setup.saw-mic-blanks-spoil}}. Axes stopped: Status, note `G54` Y (mm): N. `G10 L20 P1 Y<the DRO Y + d>`, d = (N − J) ÷ 25.4 + (W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Status: `G54` Y reads J + (4.0000 − W) × 25.4, within .003 (Status prints mm); else repeat with this `G54` Y as N. Example: the first side-A load, N = J, W = 3.9940: `G10 L20 P1 Y<the DRO Y − .0060>`, then `G54` Y reads J + .152."
 
 [[setups.operations]]
 id = "flip-blanks-a-up"
-instruction = "Every load: turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in {{op.load-blanks-b-up}} and close the vise on the blanks, tapping them down onto the plate; take the block away."
-
-[[setups.operations]]
-id = "probe-x-side-a"
-instruction = "Every load, clamped: 3D probe: `G54` X0 on the left end of the blank against the fixed jaw, from the left."
-instruction_detailed = "3D probe, its ball .10 below the blanks' top: Zero tab X, corner BL, on the left end of the blank against the fixed jaw."
+instruction = "Every load: push the plate's LEFT end onto the work stop's rod. Turn the four over together as one stack (A up) and lay them on the plate, left ends to the left. Flush the left ends with the 1-2-3 block as in {{op.load-blanks-b-up}} (resting on the rod) and close the vise on the blanks, tapping them down onto the plate; take the block away. X0 stands."
+inspection = "Closed: a .002 leaf does not enter between the rod's tip and the plate's LEFT end. Enters: open the vise, push the plate onto the rod, flush the ends again and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 # Full-width slots on the chart slotting rule, as
 # ch-channel-lever-02-pocket-b (NOT measured; #4076 replaces it). Owner
@@ -784,14 +829,14 @@ gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 id = "side-a-outline-tabs"
 machine_kind = "other"
 title = "Side A: outline on tabs"
-uses = ["stone"]
+uses = ["stone", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Unchanged from the pocket: the same load, A up, still clamped."
-zero = { offset = "`G54`, unchanged", x = "the left end of the blank against the fixed jaw", y = "the fixed jaw's face shifted by this load's width", z = "the spoil plate's top" }
+zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.side-b-face-pocket}} (the ends on the plate's end, on the work stop's rod)", y = "the fixed jaw's face shifted by this load's width", z = "the spoil plate's top" }
 datum = "Programs ch-channel-lever-06-outline (T2), then ch-channel-lever-07-hub on the same T2, no tool change."
-diagram = { file = "diagrams/side_a.svg", alt = "The blanks A up on the spoil plate; the 1/8 in end mill cuts each lever's outline on seven tabs, one at the hub's far side and six alternately along the bar's top and bottom edges, leaving its own radius in the two roots at the hub, then rounds each hub." }
+diagram = { file = "diagrams/side_a.svg", alt = "The blanks A up on the spoil plate, the work stop's rod still on the plate's left end under its top; the 1/8 in end mill cuts each lever's outline on seven tabs, one at the hub's far side and six alternately along the bar's top and bottom edges, leaving its own radius in the two roots at the hub, then rounds each hub." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.lever_start_mm}}", "{{process.lever_end_mm}}"], seat = "the blanks' frames, gripped along their edges by the jaws; the levers hang on their tabs in them, over the spoil plate", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{cad.outline_bar_height_mm}}", z = "{{process.plate_thickness_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
@@ -822,7 +867,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "unload-stone-plate"
-instruction = "Unclamp the load and lift the blanks out, each lever hanging on its tabs. Brush the spoil plate clean and stone its top flat round the hub rings and hole stations. Next load: repeat Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} from {{op.probe-y-side-a}}."
+instruction = "Unclamp the load and lift the blanks out, each lever hanging on its tabs. Brush the spoil plate clean and stone its top flat round the hub rings and hole stations. Next load: repeat Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} from {{op.probe-y-side-a}} (the plate pushed back onto the rod there)."
 inspection = "Before each later load: a 6 in rule laid across the spoil plate at both ends and the middle: no rock, no burr or edge standing proud. Fail: stone it again and recheck."
 gauge_checks = "other"
 

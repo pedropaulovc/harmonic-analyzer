@@ -95,12 +95,18 @@
 # 076-200-546, "To Re-Blue Entire Gun", steps 1-7, then oils them, as CH-02's;
 # the gloves, apron, goggles, #0 steel wool, alcohol and cotton swabs are on hand.
 #
-# Zeroing: X0 the left end of the blank against the fixed jaw, re-probed with
-# the 3D probe at every clamping and reseat (the 1-2-3 block flushes the two
-# blanks' left ends to each other and roughly to the plate's edge, never
-# carrying X0 across loads); Y0 the fixed jaw, 3D probe; Z0 with F up the
-# plate's top, which is face D (the 3D probe on the support plate, the blanks
-# not yet on it); with D up face D itself, on top (the 3D probe on the blank).
+# Zeroing: X0 the left end of the blank against the fixed jaw, probed with
+# the 3D probe on Setup 2's first load only; the work stop's rod then bears
+# on both blanks' left ends at the seam (the stop_* parameters) and every
+# later load, turned-over stack and reseat goes against it through Setup 6
+# (owner 2026-11-24: the work stop holds X0; 2026-12-12: a zero is taken
+# again only where its face moved). Y0 the fixed jaw, 3D probe, once, on
+# Setup 2's first load, its `G54` Y written down (J); Setup 3 shifts it by
+# each load's width and Setup 4 puts it back, both with `G10` from J and
+# read back (owner 2026-12-19: fixed-jaw Y is arithmetic, not a touch). Z0
+# with F up the plate's top, which is face D (the 3D probe on the support
+# plate, the blanks not yet on it); with D up face D itself, on top (the 3D
+# probe on the blank).
 # The saw's Z0 on the fork's F face keeps the .002 leaf: the tool setter cannot
 # measure a saw's lower face, so the saw itself touches the fork.
 #
@@ -131,7 +137,7 @@ standing = true
 title = "This job"
 rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in {{setup.face-f-skim-rough}}. Mark D on each blank in {{setup.saw-mic-pair-blanks}} and keep it readable."],
-  ["`G54` X and Y", "X0 is probed on the left end of the fixed-jaw blank at every clamping and reseat (the unclamped plate never carries X0); Y0 is touched on the fixed jaw in Setups {{setup.face-f-skim-rough:d}}, {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}}."],
+  ["`G54` X and Y", "X0 is probed once, on the fixed-jaw blank's left end on {{setup.face-f-skim-rough}}'s first load; the work stop's rod then holds both left ends through {{setup.face-f-outline-tabs}} (the unclamped plate never carries X0). Y0 is touched on the fixed jaw once, in {{setup.face-f-skim-rough}}; Setups {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}} shift it with `G10` from its written `G54` Y."],
   ["Order", "Setups {{setup.face-f-skim-rough:d}} and {{setup.face-d-rough-reseat:d}} each run for all the loads in turn before the next; Setups {{setup.face-f-finish-end:d}}, {{setup.face-f-fork-slot:d}} and {{setup.face-f-outline-tabs:d}} are one clamping, run through on each load before the next load is clamped."],
 ]
 
@@ -237,6 +243,43 @@ floor_rough_1_mm = -0.762
 # (frame_min_mm 1.5).
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
+# The work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet:
+# "Yes, use the work stop for X0 (agent's recommendation)."; owner
+# 2026-12-12: a zero is taken again only where its face moved): the owned
+# HHIP 3900-2125 (cad/config/shop-equipment/ fixtures.work-stop-hhip-3900-2125,
+# rod 3/8 x 10 in), its base bolted to the table off the vise's LEFT end, its
+# rod lying between the jaws with its end on the seam between the two
+# blanks, bearing on both left ends. Set on Setup 2's first load after its
+# touch-offs, it stays through Setup 6 and every load: each later load, each
+# stack turned over (the seam stays the seam, so each blank meets the rod
+# at the same corner every time) and each reseat goes against it and takes
+# no X0 touch-off. The plate, narrower than the load and never gripped,
+# cannot carry X0; the rod bears on the blanks themselves. The ring's zone
+# is pocketed off the left ends on both faces, to within .070 of each
+# blank's edges, so the rod sits low: its top stop_rod_top_min_mm to
+# stop_rod_top_max_mm (.120-.150) over the plate's top, set as
+# stop_rod_under_top_min_mm to stop_rod_under_top_max_mm (.100-.125) under
+# the first load's top (any blank of the .245-.250 gate), its underside
+# beside the plate's left edge (each load pushes the plate's edge onto it
+# with the ends, so the unclamped plate cannot creep toward the fork's
+# through-cuts). It bears on each end from the plate up to its top: the
+# two .070 frames beside the seam stand full thickness, and the zone between
+# them keeps the ring's .035-.205 band over the plate once both faces are cut.
+# No cutter comes nearer its top than stop_clear_min_mm (.050): the lowest cuts over
+# it are the ring zones' floors, F's finished ring face .205 over the plate
+# (.055 over the rod's highest top) and, D up, the ring's near face .035
+# under D (.060 over it on the thinnest blank). Across the jaws the rod lies
+# on the seam within stop_seam_tol_mm (1/16 in, by eye): the outline's 1/8 in
+# end mill cuts .005 past the left ends in front of each ring, on the blank's
+# centre line, an inch from the seam. cam.py carries the rod as a keep-out
+# of every program at that height plus that clearance, and checks the band.
+stop_rod_dia_mm = 9.525
+stop_rod_top_min_mm = 3.048
+stop_rod_top_max_mm = 3.81
+stop_rod_under_top_min_mm = 2.54
+stop_rod_under_top_max_mm = 3.175
+stop_seam_tol_mm = 1.5875
+stop_clear_min_mm = 1.27
 # The width op's hold. Owner ruling 2026-11-29 (Pedro): fix the blind
 # traveler review's rigidity finding (rule T9): stood on edge on a shim
 # pair, the plate was gripped only over its lower 1.61 in and its top
@@ -668,6 +711,11 @@ id = "swabs"
 name = "Cotton swabs"
 ref = "cotton-swabs"
 
+[[tools]]
+id = "work-stop"
+name = "Work stop"
+ref = "work-stop-hhip-3900-2125"
+
 [[setups]]
 id = "saw-mic-pair-blanks"
 machine_kind = "other"
@@ -713,14 +761,14 @@ feed = "saw arm lowered by hand"
 id = "face-f-skim-rough"
 machine_kind = "other"
 title = "Face F: skim and rough"
-uses = ["feelers", "probe"]
+uses = ["feelers", "probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on 1/2 in pairs of the 6 in set (Ops {{op.stand-plate-on-edge:d}}–{{op.check-plate-width:d}}), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws ({{op.face-plate-top}}). Then a 1 in pair of the 6 in set on the vise bed, one against each jaw, both wholly between the jaws' sides; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. Hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush; then set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod) and close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
-zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load); +X toward the blanks' right ends", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the support plate's top (face D)" }
-datum = "The plate's edge and top: by hand jog, Z from the T1 tip touched on the plate over a .002 feeler leaf (Ops {{op.mill-plate-edge:d}} and {{op.face-plate-top:d}}), no `G54`. Then program ch-connecting-rod-01-rough-2 (T1, T2)."
-diagram = { file = "diagrams/face_f.svg", alt = "From above: the two blanks F up across the jaws, the support plate hidden under them; the 1/2 in end mill, to scale, on its first pass, skimming fork 1 along −X; the ring zones and shank bands it then roughs, hatched. Section across the jaws at the fork: the blanks on the plate, the plate on a 1 in parallel of the 6 in set at each jaw, the end mill on the fork's face. The 1-2-3 block that flushed the ends is taken away." }
+holding = "Once per batch, the support plate first, alone: on one long edge on the vise bed between 1-2-3 blocks on 1/2 in pairs of the 6 in set (Ops {{op.stand-plate-on-edge:d}}–{{op.check-plate-width:d}}), then flat on the 1-1/2 in pair of the 6 in set, gripped by the jaws ({{op.face-plate-top}}). Then a 1 in pair of the 6 in set on the vise bed, one against each jaw, both wholly between the jaws' sides; the support plate on them, its LEFT edge to the left and its milled edge toward the moving jaw. A pair of blanks side by side across the jaws on the plate, each on its D face (F up), numbers to the left, the lower number against the fixed jaw. First load: hold a 1-2-3 block's 2 in face across the two left ends and the plate's left edge and push them flush, and set the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod). Later loads: push the plate's left edge and both left ends against the work stop's rod. Close the vise on the blanks (the plate, narrower than the load, is not gripped), tapping them down onto the plate."
+zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (the first load; later loads against the work stop's rod); +X toward the blanks' right ends", y = "the fixed jaw's face; +Y toward the fixed jaw", z = "the support plate's top (face D)" }
+datum = "The plate's edge and top: by hand jog, Z from the T1 tip touched on the plate over a .002 feeler leaf (Ops {{op.mill-plate-edge:d}} and {{op.face-plate-top:d}}), no `G54`. Then program ch-connecting-rod-01-rough-2 (T1, T2). Later loads: X0, Y0 and Z0 stand."
+diagram = { file = "diagrams/face_f.svg", alt = "From above: the two blanks F up across the jaws, the support plate hidden under them; the 1/2 in end mill, to scale, on its first pass, skimming fork 1 along −X; the ring zones and shank bands it then roughs, hatched; the work stop's rod against both left ends on the seam between the blanks. Section across the jaws at the fork: the blanks on the plate, the plate on a 1 in parallel of the 6 in set at each jaw, the end mill on the fork's face. The 1-2-3 block that flushed the first load's ends is taken away." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.floor_rough_2_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm}}"], supports_mm = [0, "{{process.blank_pitch_mm}}"], section_mm = { x = "{{process.blank_pitch_mm}}", z = "{{process.floor_rough_2_mm}}" } }
@@ -756,13 +804,25 @@ diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws fro
 
 [[setups.operations]]
 id = "probe-y-z-face-f"
-instruction = "First load only, before the blanks go in (plate alone on the parallels, vise open): with the 3D probe, set `G54` Y0 on the fixed jaw's face and `G54` Z0 on the support plate's top."
-instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below the jaw top, on the fixed jaw's face from the work side. Then ball over the plate's top, vise open and no blank on it: Z zero + setter reference (holds for every load). Lift Z clear."
+instruction = "First load only, before the blanks go in (plate alone on the parallels, vise open): with the 3D probe, set `G54` Y0 on the fixed jaw's face and `G54` Z0 on the support plate's top; write the jaw's `G54` Y."
+instruction_detailed = "3D probe. Zero tab Y, corner BL: ball .10 below the jaw top, on the fixed jaw's face from the work side. Status: write `G54` Y (mm) on this sheet: J (Setups {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}} shift Y0 from it). Then ball over the plate's top, vise open and no blank on it: Z zero + setter reference (holds for every load). Lift Z clear."
 
 [[setups.operations]]
 id = "clamp-probe-x-face-f"
-instruction = "Every load: clamp the pair as in the Holding, then with the 3D probe (console `M6 T99` on later loads) set `G54` X0 on the left end of the blank against the fixed jaw. Probe out."
-instruction_detailed = "Clamp the pair as in the Holding (left ends flushed with the 1-2-3 block). 3D probe (console `M6 T99` on later loads). Zero tab X, corner BL: ball .10 below the blanks' top, on the left end of the blank against the fixed jaw. Probe out."
+instruction = "Every load: clamp the pair as in the Holding. First load only: with the 3D probe set `G54` X0 on the left end of the blank against the fixed jaw; probe out. Later loads: X0 stands (both left ends on the work stop's rod)."
+instruction_detailed = "Clamp the pair as in the Holding. First load only: 3D probe (in from {{op.probe-y-z-face-f}}). Zero tab X, corner BL: ball .10 below the blanks' top, on the left end of the blank against the fixed jaw. Probe out."
+inspection = "Later loads, closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
+
+[[setups.operations]]
+id = "set-stop-face-f"
+speed_kind = "other"
+tool = "work-stop"
+drilling = "none"
+sizing = "other"
+instruction = "First load, after X0: work stop, its base bolted to the table off the vise's LEFT end, its rod between the jaws: its end on both blanks' left ends, centred on the seam between them, low (top under the blanks' top). Lock it; it stays through {{setup.face-f-outline-tabs}} for every load, the stack turned over and each reseat."
+inspection = "Rod's top {{process.stop_rod_under_top_min_mm:in.3dot}}–{{process.stop_rod_under_top_max_mm:in.3dot}} under the blanks' top (the calipers' end on blank 1's top at its left end, the depth rod down onto the rod's top), its end on the seam within 1/16 by eye: the zones' floors pass over it. Outside: loosen the rod, set it again and re-check."
+gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_under_top_min_mm}}", "{{process.stop_rod_under_top_max_mm}}"] }]
 
 # Full-width slots (ae = D): the Haas 03-0060 on the chart's slotting rule,
 # its side-milling chip load less 20 %
@@ -800,24 +860,24 @@ milling_cuts = [
 [[setups.operations]]
 id = "mic-fork"
 instruction = "First load only: unclamp, lift out the blank against the fixed jaw, and mic the fork near its right end."
-inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: T2 still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, then Setter reference with current tool; reseat flush, re-probe X0 (Z-free `M6 T99`, {{op.clamp-probe-x-face-f}}; probe out), rerun ch-connecting-rod-01-rough-2. Under: scrap load; probe Z0 on plate again (Z zero + setter reference) before next load."
+inspection = "Fork {{process.fork_thickness_mm:in.4dot}} ±.001 over D and F (in-process target; drawing prints ({{cad.fork_far_face_thickness_in:.3dot}}) REF). Over: T2 still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{process.fork_thickness_mm:in.4dot}})>`, then Setter reference with current tool; reseat it with its left end on the work stop's rod (X0 stands), rerun ch-connecting-rod-01-rough-2. Under: scrap load; probe Z0 on plate again (Z zero + setter reference) before next load."
 gauge_checks = [{ gauge = "micrometers", band_mm = [6.0706, 6.1214] }]
 
 [[setups.operations]]
 id = "next-pair-face-f"
-instruction = "Unclamp the load and keep its two together; repeat this setup from {{op.clamp-probe-x-face-f}} with the next pair (lower number against the fixed jaw, X0 re-probed on the blank's left end): Y and Z0 stay."
+instruction = "Unclamp the load and keep its two together; repeat this setup from {{op.clamp-probe-x-face-f}} with the next pair (lower number against the fixed jaw, both left ends against the work stop's rod): X0, Y0 and Z0 stay."
 
 [[setups]]
 id = "face-d-rough-reseat"
 machine_kind = "other"
 title = "Face D: rough, reseat, finish"
-uses = ["probe"]
+uses = ["feelers", "probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Take the load's two blanks and turn them over together as one stack about its length (D up, F on the plate): the higher number against the fixed jaw, the lower (against it in {{setup.face-f-skim-rough}}) against the moving jaw; numbers still at the left ends. Left ends flushed with the 1-2-3 block against the plate's left edge, and the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends (the calipers' depth rod), as in {{setup.face-f-skim-rough}}. Tap the blanks down while closing the vise."
-zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (probed at clamp and after reseat)", y = "the fixed jaw's face shifted by this load's width", z = "face D, the top of the blank against the fixed jaw (its pair agrees within .0005)" }
-datum = "Programs ch-connecting-rod-02-rough-1 and ch-connecting-rod-03-finish-1 (T1, T2). Y0 touched before each load; X0 and Z0 probed on the clamped blank (X0 again after {{op.reseat-blanks}}'s reseat)."
+holding = "Take the load's two blanks and turn them over together as one stack about its length (D up, F on the plate): the higher number against the fixed jaw, the lower (against it in {{setup.face-f-skim-rough}}) against the moving jaw; numbers still at the left ends. The plate's left edge and both left ends pushed against the work stop's rod, left from {{setup.face-f-skim-rough}} (the jaws' left side then stands {{process.jaw_start_mm:in.2dot}} right of them). Tap the blanks down while closing the vise."
+zero = { offset = "`G54`", x = "unchanged from {{setup.face-f-skim-rough}} (the left ends against the work stop's rod)", y = "the fixed jaw's face shifted by this load's width", z = "face D, the top of the blank against the fixed jaw (its pair agrees within .0005)" }
+datum = "Programs ch-connecting-rod-02-rough-1 and ch-connecting-rod-03-finish-1 (T1, T2). Y0 shifted before each load with `G10` from the jaw's written `G54` Y (no touch); Z0 probed on the clamped blank; X0 stands (the work stop), through {{op.reseat-blanks}}'s reseat too."
 diagram = { file = "diagrams/face_d.svg", alt = "From above: the pair D up, the higher number (2) against the fixed jaw; the 1/2 in end mill, to scale, on its first row along blank 2's ring zone and shank band, fed along +X. Section across the jaws: the blanks on the plate and parallels, the end mill just under face D." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_min_mm}}", "{{process.floor_rough_1_mm}}", -0.508], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -831,13 +891,15 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 # edges, so from the jaws, after the shift.
 [[setups.operations]]
 id = "probe-y-flip-pair"
-instruction = "Every load, before the pair goes in (vise open, plate alone on parallels): 3D probe (`M6 T99`) on the fixed jaw's face to set `G54` Y0 from W, this load's width; then turn the pair over and clamp it as in the Holding."
-instruction_detailed = "W = the sum of the two widths written on this load's blanks in {{setup.saw-mic-pair-blanks}}. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. 3D probe (`M6 T99`). Zero tab Y, corner BL: its ball .10 below the jaw top, on the fixed jaw's face from the work side; then `G10 L20 P1 Y<the DRO Y + (W − 4.0000)>` (the jaw's face at W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Example: W = 3.9940 enters `G10 L20 P1 Y<the DRO Y − .0060>` and moves Y0 .0060 toward the fixed jaw. Then turn the pair over and clamp it as in the Holding."
+instruction = "Every load, before the pair goes in: `G54` Y0 from W, this load's width, by `G10` from J, the jaw's `G54` Y written in {{op.probe-y-z-face-f}} (the fixed jaw has not moved: no touch); then turn the pair over and clamp it as in the Holding."
+instruction_detailed = "W = the sum of the two widths written on this load's blanks in {{setup.saw-mic-pair-blanks}}. Turned over as one stack, both blanks' centre lines move by 4.0000 − W. Axes stopped: Status, note `G54` Y (mm): N. `G10 L20 P1 Y<the DRO Y + d>`, d = (N − J) ÷ 25.4 + (W − 4.0000), which puts Y0 4.0000 − W toward +Y (toward the fixed jaw) from the jaw's face. Status: `G54` Y reads J + (4.0000 − W) × 25.4, within .003 (Status prints mm); else repeat with this `G54` Y as N. Example: the first load, N = J, W = 3.9940: `G10 L20 P1 Y<the DRO Y − .0060>`, then `G54` Y reads J + .152. Then turn the pair over and clamp it as in the Holding."
+inspection = "Closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 id = "probe-z-x-face-d"
-instruction = "Every load, clamped: with the 3D probe (in from {{op.probe-y-flip-pair}}), set `G54` Z0 on face D of the blank against the fixed jaw, and `G54` X0 on its left end. Probe out."
-instruction_detailed = "3D probe (in from {{op.probe-y-flip-pair}}), ball over face D of the blank against the fixed jaw near its left end: Z zero + setter reference. Then Zero tab X, corner BL: ball .10 below its top, on its left end. Probe out."
+instruction = "Every load, clamped: 3D probe (`M6 T99`): set `G54` Z0 on face D of the blank against the fixed jaw, 1 in or more right of its left end (the work stop's rod stands at the left ends). X0 stands. Probe out."
+instruction_detailed = "3D probe (`M6 T99`), ball over face D of the blank against the fixed jaw, 1 in or more right of its left end: Z zero + setter reference. Probe out."
 
 # Full-width slots on the chart slotting rule, as
 # ch-connecting-rod-01-rough-2 (NOT measured; #4076 replaces it).
@@ -870,7 +932,9 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "reseat-blanks"
-instruction = "Release and reseat: open the vise, lift each blank, set it back down flush (1-2-3 block at left ends) and tap down while closing the vise so roughing stress relaxes. Re-probe `G54` X0 on the left end of the fixed-jaw blank (`M6 T99`, Zero tab X, corner BL); probe out. Y and Z0 stay."
+instruction = "Release and reseat: open the vise, lift each blank, set it back down with its left end against the work stop's rod and tap down while closing the vise so roughing stress relaxes. X0, Y and Z0 stay."
+inspection = "Closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 # Full-width slots on the chart slotting rule, as
 # ch-connecting-rod-01-rough-2 (NOT measured; #4076 replaces it).
@@ -907,19 +971,19 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "next-pair-face-d"
-instruction = "Unclamp the load and keep its two together, and repeat this setup from {{op.probe-y-flip-pair}} with the next pair (Y0 from that load's W; pair turned over, D up, clamped flush, higher number against the fixed jaw; X0 and Z0 probed on it)."
+instruction = "Unclamp the load and keep its two together, and repeat this setup from {{op.probe-y-flip-pair}} with the next pair (Y0 from that load's W; pair turned over, D up, both left ends against the work stop's rod, higher number against the fixed jaw; Z0 probed on it)."
 
 [[setups]]
 id = "face-f-finish-end"
 machine_kind = "other"
 title = "Face F: finish, end, bore"
-uses = ["probe"]
+uses = ["feelers", "probe", "work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As {{setup.face-f-skim-rough}}: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its {{setup.face-f-skim-rough}} place, the lower number against the fixed jaw, numbers at the left ends; left ends flushed with the 1-2-3 block against the plate's left edge; the jaws' left side {{process.jaw_start_mm:in.2dot}} right of the ends. Tap the blanks down while closing the vise."
-zero = { offset = "`G54`", x = "the left end of the blank against the fixed jaw (every load)", y = "the fixed jaw's face", z = "the support plate's top (face D)" }
-datum = "Programs ch-connecting-rod-04-end-trim (T1) and ch-connecting-rod-05-finish-2 (T1, T2). Y0 and Z0 probed on the bare plate before the first load ({{op.probe-zero-finish-f}}; Z0 again before each later load in {{op.unload-next-pair}}); X0 probed on the fixed-jaw blank's left end on every load."
+holding = "As {{setup.face-f-skim-rough}}: the load's two blanks turned back over together as one stack (F up, D on the plate), so each is back in its {{setup.face-f-skim-rough}} place, the lower number against the fixed jaw, numbers at the left ends; the plate's left edge and both left ends pushed against the work stop's rod (the jaws' left side {{process.jaw_start_mm:in.2dot}} right of them). Tap the blanks down while closing the vise."
+zero = { offset = "`G54`", x = "unchanged from {{setup.face-f-skim-rough}} (the left ends against the work stop's rod)", y = "the fixed jaw's face", z = "the support plate's top (face D)" }
+datum = "Programs ch-connecting-rod-04-end-trim (T1) and ch-connecting-rod-05-finish-2 (T1, T2). Y0 put back on the jaw's face with `G10` from its written `G54` Y and Z0 probed on the bare plate before the first load ({{op.probe-zero-finish-f}}; Z0 again before each later load in {{op.unload-next-pair}}); X0 stands (the work stop)."
 diagram = { file = "diagrams/face_f_finish.svg", alt = "From above: the pair F up; the 1/2 in end mill, to scale, on its last end-trim pass, its side on fork 1's crown, fed along +Y. Section through the cutter past the fork ends: its tip just under the plate's top level, in the air." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, "{{process.face_cutter_dia_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.25], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
@@ -927,8 +991,10 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{process.blank_pitch_mm
 
 [[setups.operations]]
 id = "probe-zero-finish-f"
-instruction = "First load: before the pair goes in (vise open, plate alone), 3D probe (`M6 T99`) `G54` Y0 on the fixed jaw and `G54` Z0 on the plate's top. Clamp the pair F up as in the Holding, then probe `G54` X0 on the fixed-jaw blank's left end. Probe out."
-instruction_detailed = "3D probe (`M6 T99`). Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Ball over bare plate top: Z zero + setter reference. Clamp the load F up as in the Holding, then Zero tab X, corner BL: ball .10 below blank top, on the fixed-jaw blank's left end. Probe out."
+instruction = "First load: before the pair goes in (vise open, plate alone), `G54` Y0 back on the fixed jaw's face by `G10` from J (no touch), then 3D probe (`M6 T99`) `G54` Z0 on the plate's top. Clamp the pair F up as in the Holding, both left ends against the work stop's rod: X0 stands. Probe out."
+instruction_detailed = "Axes stopped: Status, note `G54` Y (mm): N. `G10 L20 P1 Y<the DRO Y + (N − J) ÷ 25.4>`. Status: `G54` Y reads J, within .003 (Status prints mm); else repeat with this `G54` Y as N. 3D probe (`M6 T99`). Ball over bare plate top, 1 in or more right of its left edge: Z zero + setter reference. Clamp the load F up as in the Holding. Probe out."
+inspection = "Closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups.operations]]
 id = "trim-right-ends"
@@ -1210,8 +1276,10 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "unload-next-pair"
-instruction = "Unclamp the load and lift the blanks out, each rod hanging on its tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in {{op.probe-zero-finish-f}}). Clamp the next pair as in {{setup.face-f-finish-end}}, its lower number against the fixed jaw, probe `G54` X0 on its left end (Zero tab X, corner BL; probe out), and repeat Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-outline-tabs:d}} from ch-connecting-rod-04-end-trim."
-uses = ["probe"]
+instruction = "Unclamp the load and lift the blanks out, each rod hanging on its tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in {{op.probe-zero-finish-f}}); probe out. Clamp the next pair as in {{setup.face-f-finish-end}}, its lower number against the fixed jaw, both left ends against the work stop's rod (X0 stands), and repeat Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-outline-tabs:d}} from ch-connecting-rod-04-end-trim."
+inspection = "Closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
+uses = ["probe", "feelers", "work-stop"]
 
 [[setups]]
 id = "break-out-deburr-inspect"
