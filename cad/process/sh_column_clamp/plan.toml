@@ -1310,7 +1310,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], c
 [[setups.operations]]
 id = "probe-back-mating"
 instruction = "3D probe. First back only: `G54` X0 LEFT end (far end); Y0 back on the fixed jaw (B), written in. Every back: Z0 mating face on far-end corner pad clear of the far ear hole (SHORT back: Z0 {{process.short_face_raise_mm:in.3dot}} higher)."
-instruction_detailed = "3D probe. First back only (later backs: X0 and Y0 stand; never rewrite Y): zero tab X, corner BL: on the LEFT end (far end); Y0 back from the last pair's split line to the fixed jaw's face: `G10 L20 P1 Y<the DRO Y − the mean written for the last pair>`. Every back: raise Z; MDI `G0 X.1000 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore); ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}) and Setter reference with current tool. Probe out."
+instruction_detailed = "3D probe. First back only (later backs: X0 and Y0 stand; never rewrite Y): Zero tab X, corner BL: on the LEFT end (far end); Y0 back from the last pair's split line to the fixed jaw's face: `G10 L20 P1 Y<the DRO Y − the mean written for the last pair>` (skip it if this session's Session check already set Y0 on the fixed jaw). Every back: raise Z; MDI `G0 X.1000 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore); ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}) and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 id = "set-stop-face-off"
