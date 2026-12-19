@@ -161,8 +161,13 @@ face_b_jaw_top_mm = 25.8953
 # redundant the offsets are still valid no need to redo probe"): the vise
 # and its fixed jaw stay put and homing brings the stored `G54` back
 # (standing page), so Y0 stands from Setup 2 into Setup 3; X0 is taken again
-# (the bar turned end for end) and Z0 (Setup 3's taller parallels, rule
-# T-grip). Setup 4 takes the vise off, so Setup 7 takes all three again.
+# (the bar turned end for end), and Z0 rises the 1/8 in from the 5/8 in to
+# the 3/4 in parallels' top (rule T-grip) by `G10`, not a second touch on
+# the same jaw top (owner 2026-12-19: a parallel-size change is the nominal
+# step). Setup 4 takes the vise off, so Setup 7 takes all three again;
+# Setup 8 keeps Setup 7's vise, so its Y0 (the fixed jaw, shifted by sW for
+# insert E) and Z0 (the bed plus the 1/2 in parallels and the shank, or s)
+# are `G10` arithmetic from Setup 7's; only each stub's X0 is touched.
 face_left_overhang_mm = 6.35
 face_right_overhang_mm = 54.05
 face_cutter_dia_mm = 12.7
@@ -465,12 +470,12 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 milling_cuts = [{ name = "face b", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 1.27, radial_woc_mm = 6.35, traverse_mm = [0, 219.075] }]
-instruction = "`G54` X0 and Z0 again, 3D probe: Zero tab X, corner BL, on the new left end (E); on the fixed jaw's top, Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + {{process.face_b_jaw_top_mm:in.4dot}}>` (its top over these parallels), Setter reference with current tool. Y0 stands. `M6 T1`, the 1/2 in end mill, Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
+instruction = "`G54` X0 again, 3D probe: Zero tab X, corner BL, on the new left end (E). Z0 up 1/8 in to these parallels' top (no touch): `G10 L20 P1 Z<the DRO Z − .1250>`, Setter reference with current tool. Y0 stands. `M6 T1`, the 1/2 in end mill, Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Run sm-summing-lever-02-face-b: zigzag passes along X, the last at {{process.faced_thickness_mm:in.3f}} above the parallels."
 
 [[setups.operations]]
 id = "measure-thickness"
 instruction = "Still clamped: the thickness at the two ends standing out of the jaws, calipers. In the middle: console `M6 T99`, the 3D probe, Measure tool; B's place on Z (Reading a size, a face's place; Z0 kept) is the thickness there. Write t, the average of the three, on the sheet."
-inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: on the jaw's top again, Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + {{process.face_b_jaw_top_mm:in.4dot}} + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness), then Setter reference with current tool; run the file again: its own `M6` brings the end mill back. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
+inspection = "Thickness {{process.faced_thickness_min_mm:in.3dot}}–{{process.faced_thickness_max_mm:in.3dot}} at all three. If over: `G10 L20 P1 Z<the DRO Z + t − {{process.faced_thickness_mm:in.4dot}}>` ({{process.faced_thickness_mm:in.4dot}}, the programmed thickness; Z0 down by the excess), then Setter reference with current tool; run the file again: its own `M6` brings the end mill back. If under: the plate and the web, cut later {{cad.plate_top_crest_above_c_nominal_in:.4dot}} under each face, would come out `<t − .9244>`, under {{cad.plate_underside_thickness_min_in:.3dot}}; the blank is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.faced_thickness_min_mm}}", "{{process.faced_thickness_max_mm}}"] }]
 
 [[setups]]
@@ -702,7 +707,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-instruction = "Each Z0 move: then Setter reference with current tool. E alone, flat 1 down, Z0 up wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back; F the same with wF. Each alone, a quarter turn, gripped on flats 1 and 2, Z0 back: run sm-summing-lever-35-shank-flat-3; S on flat 3 (it seats on the slot's floor). Flat 3 down, Z0 up its slot's reading − .4375: run sm-summing-lever-36-shank-flat-4. Sheet: sW across W, s across S."
+instruction = "Each Z0 move: then Setter reference with current tool. E alone, flat 1 down, Z0 up wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back; F the same with wF. Each alone, a quarter turn, gripped on flats 1 and 2, Z0 back: run sm-summing-lever-35-shank-flat-3; S on flat 3 (it seats on the slot's floor). Flat 3 down, Z0 up its slot's reading − .4375: run sm-summing-lever-36-shank-flat-4; Z0 back. Sheet: sW across W, s across S."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
 inspection = "Each flat pair (micrometers): its slot's w (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round. Over: that blank, W (for sW) or S down, gripped on the other two flats, Z0 up `<2w − reading − .4390>`, Setter reference with current tool: -36 again. Under: scrap; stop for a new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
@@ -733,7 +738,7 @@ milling_material = "steel_o1"
 
 [[setups.operations]]
 id = "probe-stub"
-instruction = "`G54` with the 3D probe, each time an insert is set. X0 on the stub's end: Zero tab X, corner BL (stub past the jaws' left end, -37) or BR (past their right end, -38). Y on the fixed jaw: Zero tab Y at that corner; for E then `G10 L20 P1 Y<the DRO Y + sW − .4375>`, sW from {{op.mill-shank-flats}}. Z: the insert tapped down, on the fixed jaw's top beside it: Z zero + setter reference, then -37 `G10 L20 P1 Z<the DRO Z + .8335>` (jaw 1.7695 − parallels .500 − shank .4360: the ridge's height over S whatever s is), -38 `G10 L20 P1 Z<the DRO Z + 1.2695 − s>` (s from {{op.mill-shank-flats}}), then Setter reference with current tool."
+instruction = "`G54` X0, 3D probe, each time an insert is set: Zero tab X, corner BL, on the stub's end (-38: corner BR, past the jaws' right end). Y0 and Z0 from {{setup.insert-shanks-square}}'s (same vise), no touch. Y: F stands; E, `G10 L20 P1 Y<the DRO Y + sW − .4375>` before its runs, `G10 L20 P1 Y<the DRO Y − sW + .4375>` after. Before the first -37, Z0 from the bed to .4360 over S for both (jaw top − .8335): `G10 L20 P1 Z<the DRO Z − .9360>`, then Setter reference with current tool."
 
 [[setups.operations]]
 id = "mill-stub-top"
@@ -766,7 +771,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
-instruction = "When both inserts have had Ops {{op.mill-stub-top:d}} and {{op.mill-upper-flanks:d}}: each turned end for end as in Holding (S up, the shoulder past the jaws' right end), `G54` picked up again ({{op.probe-stub}}): run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks."
+instruction = "When both inserts have had Ops {{op.mill-stub-top:d}} and {{op.mill-upper-flanks:d}}: each turned end for end as in Holding (S up, shoulder past the jaws' right end), X0 and Y as {{op.probe-stub}}; Z0 on S: `G10 L20 P1 Z<the DRO Z + .4360 − s>`, then Setter reference with current tool. Run sm-summing-lever-38-stub-bottom (T3, set 2600), the two lower flanks; Z0 back: `G10 L20 P1 Z<the DRO Z − .4360 + s>`, then Setter reference with current tool."
 diagram = { file = "diagrams/stub-bottom.svg", alt = "To scale: plan, the insert turned end for end, the stub past the jaws' right end, S up, the other insert mirrored at the left end to balance the jaws; the 1/4 in ball end mill on a lower flank." }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = ["{{process.stub_overhang_mm}}", "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "end", vise_hold = 2 }
 milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]

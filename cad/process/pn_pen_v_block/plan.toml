@@ -79,12 +79,21 @@
 # probe"): the vise and its fixed jaw stay put and homing brings the stored
 # `G54` back (standing page), so a zero is taken again only where its face
 # moved. Y0, the fixed jaw's face, stands from Setup 2 through Setup 6, and
-# Setup 7 shifts it by the depth read without touching the jaw; Setup 8 takes
-# it again and it stands into Setup 9. Z0 stands from Setup 8 into Setup 9
-# (the same 1-1/4 in parallels; Setup 8's over-height rerun shifts Z0 back
-# after). Taken again: every X0 (no work stop: each clamping centres the
-# blank by eye) and the Z0 of Setups 3-7 (other faces or other parallels:
-# Setup 6's 1-1/8 in parallels replace Setup 5's 3/4 in, rule T-grip).
+# Setup 7 shifts it by the depth read without touching the jaw; Setup 8
+# undoes that written shift with `G10` (the jaw has not moved; owner
+# 2026-12-19: the fixed jaw's Y is arithmetic, not a touch) and it stands
+# into Setup 9. A parallel-size change is the nominal LittleMachineShop 1232
+# step written in with `G10` (owner 2026-12-19): Setup 5's 3/4 in parallels
+# take Z0 1/8 in under Setup 4's 7/8 in, Setup 6's 1-1/8 in 3/8 in over
+# Setup 5's; every rerun shift of Setups 4 and 5 is written back after, so
+# the stored Z0 leaves each on its parallels' top. Z0 stands from Setup 8
+# into Setup 9 (the same 1-1/4 in parallels; Setup 8's over-height rerun
+# shifts Z0 back after). Taken again: every X0 (no work stop: each clamping
+# centres the blank by eye), the Z0 of Setups 3 and 7 (the blank's own sawn
+# end; machined B up), Setup 4's (Setup 3's Z0 is that sawn end, not a
+# parallel) and Setup 8's (Setup 7 put Z0 on B, and the Reference panel's
+# Work Z0 moves with every Measure tool, so no written value carries the
+# 1-1/8 in parallels' top past it).
 #
 # Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
 # the jaws after the cut, never less"; cnc.toml [cnc.vise-grip]): each
@@ -540,7 +549,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-03-length (`M6 T1`; set 2800): face sawn end down to Z {{cad.far_end_length_mm:in.4dot}} in levels <= {{process.face_step_max_mm:in.3dot}} from {{process.upright_top_max_mm:in.3dot}}. Still clamped, check length."
 settings = "pn-em-half-c360"
-inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} (depth rod to fixed-jaw parallel, two corners).\nStop: Over {{cad.far_end_length_max_in:.3dot}}: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}})>`, Setter reference with current tool, re-run, re-check. Under {{cad.far_end_length_min_in:.3dot}}: scrap ({{setup.saw-blank}})."
+inspection = "Length {{cad.far_end_length_min_in:.3dot}}–{{cad.far_end_length_max_in:.3dot}} (depth rod to fixed-jaw parallel, two corners).\nStop: Over {{cad.far_end_length_max_in:.3dot}}: `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.far_end_length_in:.3dot}})>`, Setter reference with current tool, re-run, re-check; write each shift down for {{setup.back-face-neck-step}}. Under {{cad.far_end_length_min_in:.3dot}}: scrap ({{setup.saw-blank}})."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_length_band_mm}}" }]
 milling_cuts = [
   { name = "far end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -565,8 +574,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 id = "probe-back"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw 3/4 in parallel (Z zero + setter reference), raise Z. Clamp blank as Holding; 3D probe X0 P (RIGHT end). Y0 stands."
-instruction_detailed = "Before clamping, jaws open: 3D probe on fixed-jaw 3/4 in parallel, Z zero + setter reference; raise Z. Clamp blank as Holding. 3D probe. Zero tab X, corner BR: ball .10 below blank top, on P (RIGHT end), from the right."
+instruction = "`G54` Z0 from {{setup.far-end-length}}'s 7/8 in parallels' top down 1/8 in to these 3/4 in parallels', taking back any shifts written in {{op.face-far-end}} (no touch): `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (RIGHT end). Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z + .1250 − the shifts>` (Z0 on the 3/4 in parallels' top; the shifts {{op.face-far-end}} wrote, summed, else 0), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BR: ball .10 below blank top, on P (RIGHT end), from the right."
 
 [[setups.operations]]
 id = "skim-back"
@@ -575,7 +584,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-04-back (`M6 T1`; set 2800): skim back face {{process.back_skim_mm:in.3dot}} to Z {{process.back_level_mm:in.4dot}} and cut back neck step {{process.back_step_depth_mm:in.3dot}} deep from P to {{cad.neck_steps_station_in:.3dot}}. Check cleanup still clamped; once clean, unclamp and mark face BACK."
-inspection = "No extruded patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck ({{setup.front-face-depth-neck}} takes Z0 afresh on its own parallels)."
+inspection = "No extruded patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck. Once clean, write each shift back (`G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool): {{setup.front-face-depth-neck}} steps Z0 from these parallels' top."
 gauge_checks = "other"
 settings = "pn-em-half-c360"
 milling_cuts = [
@@ -602,8 +611,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 id = "probe-front"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on fixed-jaw 1-1/8 in parallel (Z zero + setter reference), raise Z. Clamp blank as Holding; 3D probe X0 P (LEFT end). Y0 stands."
-instruction_detailed = "Before clamping, jaws open: 3D probe on fixed-jaw 1-1/8 in parallel, Z zero + setter reference; raise Z. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on P (LEFT end)."
+instruction = "`G54` Z0 up 3/8 in from {{setup.back-face-neck-step}}'s 3/4 in parallels' top to these 1-1/8 in parallels' (no touch): `G10 L20 P1 Z<the DRO Z − .3750>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 P (LEFT end). Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .3750>` (Z0 on the 1-1/8 in parallels' top), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on P (LEFT end)."
 
 [[setups.operations]]
 id = "face-front"
@@ -731,7 +740,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.far_end_length_
 
 [[setups.operations]]
 id = "probe-top"
-instruction = "3D probe, its ball .10 below the jaw top. Zero tab Y, corner BL: on the fixed jaw's face beside the block. Zero tab X, corner BL: on P. Then, the block staying clamped, raise Z clear of the work; MDI `G0 X-.5000 Y-.0900` (left of P, over the fixed-jaw parallel); ball over the parallel: Z zero + setter reference."
+instruction = "Y0 back on the fixed jaw's face, no touch (the jaw has not moved): `G10 L20 P1 Y<the DRO Y − (the depth read − {{cad.body_back_depth_in:.3dot}})>`, the depth {{op.probe-bottom-features}} noted (for {{cad.body_back_depth_in:.3dot}}, no entry). 3D probe, its ball .10 below the jaw top. Zero tab X, corner BL: on P. Then, the block staying clamped, raise Z clear of the work; MDI `G0 X-.5000 Y-.0900` (left of P, over the fixed-jaw parallel); ball over the parallel: Z zero + setter reference."
 
 [[setups.operations]]
 id = "face-top"

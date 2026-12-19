@@ -44,6 +44,24 @@
 # - Setup 4, bench: deburr, inspect (eccentricity over the 1/4 drill's
 #   shank on the height gauge, with the shank's calipers reading), oil, bag the
 #   set screw.
+#
+# Setup to setup (owner 2026-12-12: "the offsets are still valid no need to
+# redo probe"; 2026-12-19: the fixed jaw's Y and a parallel's Z are
+# arithmetic, not touches): the vise and its fixed jaw stay put from Setup 2
+# into Setup 3, and homing brings the stored `G54` back (standing page).
+# Both cams' O.D.s are turned in one pass, and the O.D. axis stands half the
+# O.D. off the fixed jaw upright (Setup 2) or lying (Setup 3), so the one
+# jaw touch of the first cam's Setup 2 is every Y0: each later cam takes
+# `G10` Y by half the difference of the tagged O.D.s (nothing when the tags
+# agree). Lying on the 1 in parallels' inner top edges (gap g = 8.25), the
+# O.D.'s top line stands sqrt(R^2 - (g/2)^2) + R over them, which moves 1.11
+# times as much as the O.D. (d/dD = 1/2 + R / (2 sqrt(R^2 - (g/2)^2)) =
+# 1.106 at R .2875); the parallels stay, so the second cam's Setup 3 Z0 is a
+# `G10` from the first's. Taken on every cam: Setup 2's X0 (both sides of
+# the O.D.: X0 sets the .079 eccentricity; no work stop, a rod on a round
+# leans on the jaws' centring) and Z0 (each cam's own parted rear face), and
+# Setup 3's X0 (face F) and orientation.
+#
 # To order before Setup 2 runs: the .2510 reamer (tools.reamer-2510, owner
 # ruling #3073 buys fixed reamers for running fits). The bore prints no band
 # and the MHA-DT-17 rod sliding in by hand accepts it (drawing-guidelines
@@ -382,7 +400,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.cam_od_dia_mm}}"],
 
 [[setups.operations]]
 id = "probe-bore-zero"
-instruction = "Mike each cam's O.D. and tag it. `G54` Y0 and X0 the O.D. axis, Z0 the rear face: 3D probe."
+instruction = "Mike each cam's O.D. and tag it. `G54` Y0 and X0 the O.D. axis, Z0 the rear face: 3D probe. The first cam's jaw touch sets Y0 for both cams and both setups."
 instruction_detailed = "Mike and tag each cam's O.D. 3D probe, ball {{process.probe_depth_mm:in.2dot}} below jaw tops: Zero tab Y, corner BL, on the fixed jaw; then `G10 L20 P1 Y<the DRO Y + O.D./2>` (the jaw at +O.D./2 from the axis; for .575, +.2875). Raise Z clear; MDI `G0 Y0`; probe down between jaws, X0 midway between O.D. sides (Reading a size, LEFT first). Raise Z clear; MDI `G0 X-.1575 Y0` (clear of pip), ball over rear face: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
@@ -438,7 +456,7 @@ instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded 
 
 [[setups.operations]]
 id = "repeat-bore-second"
-instruction = "Blow out the chips. Second cam: unclamp, load it the same way and repeat {{setup.ream-eccentric-bore}} from {{op.probe-bore-zero}} with its own Y0 (its tagged O.D.) and its own X0 (both sides of its O.D.): the first cam's zero does not locate the second."
+instruction = "Blow out the chips. Second cam: unclamp, load it the same way and repeat {{setup.ream-eccentric-bore}} from {{op.probe-bore-zero}}, but take no jaw touch: Y0 is `G10 L20 P1 Y<the DRO Y + (its O.D. − the first cam's O.D.)/2>` from the tags (the fixed jaw has not moved; equal tags, nothing to enter). Its own X0 (both sides of its O.D.) and Z0 (its rear face) are probed: the first cam's do not locate the second."
 
 [[setups]]
 id = "drill-tap-set-screw"
@@ -462,8 +480,7 @@ beam = { axis = "y", hold = "between", extent_mm = [0, "{{cad.cam_od_dia_mm}}"],
 
 [[setups.operations]]
 id = "zero-y-od"
-instruction = "`G54` Y0: the O.D. axis, half the miked O.D. from the fixed jaw, as {{setup.ream-eccentric-bore}}."
-instruction_detailed = "3D probe, the ball {{process.probe_face_depth_mm:in.2dot}} below the jaw tops: Zero tab Y, corner BL, on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + half your O.D. reading>` (the jaw's face at + half the O.D. reading from the axis)."
+instruction = "`G54` Y0: the O.D. axis, half the O.D. from the fixed jaw, stands from {{setup.ream-eccentric-bore}} (the jaw has not moved); it is set for the second cam. For the cam at the jaws' right ends: `G10 L20 P1 Y<the DRO Y + (its O.D. − the O.D. Y0 is set for)/2>` from the tags (equal tags, nothing to enter). No jaw touch."
 
 [[setups.operations]]
 id = "orient-shank"
@@ -473,7 +490,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_mm = [0.0, "{{process.orient_band_m
 
 [[setups.operations]]
 id = "probe-x-z"
-instruction = "`G54` X0: face F, the 3D probe toward +X on the face beside the bore at Y0. Z0: the O.D.'s top line, the probe at the hole's station."
+instruction = "`G54` X0: face F, the 3D probe toward +X on the face beside the bore at Y0. Z0: the O.D.'s top line, the probe at the hole's station (this cam only; the other's Z0 is worked out in {{op.swap-cams}})."
 instruction_detailed = "3D probe, at Y0, the ball {{process.probe_face_depth_mm:in.2dot}} below the O.D.'s top line: Zero tab X, corner BL, on face F. Raise Z clear of the work; MDI `G0 X{{cad.set_screw_tap_station_mm:in.4dot}} Y0`; ball over the O.D.'s top: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
@@ -527,7 +544,7 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 id = "swap-cams"
-instruction = "Jog Z up clear, back the tap out, blow out the hole and the bore. Swap the two cams' positions: load the second cam at the jaws' RIGHT ends per {{setup.drill-tap-set-screw}} Holding (face F LEFT, rear face .25 from the jaw ends, bore below centre, the 1/4 shank back in the bore), the drilled cam at the LEFT ends as the balance; then repeat from {{op.zero-y-od}} in order: its own Y0 from its O.D., orient it, then its X0 and Z0."
+instruction = "Jog Z up clear, back the tap out, blow out the hole and the bore. Swap the cams: the second at the jaws' RIGHT ends per {{setup.drill-tap-set-screw}} Holding, the shank back in its bore; the drilled cam at the LEFT ends. No touch for Y0 or Z0 (same jaw and parallels); d = its tagged O.D. − the drilled cam's (equal tags: skip): `G10 L20 P1 Y<the DRO Y + d/2>`, then `G10 L20 P1 Z<the DRO Z − 1.11 × d>`, then Setter reference with current tool. Then {{op.orient-shank}} and its X0 as {{op.probe-x-z}}."
 
 [[setups]]
 id = "deburr-inspect-oil"

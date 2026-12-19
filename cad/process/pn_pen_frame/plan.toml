@@ -46,18 +46,22 @@
 # the reach tests keep): on the inner 1/2 in parallels (Setup 4) the jaw top
 # stands 1.2695 above the parallel, 1.210 above the ball's centre on the
 # touch (.048 to spare), on the 3/4 in (Setup 5) .9605 and on the 1 in
-# (Setup 6) .7105 above it, so Z0 is probed directly on the fixed-jaw
-# parallel with the jaws open before loading in each of Setups 4-6.
+# (Setup 6) .7105 above it, so Setup 4's Z0 is probed directly on the
+# fixed-jaw parallel with the jaws open before loading.
 #
 # Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
 # maybe more seem redundant the offsets are still valid no need to redo
 # probe"): the vise and its fixed jaw stay put, and homing brings the stored
 # `G54` back (standing page), so Y0, the fixed jaw's face, stands from
-# Setup 2 through Setup 8: no setup after Setup 2 touches the jaw. Z0
-# carries over nowhere: Setups 4, 5 and 6 each stand the blank on other
-# inner parallels (1/2, 3/4, 1 in, rule T-grip), so each probes Z0 on its
-# own parallel before loading (Setup 3's Z0 was the faced top). Taken again:
-# every X0 (each setup's end, face or axis moves) and every Z0.
+# Setup 2 through Setup 8: no setup after Setup 2 touches the jaw. A
+# parallel-size change is the nominal LittleMachineShop 1232 step written
+# in with `G10` (owner 2026-12-19: parallel Z is arithmetic, not a touch):
+# Setup 4 probes Z0 on its 1/2 in parallel (Setup 3's Z0 was the faced
+# top), Setup 5 raises it 1/4 in to the 3/4 in, Setup 6 1/4 in to the 1 in
+# and Setup 7 1/2 in to the 1-1/2 in pair, rule T-grip; every rerun shift
+# of Setups 4-6 is written back after, so each leaves Z0 on its parallels'
+# top. Taken again: every X0 (each setup's end, face or axis moves) and
+# Setup 8's Z0 (the bottom end B, upright).
 #
 # Grip (rule T-grip, owner ruling, Pedro, 2026-12-12: "aim for 1/8 in above
 # the jaws after the cut, never less"; cnc.toml [cnc.vise-grip]): each
@@ -518,7 +522,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "recut-height"
-instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-03-height again and measure again ({{setup.left-face-l}} takes Z0 afresh on its own parallels). Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
+instruction = "Over {{cad.top_face_height_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.top_face_height_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-03-height again and measure again. Once in, write each shift back (`G10 L20 P1 Z<the DRO Z − the shift>`, Setter reference with current tool): {{setup.left-face-l}} steps Z0 from these parallels' top. Under {{cad.top_face_height_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
 
 [[setups]]
 id = "left-face-l"
@@ -539,8 +543,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 id = "probe-left-face"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 3/4 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe X0 left end (B). Y0 stands."
-instruction_detailed = "Before clamping, jaws open: 3D probe on the fixed-jaw 3/4 in parallel, Z zero + setter reference; raise Z. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below edge up, on the left end (B)."
+instruction = "`G54` Z0 up 1/4 in from {{setup.bottom-end-b-height}}'s 1/2 in parallels' top to these 3/4 in parallels' (no touch): `G10 L20 P1 Z<the DRO Z − .2500>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 left end (B). Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .2500>` (Z0 on the 3/4 in parallels' top), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: ball .10 below edge up, on the left end (B)."
 
 [[setups.operations]]
 id = "skim-left-face"
@@ -549,7 +553,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim edge to Z {{process.edge_level_mm:in.4dot}} ({{process.edge_skim_mm:in.3dot}} nominal; {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} in {{op.measure-blank}}'s window). Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun ({{setup.right-face-width}} takes Z0 afresh on its own parallels). Unclamp; mark face L."
+instruction = "Run pn-pen-frame-04-left-face (`M6 T1`; set 2800): skim edge to Z {{process.edge_level_mm:in.4dot}} ({{process.edge_skim_mm:in.3dot}} nominal; {{process.bar_skim_min_mm:in.3dot}}–{{process.bar_skim_max_mm:in.3dot}} in {{op.measure-blank}}'s window). Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun. Once clean, write each shift back (`G10 L20 P1 Z<the DRO Z − .0100>`, Setter reference with current tool): {{setup.right-face-width}} steps Z0 from these parallels' top. Unclamp; mark face L."
 settings = "pn-em-half-c360"
 milling_cuts = [
   { name = "left face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.edge_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.top_face_height_mm}}"] },
@@ -574,7 +578,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.top_face_height
 
 [[setups.operations]]
 id = "probe-right-face"
-instruction = "Before clamping, jaws open: 3D probe `G54` Z0 on the fixed-jaw 1 in parallel (Z zero + setter reference); raise Z clear. Clamp blank as Holding; 3D probe X0 on T (Zero tab X, corner BL). Y0 stands."
+instruction = "`G54` Z0 up 1/4 in from {{setup.left-face-l}}'s 3/4 in parallels' top to these 1 in parallels' (no touch): `G10 L20 P1 Z<the DRO Z − .2500>`, Setter reference with current tool. Clamp blank as Holding; 3D probe X0 on T (Zero tab X, corner BL). Y0 stands."
 
 [[setups.operations]]
 id = "face-to-width"
@@ -593,7 +597,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "recut-width"
-instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-05-width again and measure again. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
+instruction = "Over {{cad.right_face_width_max_in:.3dot}}: first, the end mill still in, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.right_face_width_mm:in.3dot}})>`, then Setter reference with current tool; then reclamp as before and repeat the X touch-off only (`G54` Z stands: the parallels have not moved; Y0 stands: the fixed jaw has not); run pn-pen-frame-05-width again and measure again. Once in, write each shift back (`G10 L20 P1 Z<the DRO Z − the shift>`, Setter reference with current tool): {{setup.front-face-depth-window}} steps Z0 from these parallels' top. Under {{cad.right_face_width_min_in:.3dot}}: the blank is scrap; make another from {{setup.saw-blank}}."
 
 [[setups]]
 id = "front-face-depth-window"
@@ -613,8 +617,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.right_face_widt
 
 [[setups.operations]]
 id = "probe-front-face"
-instruction = "`G54` X0 the left face L: 3D probe; then Z0 on the fixed-jaw parallel, as {{setup.back-face-bk}}. Y0 stands."
-instruction_detailed = "3D probe. Zero tab X, corner BL: on L. Raise Z clear of the work; MDI `G0 X-.5000 Y-.0900`; ball over the fixed-jaw parallel: Z zero + setter reference."
+instruction = "`G54` Z0 up 1/2 in from {{setup.right-face-width}}'s 1 in parallels' top to these 1-1/2 in parallels' (no touch): `G10 L20 P1 Z<the DRO Z − .5000>`, Setter reference with current tool. X0 the left face L: 3D probe. Y0 stands."
+instruction_detailed = "Before clamping: `G10 L20 P1 Z<the DRO Z − .5000>` (Z0 on the 1-1/2 in parallels' top), Setter reference with current tool. Clamp blank as Holding. 3D probe. Zero tab X, corner BL: on L."
 
 [[setups.operations]]
 id = "face-to-depth"
