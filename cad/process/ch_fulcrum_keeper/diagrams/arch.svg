@@ -10,6 +10,12 @@
   <rect class="part-removed" x="230" y="80" width="51.4" height="76.8"/>
   <path class="part-kept" d="M420 80 H281.4 A38.4 38.4 0 0 0 281.4 156.8 H420 Z"/>
   <line class="centre-line" x1="232" y1="118.4" x2="430" y2="118.4"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 52.39 px at 5.5 px/mm) from the right, centred on the seat, its end on the seat at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M475 92.2L425.5 92.2A5.5 26.2 0 0 0 425.5 144.6L475 144.6L480 138.1L470 131.5L480 125L470 118.4L480 111.9L470 105.3L480 98.8Z"/>
+  <line class="leader" x1="486" y1="122" x2="462" y2="122"/>
+  <circle class="leader-dot" cx="462" cy="122" r="2"/>
+  <text class="label" x="490" y="126">work stop rod, moved to</text>
+  <text class="label" x="490" y="142">the seat (right end)</text>
   <circle class="cutter" cx="205.26" cy="118.4" r="34.92"/>
   <path class="arrow" fill="none" d="M220 163.2 A76 76 0 0 1 220 73.6"/>
   <line class="arrow" x1="160" y1="130.4" x2="160" y2="102.4"/>

@@ -38,6 +38,8 @@
   <text class="label" x="364" y="272">the calipers' depth rod to the parallel, still clamped.</text>
   <line class="leader" x1="360" y1="380" x2="282" y2="380"/>
   <circle class="leader-dot" cx="282" cy="380" r="2"/>
-  <text class="label" x="364" y="384">1/2 in parallels; Z0 their top (the east end),</text>
-  <text class="label" x="364" y="400">set from the fixed jaw's top before the block goes in</text>
+  <text class="label" x="364" y="384">1/2 in parallels; Z0 their top (the east end):</text>
+  <text class="label" x="364" y="400">{{setup.top-face-height-drill}}'s Z0 less the 1/2 in step (G10)</text>
+  <text class="label" x="364" y="140">Work stop rod not shown: behind the block,</text>
+  <text class="label" x="364" y="156">on K under the jaw tops (set in {{setup.east-end}})</text>
 </svg>

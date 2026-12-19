@@ -44,6 +44,14 @@ Panel F), opening the bore and the foot hole with the 1/2 in end mill. Upright
 on the seat: ch-fulcrum-keeper-07-crown spots and drills 1/16 through the
 crown into the bore; ch-fulcrum-keeper-08-crown-tap is the hand-tap stop.
 
+Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
+use the work stop for X0"): in every cutting setup the owned work stop's rod
+lies between the jaws against the face X0 names (the blank's left end in
+Setups 2-4, I on the left in Setup 5, the seat on the right in Setup 6 and
+on the left in Setup 7, I on the right in Setup 8), so the second blank
+takes no X0 touch-off. The rod is a keep-out of every cutting program, with
+the plan's clearance above its highest top (``_stop_rod``).
+
 Work frames (G54), each set in its setup:
 - ch-fulcrum-keeper-01-far: X0 the blank's left end, Y0 the fixed jaw, Z0 the parallels.
 - ch-fulcrum-keeper-02-inner: X0 the blank's left end, Y0 the fixed jaw (F), Z0 the parallels.
@@ -119,6 +127,12 @@ JAW_DEPTH_MM = IN
 PARALLEL_LENGTH_MM = 6 * IN
 OUTLINE_TOL_MM = 0.01
 PLAN_TOL_MM = 0.01
+# How far the work stop's rod is taken to run out from the face it touches
+# (a keep-out shape only; the owned stop's rod is 10 in).
+STOP_REACH_MM = 4 * IN
+# The least side clearance between the work stop's rod and a parallel beside
+# it (author's: .010).
+STOP_SIDE_MM = 0.254
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -194,6 +208,23 @@ def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
+
+
+def _stop_rod(
+    p: dict[str, Any],
+    side: int,
+    y: tuple[float, float],
+    base: float = 0.0,
+) -> dict[str, Any]:
+    """The work stop's rod as a keep-out (owner ruling 2026-11-24: "Yes, use
+    the work stop for X0"): anywhere between the jaws (``y``), out from X0 on
+    its ``side`` (-1 left, +1 right), from the parallels' top (``base``) up to
+    the plan's highest rod top, and above that the clearance the plan
+    promises (process.stop_clear_min_mm): a cutter that comes nearer the
+    rod's top than that is a finding."""
+    x = (-STOP_REACH_MM, 0.0) if side < 0 else (0.0, STOP_REACH_MM)
+    top = base + p["stop_rod_top_max_mm"] + p["stop_clear_min_mm"]
+    return _box("work stop rod", x, y, top)
 
 
 def _agree(plan: dict[str, Any], key: str, value: float) -> None:
@@ -652,6 +683,40 @@ def context(
             raise ValueError(
                 f"vise rod Ø{rod_dia:.3f} does not sit inside the {grip:.3f} grip"
             )
+    # The work stop's rod (the plan's [parameters] stop_*): its underside on
+    # or over the parallels' top, its top under the upright jaw tops (Setup
+    # 5's 1-2-3 block stands on them); set in Setup 2 and left through Setup
+    # 4, it still bears on the blank Setup 4's taller parallels lift. There
+    # its underside is below those parallels' top, so across the jaws it lies
+    # in the gap between the two inner parallels (one against the fixed jaw,
+    # the other under the blank's far side at inner_level), STOP_SIDE_MM
+    # clear of each. Setup 3's gap is narrower, but its parallels are Setup
+    # 2's height, so the rod's underside stays on or over them there.
+    width_step = p["width_parallel_height_mm"] - p["skim_parallel_height_mm"]
+    rod_low, rod_high = p["stop_rod_top_min_mm"], p["stop_rod_top_max_mm"]
+    if not (
+        p["stop_rod_dia_mm"] <= rod_low
+        and width_step < rod_low < rod_high < upright_grip
+    ):
+        raise ValueError(
+            f"the stop rod's top band {rod_low:.3f}-{rod_high:.3f} over the "
+            f"parallels leaves its underside below them, reaches the upright "
+            f"jaw tops or misses Setup 4's blank, {width_step:.3f} higher"
+        )
+    rod_r = p["stop_rod_dia_mm"] / 2
+    t = p["parallel_thickness_mm"]
+    gap = (t + STOP_SIDE_MM, inner_level - t - STOP_SIDE_MM)
+    if not (
+        gap[0] <= p["stop_rod_y_min_mm"] - rod_r
+        and p["stop_rod_y_min_mm"] < p["stop_rod_y_max_mm"]
+        and p["stop_rod_y_max_mm"] + rod_r <= gap[1]
+    ):
+        raise ValueError(
+            f"the stop rod's centre band {p['stop_rod_y_min_mm']:.3f}-"
+            f"{p['stop_rod_y_max_mm']:.3f} from the fixed jaw puts it within "
+            f"{STOP_SIDE_MM:.3f} of Setup 4's inner parallels "
+            f"(at {t:.3f} and {inner_level - t:.3f} from it)"
+        )
     if arch_bottom <= lying_grip or ear <= lying_grip:
         raise ValueError("the arch or the step's floor reaches the jaw tops")
     # The Haas 03-0060 sits in the Weldon holder at its fixed stick-out
@@ -671,7 +736,6 @@ def context(
                 f"{what}: the Weldon holder's face {projection:g} out comes to "
                 f"{top - deepest - projection:.3f} above the stock top"
             )
-    t = p["parallel_thickness_mm"]
     jaw_w = p["vise_jaw_width_mm"]
     for key, along in (
         ("vise_lying_inset_mm", blank_max),
@@ -1085,6 +1149,16 @@ def context(
         "apex": jaws(upright_grip, (-length, 0.0), (-width, 0.0))
         + parallels(0.0, (-length, 0.0), (-width, 0.0)),
     }
+    # The work stop's rod: on the left (the blank's left end, I, the seat) in
+    # Setups 2-5 and 7, on the right (the seat, I) in Setups 6 and 8. Setup 4
+    # keeps Setup 2's rod, set over the lower parallels.
+    keep["west"].append(_stop_rod(p, -1, (-section, 0.0)))
+    keep["inner"].append(_stop_rod(p, -1, (-west_level, 0.0)))
+    keep["width"].append(_stop_rod(p, -1, (-inner_level, 0.0), -width_step))
+    keep["seat"].append(_stop_rod(p, -1, (-width, 0.0), -(blank_min - seat_skim)))
+    keep["arch"].append(_stop_rod(p, 1, (-width, 0.0)))
+    keep["step"].append(_stop_rod(p, -1, (-width, 0.0)))
+    keep["apex"].append(_stop_rod(p, 1, (-width, 0.0)))
 
     tn = numbers
     expect: list[list[Any]] = []
@@ -1348,6 +1422,12 @@ def context(
         shop=shop,
         numbers=numbers,
         jobs=jobs,
+        # _stop_rod's box adds stop_clear_min_mm over the rod's top; the
+        # fixtures check takes the real rod, with the shop's own floor.
+        overrides={
+            name: {"z_shifts": {"work stop rod": -p["stop_clear_min_mm"]}}
+            for name, _ops in PROGRAMS
+        },
     )
     return {
         "stem": STEM,

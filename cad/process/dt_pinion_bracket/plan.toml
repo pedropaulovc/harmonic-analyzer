@@ -41,11 +41,32 @@
 # (dt-pinion-bracket-04-edge: spot, drill #26, end-mill the seat's floor and wall); Setup 5
 # bench: deburr, inspect, oil.
 #
-# Zeroing: every X, Y and Z zero is the 3D probe (spindle off).
+# Zeroing: every touch-off is the 3D probe (spindle off).
 # dt-pinion-bracket-02-flat's Z0 is face A, set from the probe on face B and the blank's
 # thickness (calipers). dt-pinion-bracket-04-edge's X0 is the pivot
-# bore's axis, found as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
+# bore's axis, found on each strap as the pivot end's apex plus the end's radius: dt-pinion-bracket-02-flat cut
 # that end round the reamed bore from the same zero.
+#
+# Strap to strap inside one setup (Setup 4): the fixed jaw (Y0) and the
+# parallels under the far flank do not move when a strap is changed. Each
+# strap takes its own X0 on its pivot apex (no work stop: on edge the apex
+# stands only about .020-.040 over the jaw tops and the jaws stand the
+# strap's .350-.370 apart, so the 3/8 in rod can neither clear the jaws nor
+# drop between them; a rod riding the jaw edges is not a stop). Z0 carries
+# over: the seat flank is the far flank plus the width, cut round both
+# straps by one program, and the seat's depth band is .020 wide; strap 2's
+# seating is checked instead, the calipers' depth rod reading the seat flank
+# over the fixed jaw's top within .003 of strap 1's. Each strap's seat is
+# gauged before it leaves the vise.
+#
+# Setup to setup (owner 2026-12-12, on the sh_column_clamp sheet: "op 60 90
+# maybe more seem redundant the offsets are still valid no need to redo
+# probe"): the vise and its fixed jaw stay put and homing brings the stored
+# `G54` back (standing page), so a zero is taken again only where its face
+# moved. Y0, the fixed jaw's face, stands from Setup 2 into Setup 4 (face A
+# goes against the same jaw; the parallels stay). Taken again in Setup 4:
+# X0 on each strap (the pivot bore, found from the round Setup 2 cut about
+# it) and Z0 on strap 1 (the seat flank, a face the outline cut).
 #
 # NC (cam:dt_pinion_bracket, cad/process/dt_pinion_bracket/cam.py): dt-pinion-bracket-02-flat
 # and dt-pinion-bracket-04-edge. Program names, the [parameters] and the milling_cuts names
@@ -68,6 +89,7 @@ standing = true
 title = "This job"
 rows = [
   ["Route", "One blank makes both straps: {{setup.face-b-straps-bores}} runs dt-pinion-bracket-02-flat, then dt-pinion-bracket-03-outline; {{setup.saw-strap-free-file}} saws the straps apart; {{setup.follower-seat-edge}} runs dt-pinion-bracket-04-edge once per strap."],
+  ["Zeros", "Y0 stands from {{setup.face-b-straps-bores}} into {{setup.follower-seat-edge}}. There each strap takes its own X0 on its pivot apex; strap 1 takes Z0 and strap 2 keeps it once its seat flank reads like strap 1's over the fixed jaw."],
 ]
 
 [cad]
@@ -518,7 +540,7 @@ machine_ref = "pm-30mv"
 # The 1-1/2 in parallels, as Setup 2: no change of parallels between them.
 holding = "The same parallels. One strap on edge, its far flank down on both parallels, the seat flank up, face A against the FIXED jaw, gripped across faces A and B, its pivot end at the LEFT, centred on the jaws. Tap it down onto both parallels while closing the vise. The lower {{process.grip_mm:in.3dot}} of its width is in the jaws; both round ends' apexes stand above the jaw tops."
 zero = { offset = "`G54`", x = "the pivot bore's axis", y = "the fixed jaw's face (face A), +Y toward it", z = "the seat flank" }
-datum = "Program dt-pinion-bracket-04-edge. Seat at X {{cad.follower_seat_height_in:.3f}}, Y −{{cad.follower_seat_station_in:.3f}} in."
+datum = "Program dt-pinion-bracket-04-edge. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw). Strap 2: X0 again on its own apex; Y0 and Z0 stand. Seat at X {{cad.follower_seat_height_in:.3f}}, Y −{{cad.follower_seat_station_in:.3f}} in."
 diagram = { file = "diagrams/edge.svg", alt = "dt-pinion-bracket-04-edge T7, to scale: a section through the seat from the front, the strap on edge on the parallels, the seat flank up at Z0, the pivot end at the left (X0 on its bore), face A at the fixed jaw behind; the #26 at X {{cad.follower_seat_height_mm:in.4dot}}, its point {{process.seat_drill_floor_gap_mm:in.3dot}} above the floor. Beside it, a section at the seat seen from the right end, face A at the fixed jaw on the right." }
 envelope = { x_span_mm = ["{{cad.envelope_y_mm}}", 5.08], y_span_mm = ["{{cad.broad_face_b_thickness_mm}}", 5.08], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.strap_width_mm}}", "{{process.seat_floor_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_26_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.broad_face_b_thickness_mm}}", along_jaws_mm = "{{cad.envelope_y_mm}}", part_height_mm = "{{process.strap_width_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_strap_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -526,8 +548,12 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-seat-edge"
-instruction = "`G54` Y0 the fixed jaw's face, X0 the pivot bore's axis (radius R written on face B in {{setup.saw-strap-free-file}} right of the pivot apex), Z0 the seat flank: 3D probe."
-instruction_detailed = "3D probe. Zero tab Y, corner BL: ball {{process.probe_depth_mm:in.3dot}} below the jaw tops, on the fixed jaw's face beside the strap. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
+instruction = "`G54` X0 the pivot bore's axis (radius R written on face B in {{setup.saw-strap-free-file}} right of the pivot apex); strap 1 also Z0 the seat flank: 3D probe. Y0 stands from {{setup.face-b-straps-bores}} (the fixed jaw)."
+instruction_detailed = "3D probe. Zero tab X, corner BL: ball centred on half height and thickness, on the pivot end's apex; then `G10 L20 P1 X<the DRO X − R>` (the apex at −R; at R{{cad.pivot_end_radius_in:.3dot}}, the apex at X{{process.pivot_apex_x_mm:in.4dot}}). Strap 1 only: raise Z clear of the work; MDI `G0 X.7874 Y-{{cad.follower_seat_station_mm:in.4dot}}` (over the flank clear of the seat), ball over the flank: Z zero + setter reference. Probe out."
+
+[[setups.operations]]
+id = "read-seat-flank"
+instruction = "Strap 1, before the file: the calipers' depth rod, the seat flank's height over the fixed jaw's top at each end of the flank; write both readings down (strap 2's seat check, {{op.repeat-seat-strap-2}})."
 
 [[setups.operations]]
 id = "spot-seat"
@@ -579,11 +605,13 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "recut-seat"
-instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read>`, then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
+instruction = "If the .157 pin is refused: clear the chips and gauge again. Still refused, or depth short: `G10 L20 P1 Z<the DRO Z + s>`, s = {{cad.follower_seat_depth_mm:in.3dot}} − the depth the rod read (write s down), then Setter reference with current tool (skip for pin alone), and rerun dt-pinion-bracket-04-edge from its start, then gauge again. If .160 enters, too deep, or .157 still refused after the second run: scrap that strap; check the seat drill and Z0 before the second strap."
 
 [[setups.operations]]
 id = "repeat-seat-strap-2"
-instruction = "Unclamp; repeat this setup for the other strap: the same Y0; X0 again from its own apex and the radius written on its face B; Z0 touched again on its own seat flank (a Z0 lowered for the first strap's seat does not carry over)."
+instruction = "Strap 1 kept or scrapped: if {{op.recut-seat}} shifted Z0, first, T6 still in from the file: `G10 L20 P1 Z<the DRO Z − s>`, then Setter reference with current tool. Unclamp; strap 2 in as Holding says, tapped down while closing the vise. Y0 and Z0 stand; X0 again on its own apex and the radius written on its face B ({{op.probe-seat-edge}}, X only). Check its seating, then run {{op.spot-seat}} to {{op.recut-seat}} again."
+inspection = "Seat flank over the fixed jaw's top at each end of the flank (calipers' depth rod) within .003 of strap 1's reading there. Off: unclamp, clear any chip off the far flank and the parallels, tap down, check again."
+gauge_checks = [{ gauge = "calipers", offset_band_mm = [-0.0762, 0.0762] }]
 
 [[setups]]
 id = "deburr-inspect-oil"

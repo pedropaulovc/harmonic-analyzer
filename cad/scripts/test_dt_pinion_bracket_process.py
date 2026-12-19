@@ -216,3 +216,17 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(context, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_setup_4_keeps_y0_and_checks_strap_2_seating_before_its_z0_is_trusted() -> None:
+    # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
+    # only where its face moved. Y0 stands from Setup 2's fixed jaw; strap 2
+    # carries strap 1's Z0 only behind a seating check against a reading
+    # taken on strap 1 before its seat is cut.
+    (setup,) = (s for s in PLAN["setups"] if s["id"] == "follower-seat-edge")
+    ops = {op["id"]: op for op in setup["operations"]}
+    order = list(ops)
+    assert "Zero tab Y" not in ops["probe-seat-edge"]["instruction_detailed"]
+    assert order.index("probe-seat-edge") < order.index("read-seat-flank") < order.index("spot-seat")
+    (check,) = ops["repeat-seat-strap-2"]["gauge_checks"]
+    assert check["gauge"] == "calipers" and check["offset_band_mm"] == [-0.0762, 0.0762]

@@ -13,6 +13,7 @@ guards.
 from __future__ import annotations
 
 import copy
+import re
 import tomllib
 from pathlib import Path
 
@@ -141,6 +142,12 @@ def test_the_recipes_programs_pass_every_check_they_declare(context, tmp_path) -
         ("inner_mid_spacer_mm", 30.0, "reaches a parallel"),
         ("edge_grip_mm", 20.0, "edge_grip_mm"),
         ("lying_grip_mm", 7.5, "lying_grip_mm"),
+        # The work stop's rod: under the jaw tops, on every left face, over
+        # the 1 in parallels and clear of the fixed-jaw 1-1/2 in parallel.
+        ("stop_rod_top_max_mm", 33.0, "stop rod"),
+        ("stop_rod_top_min_mm", 29.0, "stop rod"),
+        ("stop_rod_y_min_mm", 6.0, "stop rod"),
+        ("stop_rod_y_max_mm", 22.0, "stop rod"),
     ],
 )
 def test_a_plan_number_off_the_model_or_shop_is_refused(key, value, detail) -> None:
@@ -290,3 +297,63 @@ def test_a_seeded_fault_in_a_program_is_caught(
     seeded = _seed(context, key, pick, change)
     _post(seeded, tmp_path)
     assert check in {finding.check for finding in _findings(seeded, tmp_path)}
+
+
+def test_blank_1_sets_the_work_stop_after_its_touches_and_later_setups_take_no_x0() -> None:
+    # Owner 2026-11-24: the work stop holds X0; 2026-12-12: a zero is taken
+    # again only where its face moved; 2026-12-19: a Z0 change between
+    # parallel sizes is a G10 of the nominal step. Setup 3 touches blank 1's
+    # X0 on K before it locks the rod there; Setups 4-6 put their left face
+    # against it and touch no X0; Setups 5 and 6 touch nothing.
+    mill = {s["id"]: s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"}
+    touch = re.compile(r"3D probe|Zero tab|Z zero")
+    x_touch = re.compile(r"Zero tab X|`G54` X0")
+
+    def text(op: dict) -> str:
+        return op["instruction"] + op.get("instruction_detailed", "")
+
+    def stops(setup: dict) -> list[int]:
+        return [i for i, op in enumerate(setup["operations"]) if op.get("tool") == "work-stop"]
+
+    assert not stops(mill["bottom-face-b"])
+    east = mill["east-end"]["operations"]
+    (stop,) = stops(mill["east-end"])
+    touches = [i for i, op in enumerate(east) if touch.search(text(op))]
+    assert touches and max(touches) < stop
+    assert "Blank 1" in east[stop]["instruction"]
+    for setup_id in ("top-face-height-drill", "west-end-width", "front-face-depth-drill"):
+        setup = mill[setup_id]
+        assert not stops(setup), setup_id
+        assert "work-stop" in setup["uses"], setup_id
+        assert "against the work stop's rod" in setup["holding"], setup_id
+        assert not any(x_touch.search(text(op)) for op in setup["operations"]), setup_id
+    for setup_id in ("west-end-width", "front-face-depth-drill"):
+        operations = mill[setup_id]["operations"]
+        assert not any(touch.search(text(op)) for op in operations), setup_id
+        assert "G10 L20 P1 Z<the DRO Z" in operations[0]["instruction"], setup_id
+
+
+def test_the_work_stop_rod_is_a_keep_out_left_of_x0_wherever_it_stands(context) -> None:
+    rods: dict[str, list[dict]] = {}
+    for program, check, kwargs in context["expect"]:
+        if check == "keep_out":
+            rods.setdefault(program.partition("@")[0], []).extend(
+                box for box in kwargs["boxes"] if box["name"] == "work stop rod"
+            )
+    stands = {name for name, _ops in RECIPE.PROGRAMS} - {"dt-pinion-pivot-block-01-bottom"}
+    assert {name for name, boxes in rods.items() if boxes} == stands
+    for name in stands:
+        assert all(box["x"][1] == 0.0 and box["x"][0] < 0.0 for box in rods[name]), name
+
+
+def test_a_work_stop_rod_set_too_high_meets_the_front_face(tmp_path) -> None:
+    # The front face, .440 over the 1-1/2 in parallels, is the lowest cut over
+    # the rod: a rod top over the plan's band, still under the jaw tops, comes
+    # nearer it than the plan's clearance.
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"]["stop_rod_top_max_mm"] = 32.2
+    high = _context(plan)
+    _post(high, tmp_path)
+    hits = [f for f in _findings(high, tmp_path) if f.check == "keep_out"]
+    assert hits and all("work stop rod" in str(f) for f in hits)
+    assert {f.program for f in hits} == {"dt-pinion-pivot-block-05-front-bores.nc@0"}

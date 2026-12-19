@@ -17,6 +17,9 @@
   <circle class="leader-dot" cx="300" cy="270" r="2"/>
   <text class="label" x="20" y="388">Looking at the moving jaw (from the front): +X right, +Y into the page; W at the fixed jaw behind.</text>
   <path class="part-kept" d="M400 300L84.28 300L84.28 235.74L372.06 235.74L372.06 137.95L400 137.95Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 52.39 px at 5.5 px/mm) from the right, between the jaws behind the moving jaw, its top 16.83 over the parallels (inside stop_rod_top_min/max_mm 15.875-17.78), its end on the seat at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M455 207.45L405.5 207.45A5.5 26.2 0 0 0 405.5 259.84L455 259.84L460 253.3L450 246.75L460 240.2L450 233.65L460 227.1L450 220.55L460 214Z"/>
+  <text class="label" x="464" y="236">work stop rod on the seat</text>
   <rect class="part-removed" x="84.28" y="137.95" width="287.78" height="97.79"/>
   <line class="active-face" x1="84.28" y1="235.74" x2="372.06" y2="235.74"/>
   <line class="active-face" x1="372.06" y1="235.74" x2="372.06" y2="137.95"/>

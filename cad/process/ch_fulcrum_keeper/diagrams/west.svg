@@ -37,5 +37,8 @@
   <line class="leader" x1="250" y1="170" x2="371.25" y2="168"/>
   <circle class="leader-dot" cx="250" cy="170" r="2"/>
   <text class="datum-label" x="375.25" y="172">X0 (LEFT end, the far end)</text>
+  <text class="label" x="379.25" y="338">Work stop rod not shown: behind the blank, on</text>
+  <text class="label" x="379.25" y="354">its LEFT end; locked there after blank 1's</text>
+  <text class="label" x="379.25" y="370">touch-offs, blank 2 pushed against it</text>
   <text class="label" x="20" y="392">Seen from the right end, looking −X: X0, the blank's left end, is the far end.</text>
 </svg>
