@@ -50,12 +50,12 @@
 # (owner audit 2026-11-29, inside-corner seats; R.005 since the owner's
 # 2026-11-29 ruling that head floats take the thread's 2A minimum major).
 #
-# Stock (cad/config/shop-equipment/ stock.1018-square-3-4, on hand, one
-# 36 in bar): its order note allocates it to MHA-CH-08, CH-07, SH-01 and
-# SH-02. SH-01 and SH-02 saw 3 × 2.05 max + .125 kerf each (their plans):
-# 13.05; CH-08 (1.38 tall) and CH-07 (1.27 tall) are placeholders, taken at
-# 2 × 1.50 + kerf each: 6.50. That leaves 16.45 in, enough for this blank's
-# 10.85 + .125 kerf (5.5 in over) [INFERENCE: CH-07/CH-08 blanks under 1.50].
+# Stock (cad/config/shop-equipment/ stock.1018-square-3-4, on hand, 21 in
+# left of one 36 in bar, owner-reported 2026-12-18, after the SH-01/SH-02
+# column-clamp blanks and one spare offcut were sawn): CH-08 takes
+# 2 × (1.50 + .125) = 3.25, CH-07 2 × (1.38 + .125) = 3.01 and MG-01's
+# fillers 2 × (1.0 + .125) = 2.25. That leaves 12.49 in, enough for this
+# blank's 10.85 + .125 kerf (about 1.5 in over).
 #
 # Flagged, not owned: the spiral-point #4-40 tap (owner ruling 2026-11-20,
 # #2427; shop-equipment tools.tap-4-40-spiral-point, to_order). Owner
