@@ -4,14 +4,6 @@
 # names are in common.toml, with the conventions every file follows; prechips
 # merges the directory's files by section and refuses a key defined twice.
 
-# Source: end-bracket.toml and feed-lever.toml; the 2026-11-02 interim
-# routes (MHA-CH-06-TL-28/TL-26 v47), the v48 manifest notes (#29 tap
-# drill, plug-start then bottoming-finish taps) and the archived
-# taps-unc-hand 8-32 plug/bottoming records.
-[tools.jig-tap-8-32-bottoming]
-description = "8-32 UNC bottoming tap (1–2 chamfered threads); T-handle wrench"
-tap_drill_mm = 3.4544
-
 # The top frame's four bosses, pre-bored on the lathe (E pilot, then 33/64
 # through): the same hand-fed tailstock drilling as dt.toml's
 # lathe-drill-23-64-1018.

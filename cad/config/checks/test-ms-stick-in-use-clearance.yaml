@@ -18,5 +18,5 @@ checks:
     check: "_column_inner_z"
     kind: gap
     reason: "the stop strikes a frame column or its clamp"
-    source: "the module computes it: a plane square to the bank parts the stop and stick on rocker 1 or 20 (arm at END_ARM_FOLLOW_MAX, the stick resting on the arm's far corner, the stop's widest side with the rebate at +.010, its wall, cover, screw heads and thumbscrew head at their bands) from the frame columns (+/-112.014, the base's .XXX socket station, the matched socket's slack, the tube, its cap's flare or a column clamp's back half at its printed depth, grip offset and bore clearance, whichever reaches farther toward the bank); margin 7.72 mm (south) against MARGIN_MIN .001 in"
+    source: "the module computes it: a plane square to the bank parts the stop and stick on rocker 1 or 20 (arm at END_ARM_FOLLOW_MAX, the stick resting on the arm's far corner, the stop's widest side with the rebate at +.010, its wall, cover, screw heads and thumbscrew head at their bands) from the frame columns (+/-112.014, the base's .XXX socket station, the matched socket's slack, the tube, its cap's flare or a column clamp's back half at its printed depth, grip offset and bore clearance, whichever reaches farther toward the bank); margin 5.94 mm (south) against MARGIN_MIN .001 in"
     basis: worst_case

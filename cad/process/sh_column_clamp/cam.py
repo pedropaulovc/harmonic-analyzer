@@ -1447,11 +1447,11 @@ def _back_context(
     # The pair's holding: a parallel under each outside face's band behind
     # the bore, the back's stopped short of it along the jaws; a 1-2-3 block
     # between the moving jaw and the front's bar face, between the screw
-    # heads.
+    # heads. Both outside faces stand .685 from the axis (owner ruling
+    # 2026-12-18), so the front's check covers the back's band too; the back
+    # parallel's stop is a keep-out of the bore programs (``back parallel``).
     if front_min - t <= big:
         raise ValueError("the front's parallel reaches under the bore")
-    if pre_min - t <= big and p["back_parallel_end_mm"] <= big:
-        raise ValueError("the back's parallel reaches under the bore")
     head = p["screw_head_dia_mm"] / 2
     station = min(h["station"] for h in g["holes"])
     if p["spacer_block_width_mm"] / 2 >= station - head:
