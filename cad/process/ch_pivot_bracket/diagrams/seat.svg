@@ -29,9 +29,13 @@
   <text class="label" x="330" y="304">1 in parallels, one against each jaw</text>
   <text class="label" x="330" y="324">W at the fixed jaw (right); I at the far end (X0)</text>
   <text class="label" x="330" y="344">jaw tops {{process.upright_grip_mm:in.2dot}} over the parallels</text>
+  <text class="label" x="330" y="364">work stop rod not shown here (see from above)</text>
   <text class="label" x="540" y="117">The seat from above (4 px/mm):</text>
   <rect class="part-kept" x="560" y="150" width="74.17" height="65.02"/>
   <rect class="part-removed" x="560" y="150" width="74.17" height="65.02"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 38.1 px at 4 px/mm) from the left, centred on I, its end on I at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M505 163.46L555 163.46A5 19.05 0 0 1 555 201.56L505 201.56L500 195.21L510 188.86L500 182.51L510 176.16L500 169.81Z"/>
+  <text class="label" x="496" y="186" text-anchor="end">work stop rod on I</text>
   <circle class="cutter" cx="597" cy="150" r="25.4"/>
   <line class="arrow" x1="609" y1="150" x2="637" y2="150"/>
   <line class="datum" x1="560" y1="144" x2="560" y2="221.02"/>

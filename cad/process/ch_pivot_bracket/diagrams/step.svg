@@ -12,6 +12,12 @@
   <line class="active-face" x1="178.77" y1="187.76" x2="178.77" y2="264.98"/>
   <line class="active-face" x1="178.77" y1="264.98" x2="410.42" y2="264.98"/>
   <line class="hidden" x1="106" y1="275.24" x2="450.42" y2="275.24"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 76.2 px at 8 px/mm) from the left, between the jaws behind the moving jaw, its top 10.35 over the parallels (inside stop_rod_top_min/max_mm 9.525-11.176), its end on the seat at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M60 247.2L121 247.2A9 38.1 0 0 1 121 323.4L60 323.4L55 310.7L65 298L55 285.3L65 272.6L55 259.9Z"/>
+  <line class="leader" x1="70" y1="360" x2="88" y2="320"/>
+  <circle class="leader-dot" cx="88" cy="320" r="2"/>
+  <text class="label" x="20" y="374">work stop rod, moved back</text>
+  <text class="label" x="20" y="390">to the seat (left end)</text>
   <path class="cutter" d="M340.8 175.57L340.8 44L336.89 47L332.98 44L329.08 47L325.17 44L321.26 47L317.35 44L313.45 47L309.54 44L305.63 47L301.72 44L297.82 47L293.91 44L290 47L286.09 44L282.18 47L278.28 44L274.37 47L270.46 44L266.55 47L262.65 44L258.74 47L254.83 44L250.92 47L247.02 44L243.11 47L239.2 44L239.2 175.57A50.8 12.19 0 0 0 340.8 175.57Z"/>
   <line class="arrow" x1="350" y1="70" x2="390" y2="70"/>
   <circle class="datum" cx="130" cy="330" r="3.5"/>
