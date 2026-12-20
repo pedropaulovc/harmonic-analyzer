@@ -804,8 +804,8 @@ milling_cuts = [
 # other hold for the step (the near end up is the only face the cutter
 # reaches the strap from). So the 1-3/8 in pair stays: a third of the part
 # gripped and the floor .0655 over the jaws. cam_nc reports this setup as
-# "no owned parallel", and with no per-setup waiver cam.py leaves
-# ENFORCE_GRIP off.
+# "no owned parallel": cam.py's GRIP_WAIVERS waives Setup 5
+# (step-strap-arbor-bore).
 [[setups]]
 id = "step-strap-arbor-bore"
 machine_kind = "other"
@@ -985,7 +985,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-arbor-pedestal-06-apex-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole. Set the 4-40 plug tap in the T-handle tap wrench with the centre hole in its top."
+instruction = "Run dt-arbor-pedestal-06-apex-tap: `M6 T6`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole. Set the 4-40 plug tap in the T-handle tap wrench with the centre hole in its top."
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front, 3 px/mm: the 4-40 tap, to scale across, in the T-handle wrench (schematic) in the apex hole; the Fisher tap guide in the spindle, its 1/2 in shank and 3/16 point to scale, the point in the wrench's centre hole; tap, wrench and guide in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]

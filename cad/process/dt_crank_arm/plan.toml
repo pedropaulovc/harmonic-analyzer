@@ -432,7 +432,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-arm-02-anchor-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the anchor hole."
+instruction = "Run dt-crank-arm-02-anchor-tap: `M6 T6`, the tap guide, pointed end out; the file ends Idle at the machine top over the anchor hole."
 
 [[setups.operations]]
 id = "tap-anchor"
@@ -530,7 +530,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-arm-04-pivot-tap: `M6 T6`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pivot hole."
+instruction = "Run dt-crank-arm-04-pivot-tap: `M6 T6`, the tap guide; the file ends Idle at the machine top over the pivot hole."
 
 [[setups.operations]]
 id = "tap-pivot"

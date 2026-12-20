@@ -910,7 +910,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-05-foot-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the foot hole."
+instruction = "Run dt-cone-tip-block-05-foot-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the foot hole."
 diagram = { file = "diagrams/foot-tap.svg", alt = "Across the jaws from the right end, 4 px/mm: the block upright, SEAT up; the 4-40 tap in the foot hole, the T-handle wrench on it and the tap guide in the spindle, its spring point in the wrench's centre hole, all in the cutter colour; the plug tap's point to stop {{process.foot_plug_reach_mm:in.3dot}} below SEAT, the bottoming tap's {{process.foot_bottoming_reach_mm:in.3dot}}." }
 
 [[setups.operations]]
@@ -1071,7 +1071,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-07-pinch-tap: `M6 T7`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pinch hole."
+instruction = "Run dt-cone-tip-block-07-pinch-tap: `M6 T7`, the tap guide; the file ends Idle at the machine top over the pinch hole."
 
 [[setups.operations]]
 id = "tap-pinch-hole"
@@ -1176,7 +1176,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-09-adjuster-tap: `M6 T7`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the adjuster."
+instruction = "Run dt-cone-tip-block-09-adjuster-tap: `M6 T7`, the tap guide; the file ends Idle at the machine top over the adjuster."
 diagram = { file = "diagrams/adjuster-tap.svg", alt = "Across the jaws from the right end, 5 px/mm: the block lying N up; the 1/4-28 tap in the adjuster, the T-handle wrench and the tap guide in the cutter colour, its spring point in the wrench's centre hole; the tap's point to stop {{process.adjuster_tap_reach_mm:in.3dot}} below N, through S between the parallels." }
 
 [[setups.operations]]
