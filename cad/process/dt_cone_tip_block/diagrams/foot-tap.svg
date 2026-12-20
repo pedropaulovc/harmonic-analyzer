@@ -17,7 +17,7 @@
   <rect class="cutter" x="387.65" y="70.89" width="20" height="26"/>
   <path class="cutter" d="M388.12 40.41L407.17 40.41L407.17 61.36L397.65 70.89L388.12 61.36Z"/>
   <path class="cutter" d="M423.05 40.41L423.05 30L415.79 27L408.53 30L401.28 27L394.02 30L386.76 27L379.51 30L372.25 30L372.25 40.41Z"/>
-  <text class="label" x="470" y="60">Fisher tap guide in the 1/2 in collet, spindle off:</text>
+  <text class="label" x="470" y="60">Fisher tap guide:</text>
   <text class="label" x="470" y="76">its spring point in the wrench's centre hole</text>
   <line class="leader" x1="466" y1="56" x2="411.65" y2="60"/>
   <circle class="leader-dot" cx="411.65" cy="60" r="2"/>

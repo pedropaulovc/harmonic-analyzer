@@ -171,7 +171,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide at the foot (W to E), {{cad.near_end_depth_min_in:.3dot}}–{{cad.near_end_depth_max_in:.3dot}} deep (the far face to the near end), the strap {{cad.strap_outer_face_depth_min_in:.3dot}}–{{cad.strap_outer_face_depth_max_in:.3dot}} thick; the bore {{cad.arbor_bore_height_min_in:.3dot}}–{{cad.arbor_bore_height_max_in:.3dot}} above the seat."],
   ["Two blanks", "Both blanks go through each mill setup before the next: after the first, clamp the second as the Holding says (against the work stop's rod where the setup sets one), pick up again the zeros below, then run the file and its checks."],
-  ["Second blank's zeros", "Only the zeros taken on the part: {{setup.seat-hold-down-hole}}'s Z0 on the sawn top, {{setup.top-end-apex-hole}}'s X0 (from F and its own r), {{setup.far-face-depth-flanks}}'s X0, Y0 and Z0. The work stop's rod holds X0 in {{setup.near-end-depth}} to {{setup.step-strap-arbor-bore}}; the fixed jaw's Y0 and a parallel's Z0 stand."],
+  ["Second blank's zeros", "Only the zeros taken on the part: {{setup.seat-hold-down-hole}}'s Z0 on the sawn top, {{setup.top-end-apex-hole}}'s X0 (from F and its own r), {{setup.far-face-depth-flanks}}'s X0, Y0 and Z0. The work stop's rod holds X0 in {{setup.near-end-depth}} to {{setup.step-strap-arbor-bore}}."],
 ]
 
 [cad]
@@ -751,7 +751,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-arbor-pedestal-03-seat (`M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} in out); set 2800): face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. At the `M6 T2` stop look at the seat."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer (even end-mill finish, no tears, no sawn patch). Sawn patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool, run dt-arbor-pedestal-03-seat again from the top and look again."
+inspection = "At the `M6 T2` stop: the whole end faced, Ra {{process.seat_ra_uin:d}} µin or finer (even end-mill finish, no tears, no sawn patch). Sawn patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>` (a further skim), then Setter reference with current tool, run dt-arbor-pedestal-03-seat again from the top and look again."
 gauge_checks = "other"
 milling_cuts = [
   { name = "seat", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.seat_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
@@ -1000,7 +1000,7 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap by hand under the tap guide, spindle off: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (full thread into the bore, point short of the far wall). Jog Z up clear, back the tap out by hand, and blow the hole and bore out."
+instruction = "Tap by hand under the tap guide: the spring keeps the point in the wrench as the tap feeds, up to 1/2 in. Read the depth with the point pushed fully home, as the reference: stop when the DRO Z reads the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (full thread into the bore, point short of the far wall). Jog Z up clear, back the tap out by hand, and blow the hole and bore out."
 instruction_detailed = "Tap's point in the hole; jog Z down until the guide's point is pushed fully home: the spring then holds the tap square and follows it down. Turn the wrench, a half turn back each turn; push the point home again before the tap has gone 1/2 in. To read, push it fully home: stop at the noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}}, the lead through the bore's wall, the point short of the far wall. Jog Z up clear, back the tap out by hand, and blow the hole and bore out."
 feed = "by hand, T-handle tap wrench"
 

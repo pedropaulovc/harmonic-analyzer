@@ -17,7 +17,7 @@
   <rect class="cutter" x="233.88" y="209.96" width="18" height="22"/>
   <path class="cutter" d="M230.97 178.34L254.79 178.34L254.79 198.05L242.88 209.96L230.97 198.05Z"/>
   <path class="cutter" d="M211.13 178.34A31.75 7.62 0 0 0 274.63 178.34L274.63 40.00L267.57 37.00L260.52 40.00L253.46 37.00L246.41 40.00L239.35 37.00L232.30 40.00L225.24 37.00L218.19 40.00L211.13 40.00Z"/>
-  <text class="label" x="292.88" y="60">Fisher tap guide, 1/2 shank in the 1/2 collet;</text>
+  <text class="label" x="292.88" y="60">Fisher tap guide:</text>
   <text class="label" x="292.88" y="76">its 3/16 spring point in the wrench's centre hole</text>
   <line class="leader" x1="290.88" y1="56" x2="274.63" y2="112.98"/>
   <circle class="leader-dot" cx="274.63" cy="112.98" r="2"/>

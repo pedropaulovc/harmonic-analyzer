@@ -441,7 +441,7 @@ tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #2-56 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for {{setup.handle-end-round-pivot}}."
+instruction = "Tap #2-56 through by hand under the tap guide, backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for {{setup.handle-end-round-pivot}}."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through the anchor hole: the #2-56 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -539,7 +539,7 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #4-40 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside. Jog Z up clear, back tap out, blow clean, and unclamp."
+instruction = "Tap #4-40 through by hand under the tap guide, backing off a half turn each turn until full threads clear underside. Jog Z up clear, back tap out, blow clean, and unclamp."
 diagram = { file = "diagrams/handle-tap.svg", alt = "To scale across, a section through the pivot: the #4-40 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, spindle off." }
 feed = "by hand, T-handle tap wrench"
 

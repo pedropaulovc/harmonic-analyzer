@@ -32,7 +32,7 @@
   <text class="label" x="384" y="96">wrench's centre hole (it travels .50)</text>
   <line class="leader" x1="380" y1="52" x2="251" y2="52"/>
   <circle class="leader-dot" cx="251" cy="52" r="2"/>
-  <text class="label" x="384" y="48">Fisher tap guide, 1/2 in shank in the collet, spindle OFF</text>
+  <text class="label" x="384" y="48">Fisher tap guide</text>
   <line class="leader" x1="380" y1="196" x2="236" y2="190"/>
   <circle class="leader-dot" cx="236" cy="190" r="2"/>
   <text class="label" x="384" y="200">tap point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the top:</text>
