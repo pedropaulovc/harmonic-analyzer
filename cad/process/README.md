@@ -591,6 +591,12 @@ prechips release from PyPI (`@latest` makes uv revalidate its index and skip
 any `uv tool install`-ed copy), so they need `uv` and network access. The doit
 task always runs when requested.
 
+The feature manifest places the part only in its model frame:
+`cad/scripts/export_features.py` writes `frames.setup = "unknown"` on purpose.
+Each setup's frame (how the part sits in the workholding and where its work
+zero stands) is authored in the traveler's `plan.toml`, in each `[[setups]]`
+entry's `holding` and `zero`, and the plan is the authority for it (#1210).
+
 The wrapper removes any previous `traveler.html`, `traveler-hobby.html` and
 `<slug>-traveler.pdf` under `cad/out/travelers/<stem>/`, finds a headless Edge
 or Chrome (`HARMONIC_PDF_BROWSER` overrides), resolves and logs the latest
@@ -718,8 +724,7 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   `ch-channel-lever-07-hub`, and the slitting-saw and notch files) says in
   its plan what comes first: a console `M6` (the standing page's Tool
   changes row) for the tool in the spindle, or the saw's own touch-off.
-- After a homing the stored G54 comes back with the home, as near as the home
-  switches repeat; that figure is not on record (#3581). Owner ruling
+- After a homing the stored G54 comes back with the home. Owner ruling
   2026-12-02 (Pedro): the travelers take the home as bringing G54 back, so
   the standing row "After homing again" runs the interrupted file again from
   its start and no setup prints its own re-check; a part that a stall or a

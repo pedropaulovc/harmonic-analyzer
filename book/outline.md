@@ -107,6 +107,15 @@ stock, setups, operations, inspection, and what went wrong the first time.
 | F | The mathematics | The full Fourier treatment for readers who want it, kept out of the build chapters deliberately. |
 | G | Further reading | Michelson & Stratton 1898; Hammack, Kranz & Carpenter 2014; the engineerguy series; the machining literature. |
 
+## Decided
+
+- **Drawing sheets ship both ways.** Owner ruling 2026-11-20 (Pedro,
+  [#470](https://github.com/pedropaulovc/harmonic-analyzer/issues/470)):
+  reduced drawings inline in the book, plus the full-size sheets as a free PDF
+  pack. It stands subject to a bench legibility test: the owner works from one
+  dense sheet printed at the book's trim size (US letter, `papersize` in
+  `_quarto.yml`). Until that test passes, the inline drawings are not settled.
+
 ## Open questions
 
 - **Page count and format:** drives every print quote in
@@ -114,9 +123,6 @@ stock, setups, operations, inspection, and what went wrong the first time.
   until the two sample chapters in
   [#468](https://github.com/pedropaulovc/harmonic-analyzer/issues/468) are `drafted`
   at real length.
-- **Do drawing sheets ship inside the book, or as a separate pack?** Full-size
-  drawings want a larger sheet than a book page. Current thinking: legible
-  reduced drawings inline, full-size pack as a free PDF download.
 - **How much Fourier maths belongs in Part I** vs Appendix F. Current split:
   Part I gives only what changes a build decision.
 - **Chapter 22 ordering:** the cone gears are the hardest part and also the
