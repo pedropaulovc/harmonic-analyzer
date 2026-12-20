@@ -130,7 +130,9 @@ plunge_feed_fraction = 0.5
 em_plunge_feed_mm = 266.7
 # It stands em_projection_mm out of the 3/8 collet: past its flutes and
 # deep enough to reach the outline's bottom from over the boss's nuts.
-em_projection_mm = 63.5
+# 2.75 in, as fr_harmonic_base and fr_top_frame (owner ruling 2026-12-19 on
+# #3052: "re-pin both plans to 69.85 mm so one session covers them").
+em_projection_mm = 69.85
 # The tools' overall lengths: the 3/8 end mill 4 in (McMaster 88815A56,
 # common.toml), the 330CH chamfer mill 2-1/2 in (common.toml's citation);
 # each keeps 2.5 diameters or more of its shank in the collet.
@@ -683,7 +685,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-03-a-top-mill (`M6 T1`, same end mill; set 2800; ~140 min): top half from joint line Y{{process.joint_y_mm:in.3f}} back. Roughs levels of {{process.rough_level_mm:in.3dot}} to {{process.outline_past_mm:in.3dot}} under Z0 ({{process.finish_stock_mm:in.3dot}} finish stock, boss uncut; air-gun chips from pocket ring, hands outside guard), then finishes pocket floor ({{cad.web_plus_z_z_mm:in.3dot}} over Z0) and slant face ({{process.slant_station_mm:in.3dot}} stepover)."
+instruction = "Run fr-rocker-arm-support-03-a-top-mill (`M6 T1`, same end mill; set 2800; ~140 min): top half from joint line Y{{process.joint_y_mm:in.3f}} back. Roughs levels of {{process.rough_level_mm:in.3dot}} to {{process.outline_past_mm:in.3dot}} under Z0 ({{process.finish_stock_mm:in.3dot}} finish stock, boss uncut; through the roughing, as it cuts, air-gun the chips out of the pocket ring from outside the guard, hands out), then finishes pocket floor ({{cad.web_plus_z_z_mm:in.3dot}} over Z0) and slant face ({{process.slant_station_mm:in.3dot}} stepover)."
 diagram = { file = "diagrams/side_a_mill.svg", alt = "Files 03 to 05, to scale. Section along Y at X0, the FOOT edge on the left, out past the table's front edge: the slab on its corner blocks, held by the two studs and flange nuts in the boss, each stud in a T-nut in the middle T-slot, the clamps off; side A's top half milled to the slant, the pocket ring to the web behind the joint line; the 3/8 in end mill at the bottom of the outline pass at the top face, .100 under Z0, over a back corner block's line." }
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [

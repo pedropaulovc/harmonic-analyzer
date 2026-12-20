@@ -23,9 +23,9 @@
   <rect class="fixture-support" x="356.11" y="297.2" width="24.0" height="9.0"/>
   <line class="datum" x1="69.6" y1="267.1" x2="390.4" y2="267.1"/>
   <text class="datum-label" x="394.4" y="271.1">Z0</text>
-  <path class="cutter" d="M318.22 275.5L318.22 180.2L332.52 180.2L332.52 275.5A7.1 1.8 0 0 1 318.22 275.5Z"/>
+  <path class="cutter" d="M318.22 275.5L318.22 170.7L332.52 170.7L332.52 275.5A7.1 1.8 0 0 1 318.22 275.5Z"/>
   <line class="hidden" x1="318.22" y1="208.8" x2="332.52" y2="208.8"/>
-  <path class="cutter" d="M292.32 180.2L358.32 180.2L358.32 150.2L341.82 145.2L308.82 155.2L292.32 150.2Z"/>
+  <path class="cutter" d="M292.32 170.7L358.32 170.7L358.32 140.7L341.82 135.7L308.82 145.7L292.32 140.7Z"/>
   <text class="label" x="300.0" y="60.0">(plunged in levels, fed round the boss; circled</text>
   <text class="label" x="300.0" y="76.0">cross: away from you, anticlockwise from above)</text>
   <circle class="holes" cx="341.32" cy="247.9" r="6.0"/>

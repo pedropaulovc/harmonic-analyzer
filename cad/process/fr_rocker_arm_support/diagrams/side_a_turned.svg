@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, the table's front edge on the left, G54 Y0 at page x 380 (Setup 4, the slab turned end for end: G54 Y model -Y). The table 209.55 deep, its front edge 77.597 in front of Y0, T-slots at 41.275, 104.775 and 168.275 from the front edge; the corner blocks slid 9.14 back with the slab (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). In front of the joint (G54 Y 38.1, dashed), the top half as Setup 3 milled it: outline at Y -88.9 down to 2.54 under Z0, slant 8.38 to 9.21 up to the pocket wall at -82.55, web face 6.35 above Z0 to the boss at -50.8; the boss 38.1 up to Y 50.8; behind it, hatched, what files 06 to 08 take: the web face to the wall at 82.55, the foot's rim 30.92 to 31.75 up to Y 88.9, the outline. The datum hole Ø10.32 at Y 36.322 behind the middle T-slot; the stud Ø9.52 and its flange nut in the Ø26.99 counterbore at Y -36.322 (X 31.75, off the section, dashed), its T-nut in the front T-slot. The 3/8 end mill (Ø9.525, 63.5 out of the collet) on file 06's first level, Z 35.09, at its far pass, Y 101.727, feeding toward -X (into the page). -->
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, the table's front edge on the left, G54 Y0 at page x 380 (Setup 4, the slab turned end for end: G54 Y model -Y). The table 209.55 deep, its front edge 77.597 in front of Y0, T-slots at 41.275, 104.775 and 168.275 from the front edge; the corner blocks slid 9.14 back with the slab (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). In front of the joint (G54 Y 38.1, dashed), the top half as Setup 3 milled it: outline at Y -88.9 down to 2.54 under Z0, slant 8.38 to 9.21 up to the pocket wall at -82.55, web face 6.35 above Z0 to the boss at -50.8; the boss 38.1 up to Y 50.8; behind it, hatched, what files 06 to 08 take: the web face to the wall at 82.55, the foot's rim 30.92 to 31.75 up to Y 88.9, the outline. The datum hole Ø10.32 at Y 36.322 behind the middle T-slot; the stud Ø9.52 and its flange nut in the Ø26.99 counterbore at Y -36.322 (X 31.75, off the section, dashed), its T-nut in the front T-slot. The 3/8 end mill (Ø9.525, 69.85 out of the collet) on file 06's first level, Z 35.09, at its far pass, Y 101.727, feeding toward -X (into the page). -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20.0" y="18.0">{{setup.side-a-turned-end}}, file 06: section across the slab at X0, turned, the top face on the left (to scale, 38 px/in)</text>
   <rect class="fixture-table" x="263.6" y="340.0" width="314.3" height="30.0"/>
@@ -15,9 +15,9 @@
   <rect class="hidden" x="305.2" y="187.6" width="40.5" height="28.6" fill="none"/>
   <rect class="clamp" x="318.3" y="197.1" width="14.3" height="163.9"/>
   <rect class="clamp" x="306.4" y="202.7" width="38.1" height="13.5"/>
-  <path class="cutter" d="M525.4 192.2L525.4 96.9L539.7 96.9L539.7 192.2A7.1 1.8 0 0 1 525.4 192.2Z"/>
+  <path class="cutter" d="M525.4 192.2L525.4 87.4L539.7 87.4L539.7 192.2A7.1 1.8 0 0 1 525.4 192.2Z"/>
   <line class="hidden" x1="525.4" y1="125.5" x2="539.7" y2="125.5"/>
-  <path class="cutter" d="M499.5 96.9L565.5 96.9L565.5 66.9L549.0 61.9L516.0 71.9L499.5 66.9Z"/>
+  <path class="cutter" d="M499.5 87.4L565.5 87.4L565.5 57.4L549.0 52.4L516.0 62.4L499.5 57.4Z"/>
   <circle class="holes" cx="556.0" cy="205.0" r="6.0"/>
   <line class="arrow" x1="551.8" y1="200.8" x2="560.2" y2="209.2"/>
   <line class="arrow" x1="551.8" y1="209.2" x2="560.2" y2="200.8"/>
@@ -40,7 +40,7 @@
   <text class="label" x="400.0" y="40.0">datum hole, behind the middle T-slot</text>
   <line class="leader" x1="430.0" y1="46.0" x2="434.5" y2="200.0"/>
   <circle class="leader-dot" cx="434.5" cy="200.0" r="2.0"/>
-  <text class="label" x="575.7" y="100.0">3/8 in end mill, 2.50 out,</text>
+  <text class="label" x="575.7" y="100.0">3/8 in end mill, 2.75 out,</text>
   <text class="label" x="575.7" y="116.0">on file 06's first level</text>
   <text class="label" x="575.7" y="132.0">at the far bar edge</text>
   <line class="leader" x1="571.7" y1="112.0" x2="540.7" y2="130.0"/>

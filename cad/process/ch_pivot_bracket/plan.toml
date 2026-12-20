@@ -117,8 +117,8 @@
 #     leaves at most .195 (4.95 mm) in the jaws, under the shop's 6.0 mm
 #     vise_grip_min_mm on any support.
 #   Setup 8 (apex hole):          1 in kept; no milling at the jaws.
-# cam:ch_pivot_bracket reports Setups 5-7 (grip.json); the check has no
-# per-setup waiver, so cam.py leaves ENFORCE_GRIP off.
+# cam:ch_pivot_bracket enforces the check (ENFORCE_GRIP); GRIP_WAIVERS waives
+# Setups 5-7 on these grounds.
 #
 # NC (cam:ch_pivot_bracket, cad/process/ch_pivot_bracket/cam.py):
 # ch-pivot-bracket-01-west, ch-pivot-bracket-02-inboard,
@@ -149,7 +149,7 @@ title = "This job"
 rows = [
   ["Finished", "{{cad.east_side_width_min_in:.3dot}}–{{cad.east_side_width_max_in:.3dot}} wide (W to E), {{cad.foot_end_length_min_in:.3dot}}–{{cad.foot_end_length_max_in:.3dot}} long (I to the foot end), {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} high (seat to the arch apex); the ear {{cad.outboard_face_thickness_min_in:.3dot}}–{{cad.outboard_face_thickness_max_in:.3dot}} thick (I to the outboard face)."],
   ["Bore check", "The bore is tried with an offcut of the 1/4 in ground 12L14 bar the pivot shaft MHA-CH-05 is made from, its mate: about 2 in, sawn off the end of that bar with its burrs filed off (Ops {{op.drill-bore:d}}, {{op.inspect-bore:d}}, {{op.seal-check-fit:d}})."],
-  ["Zeros", "Blank 1 takes any zero a setup needs, then the work stop's rod is locked on the face its X0 names; blank 2 goes in against the rod and takes none but its own sawn end's Z0 in {{setup.seat-hold-down-hole}}."]
+  ["Zeros", "Blank 2 takes no zero of its own but its sawn end's Z0 in {{setup.seat-hold-down-hole}}."]
 ]
 
 [cad]
@@ -533,7 +533,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers' inside jaws, the fixed jaw to the rod's near side, plus half its {{process.stop_rod_dia_mm:in.3dot}}). It stays through {{setup.east-side-width}}."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.east-side-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels. Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.east-side-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.stop_rod_y_min_mm}}", "{{process.stop_rod_y_max_mm}}"] }]
 
 [[setups.operations]]
@@ -652,7 +652,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base still off the vise's LEFT end: its rod's tip on I, centred on it, under the jaw tops."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the 1-2-3 block on the jaw tops. Push blank 2's I firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the 1-2-3 block on the jaw tops."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -662,7 +662,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run ch-pivot-bracket-04-seat (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): face seat at Z0 ({{process.seat_skim_mm:in.3dot}} off high point, passes ≤ {{process.seat_stepover_mm:in.3dot}}); stops at `M6 T2`."
-inspection = "At `M6 T2`: whole end faced, Ra {{cad.seat_finish_callout}} µin or finer, no sawn patch left. Patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-04-seat from start and recheck."
+inspection = "At `M6 T2`: whole end faced, an even end-mill finish (the drawing's Ra {{cad.seat_finish_callout}} µin, by eye: no tears or chatter), no sawn patch left. Patch left: abort, `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; rerun ch-pivot-bracket-04-seat from start and recheck."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -729,7 +729,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's RIGHT end: its rod's tip on the seat, centred on it."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 # ch-pivot-bracket-05-arch-bore's arch runs on the Haas 03-0060 chart setting (chart
@@ -744,12 +744,14 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-bracket-05-arch-bore (`M6 T1`, 1/2 in end mill; set 2800): profile the arch R{{cad.arch_radius_in:.2dot}} round the left end, climb, plunging beside a side: two levels {{process.arch_finish_stock_mm:in.3dot}} off the radius, then one full-depth finish pass on it, {{process.arch_depth_mm:in.3dot}} deep from I ({{process.arch_past_mm:in.3dot}} into the waste under the ear). At the `M6 T2` stop look: the arch blends into both sides with no step."
+instruction = "Run ch-pivot-bracket-05-arch-bore (`M6 T1`, 1/2 in end mill; set 2800): profile the arch R{{cad.arch_radius_in:.2dot}} round the left end, climb, plunging beside a side: two levels {{process.arch_finish_stock_mm:in.3dot}} off the radius, then one full-depth finish pass on it, {{process.arch_depth_mm:in.3dot}} deep from I ({{process.arch_past_mm:in.3dot}} into the waste under the ear)."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "arch rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_rough_level_mm}}", radial_woc_mm = "{{process.arch_rough_woc_mm}}", traverse_mm = ["{{cad.arch_y_mm}}", "{{process.blank_length_max_mm}}"] },
   { name = "arch finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_depth_mm}}", radial_woc_mm = "{{process.arch_finish_stock_mm}}", traverse_mm = ["{{cad.arch_y_mm}}", "{{cad.arch_overall_height_mm}}"] },
 ]
+inspection = "At the `M6 T2` stop, before the bore is drilled: the arch blends into both sides with no step. A step: abort the file; the part is scrap. Before the next blank, look for a chip under it or at the fixed jaw."
+gauge_checks = "other"
 
 [[setups.operations]]
 id = "spot-bore"
@@ -830,7 +832,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the seat, centred on it."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): under the foot end's cut. Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): under the foot end's cut."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 # ch-pivot-bracket-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
@@ -863,7 +865,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "rework-step"
-instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = ear excess if ear over; else if length over, min(length excess, max(0, ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}). If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp against the work stop, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure; then `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>`, then Setter reference with current tool: X0 and Z0 go back for the next part."
+instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal). X shift e: foot over, its excess; else 0. Z drop d: ear over, its excess; only the length over, its excess, but at most ear − {{cad.outboard_face_thickness_min_in:.4dot}} − .001 and not under 0; else 0. d = 0 if length − d < {{cad.foot_end_length_min_in:.3dot}}. If e > 0 or d > 0: T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp against the work stop, `G10 L20 P1 X<the DRO X + e>`, rerun ch-pivot-bracket-06-step, remeasure; then `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>`, then Setter reference with current tool: X0 and Z0 go back for the next part."
 inspection = "All three in band: {{setup.apex-hole-drill-tap}}. Still over (d = 0 or capped): rub outboard face or foot end flat on stone's 320 face until in band (foot end square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.outboard_face_thickness_band_mm}}" },
@@ -889,8 +891,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.arch_overall_he
 
 [[setups.operations]]
 id = "probe-z-apex"
-instruction = "Before blank 1 goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before blank 1 goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: Z zero + setter reference. Raise Z."
+instruction = "Before blank 1 goes in, the 1 in parallels in, T1 still in from {{op.mill-step}}: `G10 L20 P1 Z<the DRO Z + .5000>` (parallel 1.5000 − parallel 1.0000), then Setter reference with current tool: Z0 on the 1 in parallels' top (the seat)."
 
 [[setups.operations]]
 id = "probe-xy-apex"
@@ -904,7 +905,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's RIGHT end: its rod's tip on I, centred on it, under the jaw tops."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2's I firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -927,7 +928,7 @@ speed_kind = "spindle"
 tool = "drill-43"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-4-40" }
-instruction = "Same file, `M6 T6`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
+instruction = "Same file, `M6 T6`: #43 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2600. The part stays in the vise for the tap."
 rpm = 2600
 feed = "{{process.apex_drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -943,7 +944,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-bracket-08-apex-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run ch-pivot-bracket-08-apex-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front: the bracket upright in the vise, arch up; the 4-40 tap, to scale across, in the T-handle wrench in the apex hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]
@@ -997,7 +998,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "inspect-bore"
 instruction = "Inspect each bracket. Bore: the 1/4 in ground bar offcut, then the F drill's shank in it, its Ø read with the calipers."
-inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø. Bore from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}: calipers from W over the shank, less half its Ø. Still tight, or a reading out: the bracket is scrap."
+inspection = "The offcut slides through by hand (tight: turn the F drill through it again as above, blow it out and try again). First article only (the program places it): bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}, the bracket on its seat on the surface plate, the height gauge over the shank less half its Ø; from W {{cad.bore_lateral_min_in:.3dot}}–{{cad.bore_lateral_max_in:.3dot}}, calipers over the shank less half its Ø. Still tight, or a reading out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.bore_lateral_band_mm}}" },
@@ -1006,7 +1007,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "inspect-hold-down"
 instruction = "Hold-down hole: the #15 drill's shank in it, its Ø read with the calipers."
-inspection = "The shank slips through. From I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap."
+inspection = "The shank slips through. First article only: from I {{cad.hold_down_station_min_in:.3dot}}–{{cad.hold_down_station_max_in:.3dot}} and from W {{cad.hold_down_lateral_min_in:.3dot}}–{{cad.hold_down_lateral_max_in:.3dot}}: calipers over the shank less half its Ø. Tight: turn the #15 drill through by hand and try again. Still tight, or either out: the bracket is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.hold_down_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.hold_down_lateral_band_mm}}" },
@@ -1015,7 +1016,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "check-height-apex"
 instruction = "Height and apex hole: bracket on seat on surface plate; run a 4-40 screw into apex hole by hand until its end shows in bore. If blackening waits, wipe lightly with {{fluid.rust}} and bag."
-inspection = "Height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); arch blends cleanly. Screw runs in (tight: hand-tap 4-40 to {{setup.apex-hole-drill-tap}} depth, blow out, retry); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
+inspection = "Screw runs in (tight: hand-tap 4-40 to {{setup.apex-hole-drill-tap}} depth, blow out, retry). First article only: height {{cad.arch_overall_height_min_in:.3dot}}–{{cad.arch_overall_height_max_in:.3dot}} (height gauge); centre {{cad.apex_tap_station_min_in:.3dot}}–{{cad.apex_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.arch_overall_height_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.apex_tap_station_band_mm}}" },

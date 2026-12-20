@@ -20,7 +20,7 @@
   <path class="cutter" d="M313.72 74.54L313.72 30L309.91 33L306.1 30L302.29 33L298.48 30L294.67 33L290.86 30L287.05 33L283.24 30L279.43 33L275.62 30L271.81 33L268 30L264.19 33L260.38 30L256.57 33L252.76 30L248.95 33L245.14 30L241.33 33L237.52 30L237.52 74.54A38.1 9.14 0 0 0 313.72 74.54Z"/>
   <path class="cutter" d="M261.33 82.69L289.9 82.69L289.9 105.69L275.62 117.69L261.33 105.69Z"/>
   <text class="label" x="364" y="50">Fisher tap guide, its 1/2 in shank in the</text>
-  <text class="label" x="364" y="66">1/2 in collet, spindle OFF</text>
+  <text class="label" x="364" y="66">1/2 in collet</text>
   <line class="leader" x1="360" y1="56" x2="313.72" y2="56"/>
   <circle class="leader-dot" cx="313.72" cy="56" r="2"/>
   <text class="label" x="364" y="91.69">its 3/16 spring point in the</text>

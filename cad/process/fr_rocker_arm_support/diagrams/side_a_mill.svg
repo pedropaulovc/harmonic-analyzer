@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, FOOT (-Y) on the left, frame Y0 at page x 380. The table 209.55 deep, its front edge 68.453 in front of Y0 (the slab's front 33.3 past it), T-slots at 41.275, 104.775 and 168.275 from the front edge. The slab 203.2 wide, 76.2 thick on 25.4 blocks (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). Side A's top half milled (Y -38.1 back): outline at Y 88.9 down to 2.54 under Z0, slant to 8.38 at the top, pocket ring to the web face 6.35 above Z0 between the wall at 82.55 and the boss at 50.8; in front of the joint the slab uncut. The 3/8 end mill (Ø9.525, 63.5 out of the collet) at the top-face outline's bottom. The stud Ø9.52 and its flange nut in the Ø26.99 x 19.05 counterbore at Y 36.322 are off this section (X ±31.75); the datum hole Ø10.32 at Y -36.322 in it. -->
+  <!-- Generated hand picture, to scale at 1.5 px/mm (38 px/in): section along Y at X0, FOOT (-Y) on the left, frame Y0 at page x 380. The table 209.55 deep, its front edge 68.453 in front of Y0 (the slab's front 33.3 past it), T-slots at 41.275, 104.775 and 168.275 from the front edge. The slab 203.2 wide, 76.2 thick on 25.4 blocks (Y -63.5 to 12.7 and 25.4 to 101.6, behind the section). Side A's top half milled (Y -38.1 back): outline at Y 88.9 down to 2.54 under Z0, slant to 8.38 at the top, pocket ring to the web face 6.35 above Z0 between the wall at 82.55 and the boss at 50.8; in front of the joint the slab uncut. The 3/8 end mill (Ø9.525, 69.85 out of the collet) at the top-face outline's bottom. The stud Ø9.52 and its flange nut in the Ø26.99 x 19.05 counterbore at Y 36.322 are off this section (X ±31.75); the datum hole Ø10.32 at Y -36.322 in it. -->
   <rect class="paper" x="0" y="0" width="760" height="420"/>
   <text class="title" x="20.0" y="18.0">Files 03 to 05: section across the slab at X0, the FOOT edge on the left (to scale, 38 px/in)</text>
   <rect class="fixture-table" x="277.4" y="340.0" width="314.3" height="30.0"/>
@@ -15,9 +15,9 @@
   <rect class="hidden" x="414.3" y="187.6" width="40.5" height="28.6" fill="none"/>
   <rect class="clamp" x="427.4" y="197.1" width="14.3" height="163.9"/>
   <rect class="clamp" x="415.5" y="202.7" width="38.1" height="13.5"/>
-  <path class="cutter" d="M513.4 248.6L513.4 153.3L527.7 153.3L527.7 248.6A7.1 1.8 0 0 1 513.4 248.6Z"/>
+  <path class="cutter" d="M513.4 248.6L513.4 143.8L527.7 143.8L527.7 248.6A7.1 1.8 0 0 1 513.4 248.6Z"/>
   <line class="hidden" x1="513.4" y1="181.9" x2="527.7" y2="181.9"/>
-  <path class="cutter" d="M487.5 153.3L553.5 153.3L553.5 123.3L537.0 118.3L504.0 128.3L487.5 123.3Z"/>
+  <path class="cutter" d="M487.5 143.8L553.5 143.8L553.5 113.8L537.0 108.8L504.0 118.8L487.5 113.8Z"/>
   <circle class="holes" cx="545.6" cy="229.8" r="6.0"/>
   <circle class="leader-dot" cx="545.6" cy="229.8" r="2.0"/>
   <text class="label" x="556.0" y="225.8">feed toward +X,</text>
@@ -33,7 +33,7 @@
   <text class="label" x="440.0" y="76.0">behind the middle (off this section); clamps off</text>
   <line class="leader" x1="470.0" y1="82.0" x2="434.5" y2="205.8"/>
   <circle class="leader-dot" cx="434.5" cy="205.8" r="2.0"/>
-  <text class="label" x="575.0" y="140.0">3/8 in end mill, 2.50 out</text>
+  <text class="label" x="575.0" y="140.0">3/8 in end mill, 2.75 out</text>
   <text class="label" x="575.0" y="156.0">of the collet, on the outline</text>
   <text class="label" x="575.0" y="172.0">at the top face, .100 under Z0</text>
   <line class="leader" x1="571.0" y1="136.0" x2="554.5" y2="128.0"/>
