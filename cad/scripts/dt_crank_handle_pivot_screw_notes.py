@@ -10,9 +10,9 @@ from __future__ import annotations
 from dt_crank_handle_pivot_screw_spec import CHAMFER_CALLOUT, THREAD_CALLOUT
 
 # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): the shoulder
-# length is a printed size, one of the three lengths (with MHA-DT-34's and
-# MHA-DT-08's nose-to-floor) that set the handle's end play, at the title
-# block's .XXX row.  Rule 4: a three-place size given a function names its
+# length is a printed size, one of the four lengths (with MHA-DT-34's,
+# MHA-DT-08's overall and MHA-DT-40's depth) that set the handle's end play,
+# at the title block's .XXX row.  Rule 4: a three-place size given a function names its
 # mate.
 SHOULDER_LENGTH_CALLOUT = "SETS END PLAY\nOF MHA-DT-08"
 # The slender screw wants tailstock support.  The thread end only screws into
@@ -27,14 +27,16 @@ RELIEF_CALLOUT = "UNDER THREAD ROOT"
 # words (rule 26).  Rows of 18 characters at most.
 RELIEF_LEAD_CALLOUT = f"{CHAMFER_CALLOUT}\nSTAYS INSIDE\nMHA-DT-06 THREAD"
 # Rule 4: the shoulder's three-place size names its mates and its fit: it
-# runs in MHA-DT-08's and MHA-DT-34's 3/16 drilled holes at the title block's
-# own band.  Rows of 21 characters at most so they clear the Ra 63 leader.
-SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, MHA-DT-34"
-# The head seat on MHA-DT-08's counterbore floor, in detail B: the radius
+# runs in MHA-DT-08's, MHA-DT-34's and MHA-DT-40's 3/16 drilled holes at the
+# title block's own band.  Rows of 21 characters at most so they clear the
+# Ra 63 leader.
+SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, -34, -40"
+# The head seat on MHA-DT-40's floor (the cup in MHA-DT-08's end), in
+# detail B: the radius
 # seats the head on that floor, the head's break clears the floor's R.012
 # MAX corner (rule 3's CLEARS form, rule 4).  Rows of 18 characters at most.
-UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-08 FLOOR"
-HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-08\nFLOOR RADIUS"
+UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-40 FLOOR"
+HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-40\nFLOOR RADIUS"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""

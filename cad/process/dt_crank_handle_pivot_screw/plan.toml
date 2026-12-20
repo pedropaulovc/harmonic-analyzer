@@ -1,12 +1,13 @@
 # Crank handle pivot screw MHA-DT-32, one off, on the manual PM-1127VF-LB
 # (owner ruling 2026-11-21: turned parts get lathe travelers, no NC), from
 # the owned 1/2 in 1018 rod (stock-bought 1018-round-1-2). Owner ruling
-# 2026-12-02 (Q40 B, simplified custom handle): a slotted head Ø.42 x .12
-# seated in MHA-DT-08's counterbore, a Ø.172 +/-.005 shoulder 2.135 long on
-# which the handle and the loose MHA-DT-34 ring turn, the #4-40 thread
-# unchanged. The handle's end play comes from the three printed lengths
-# (2.135 - .280 - 1.830 = .025 +/-.015): nothing is measured off the handle,
-# and the screw can be made before or after it.
+# 2026-12-02 (Q40 B, simplified custom handle) and 2026-12-20 (#4694, the
+# end cup): a slotted head Ø.300 x .110 that sits inside the MHA-DT-40 cup
+# epoxied in MHA-DT-08's end, a Ø.172 +/-.005 shoulder 2.035 long on which
+# the handle, the cup and the loose MHA-DT-34 ring turn, the #4-40 thread
+# unchanged. The handle's end play comes from the four printed lengths
+# (2.035 - .280 - 1.900 + .175 = .030 +/-.020): nothing is measured off the
+# handle, and the screw can be made before or after it.
 #
 # - Saw a blank. Lathe, 3-jaw, the tip about .75 out: face and centre-drill
 #   it; on the tailstock dead centre ("CENTRE OK" at the tip) turn the #4-40
@@ -76,19 +77,19 @@ stock_dia_mm = 12.7
 blank_x_in = 0.5
 blank_y_in = 0.5
 # The drawn stations from the tip (Z0): the seat, the under-head face (the
-# seat plus the 2.135 shoulder) and the part-off (plus the .12 head). The tip
-# is faced (.03 off) and centre-drilled about .75 out of the jaw fronts, then
-# the rod is drawn out to the stickout S = P + .30, jaw fronts to the faced
-# tip (the head turn's end at P + .10 then stands .20 clear of the jaws),
-# about .57 in the jaws: the blank B = P + .90, 3.535, sawn 3.54.
+# seat plus the 2.035 shoulder) and the part-off (plus the .110 head). The
+# tip is faced (.03 off) and centre-drilled about .75 out of the jaw fronts,
+# then the rod is drawn out to the stickout S = P + .30, jaw fronts to the
+# faced tip (the head turn's end at P + .10 then stands .20 clear of the
+# jaws), about .57 in the jaws: the blank B = P + .90, 3.425, sawn 3.43.
 seat_z_in = 0.380
-under_head_z_in = 2.515
-part_off_z_in = 2.635
-blank_length_in = 3.54
-blank_z_in = 3.54
-stickout_in = 2.935
-stickout_mm = 74.549
-jaw_front_z_mm = -74.549
+under_head_z_in = 2.415
+part_off_z_in = 2.525
+blank_length_in = 3.43
+blank_z_in = 3.43
+stickout_in = 2.825
+stickout_mm = 71.755
+jaw_front_z_mm = -71.755
 # Turning on the centres: the thread blank's passes start at the tip face
 # (the centre's point is inside the countersink there, under the blank's
 # Ø), on the dead centre; the head's and the shoulder's start at
@@ -113,31 +114,31 @@ finish_feed_mm_rev = 0.0254
 turn_feed_mm_rev = 0.0635
 # The head's diameter turned over the whole stickout, to .10 past the
 # part-off: Z of its end.
-head_turn_end_z_in = 2.735
-head_turn_end_z_mm = -69.469
-# Aims, mm: the head at the middle of its drawn Ø.41-.43 (.420); the
+head_turn_end_z_in = 2.625
+head_turn_end_z_mm = -66.675
+# Aims, mm: the head at the middle of its drawn Ø.295-.305 (.300); the
 # shoulder roughed to .181 and finished at the middle of its drawn
 # .167-.177 (.172); the thread blank at .1085, inside cad.thread_dia (the
 # #4-40 UNC-2A major .1061-.1112, the title block's CLASS 2A).
-head_aim_dia_mm = 10.668
+head_aim_dia_mm = 7.62
 shoulder_rough_dia_mm = 4.6
 shoulder_aim_dia_mm = 4.3688
 thread_rough_dia_mm = 2.957
 thread_aim_dia_mm = 2.7559
 # The bands' low ends, mm (cad.head_dia, cad.shoulder_dia, cad.thread_dia):
 # no pass goes under them.
-head_dia_min_mm = 10.414
+head_dia_min_mm = 7.493
 shoulder_dia_min_mm = 4.2418
 thread_dia_min_mm = 2.69494
 # The drawn stations from the tip (Z0), mm: the shoulder's turning runs to
 # the under-head station less .010 before the blade squares the corner.
 seat_z_mm = -9.652
-under_head_z_mm = -63.881
-shoulder_rough_end_z_in = 2.505
-shoulder_rough_end_z_mm = -63.627
+under_head_z_mm = -61.341
+shoulder_rough_end_z_in = 2.405
+shoulder_rough_end_z_mm = -61.087
 # The head's kept span (the under-head face to the drawn part-off), for the
 # turning-deflection check; the tip's Z0 for the thread's.
-part_off_z_mm = -66.929
+part_off_z_mm = -64.135
 tip_z_mm = 0.0
 # The 1/16 P1 cutoff blade (tools-cutting.toml cutoff-blade-p1 width_in).
 blade_width_in = 0.0625
@@ -154,7 +155,7 @@ lead_compound_in = 0.017
 # The head's under-head outer chamfer (.015-.025 X 45°) aimed at .020 (.028
 # along the 45° compound slide), its corner set on at the under-head station
 # plus the aim.
-head_chamfer_z_in = 2.535
+head_chamfer_z_in = 2.435
 head_chamfer_compound_in = 0.028
 # The tip's thread-start chamfer (the drawing's .015 MAX) is filed at the
 # bench after the part-off (Setup 3): no lathe cut at the unsupported tip.
@@ -355,11 +356,11 @@ tool = "ar"
 drilling = "none"
 sizing = "other"
 fluid = "turn"
-instruction = "Spindle stopped: run carriage by hand to Z−{{process.head_turn_end_z_in:.3dot}} to confirm ≥ .15 jaw clearance. Turn whole stickout from Z−{{process.seat_start_z_in:.3dot}} (in air over thread, clear of live centre) to Z−{{process.head_turn_end_z_in:.3dot}} to Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}."
+instruction = "Spindle stopped: run carriage by hand to Z−{{process.head_turn_end_z_in:.3dot}} to confirm ≥ .15 jaw clearance. Turn whole stickout from Z−{{process.seat_start_z_in:.3dot}} (in air over thread, clear of live centre) to Z−{{process.head_turn_end_z_in:.3dot}} to Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, aiming at Ø{{process.head_aim_dia_mm:in.3dot}}."
 settings = "dt-lathe-ar-1018-centre"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
-inspection = "Head Ø{{cad.head_dia_min_in:.2dot}}–{{cad.head_dia_max_in:.2dot}}, calipers.\nStop: Over {{cad.head_dia_max_in:.2dot}}: another light pass and recheck. Under {{cad.head_dia_min_in:.2dot}}: scrap; restart from {{setup.saw-blank}}."
+inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}, calipers.\nStop: Over {{cad.head_dia_max_in:.3dot}}: another light pass and recheck. Under {{cad.head_dia_min_in:.3dot}}: scrap; restart from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_dia_band_mm}}" }]
 
 [[setups.operations]]

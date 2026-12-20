@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 300 px/in: the Ø1/2 1018 rod (process.stock_dia_in) in the 3-jaw, .50 out of the jaw fronts (process.stickout_in), Z0 its faced end, the cup's rim. The chuck is schematic; tools' bodies end in break lines. The bore Ø.345 (process.bore_aim_dia_mm) x .175 deep (process.depth_aim_in) dashed, the #15 hole dashed; the 3/16 carbide end mill clamped in the AXA No. 2 boring holder (schematic), its end on the floor and its near flute on the wall: its square corner leaves the floor's corner. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">{{setup.lathe-turn-bore-part}}, {{op.bore-cup}}: the bore bored out with the 3/16 end mill in the boring holder (to scale, 300 px/in)</text>
+  <rect class="fixture-vise" x="74.00" y="65.00" width="56" height="250.00"/>
+  <rect class="clamp" x="130.00" y="85.00" width="140" height="30"/>
+  <rect class="clamp" x="130.00" y="265.00" width="140" height="30"/>
+  <text class="label-on-clamp" x="136.00" y="105.00">3-jaw</text>
+  <path class="part-kept" d="M120.00 115.00L300.00 115.00L300.00 128.50L420.00 128.50L420.00 251.50L300.00 251.50L300.00 265.00L120.00 265.00Z"/>
+  <path class="hidden" d="M420.00 163.00L312.00 163.00M420.00 217.00L312.00 217.00"/>
+  <path class="hidden" d="M312.00 163.00L295.78 190.00L312.00 217.00"/>
+  <path class="hidden" d="M420.00 138.25L367.50 138.25L367.50 241.75L420.00 241.75"/>
+  <line class="centre-line" x1="20" y1="190.0" x2="740" y2="190.0"/>
+  <line class="datum" x1="420.00" y1="60" x2="420.00" y2="96"/>
+  <text class="datum-label" x="426.00" y="72">Z0 the rim</text>
+  <path class="cutter" d="M367.50 185.50L500.00 185.50L500.00 241.75L367.50 241.75Z"/>
+  <rect class="cutter" x="500.00" y="165.50" width="140" height="96.25"/>
+  <text class="label" x="508.00" y="215.50">boring holder</text>
+  <text class="label" x="300" y="340">3/16 end mill: end on the floor at Z−{{process.depth_aim_in:.3dot}}, near flute on the wall</text>
+</svg>

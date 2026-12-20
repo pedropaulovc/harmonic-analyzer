@@ -3,13 +3,13 @@ checks:
     check: "shoulder can bind in the oak hole or the ring"
     kind: gap
     reason: "the largest shoulder binds in the smallest drilled hole"
-    source: "SHOULDER_CLEARANCE_MIN = .1875 - .177 = .0105; owner ruling 2026-12-02 (crank handle Q40 B: shoulder Ø.172 +/-.005, the 3/16 drill through MHA-DT-08 and MHA-DT-34)"
+    source: "SHOULDER_CLEARANCE_MIN = .180 - .177 = .003 at MHA-DT-40's #15 floor hole (MHA-DT-08's and MHA-DT-34's 3/16 holes clear by .0105); owner ruling 2026-12-02 (crank handle Q40 B: shoulder Ø.172 +/-.005)"
     basis: worst_case
   - id: C-02
-    check: "the printed lengths do not give the ruled .010-.040 end play"
+    check: "the printed lengths leave under .010 of end play: the grip can bind"
     kind: gap
-    reason: "the handle binds against the arm or rattles"
-    source: "owner ruling 2026-12-02 (crank handle Q40 B: end play 2.135 - .280 - 1.830 = .025 +/-.015 from printed lengths)"
+    reason: "the handle binds between the ring and the head"
+    source: "END_PLAY_RANGE = 2.035 - .280 - 1.900 + .175 = .030 +/-.020 (.010-.050) from four printed .XXX lengths; owner ruling 2026-12-02 (nothing cut to a measured stack), coordinator ruling 2026-12-20 (#4694: title-block bands, the end play the stack gives)"
     basis: worst_case
   - id: C-03
     check: "the shoulder's seat on the arm face is under 0.2 radial"
@@ -21,11 +21,17 @@ checks:
     check: "head passes through the handle hole"
     kind: gap
     reason: "the smallest head drops through the largest hole"
-    source: "HEAD_DIA - HEAD_DIA_TOL > HANDLE_BORE_MAX: .41 over the 3/16 drill's DRILLED HOLES .1915; owner ruling 2026-12-02 (crank handle Q40 B: head Ø.42, 3/16 hole)"
+    source: "HEAD_DIA - HEAD_DIA_TOL > HANDLE_BORE_MAX: .295 over the 3/16 drill's DRILLED HOLES .1915"
     basis: worst_case
   - id: C-05
-    check: "the largest head does not enter the smallest MHA-DT-08 counterbore"
+    check: "the largest head clears the smallest MHA-DT-40 bore by under .010"
     kind: gap
-    reason: "the head cannot seat on the counterbore floor"
-    source: "HEAD_DIA + HEAD_DIA_TOL < COUNTERBORE_DIA_MIN: .43 under .44; owner ruling 2026-12-02 (crank handle Q40 B: head Ø.42 in the Ø.45 counterbore)"
+    reason: "the head rubs the cup's bore as the handle spins"
+    source: "HEAD_BORE_CLEARANCE_MIN = .340 - .305 - 2 x (.0085 float in the #15 hole + .002 bore wander) = .014 on diameter; coordinator ruling 2026-12-20 (#4694: at least ~.010 diametral worst case)"
+    basis: worst_case
+  - id: C-06
+    check: "the head stands proud of the cup's rim at its limits"
+    kind: gap
+    reason: "the head breaks the smooth end of the grip"
+    source: "HEAD_RECESS_MIN = (.280 + 1.900) - (2.035 + .110) - 4 x .005 = .015 below the rim with the handle pushed to the arm; owner ruling 2026-12-20 (#4694: \"countersunk so entire body is smooth\")"
     basis: worst_case

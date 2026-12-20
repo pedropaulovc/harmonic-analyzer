@@ -13,6 +13,7 @@ import build_dt_crank_handle_pivot_screw as part
 import dt_crank_handle_head_seat_spec as seat
 import dt_crank_handle_pivot_screw_notes as notes
 import dt_crank_handle_pivot_screw_spec as spec
+import dt_crank_handle_cup_spec as cup
 import dt_crank_handle_spec as handle
 import dt_crank_hub_geometry as geometry
 import draw_dt_crank_handle_pivot_screw as drawing
@@ -78,14 +79,15 @@ def test_model_owns_places_and_bands() -> None:
     assert "draw_dt_crank_handle_pivot_screw.py" in PRECISION_MIGRATED_DRAWINGS
     marked = set().union(*seat.SCREW_DRAWING_DIMENSIONS.values())
     assert set(seat.SCREW_DRAWING_PRECISION_BY_NAME) == marked
-    # Owner ruling 2026-12-02 (Q40 B): the head Ø.42 x .12 at .XX; the
-    # shoulder Ø.172 x 2.135 at the title block's .XXX row, its length one of
-    # the end play's three printed lengths; the small features that could
-    # print as nothing at two places (tip chamfer, relief Ø, the head seat)
-    # at three; the thread, slot and relief width at .XX.
+    # Owner rulings 2026-12-02 (Q40 B) and 2026-12-20 (#4694): the head
+    # Ø.300 x .110 at .XXX (it clears the cup's bore and stays below its
+    # rim); the shoulder Ø.172 x 2.035 at the title block's .XXX row, its
+    # length one of the end play's four printed lengths; the small features
+    # that could print as nothing at two places (tip chamfer, relief Ø, the
+    # head seat) at three; the thread, slot and relief width at .XX.
     assert seat.SCREW_DRAWING_PRECISION_BY_NAME == {
-        "HeadDia": 2,
-        "HeadLength": 2,
+        "HeadDia": 3,
+        "HeadLength": 3,
         "ShoulderDia": 3,
         "ShoulderLength": 3,
         "ThreadLength": 2,
@@ -104,7 +106,7 @@ def test_model_owns_places_and_bands() -> None:
     # band and its exception retire with the fitted length.
     assert model_toleranced_dimensions(part) == {}
     assert spec.SHOULDER_DIA == pytest.approx(0.172 * 25.4)
-    assert spec.SHOULDER_LENGTH == pytest.approx(2.135 * 25.4)
+    assert spec.SHOULDER_LENGTH == pytest.approx(2.035 * 25.4)
     assert spec.SHOULDER_LENGTH_TOL == pytest.approx(printed_band_mm(3, unit=spec.UNIT))
     for gone in ("SHOULDER_DIA_BAND", "HANDLE_STACK_NOMINAL", "SHOULDER_LENGTH_CALLOUT"):
         assert not hasattr(spec, gone), gone
@@ -121,8 +123,9 @@ def test_geometry_matches_the_u33_ruling() -> None:
     # User ruling 2026-09-30 (ch30 eight-views-4, concept v4): the photographed
     # head; #4-40 (user ruling 2026-09-30, local review of fbf82ad96).
     xx = printed_band_mm(2, unit=spec.UNIT)
-    assert spec.HEAD_DIA_TOL == pytest.approx(xx)
-    assert spec.HEAD_LENGTH_TOL == pytest.approx(xx)
+    xxx = printed_band_mm(3, unit=spec.UNIT)
+    assert spec.HEAD_DIA_TOL == pytest.approx(xxx)
+    assert spec.HEAD_LENGTH_TOL == pytest.approx(xxx)
     assert spec.SLOT_DEPTH_TOL == pytest.approx(xx)
     # The banded head under the banded slot keeps a head web at the worst
     # case, and the slot can never print as nothing (re-review).
@@ -142,33 +145,39 @@ def test_geometry_matches_the_u33_ruling() -> None:
     assert spec.OVERALL_LENGTH == pytest.approx(spec.SEAT_STATION + spec.THREAD_LENGTH)
     # The largest tip chamfer stays within the thread depth (17/24 H).
     assert spec.TIP_CHAMFER_MAX <= 0.61343 * 25.4 / 40.0
-    # Owner ruling 2026-12-02 (Q40 B): the slotted head Ø.42 x .12, the
-    # bright disc in MHA-DT-08's butt counterbore, from the owned 1/2 rod.
-    assert spec.HEAD_DIA == pytest.approx(0.42 * 25.4)
-    assert spec.HEAD_LENGTH == pytest.approx(0.12 * 25.4)
+    # Owner ruling 2026-12-20 (#4694): the slotted head Ø.300 x .110 inside
+    # the MHA-DT-40 cup, its .03 slot hacksawed across, from the owned 1/2 rod.
+    assert spec.HEAD_DIA == pytest.approx(0.300 * 25.4)
+    assert spec.HEAD_LENGTH == pytest.approx(0.110 * 25.4)
+    assert spec.SLOT_WIDTH == spec.SLOT_DEPTH == pytest.approx(0.03 * 25.4)
     assert spec.HEAD_DIA + spec.HEAD_DIA_TOL < spec.STOCK_DIA == pytest.approx(0.5 * 25.4)
 
 
 def test_u33_running_fit_end_play_and_engagement() -> None:
     # Owner ruling 2026-12-02 (Q40 B): the 3/16 drill through MHA-DT-08 and
-    # MHA-DT-34, the shoulder at its title-block band: the largest shoulder
-    # clears the smallest hole, .1875 - .177 = .0105.
+    # MHA-DT-34, the shoulder at its title-block band; MHA-DT-40's #15 floor
+    # hole is the closest: .180 - .177 = .003.
     assert handle.PIVOT_BORE_DIA + handle.PIVOT_BORE_BAND[1] == pytest.approx(0.1875 * 25.4)
     assert handle.PIVOT_BORE_DIA + handle.PIVOT_BORE_BAND[0] == pytest.approx(0.1915 * 25.4)
     assert (spec.SHOULDER_DIA_MIN, spec.SHOULDER_DIA_MAX) == pytest.approx(
         (0.167 * 25.4, 0.177 * 25.4)
     )
-    assert spec.SHOULDER_CLEARANCE_MIN == pytest.approx(0.0105 * 25.4)
+    assert spec.SHOULDER_CLEARANCE_MIN == pytest.approx(0.003 * 25.4)
     assert spec.HANDLE_SIDE_FLOAT_MAX == pytest.approx((0.1915 - 0.167) / 2.0 * 25.4)
-    # End play from printed lengths, none cut to a measured stack:
-    # 2.135 - .280 - 1.830 = .025 +/-.015.
-    assert spec.END_PLAY_NOMINAL == pytest.approx(0.025 * 25.4)
-    assert spec.END_PLAY_RANGE == pytest.approx((0.010 * 25.4, 0.040 * 25.4))
+    assert spec.CUP_FLOAT_MAX == pytest.approx((0.184 - 0.167) / 2.0 * 25.4)
+    # End play from four printed lengths at title-block bands, none cut to a
+    # measured stack: 2.035 - .280 - 1.900 + .175 = .030 +/-.020.
+    assert spec.END_PLAY_NOMINAL == pytest.approx(0.030 * 25.4)
+    assert spec.END_PLAY_RANGE == pytest.approx((0.010 * 25.4, 0.050 * 25.4))
     assert spec.END_PLAY_NOMINAL == pytest.approx(
-        spec.SHOULDER_LENGTH - spec.RING_LENGTH - spec.NOSE_TO_FLOOR
+        spec.SHOULDER_LENGTH - spec.RING_LENGTH - spec.HANDLE_OVERALL_LENGTH + spec.CUP_DEPTH
     )
-    # The head sits in the counterbore, its face a little below the oak end.
-    assert spec.HEAD_RECESS_NOMINAL == pytest.approx(0.025 * 25.4)
+    # The head sits inside the cup, below its rim at every printed stack.
+    assert spec.HEAD_RECESS_NOMINAL == pytest.approx(0.035 * 25.4)
+    assert spec.HEAD_RECESS_MIN == pytest.approx(0.015 * 25.4)
+    assert spec.HEAD_RECESS_ON_FLOOR_MAX == pytest.approx(0.075 * 25.4)
+    # It clears the cup's bore by .014 on diameter at the worst stack.
+    assert spec.HEAD_BORE_CLEARANCE_MIN == pytest.approx(0.014 * 25.4)
     # The shortest threaded section always spans the stock arm.
     assert spec.THREAD_LENGTH_MIN >= spec.ARM_STOCK_THICKNESS
     # The head retains the handle.
@@ -373,24 +382,20 @@ def test_engagement_meets_the_1_5d_rule_governed_by_the_stock_arm() -> None:
 
 
 def test_head_bearing_acceptance_accounts_for_running_offset() -> None:
-    # The flat under-head annulus on the counterbore floor: the smallest head
-    # less its largest break, over the largest 3/16 hole plus its mouth's
-    # break, the handle off-centre by its whole side float.
+    # The flat under-head annulus on the cup's floor: the smallest head less
+    # its largest break, over the largest #15 hole plus its .005 MAX mouth
+    # break, the head off-centre by its whole float in that hole; at least
+    # .015 (coordinator, 2026-12-20).
     assert seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN == pytest.approx(
-        ((spec.HEAD_DIA - spec.HEAD_DIA_TOL) - handle.PIVOT_BORE_FIT_MAX) / 2.0
+        ((spec.HEAD_DIA - spec.HEAD_DIA_TOL) - cup.FLOOR_HOLE_DIA_MAX) / 2.0
         - seat.HEAD_CHAMFER_LIMITS[1]
-        - edge_break_chamfer_mm(unit=handle.UNIT)
+        - cup.FLOOR_HOLE_MOUTH_BREAK_MAX
     )
     assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(
-        seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN - spec.HANDLE_SIDE_FLOAT_MAX
+        seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN - spec.CUP_FLOAT_MAX
     )
-    assert seat.HEAD_BEARING_RADIAL_MIN > 0.0
-    # The head's wall air, delegated ruling 2026-12-02 (coordinator
-    # PlaceholderTravelers3891, option a: the ruled sizes), no precedent;
-    # owner review #2144: clear at nominal; at the far printed stack under a
-    # side load the rim may touch the oak, a rub, no bind and no printed limit.
-    assert seat.HEAD_WALL_CLEARANCE_NOMINAL > 0.0
-    assert seat.HEAD_WALL_CLEARANCE_WORST < 0.0
+    assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(0.017 * 25.4)
+    assert not hasattr(seat, "HEAD_WALL_CLEARANCE_WORST")
 
 
 def test_thread_callout_names_the_size_but_not_the_title_block_class() -> None:
@@ -510,7 +515,7 @@ def test_shoulder_length_prints_with_its_end_play_function() -> None:
     assert not hasattr(drawing, "NOTES_XY")
     # Rule 4: the shoulder's three-place size names its mates and its fit,
     # no number and no trial.
-    assert notes.SHOULDER_FIT_CALLOUT == "RUNNING FIT IN\nMHA-DT-08, MHA-DT-34"
+    assert notes.SHOULDER_FIT_CALLOUT == "RUNNING FIT IN\nMHA-DT-08, -34, -40"
     assert max(map(len, notes.SHOULDER_FIT_CALLOUT.splitlines())) <= 21
     assert not re.search(r"\d\.|\.\d|TRIAL|TURN", notes.SHOULDER_FIT_CALLOUT)
     for gone in ("HEAD_DIA_CALLOUT", "HEAD_LENGTH_CALLOUT"):
@@ -692,8 +697,8 @@ def _round_to_break_air(radius: float, leg: float) -> float:
 
 def test_head_seat_breaks_clear_each_mating_corner_and_keep_a_bearing_flat() -> None:
     # The title block's inside corner (R.040 MAX) under the head would ride
-    # the 3/16 hole's unbroken mouth and stand the head off the floor by up to
-    # its size, closing the .010 end play; R.004 MAX leaves .006.
+    # the floor hole's mouth and stand the head off the floor by up to its
+    # size, closing the .010 end play; R.004 MAX leaves .006.
     assert seat.UNDER_HEAD_RADIUS_BAND == (0.0, -seat.UNDER_HEAD_RADIUS_MAX)
     assert seat.UNDER_HEAD_RADIUS_MAX == pytest.approx(0.004 * 25.4)
     assert seat.END_PLAY_MIN_SEATED == pytest.approx(
@@ -702,9 +707,9 @@ def test_head_seat_breaks_clear_each_mating_corner_and_keep_a_bearing_flat() -> 
     assert seat.END_PLAY_MIN_SEATED > 0.0
     assert 0.040 * 25.4 > spec.END_PLAY_RANGE[0]
     # The head's .020 X 45 break at the .XXX row (.015-.025) clears the
-    # counterbore floor's R.012 MAX corner with the head against the wall:
-    # the spec's closed form is the sampled least.
-    head_edge = _round_to_break_air(handle.INSIDE_CORNER_R_MAX, seat.HEAD_CHAMFER_LIMITS[0])
+    # cup floor's R.012 MAX corner with the head against the bore: the
+    # spec's closed form is the sampled least.
+    head_edge = _round_to_break_air(cup.INSIDE_CORNER_R_MAX, seat.HEAD_CHAMFER_LIMITS[0])
     assert head_edge == pytest.approx(seat.HEAD_EDGE_AIR_MIN, abs=1e-6)
     assert head_edge > 0.0
     assert not hasattr(seat, "HEAD_CHAMFER_TOL_TYPE")
@@ -716,7 +721,7 @@ def test_head_seat_prints_native_limits_with_words_only_callouts() -> None:
     # The limits are the model dimensions' own (swTolMAX, swTolMIN); the
     # callouts name what each feature clears and carry no number.
     for callout in (notes.UNDER_HEAD_RADIUS_CALLOUT, notes.HEAD_CHAMFER_CALLOUT):
-        assert "MHA-DT-08" in callout
+        assert "MHA-DT-40" in callout
         assert not re.search(r"\.\d", callout)
 
 

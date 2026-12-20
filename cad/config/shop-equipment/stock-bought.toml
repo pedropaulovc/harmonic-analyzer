@@ -182,7 +182,7 @@ cite = ["Online Metals order 1021751700 confirmation (PO harmonic-analyzer-02, 2
 [stock.1018-round-1-2]
 form = "round_bar"
 material = "1018 cold-finish carbon steel"
-note = "Bought (Online Metals order 1021751700, PO harmonic-analyzer-02, 2026-11-03): part 4793, 1/2 in round 1018 CF, 1 x 24 in, $5.57. Item notes: Drawing Number: MHA-CH-12, MHA-DT-35 | Custom Part: ch-rocker-hub, dt-crank-handle-butt-cup. Also allocated (owner ruling 2026-11-30, #3902, design F): pd-transgear-thrust-washer (MHA-PD-30). dt-crank-handle-butt-cup (MHA-DT-35) is retired (owner ruling 2026-12-02, crank handle Q40 B): its share goes to dt-crank-handle-pivot-screw (MHA-DT-32), whose Ø.42 head needs the 1/2 in rod."
+note = "Bought (Online Metals order 1021751700, PO harmonic-analyzer-02, 2026-11-03): part 4793, 1/2 in round 1018 CF, 1 x 24 in, $5.57. Item notes: Drawing Number: MHA-CH-12, MHA-DT-35 | Custom Part: ch-rocker-hub, dt-crank-handle-butt-cup. Also allocated (owner ruling 2026-11-30, #3902, design F): pd-transgear-thrust-washer (MHA-PD-30). dt-crank-handle-butt-cup (MHA-DT-35) is retired (owner ruling 2026-12-02, crank handle Q40 B): its share goes to dt-crank-handle-pivot-screw (MHA-DT-32), turned from the 1/2 in rod. Also allocated (owner ruling 2026-12-20, #4694): dt-crank-handle-cup (MHA-DT-40), the Ø.410 end cup, turned and bored from it."
 dia_in = [0.5]
 length_in = [24]
 status = "on_hand"

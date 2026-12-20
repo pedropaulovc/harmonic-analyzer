@@ -81,6 +81,8 @@ allowed_free_stems:
   - dt-crank-handle
   # MHA-DT-34: the loose ring is located on the handle's frame and rides its crank spin.
   - dt-crank-handle-ferrule
+  # MHA-DT-40: epoxied in the handle's end, it rides the handle's frame.
+  - dt-crank-handle-cup
   - dt-crank-handle-pivot-screw
   - dt-crank-hub
   - dt-vn-crank-hub-pin

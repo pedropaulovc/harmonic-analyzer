@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: "RV-01"
+    kind: "accept"
+    where: "section A-A, the cup's wall between Ø.410 OD and Ø.345 bore"
+    finding: "the wall is .0325 nominal and .0255 at the limits (smallest OD over largest bore, less .002 wander), under the .060 rule-17 floor"
+    reason: "Delegated ruling 2026-12-20 (coordinator, #2144; owner review pending), derived from the owner's cup sketch and the book photographs (#4694: head : cup about .75, cup : end about .95): the bore clears the Ø.300 head by .014 on diameter at the worst stack and the OD fits the Ø.440 end; a .060 wall would take the cup to Ø.46 and the end to about Ø.50. The cup is glued along its whole OD in MHA-DT-08 and carries no load but the head's pull-out. Accepts this wall only, no other band or callout departure."

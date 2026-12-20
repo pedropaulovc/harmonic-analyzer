@@ -658,7 +658,7 @@ NOTE_BLOCK_GAP = 0.006
 HEADING_XY = (0.018, 0.263)
 # Sheet 1's four-line heading sits over the isometric, clear of the top view.
 ASSEMBLED_HEADING_XY = (0.222, 0.263)
-BOM_REFERENCE_VIEW_BOTTOM = 0.025
+BOM_REFERENCE_VIEW_BOTTOM = 0.021
 # Every sheet's 1:8 reference view sits 7 mm lower than it first did (as sheet
 # 12's did first) so the right note fields over it hold two more lines; its
 # caption still prints ~3 mm over the title block (rubric sample round 4: the
@@ -732,17 +732,18 @@ SETTING_TABLE_TOP = NOTE_FIELD_LEFT[1] + 0.0025
 # station table field; at this gap it ends 2.15 mm over it and the feeler
 # stack table 11.6 mm over the interface notes.
 SETTING_TABLE_GAP = 0.004
-# With 27 data rows the first piece ends near y=80 mm (the historical header
-# measured 10.2 mm). The 1:8 reference view is wholly below that piece; its
-# complete metadata, including scale, sits beside it. The native table budget
-# reserves this field.
+# With 28 data rows (#4694's MHA-DT-40 cup made the count even) the first
+# piece ends near y=73.8 mm (the historical header measured 10.2 mm). The 1:8
+# reference view is wholly below that piece, 3.5 mm lower than it was over 27
+# rows (nothing prints under it); its complete metadata, including scale,
+# sits beside it. The native table budget reserves this field.
 BOM_REFERENCE_FIELD = (
     BOM_ANCHOR[0],
-    0.077,
+    0.0735,
     BOM_ANCHOR[0] + BOM_COLUMN_WIDTH,
     0.0127 + BOM_SHEET_CLEARANCE,
 )
-BOM_REFERENCE_ISO_CENTER = (0.060, 0.0515)
+BOM_REFERENCE_ISO_CENTER = (0.060, 0.048)
 BOM_REFERENCE_VIEW_FIELD = (
     BOM_REFERENCE_FIELD[0],
     BOM_REFERENCE_FIELD[1],
@@ -820,6 +821,7 @@ BOM_PART_NUMBERS = {
     "dt-vn-keeper-chain-screw": "MHA-DT-VN-70",
     "dt-crank-handle": "MHA-DT-08",
     "dt-crank-handle-ferrule": "MHA-DT-34",
+    "dt-crank-handle-cup": "MHA-DT-40",
     "dt-crank-handle-pivot-screw": "MHA-DT-32",
     "dt-crank-hub": "MHA-DT-31",
     "dt-vn-crank-hub-pin": "MHA-DT-VN-59",
@@ -885,6 +887,7 @@ BOM_DESCRIPTIONS = {
     "dt-vn-keeper-chain-screw": "#2-56 BINDING HEAD, MCMASTER 92443A077",
     "dt-crank-handle": "CRANK HANDLE",
     "dt-crank-handle-ferrule": "CRANK HANDLE FERRULE",
+    "dt-crank-handle-cup": "CRANK HANDLE CUP",
     "dt-crank-handle-pivot-screw": "CRANK HANDLE PIVOT SCREW",
     "dt-crank-hub": "CRANK HUB",
     "dt-vn-crank-hub-pin": "5/32 X 1/2 DOWEL PIN, MCMASTER 98381A487",
@@ -1900,12 +1903,14 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
         "6U. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
-        # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): nothing
-        # is bonded; MHA-DT-34 is a loose ring and the end play comes from
-        # the three printed lengths, none cut to a measured stack.  Rule 23:
-        # the handle spins on the MHA-DT-32 shoulder, so the screw is staked
-        # in the arm's through tap (user ruling 2026-10-15); no threadlocker.
-        "7. PASS MHA-DT-32 THRU MHA-DT-08 FROM THE BUTT, HEAD IN COUNTERBORE.",
+        # Owner rulings 2026-12-02 (Q40 B, simplified custom handle) and
+        # 2026-12-20 (#4694): MHA-DT-34 is a loose ring; the MHA-DT-40 cup
+        # comes epoxied in MHA-DT-08's end (its traveler); the end play comes
+        # from the four printed lengths, none cut to a measured stack.
+        # Rule 23: the handle spins on the MHA-DT-32 shoulder, so the screw
+        # is staked in the arm's through tap (user ruling 2026-10-15); no
+        # threadlocker.
+        "7. PASS MHA-DT-32 THRU MHA-DT-40 AND MHA-DT-08, HEAD IN MHA-DT-40.",
         "7A. SLIDE MHA-DT-34 ON MHA-DT-32'S SHOULDER AGAINST MHA-DT-08'S NOSE.",
         "7B. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
         "7C. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "
@@ -1913,7 +1918,7 @@ CONE_CRANK_STEPS = _note_text(
         # Every term of the end play is a printed length, so a stack that
         # fails has a part off its sheet.
         "7D. IF 7C FAILED, REPLACE THE PART OFF ITS SHEET",
-        "   (MHA-DT-08, MHA-DT-32 OR MHA-DT-34) AND REDO 7-7C.",
+        "   (MHA-DT-08 WITH MHA-DT-40, MHA-DT-32 OR MHA-DT-34) AND REDO 7-7C.",
         "7E. FILE THE MHA-DT-32 TIP FLUSH TO THE ARM INBOARD FACE.",
         f"7F. STAKE THE TAP MOUTH ONTO IT AT {HANDLE_STAKE_POINTS} (SHEET {FULL_DETAIL_SHEET}).",
         "7G. CHECK THAT MHA-DT-32 DOES NOT TURN BY HAND.",

@@ -4,12 +4,13 @@ The SLDPRT remains authoritative.  A screw carries no datum and no
 geometric-control frame (drawing-guidelines.md rule 5 (avoid excessive GD&T)): the running shoulder keeps one
 bearing-surface finish, the tip chamfer its single MAX limit, and every other
 size is an ordinary model dimension at its part-authored places under the
-title block's bands (#2314).  Owner ruling 2026-12-02 (Q40 B, simplified
-custom handle): the shoulder is Ø.172 x 2.135 at the .XXX row, its length one
-of the three printed lengths that set the handle's end play, and the Ø.42
-slotted head sits in MHA-DT-08's butt counterbore.  The thread relief's
-45-degree lead prints in DETAIL A, a 10:1 native detail of the seat corner
-(#2172), and the head seat on MHA-DT-08's counterbore floor -- the under-head
+title block's bands (#2314).  Owner rulings 2026-12-02 (Q40 B, simplified
+custom handle) and 2026-12-20 (#4694, the end cup): the shoulder is Ø.172 x
+2.035 at the .XXX row, its length one of the four printed lengths that set
+the handle's end play, and the Ø.300 slotted head sits inside the steel cup
+MHA-DT-40 glued in MHA-DT-08's end.  The thread relief's 45-degree lead
+prints in DETAIL A, a 10:1 native detail of the seat corner (#2172), and the
+head seat on MHA-DT-40's floor -- the under-head
 radius's single MAX limit and the head break -- in DETAIL B, a 10:1 native
 detail of the under-head face (#1757).
 
@@ -282,7 +283,7 @@ DETAIL_KEEP = {
     ),
 }
 # DETAIL B (#1757, #3743): 10:1 detail of the flat under-head seat on the
-# MHA-DT-08 counterbore floor carrying UnderHeadRadius (.004 MAX) and
+# MHA-DT-40 cup floor carrying UnderHeadRadius (.004 MAX) and
 # HeadChamfer (.020 at .XXX). Fence centers on the diagonal between shoulder
 # tangent and OD corner, above axis.
 DETAIL_B_LETTER = "B"
@@ -336,7 +337,7 @@ def _detail_b_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
 # the arc centre's side, right of detail A, its leader reaching the arc over
 # open space.
 HEAD_CHAMFER_TEXT_WIDTH = 0.041
-UNDER_HEAD_RADIUS_TEXT_WIDTH = 0.041  # "MHA-DT-08 FLOOR", the widest row
+UNDER_HEAD_RADIUS_TEXT_WIDTH = 0.041  # "MHA-DT-40 FLOOR", the widest row
 DETAIL_B_KEEP = {
     "HeadChamfer": (
         _detail_b_xy(*_BREAK_ON_OD)[0] + 0.004 + HEAD_CHAMFER_TEXT_WIDTH / 2.0,
@@ -419,8 +420,8 @@ requirement(
         "station_from": ("tip_face", ((_SELF, "SIDE_KEEP"),)),
     },
 )
-# The under-head face, the shoulder length 2.135 from the seat at the .XXX
-# row, one of the three printed lengths that set the handle's end play
+# The under-head face, the shoulder length 2.035 from the seat at the .XXX
+# row, one of the four printed lengths that set the handle's end play
 # (SIDE_KEEP "ShoulderLength").
 requirement(
     "under_head_face",
@@ -443,9 +444,9 @@ requirement(
     },
     precision={"station": _P["ShoulderLength"]},
 )
-# The head: Ø.42 and .12 at the .XX row (SIDE_KEEP "HeadDia", "HeadLength");
-# its under-head edge broken .020 X 45 at the .XXX row, clearing the
-# counterbore floor's R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
+# The head: Ø.300 and .110 at the .XXX row (SIDE_KEEP "HeadDia",
+# "HeadLength"); its under-head edge broken .020 X 45 at the .XXX row,
+# clearing MHA-DT-40's floor R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
 requirement(
     "head",
     kind="outside_cylinder",
@@ -477,7 +478,7 @@ requirement(
         "chamfer": _P["HeadChamfer"],
     },
 )
-# The driver slot across the head: .04 wide and deep at .XX (END_KEEP
+# The driver slot hacksawed across the head: .03 wide and deep at .XX (END_KEEP
 # "SlotWidth", SIDE_KEEP "SlotDepth").
 requirement(
     "slot",
@@ -506,7 +507,8 @@ requirement(
     precision={"width": _P["SlotWidth"], "depth": _P["SlotDepth"]},
 )
 # The running shoulder: Ø.172 at the title block's .XXX row, a running fit in
-# MHA-DT-08's and MHA-DT-34's 3/16 drilled holes (SHOULDER_FIT_CALLOUT,
+# MHA-DT-08's and MHA-DT-34's 3/16 and MHA-DT-40's #15 drilled holes
+# (SHOULDER_FIT_CALLOUT,
 # SIDE_KEEP "ShoulderDia"), Ra 63 (SURFACE_FINISHES "pivot_shoulder"); its
 # under-head corner R.004 MAX (DETAIL_B_KEEP "UnderHeadRadius").
 requirement(

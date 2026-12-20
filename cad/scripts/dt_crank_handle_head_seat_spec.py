@@ -1,27 +1,23 @@
-r"""Pure-data contract for the MHA-DT-32 head's seat on the MHA-DT-08 counterbore floor.
+r"""Pure-data contract for the MHA-DT-32 head's seat on the MHA-DT-40 cup floor.
 
-The pivot screw's head bears on the floor of the oak handle's butt
-counterbore whenever the handle is drawn outward through its end play (owner
-ruling 2026-12-02, Q40 B).  Two corners meet at that seat, and each is real
-model geometry printed by its own native dimension:
+The pivot screw's head bears on the floor of the steel cup glued in the oak
+handle's end whenever the handle is drawn outward through its end play
+(owner ruling 2026-12-20, #4694).  Two corners meet at that seat, and each
+is real model geometry printed by its own native dimension:
 
 * the screw's under-head inside corner, Ø.172 shoulder into the head: a
   radius of ``R.004 MAX``.  Left to the title block's INSIDE CORNERS R.040
   MAX, a turning-tool nose could leave a radius ten times larger, which rides
-  on the 3/16 hole's unbroken mouth in the floor, with the shoulder against
-  the hole's wall, and stands the head off the floor by up to its radius;
+  on the cup floor hole's unbroken mouth, with the shoulder against the
+  hole's wall, and stands the head off the floor by up to its radius;
 * the head's outer edge on the under-head side: a 45-degree break, ``.020``
-  at the title block's .XXX row, which clears MHA-DT-08's ``R.012 MAX`` floor
-  corner with the head against the counterbore's wall.
+  at the title block's .XXX row, which clears MHA-DT-40's ``R.012 MAX`` floor
+  corner with the head against the cup's bore.
 
 Whatever corner the head lands on takes its height out of the end play, so
 the end play's smallest printed value less the largest stand-off must stay
-open (``END_PLAY_MIN_SEATED``).
-
-With the handle's side float on the shoulder (MHA-DT-32's
-``HANDLE_SIDE_FLOAT_MAX``) the head can reach the counterbore's wall at the
-far printed stack under a side load: polished steel on oak, no bind
-(delegated ruling 2026-12-02 (coordinator PlaceholderTravelers3891, option a: the ruled sizes, no clearance printed), no precedent; owner review #2144).  At nominal it clears (``HEAD_WALL_CLEARANCE_NOMINAL``).
+open (``END_PLAY_MIN_SEATED``).  The head clears the cup's bore at every
+limit (MHA-DT-32's ``HEAD_BORE_CLEARANCE_MIN``).
 
 Only the screw's builder and drawing import this module, so the seat's
 numbers re-key nothing else.  It therefore also carries the screw's complete
@@ -40,12 +36,10 @@ from dt_crank_handle_pivot_screw_spec import (
     HEAD_CHAMFER as HEAD_CHAMFER,
     HEAD_CHAMFER_LIMITS as HEAD_CHAMFER_LIMITS,
 )
-from dt_crank_handle_spec import (
-    COUNTERBORE_DIA,
-    COUNTERBORE_DIA_MIN,
+from dt_crank_handle_cup_spec import (
+    FLOOR_HOLE_DIA_MAX as CUP_HOLE_DIA_MAX,
+    FLOOR_HOLE_MOUTH_BREAK_MAX as CUP_HOLE_MOUTH_BREAK_MAX,
     INSIDE_CORNER_R_MAX as FLOOR_CORNER_R_MAX,
-    PIVOT_BORE_FIT_MAX,
-    EDGE_BREAK_MAX_MM as HANDLE_EDGE_BREAK_MAX_MM,
 )
 
 # The under-head inside corner prints the single limit R.004 MAX (swTolMAX:
@@ -55,55 +49,45 @@ UNDER_HEAD_RADIUS_BAND = (0.0, -UNDER_HEAD_RADIUS_MAX)  # (upper, lower)
 UNDER_HEAD_RADIUS_TOL_TYPE = 6  # swTolType_e.swTolMAX
 
 # Corner air at the worst case, normal to the break, with the head pushed
-# against the counterbore's wall (zero radial gap).  A radius R fills its
-# corner out to R along both faces, so a 45-degree break of leg c clears it by
+# against the cup's bore (zero radial gap).  A radius R fills its corner out
+# to R along both faces, so a 45-degree break of leg c clears it by
 # (c - R)/sqrt(2); the smallest break meets the largest radius.
 HEAD_EDGE_AIR_MIN = round(
     (HEAD_CHAMFER_LIMITS[0] - FLOOR_CORNER_R_MAX) / math.sqrt(2.0), 6
 )
-# The under-head radius on the hole's unbroken mouth, the shoulder against
-# the hole's wall: the radius stands the head off the floor by up to its size.
+# The under-head radius on the floor hole's unbroken mouth, the shoulder
+# against the hole's wall: the radius stands the head off the floor by up to
+# its size.
 HEAD_STANDOFF_MAX = UNDER_HEAD_RADIUS_MAX
 END_PLAY_MIN_SEATED = round(screw.END_PLAY_RANGE[0] - HEAD_STANDOFF_MAX, 6)
 
-# Under-head bearing annulus on the floor at the worst case: the smallest
-# head less its largest under-head break, over the largest drilled hole plus
-# its largest mouth break (MHA-DT-08's edge break), on the narrow side with
-# the handle off-centre by its whole side float.
+# Under-head bearing annulus on the cup floor at the worst case: the smallest
+# head less its largest under-head break, over the largest drilled floor hole
+# plus its .005 MAX mouth break, on the narrow side with the head off-centre
+# by its whole float in that hole.  At least .015 (coordinator, 2026-12-20).
 HEAD_BEARING_RADIAL_CONCENTRIC_MIN = round(
-    ((screw.HEAD_DIA - screw.HEAD_DIA_TOL) - PIVOT_BORE_FIT_MAX) / 2.0
+    ((screw.HEAD_DIA - screw.HEAD_DIA_TOL) - CUP_HOLE_DIA_MAX) / 2.0
     - HEAD_CHAMFER_LIMITS[1]
-    - HANDLE_EDGE_BREAK_MAX_MM,
+    - CUP_HOLE_MOUTH_BREAK_MAX,
     6,
 )
 HEAD_BEARING_RADIAL_MIN = round(
-    HEAD_BEARING_RADIAL_CONCENTRIC_MIN - screw.HANDLE_SIDE_FLOAT_MAX, 6
-)
-# The head's radial air to the counterbore's wall: at nominal (the hole at
-# the middle of its drilled band), less the handle's nominal side float; at
-# the printed worst it may close (delegated ruling 2026-12-02 (coordinator PlaceholderTravelers3891, option a: the ruled sizes, no clearance printed), no precedent; owner review #2144).
-_SIDE_FLOAT_NOMINAL = (
-    (screw.HANDLE_BORE_MIN + screw.HANDLE_BORE_MAX) / 2.0 - screw.SHOULDER_DIA
-) / 2.0
-HEAD_WALL_CLEARANCE_NOMINAL = round(
-    (COUNTERBORE_DIA - screw.HEAD_DIA) / 2.0 - _SIDE_FLOAT_NOMINAL, 6
-)
-HEAD_WALL_CLEARANCE_WORST = round(
-    (COUNTERBORE_DIA_MIN - (screw.HEAD_DIA + screw.HEAD_DIA_TOL)) / 2.0
-    - screw.HANDLE_SIDE_FLOAT_MAX,
-    6,
+    HEAD_BEARING_RADIAL_CONCENTRIC_MIN - screw.CUP_FLOAT_MAX, 6
 )
 
 for _ok, _what in (
     (
         HEAD_EDGE_AIR_MIN > 0.0,
-        "the head's outer edge lands on MHA-DT-08's counterbore floor radius",
+        "the head's outer edge lands on MHA-DT-40's floor radius",
     ),
     (
         END_PLAY_MIN_SEATED > 0.0,
         "the under-head radius on the hole's mouth closes the end play",
     ),
-    (HEAD_BEARING_RADIAL_MIN > 0.0, "the head finds no bearing on the counterbore floor"),
+    (
+        HEAD_BEARING_RADIAL_MIN >= 0.015 * 25.4,
+        "the head bears on under .015 of the cup floor",
+    ),
     (
         UNDER_HEAD_RADIUS_MAX + HEAD_CHAMFER_LIMITS[1]
         < (screw.HEAD_DIA - screw.HEAD_DIA_TOL - screw.SHOULDER_DIA_MAX) / 2.0,
@@ -111,7 +95,7 @@ for _ok, _what in (
     ),
 ):
     if not _ok:
-        raise AssertionError(f"MHA-DT-32/08 head seat: {_what}")
+        raise AssertionError(f"MHA-DT-32/40 head seat: {_what}")
 
 # The screw's complete marked-dimension contract: its spec's rows plus the
 # seat's.  Decimal places are the tolerance (drawing-guidelines.md rule 3):

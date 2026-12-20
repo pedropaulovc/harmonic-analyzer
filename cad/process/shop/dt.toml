@@ -934,6 +934,11 @@ short = "320 paper"
 [tools.clear-lacquer-spray-rustoleum-1906830]  # Rust-Oleum 1906830
 description = "Rust-Oleum Specialty Lacquer spray, clear gloss"
 short = "clear lacquer spray"
+# MHA-DT-40, the steel cup epoxied in MHA-DT-08's end (#4694): the epoxy
+# (consumables.toml epoxy-30-minute, to buy).
+[tools.epoxy-30-minute]
+description = "Devcon 2 Ton 30-minute epoxy, clear"
+short = "30-minute epoxy"
 # --- MHA-DT-10 crank pinion (cad/process/dt_crank_pinion/plan.toml) ----------
 # The Ø.3135 bore: the N drill (.302) from the tailstock at lathe.toml's 1018
 # drilling row. The owned adjustable reamer (LMS 5948) after it is a hand
@@ -944,6 +949,32 @@ material = "lathe-1018-cold-finished"
 sfm = 60
 feed = "tailstock quill by hand, pecking every 1/4 in"
 fluid = "drill"
+
+# --- MHA-DT-40 crank handle cup (cad/process/dt_crank_handle_cup/plan.toml) --
+# The #15 floor hole at the drilling row above (60 ft/min, about 1,270 rpm).
+# The bore: the owned boring bars do not enter Ø.345, so (as MHA-DT-08's
+# counterbore) the 1/4 carbide end mill is plunged from the tailstock and the
+# 3/16 one, in the AXA No. 2 boring holder, bores it out; common.toml's
+# carbide rows in 1018 CF ask 2800 rpm and more of them, which clamps to the
+# lathe's 2200, fed by hand.
+[settings.lathe-drill-15-1018]
+tool = "block-drill-15"
+material = "lathe-1018-cold-finished"
+sfm = 60
+feed = "tailstock quill by hand, steady"
+fluid = "drill"
+[settings.lathe-plunge-em-1-4-1018]
+tool = "endmill-carbide-3fl-1-4"
+material = "lathe-1018-cold-finished"
+rpm = 2200
+feed = "tailstock quill by hand, light; back out every .03 to clear chips"
+fluid = "mill"
+[settings.lathe-bore-em-3-16-1018]
+tool = "endmill-carbide-3fl-3-16"
+material = "lathe-1018-cold-finished"
+rpm = 2200
+feed = "carriage and cross-slide handwheels, light and steady"
+fluid = "mill"
 
 # --- MHA-DT-05 cone pivot post (cad/process/dt_cone_pivot_post/plan.toml) ----
 # The machinist's jack under the body in the dividing-head holds (inventory

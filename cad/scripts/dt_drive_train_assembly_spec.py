@@ -85,6 +85,7 @@ CLUSTERS: dict[Cluster, tuple[str, ...]] = {
         "dt-vn-keeper-chain-screw",
         "dt-crank-handle",
         "dt-crank-handle-ferrule",
+        "dt-crank-handle-cup",
         "dt-crank-handle-pivot-screw",
         "dt-crank-hub",
         "dt-vn-crank-hub-pin",
@@ -272,6 +273,7 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
             "dt-vn-keeper-chain-screw",
             "dt-crank-handle",
             "dt-crank-handle-ferrule",
+            "dt-crank-handle-cup",
             "dt-crank-handle-pivot-screw",
             "dt-crank-hub",
             "dt-vn-crank-hub-pin",
@@ -286,6 +288,7 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
         (
             "dt-crank-handle",
             "dt-crank-handle-ferrule",
+            "dt-crank-handle-cup",
             "dt-crank-handle-pivot-screw",
         ),
         "z",
