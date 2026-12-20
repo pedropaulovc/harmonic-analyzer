@@ -738,7 +738,11 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   the stored `G54` moved, tells within .0010 whether the vise moved (then any
   other zero still standing from before is taken again). A setup whose zero
   is not on the vise runs in `G55` so `G54` survives it, with every tool
-  measured there so `G54` Z keeps up.
+  measured there so `G54` Z keeps up; one with the vise off the table stays
+  in `G54`, as the vise's zeros are taken again when it goes back. The probe
+  goes in for a `G55` setup with Measure tool, except after another `G55`
+  setup whose last setter reference was taken in `G55` (delegated ruling
+  2026-12-20, #4682).
 
 ## NC programs (FreeCAD CAM)
 
