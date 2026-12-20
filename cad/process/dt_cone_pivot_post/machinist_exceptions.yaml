@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: TV-001
-    where: "Setup 14, Op 820: 'When done, spindle off at its switch, stopped: take the post out of the BS-0's centres'"
+    where: "Ops 240, 310, 680, 820, 880 and 930: 'spindle off at its switch, stopped' at each hands-in step after a file has run"
     finding: "The 'spindle off at its switch, stopped' clause repeats the standing page's Spindle row ([trv.spec.standing-head])"
-    reason: "The clause is required at every hands-in step (Main ruling 2026-12-09, #4346; cad/scripts/test_traveler_spindle_stop.py holds every traveler to it) and was kept on #4688 (2026-12-20). It is not a standing-page repeat on this sheet."
+    reason: "The clause is required at every hands-in step (Main ruling 2026-12-09, #4346; cad/scripts/test_traveler_spindle_stop.py holds every traveler to it: the mill's controller has no spindle control, so a file's end leaves the spindle turning) and was kept on #4688 (2026-12-20). It is not a standing-page repeat on this sheet."
     kind: accept
