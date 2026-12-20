@@ -176,6 +176,13 @@ def _spread_balloons(
     attachment angle (the last xyz triple of ``GetLeaderPointsAtIndex(0)``) so
     straight leaders do not cross (verified by ``find_leader_leader_crossings``).
     """
+    # The balloons just inserted leave GetOutline on a provisional box until
+    # the view's display geometry is rebuilt: ch_channel_assembly DETAIL C read
+    # 24.1 x 56.5 mm about the view position in one build and the settled
+    # 24.1 x 44.1 mm in the next (#4687). Read it behind the barrier
+    # (_drawing_detail_projection); the unrefreshed read stays on the record.
+    unrefreshed = adapter._attempt(lambda: view.GetOutline())
+    _early_bound(view, "IView").UpdateViewDisplayGeometry()
     outline = adapter._attempt(lambda: view.GetOutline())
     if not outline:
         raise RuntimeError("balloon spread: view has no outline")
@@ -234,14 +241,14 @@ def _spread_balloons(
     order = sorted(range(len(items)), key=lambda i: items[i][:4])
     items = [items[i] for i in order]
     radii = [radii[i] for i in order]
-    # The ring is fixed by the attachments, the radii and the outline read
-    # above; #4687's bistable DETAIL C ring had equal attachments, so the
-    # outline and the ellipse it gives are on the record too.
+    # The ring is fixed by the attachments, the radii and the outline, so all
+    # are on the record, with the outline as read before the barrier.
     _telemetry.event(
         "drawing.balloon_ring",
         count=len(items),
         attachments=[f"{x:.6f},{y:.6f}" for _t, x, y, _i, _a in items],
         items=[str(item) for _t, _x, _y, item, _a in items],
+        unrefreshed_outline_m=",".join(f"{float(v):.7f}" for v in list(unrefreshed or ())[:4]),
         outline_m=f"{vxmin:.7f},{vymin:.7f},{vxmax:.7f},{vymax:.7f}",
         ring_m=f"{center_x:.7f},{center_y:.7f},{radius_x:.7f},{radius_y:.7f}",
     )

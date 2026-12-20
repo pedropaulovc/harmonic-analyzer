@@ -1627,8 +1627,22 @@ def test_rendered_balloon_circle_rejects_unusable_ink(geometry):
         _drawing_balloon_display.rendered_balloon_circle(note, label="invalid native circle")
 
 
-def _ring_positions(notes):
-    view = SimpleNamespace(GetOutline=lambda: (0.10, 0.10, 0.20, 0.20))
+class _ProvisionalOutlineView:
+    """A view whose outline reads ``provisional`` until its display geometry
+    is updated, then ``settled`` (#4687: ch_channel_assembly DETAIL C)."""
+
+    def __init__(self, settled, provisional=None):
+        self.settled, self.current = settled, provisional or settled
+
+    def GetOutline(self):
+        return self.current
+
+    def UpdateViewDisplayGeometry(self):
+        self.current = self.settled
+
+
+def _ring_positions(notes, view=None):
+    view = view or _ProvisionalOutlineView((0.10, 0.10, 0.20, 0.20))
     adapter = _FakeAdapter(_balloon_window(EditRebuild3=lambda: None))
     _drawing_balloons._spread_balloons(adapter, view, list(notes))
     return [note.placed for note in notes]
@@ -1661,6 +1675,21 @@ def test_spread_balloons_land_their_circles_on_the_ring_not_their_anchors():
     rx = ry = 0.05 + margin
     for x, y in _ring_positions(notes):
         assert ((x - 0.15) / rx) ** 2 + ((y - 0.15) / ry) ** 2 == pytest.approx(1.0)
+
+
+def test_spread_balloons_ring_the_settled_outline_not_a_provisional_one():
+    """#4687: with identical attachments, ch_channel_assembly's DETAIL C ring
+    sat 7 mm further out in some builds. The outline read right after the
+    balloons were inserted was a provisional box (24.1 x 56.5 mm in one pass,
+    the settled 24.1 x 44.1 mm in the next); the ring reads it behind the
+    display-geometry barrier, so both states ring alike."""
+    settled = (0.3785, 0.1274, 0.4026, 0.1715)
+    provisional = (0.3799, 0.1217, 0.4041, 0.1783)
+    fresh = _ring_positions([_FakeNote(0.39, 0.16), _FakeNote(0.385, 0.162)],
+                            view=_ProvisionalOutlineView(settled))
+    stale = _ring_positions([_FakeNote(0.39, 0.16), _FakeNote(0.385, 0.162)],
+                            view=_ProvisionalOutlineView(settled, provisional))
+    assert stale == fresh
 
 
 def test_ring_order_survives_any_arrival_order():
