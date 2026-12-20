@@ -42,7 +42,8 @@ PITCH = IN / 40.0
 # Inch title block (#290): drilled holes +.004/-0; edge break .010.
 DRILLED_PLUS = drilled_oversize_mm(unit="in")
 EDGE_BREAK = edge_break_chamfer_mm(unit="in")
-# The lock: 1/16 in sheet as supplied, +/-0.005 in (McMaster 1388K196).
+# The lock: 1/16 in sheet as supplied, +.005/-.006 in (owner ruling
+# 2026-12-19, #4640; McMaster 7702N136 strip).
 SHEET_MAX = (1.0 / 16.0 + 0.005) * IN
 # The transfer premise: the transfer screw's point and the drill on its mark
 # put each hole's axis within .001 per axis of its actual tap. The holes print

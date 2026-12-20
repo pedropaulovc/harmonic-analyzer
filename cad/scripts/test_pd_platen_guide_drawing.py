@@ -354,7 +354,8 @@ def test_front_receivers_are_through_taps_that_hold_the_screw_tip() -> None:
 # printed bands, not from the build's derived constants.
 _IN = 25.4
 _LOCK_SCREW_LEN_MAX = 0.375 * _IN  # 91792A108; B18.6.3 band +0/-0.03 in
-_LOCK_THICK_MIN = (1.0 / 16.0 - 0.005) * _IN  # 1/16 sheet as supplied, +/-0.005 in
+# 1/16 sheet as supplied, +.005/-.006 in (owner ruling 2026-12-19, #4640).
+_LOCK_THICK_MIN = (1.0 / 16.0 - 0.006) * _IN
 _GUIDE_DEPTH_MIN = (0.383 - 0.003) * _IN  # .383 +.000/-.003 on the guide sheet (C4 B)
 
 
@@ -364,7 +365,7 @@ def test_lock_receivers_are_through_taps_that_hold_the_screw_tip() -> None:
     assert spec.depth_mm == 0.0 and not spec.overrides_mm
     seat_min = _GUIDE_DEPTH_MIN
     tip_reach_max = _LOCK_SCREW_LEN_MAX - _LOCK_THICK_MIN
-    assert seat_min - tip_reach_max == pytest.approx(1.5875, abs=1e-3)
+    assert seat_min - tip_reach_max == pytest.approx(0.0615 * _IN, abs=1e-3)
     assert guide.LOCK_SCREW_TIP_INSIDE_MIN == pytest.approx(seat_min - tip_reach_max)
 
 

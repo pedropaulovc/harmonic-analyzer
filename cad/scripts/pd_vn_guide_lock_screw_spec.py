@@ -66,9 +66,9 @@ TAP_MOUTH_BREAK = max(
 
 # --- R9-48: engagement in the guide's rear through tap -----------------------
 # The lock is 1/16 sheet as supplied: its thickness carries the sheet's own
-# band (pd_guide_lock_spec.LOCK_THICK_BAND), the supplier's.
-LOCK_THICK_MAX = lock.LOCK_THICK + lock.LOCK_THICK_BAND
-LOCK_THICK_MIN = lock.LOCK_THICK - lock.LOCK_THICK_BAND
+# band (pd_guide_lock_spec.LOCK_THICK_DEVIATIONS), the supplier's.
+LOCK_THICK_MAX = lock.LOCK_THICK + lock.LOCK_THICK_DEVIATIONS[0]
+LOCK_THICK_MIN = lock.LOCK_THICK + lock.LOCK_THICK_DEVIATIONS[1]
 ENGAGEMENT_NOMINAL = SHANK_LEN - lock.LOCK_THICK
 # The shortest screw under the thickest sheet, less the first thread and the
 # tap mouth's break.
