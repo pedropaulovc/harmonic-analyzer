@@ -4757,7 +4757,6 @@ def _reference_iso(
 ) -> Any:
     """A small collapsed isometric: every sheet needs a view for its title block."""
     view = place_view(adapter, str(SOURCE), "*Isometric", *center, scale=REFERENCE_ISO_SCALE)
-    set_hidden_lines_removed(adapter, view)
     set_high_quality_shaded_with_edges(adapter, view, label=label)
     _configure_view(adapter, view, exploded=False, label=label)
     _caption_under(adapter, view, caption, label=f"{label} caption")
@@ -4832,7 +4831,9 @@ def _place_assembled_sheet(adapter: Any, facts: SourceFacts) -> list[str]:
     iso = place_view(
         adapter, str(SOURCE), "*Isometric", *ASSEMBLED_ISO_CENTER, scale=ASSEMBLED_ISO_SCALE
     )
-    for view in (front, top, right, iso):
+    # The isometric goes straight to Shaded With Edges: the hidden-line
+    # regens ahead of it were discarded, 1.8 s a view (#438).
+    for view in (front, top, right):
         set_hidden_lines_removed(adapter, view)
     set_high_quality_shaded_with_edges(adapter, iso, label="drive-train assembled isometric")
     # Every 1:3 view prints the teeth/thread-free configuration; the last
@@ -4912,7 +4913,6 @@ def _place_bom_view(adapter: Any) -> Any:
     view = place_view(
         adapter, str(SOURCE), "*Isometric", *BOM_REFERENCE_ISO_CENTER, scale=REFERENCE_ISO_SCALE
     )
-    set_hidden_lines_removed(adapter, view)
     set_high_quality_shaded_with_edges(adapter, view, label="BOM reference isometric")
     _configure_view(adapter, view, exploded=False, label="BOM reference isometric")
     violations = bom_reference_iso_violations(_view_outline(view))
@@ -4962,7 +4962,6 @@ def _place_cluster_view(adapter: Any, cluster: Cluster) -> Any:
     view = place_view(
         adapter, str(SOURCE), "*Isometric", *CLUSTER_VIEW_CENTER, scale=CLUSTER_SCALES[cluster]
     )
-    set_hidden_lines_removed(adapter, view)
     set_high_quality_shaded_with_edges(adapter, view, label=label)
     _configure_view(adapter, view, exploded=False, label=label)
     return view
@@ -5147,7 +5146,6 @@ def _place_cone_tip_detail(adapter: Any) -> Any:
         *CONE_TIP_DETAIL_SEED,
         scale=CONE_TIP_DETAIL_SCALE_LADDER[0],
     )
-    set_hidden_lines_removed(adapter, view)
     set_high_quality_shaded_with_edges(adapter, view, label=label)
     configuration = _reference_bom_configuration(adapter, view, label=label)
     set_view_exploded_state(adapter, view, False, configuration=configuration, label=label)

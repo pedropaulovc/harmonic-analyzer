@@ -1279,6 +1279,8 @@ def build(adapter: Any) -> dict[str, str]:
         layout=SPEC.layout,
         redundant_note_substrings=("Tapped Hole",),
         expected_redundant_notes=0,
+        # The hub counterbore's Ø and depth, under the numbered notes.
+        wizard_pocket_note_xy={"Sheet1": (0.0771, 0.0204)},
     )
 
 

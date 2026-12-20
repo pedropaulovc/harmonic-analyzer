@@ -85,30 +85,18 @@ def _zoomed_on(adapter: Any, centre: Sequence[float], half: float) -> Iterator[N
     _restore_zoom(draw)
 
 
-@contextlib.contextmanager
-def _at_fit(adapter: Any) -> Iterator[None]:
-    """Show the fitted sheet, then return to the enclosing zoom square."""
-    if not _ZOOM_STACK:
-        yield
-        return
-    draw = adapter.currentModel
-    draw.ViewZoomtofit2()
-    try:
-        yield
-    finally:
-        _restore_zoom(draw)
-
-
 # A coordinate pick's zoom ladder (half-spans of the zoom square, metres).
 # SelectByID2 at a sheet point is the window's hit test: its aperture is a
 # few PIXELS, so fit to sheet it is millimetres of paper and scales with the
 # seat's window size (#2708, #2722). Zoomed to the first rung a pixel is
 # under 0.01 mm on any seat, and a point computed on the entity selects it
 # whatever the window. A point only NEAR its entity misses there and takes
-# the next rung, recorded as ``drawing.pick_widened`` so the caller can be
-# found and given the entity or an exact point; ``None`` is the fitted sheet,
-# the aperture every such pick ran under before.
-_PICK_ZOOM_HALVES: tuple[float | None, ...] = (_HIT_ZOOM_HALF, 0.01, 0.04, None)
+# the second rung, a tenth of a millimetre of aperture, recorded as
+# ``drawing.pick_widened`` so the caller can be found. The first fleet build
+# under this ladder (148 drawings, run 20261220T090525795Z) needed nothing
+# wider: two picks took the second rung, none the fitted sheet every such
+# pick ran under before, so the fitted sheet is no longer a rung.
+_PICK_ZOOM_HALVES: tuple[float, ...] = (_HIT_ZOOM_HALF, 0.01)
 
 
 def select_at_sheet_point(
@@ -118,7 +106,7 @@ def select_at_sheet_point(
     *,
     append: bool = False,
     mark: int = 0,
-    halves: Sequence[float | None] = _PICK_ZOOM_HALVES,
+    halves: Sequence[float] = _PICK_ZOOM_HALVES,
 ) -> bool:
     """Select the ``entity_type`` drawn at sheet point ``xy`` (metres).
 
@@ -134,7 +122,7 @@ def select_at_sheet_point(
     before = int(manager.GetSelectedObjectCount2(-1)) if append else 0
     x, y = float(xy[0]), float(xy[1])
     for rung, half in enumerate(halves):
-        with _at_fit(adapter) if half is None else _zoomed_on(adapter, (x, y), half):
+        with _zoomed_on(adapter, (x, y), half):
             selected = bool(
                 draw.Extension.SelectByID2(
                     "", entity_type, x, y, 0.0, append, mark, null_callout(), 0
@@ -154,12 +142,12 @@ def select_at_sheet_point(
                 entity_type=entity_type,
                 sheet_mm=f"{x * 1000.0:.4f},{y * 1000.0:.4f}",
                 rung=rung,
-                half_mm=-1.0 if half is None else half * 1000.0,
+                half_mm=half * 1000.0,
             )
             _telemetry.debug(
                 f"pick widened: {entity_type} at sheet ({x * 1000.0:.4f}, "
                 f"{y * 1000.0:.4f}) mm selected only at rung {rung} "
-                f"({'fit' if half is None else f'{half * 1000.0:g} mm half'})"
+                f"({half * 1000.0:g} mm half)"
             )
         return True
     return False

@@ -29,6 +29,7 @@ from _com import _early_bound, _read_member
 from _custom_properties import apply_custom_properties
 from _drawing_layout_audit import run_layout_audit
 from _drawing_types import DRAWING_TEMPLATES, DrawingLayout, layout_report_path
+from _drawing_wizard_pocket_note import note_wizard_pocket_band
 import _seat_forensics
 from _session import _visible_document_paths
 from _source_identity import BUILD_REVISION, _build_id
@@ -1132,6 +1133,7 @@ def finalize_drawing(
     sheet_scales: Mapping[str, tuple[float, float]] | None = None,
     expected_materials: Mapping[str, str] | None = None,
     settled_checks: Sequence[Callable[[], None]] = (),
+    wizard_pocket_note_xy: Mapping[str, tuple[float, float]] | None = None,
     checkpoint: Callable[[str], None] | None = None,
 ) -> dict[str, str]:
     """Enforce the sheet/view contract and export SLDDRW, PDF, and rendered PNG.
@@ -1142,6 +1144,9 @@ def finalize_drawing(
     ``settled_checks`` run after the last rebuild, before anything is
     saved: a readback taken when an annotation was placed says nothing
     about the drawing the later rebuilds leave (:func:`assert_balloon_landings`).
+    ``wizard_pocket_note_xy`` (sheet name -> upper-left sheet metres) places
+    the Hole Wizard pocket band note on each inch sheet whose callouts need it
+    (:func:`_drawing_wizard_pocket_note.note_wizard_pocket_band`).
     ``checkpoint`` observes each existing native artifact-save boundary and
     drawing close, including failed attempts. It never changes save options.
     """
@@ -1187,6 +1192,12 @@ def finalize_drawing(
         raise ValueError(
             f"sheet scale mapping must cover every sheet exactly; "
             f"missing={missing!r}, unknown={unknown!r}"
+        )
+    stray_notes = sorted(set(wizard_pocket_note_xy or ()) - set(sheet_names))
+    if stray_notes:
+        raise ValueError(
+            f"wizard_pocket_note_xy names no sheet of this drawing: {stray_notes!r} "
+            f"(sheets {sheet_names!r})"
         )
 
     # Every sheet owns its own $PRPSHEET link. Point each at that sheet's first
@@ -1277,6 +1288,18 @@ def finalize_drawing(
                     f"sheet, but the drawing's length unit is {linear!r}; pass the "
                     "package's drawing_unit to new_project_drawing"
                 )
+            note_wizard_pocket_band(
+                adapter,
+                views,
+                sheet_name=sheet_name,
+                band=linked_properties["TOL_LIN_XX"],
+                note_xy=(wizard_pocket_note_xy or {}).get(sheet_name),
+            )
+        elif sheet_name in (wizard_pocket_note_xy or ()):
+            raise ValueError(
+                f"sheet {sheet_name!r} is a millimetre sheet: the Hole Wizard pocket "
+                "band note belongs to inch sheets only"
+            )
         configuration = str(
             adapter._get_attr_or_call(first_view, "ReferencedConfiguration") or ""
         )

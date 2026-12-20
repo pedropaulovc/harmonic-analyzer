@@ -2720,6 +2720,9 @@ def build(adapter: Any) -> dict[str, str]:
         expected_sheet_names=SHEET_NAMES,
         sheet_layouts={name: SPEC.layout for name in SHEET_NAMES},
         sheet_scales=SHEET_SCALES,
+        # The mounting counterbores' Ø (their depth prints two places), under
+        # the numbered notes.
+        wizard_pocket_note_xy={"POST": (0.0201, 0.0285)},
     )
 
 

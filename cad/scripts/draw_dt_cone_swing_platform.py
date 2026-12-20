@@ -3576,6 +3576,8 @@ def build(adapter: Any) -> dict[str, str]:
         expected_sheet_names=SHEET_NAMES,
         sheet_layouts={name: SPEC.layout for name in SHEET_NAMES},
         sheet_scales=SHEET_SCALES,
+        # The hold-down counterbore's Ø and depth, under note 1.
+        wizard_pocket_note_xy={"PLATFORM": (0.2220, 0.0729)},
     )
 
 
