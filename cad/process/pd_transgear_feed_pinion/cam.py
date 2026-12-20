@@ -19,7 +19,7 @@ pd-transgear-feed-pinion-02-teeth runs on the 32DP #8 cutter on the 1 in
 stub arbor, on the operator's side, and cuts one tooth space; the operator
 indexes the head one space and runs it again, 12 times.
 
-Work frame (G54): X0 the nose (the 3D probe), +X toward the tail. For 01,
+Work frame (G55): X0 the nose (the 3D probe), +X toward the tail. For 01,
 Y0 and Z0 on the head's axis (the probe on the tips). For 02 the cutter is
 zeroed itself: Z0 its central plane on the axis (from a 1-2-3 block whose
 height the probe read), Y0 its tooth tip on the drawing's outside diameter
@@ -54,6 +54,9 @@ LOAD_FIRST_TOOL: tuple[str, ...] = ("pd-transgear-feed-pinion-01-flat",)
 ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("endmill", "cutter")
+# Setup 2's zeros are off the vise (standing "A zero off the vise", owner
+# 2026-12-19): both files run in G55, their first line selects it.
+WORK_OFFSETS = {"flat": "G55", "space": "G55"}
 SETTING = "gear-cutter-32dp-1018"
 FLAT_SETTING = "endmill-carbide-3fl-1-4-lathe-1018"
 ENDMILL_NUMBER = 2
@@ -302,7 +305,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         tc = rt.tool_controller(
             doc, tool["name"], tool["number"], "endmill", tool["dia"], tool["rpm"], tool["feed"], tool["plunge"]
         )
-        ops[key] = rt.custom(target, tc, label, lines)
+        ops[key] = rt.custom(target, tc, label, [WORK_OFFSETS[key], *lines])
     rt.generate(doc)
     return {"ops": ops}
 

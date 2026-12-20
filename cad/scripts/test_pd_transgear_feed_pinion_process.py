@@ -56,16 +56,16 @@ def context() -> dict:
 def _post(ctx: dict, out: Path, teeth: list[str] | None = None, flat: list[str] | None = None, spindle: str = "M3") -> None:
     """The programs as the runtime posts them: the grbl preamble; for the flat
     the M5/M6 tool change before any move, for the teeth no M6 (the cutter is
-    on its arbor, touched off); the spindle start; the lines with the feeds
-    in in/min; the postamble."""
-    for name, tool, lines, change in (
-        (FLAT, ctx["endmill"], flat or ctx["flat_lines"], True),
-        (TEETH, ctx["tool"], teeth or ctx["teeth_lines"], False),
+    on its arbor, touched off); the spindle start; the work offset build()
+    puts first and the lines with the feeds in in/min; the postamble."""
+    for name, key, tool, lines, change in (
+        (FLAT, "flat", ctx["endmill"], flat or ctx["flat_lines"], True),
+        (TEETH, "space", ctx["tool"], teeth or ctx["teeth_lines"], False),
     ):
         text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54"]
         if change:
             text += ["M5", f"(TOOL CHANGE: T{tool['number']} {tool['name']})", f"M6 T{tool['number']}"]
-        text += [f"{spindle} S{tool['rpm']:g}"]
+        text += [f"{spindle} S{tool['rpm']:g}", RECIPE.WORK_OFFSETS[key]]
         text += [line.format(feed=f"{tool['feed']:.3f}", plunge=f"{tool['plunge']:.3f}") for line in lines]
         text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
