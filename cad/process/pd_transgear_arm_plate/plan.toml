@@ -177,6 +177,8 @@ bond_area_mm2 = 1628.71
 # from its front edge) where the 3D probe sets Z0 on the raw top. cam.py
 # checks them.
 end_round_mm = 12.446
+# The blank's R end from K: end_round_mm + round_waste_mm (Op 70's X shift).
+r_end_from_k_mm = 14.986
 c_edge_y_mm = 19.05
 z_touch_x_mm = -16.129
 z_touch_y_mm = -6.35
@@ -491,7 +493,7 @@ steps = [
 [[setups.operations]]
 id = "probe-xy-k"
 instruction = "`G54` X0 and Y0 at K with the 3D probe: toward −X on the R end, toward −Y on the C edge."
-instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). Zero tab X, corner TR: on the R end from the right, at mid-width; then `G10 L20 P1 X<the DRO X + ({{process.end_round_mm:in.4dot}} + {{process.round_waste_mm:in.4dot}})>` (the R end at end round {{process.end_round_mm:in.4dot}} + waste {{process.round_waste_mm:in.4dot}}). Zero tab Y, corner TR: on the C edge, 1/2 in in from the R end; then `G10 L20 P1 Y<the DRO Y + {{process.c_edge_y_mm:in.4dot}}>` (C edge at {{process.c_edge_y_mm:in.4dot}})."
+instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). Zero tab X, corner TR: on the R end from the right, at mid-width; then `G10 L20 P1 X<the DRO X + {{process.r_end_from_k_mm:in.4dot}}>` (the R end at end round {{process.end_round_mm:in.4dot}} + waste {{process.round_waste_mm:in.4dot}}). Zero tab Y, corner TR: on the C edge, 1/2 in in from the R end; then `G10 L20 P1 Y<the DRO Y + {{process.c_edge_y_mm:in.4dot}}>` (C edge at {{process.c_edge_y_mm:in.4dot}})."
 
 [[setups.operations]]
 id = "check-c-edge"

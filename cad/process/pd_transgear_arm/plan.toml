@@ -478,7 +478,7 @@ speed_kind = "spindle"
 tool = "reamer-1260"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
-instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200."
+instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200. The bore's ⊥ Ø.001 to A is held by this one seating: drilled and reamed with face A tapped down on the parallels."
 fluid = "ream"
 diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at the pin bore C: the .1260 reamer through, its end {{process.ream_past_mm:in.3dot}} past face A; its lead chamfer drawn schematic." }
 rpm = 1200
@@ -533,7 +533,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
-zero = { offset = "`G54`", x = "the plate's left end", y = "the fixed jaw's face", z = "the plate's top (face A, once the arm is on)" }
+zero = { offset = "`G54`", x = "the plate's left end; for pd-transgear-arm-05-outline, the arm's left end at X {{process.pivot_on_plate_x_mm:in.4dot}} less {{process.pivot_from_end_mm:in.4dot}} ({{op.zero-arm}})", y = "the fixed jaw's face; for pd-transgear-arm-05-outline, the arm's ground edge nearer the fixed jaw at Y −{{process.arm_edge_y_mm:in.4dot}} ({{op.zero-arm}})", z = "the plate's top (face A, once the arm is on)" }
 datum = "Y0 stands from {{setup.holes-pivot-bore-spot}} (the fixed jaw). pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000; Z0 unchanged."
 diagram = { file = "diagrams/plate-drill-pivot.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #21 drill through the sub-plate into the gap between the parallels." }
 # The tap stack is not Setup 3's longest tool here (#3422): tap_stack_max_mm is

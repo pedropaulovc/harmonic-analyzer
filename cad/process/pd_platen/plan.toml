@@ -198,7 +198,7 @@ z_touch_inset_in = 0.5
 z_touch_x_mm = 134.874
 z_touch_y_mm = -130.937
 # pd-platen-01-bar-skim, pd-platen-02-bar-relief: the bar's top skimmed .010 under its high point over the blank's
-# place and bar_skim_margin_mm (3/8 in) round it, so the bar's 11 3/4 in
+# place and bar_skim_margin_mm (3/8 in) round it, so the bar's 11 11/16 in
 # tape strips lie wholly on the skim, never across its step (cam.py checks
 # it) (bar_skim_left_mm to
 # bar_skim_right_mm from the bar's left end; seat_left_mm to seat_right_mm
@@ -250,10 +250,12 @@ bond_accepted_tensile_mpa = 0.6
 # Five 1.41 in strips (consumables.tape-scotchblue-2090 width_mm) on each
 # face, along X, edges butted, never overlapped, no gap over 1/32
 # (tape_seam_gap_max_mm). On the bar the first is flush with its front edge,
-# the fifth trimmed at its back edge, each tape_bar_strip_length_mm (11 3/4
-# in) from tape_end_overhang_mm (1/4 in) left of the scribed line: at least
-# 1/4 in past the right end of the longest gated blank (11.10) placed 1/16
-# in long, and clear of the step clamps' zones.
+# the fifth trimmed at its back edge, each tape_bar_strip_length_mm (11 11/16
+# in) from tape_end_overhang_mm (1/4 in) left of the scribed line. Laid within
+# 1/16 in of their mark, the strips run at least 3/16 in past the right end
+# of the longest gated blank (11.10) placed 1/16 in long (5.40 mm, .212) and
+# end 2.53 mm short of the skimmed seat's right end, clear of the step
+# clamps' zones (#3476: 11 3/4 in could cross onto the unskimmed bar).
 # On the blank each strip is tape_blank_strip_length_mm (11 1/4 in), longer
 # than the longest gated blank, knife-trimmed flush with its ends; the first
 # is centred on its FRONT edge (its front half
@@ -267,7 +269,7 @@ tape_strip_count = 5
 tape_seam_offset_mm = 17.907
 tape_seam_gap_max_mm = 0.79375
 tape_end_overhang_mm = 6.35
-tape_bar_strip_length_mm = 298.45
+tape_bar_strip_length_mm = 296.8625
 tape_blank_strip_length_mm = 285.75
 bond_patch_area_mm2 = 17441.77
 # Edges: the 1/2 in end mill's side, one level from P to
@@ -337,9 +339,12 @@ r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 # stand no longer than the tap stack the envelopes allow for.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 drill_projection_max_mm = 112.8  # Archive 13/32 jobber, bounds the drills.
-# 1/2 in end mill at least 1 in out of its collet; 1/4 in end mill at least
-# 7/8 in out.
-half_mill_projection_min_mm = 25.4
+# 1/2 in end mill at least 1.10 in out of its collet: owner ruling 2026-12-19
+# on #4079 (the brass 1/2 in work moves to the Haas 03-0086, 3 flutes, LOC
+# 1.0 in, in the 1/2 in R8 collet; flute 1.0 in + 10 % = 1.10 in, the flute +
+# 10 % rule; the cutter and its setting are not re-pointed until its shop
+# record lands). 1/4 in end mill at least 7/8 in out.
+half_mill_projection_min_mm = 27.94
 quarter_mill_projection_min_mm = 22.225
 # Tapping under the spring tap guide (tools.tap-guide-fisher, 3 1/8 in
 # overall): the guide and the tap in its wrench reach tap_stack_max_mm below
@@ -516,7 +521,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-01-bar-skim (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): skim the bar top at Z0 where the blank goes, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
+instruction = "Run pd-platen-01-bar-skim (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): skim the bar top at Z0 where the blank goes, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.bar_skim_feed_per_min_mm:in.1f}} in/min"
 inspection = "The whole patch is freshly cut. A dull island left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run pd-platen-01-bar-skim again."
@@ -595,7 +600,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`, 1/2 in end mill at least 1.00 in out; set 2800): one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold (the Feed Hold row); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
+instruction = "Run pd-platen-03-face (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out; set 2800): one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold (the Feed Hold row); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
 fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [

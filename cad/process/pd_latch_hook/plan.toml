@@ -897,14 +897,16 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their flat parallels as in {{setup.bench-vise-free-die}}, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
-# The press check of the formed hook pressed in the dies proved in Setup 5:
-# the ear's outer face flat on the surface plate, height gauge on the tab's
-# far point and calipers from the ear's top edge to the tip show the hook
-# seated in the dies and sprang back as the trial strip did; the readings'
-# bands are the dies' yield window carried to them, not the drawing's REF
-# (1.13) and (3.80) (machinist review 2026-12-19).
+# An in-process check that the hook pressed in the dies proved in Setup 5
+# took their form: the ear's outer face flat on the surface plate, height
+# gauge on the tab's far point and calipers from the ear's top edge to the
+# tip. The readings' bands are the dies' yield window carried to them, not
+# the drawing's REF (1.13) and (3.80), and a hook is never scrapped on them
+# (machinist review 2026-12-19): out, it is pressed again; still out, the
+# trial strip is pressed and read again, which sends a failed die back to
+# Setup 5's own remedy.
 inspection = [
-  "Press check, the hook's ear's outer face flat on the surface plate: height gauge on the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; calipers from the ear's top edge to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}: the hook took the dies' form. The dies hold R3.13, 32.6°, R.38, 35° and the roll start, proved by the trial strip in {{setup.bench-vise-free-die}}; the drawing's (1.13) and (3.80) are reference sizes, not read here.",
+  "In process, the hook took the dies' form, its ear's outer face flat on the surface plate: height gauge on the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; calipers from the ear's top edge to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. The dies hold R3.13, 32.6°, R.38, 35° and the roll start, proved by the trial strip in {{setup.bench-vise-free-die}}.",
 ]
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
@@ -922,9 +924,9 @@ instruction = "Remove plate and 1 in parallels. Flat parallels two-high against 
 [[setups.operations]]
 id = "check-hook"
 steps = [
-  { kind = "action", text = "Lay the hook on the surface plate with the ear's outer face flat down, a finger on the ear; read the tab's far point (highest point) with the height gauge. Read overall height from the ear's top edge to the tip with the calipers' beam along the ear's outer face." },
-  { kind = "check", text = "Both readings in the setup's press check." },
-  { kind = "stop", text = "If out: press again as firmly as the trial strip, ear's corner on blade, and read again. Still out: scrap; new blank ({{op.measure-flat-hook}}), repeat Setups {{setup.cnc-mill-bond-blank:d}}, {{setup.bench-free-hook-trial:d}} and {{setup.vise-spindle-off-bend:d}}–{{setup.vise-spindle-off-press:d}}." },
+  { kind = "action", text = "Hook on the surface plate, ear's outer face flat down, a finger on the ear: the height gauge on the tab's far point (highest point); the calipers' beam along the ear's outer face, ear's top edge to the tip." },
+  { kind = "check", text = "Both in the setup's in-process line." },
+  { kind = "stop", text = "Out: press again, as firmly as the trial strip, ear's corner on blade; read again. Still out: the trial strip again as {{op.check-trial-strip}}: in band, press the hook once more and go on; out, its Stop." },
 ]
 
 [[setups.operations]]

@@ -8,6 +8,7 @@
   <path class="fixture-support" d="M415.71 287.15L430 287.15L430 415L422.86 412L415.71 415Z"/>
   <rect class="fixture-plate" x="87.1" y="230" width="342.9" height="57.15"/>
   <line class="datum" x1="344.5" y1="230" x2="416.5" y2="230"/>
+  <text class="datum-label" x="416.5" y="224" text-anchor="end">Z0 plate top</text>
   <text class="title" x="20" y="44">section at X3.9370, from the RIGHT end (4.5 px/mm)</text>
   <rect class="part-kept" x="201.4" y="187.14" width="114.3" height="42.86"/>
   <rect class="part-removed" x="299.1" y="187.14" width="16.6" height="44.01"/>
@@ -33,5 +34,13 @@
   <line class="arrow" x1="654" y1="139.05" x2="620" y2="139.05"/>
   <text class="title" x="500" y="44">from above (1.6 px/mm)</text>
   <text class="label" x="500" y="306">the screw heads (hardware); dashed: the</text>
-  <text class="label" x="500" y="322">outline; X Y picked up on the arm</text>
+  <text class="label" x="500" y="322">outline</text>
+  <line class="datum" x1="506.56" y1="140" x2="506.56" y2="202"/>
+  <line class="datum" x1="560" y1="150.64" x2="620" y2="150.64"/>
+  <text class="datum-label" x="500" y="62">X0 Y0 on the arm ({{op.zero-arm}}):</text>
+  <text class="datum-label" x="500" y="78">left end X .1614, edge Y −1.0000</text>
+  <line class="leader" x1="506.56" y1="84" x2="506.56" y2="140"/>
+  <circle class="leader-dot" cx="506.56" cy="140" r="2"/>
+  <line class="leader" x1="600" y1="84" x2="590" y2="150.64"/>
+  <circle class="leader-dot" cx="590" cy="150.64" r="2"/>
 </svg>

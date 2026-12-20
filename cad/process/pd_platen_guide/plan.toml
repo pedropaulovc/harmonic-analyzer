@@ -658,7 +658,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pd-platen-guide-04-depth (`M6 T1`; 2800): face the rear face down to Z {{process.depth_target_mm:in.4dot}} in equal levels no deeper than {{process.depth_step_max_mm:in.3dot}} from {{process.depth_raw_max_mm:in.3dot}}. Unclamp; mark this face R (the rear face); mic the depth."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Depth {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} at ends and middle. Over: re-clamp clean, rerun. Still over by d (middle − {{process.depth_target_mm:in.4dot}}): `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; rerun; `G10 L20 P1 Z<the DRO Z − Σd>`, then Setter reference with current tool. Under: scrap."
+inspection = "Depth {{cad.rear_face_depth_min_in:.3dot}}–{{cad.rear_face_depth_max_in:.3dot}} at ends and middle. Over: re-clamp clean, rerun. Still over by d (middle − {{process.depth_target_mm:in.4dot}}): `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; rerun; `G10 L20 P1 Z<the DRO Z − d>` (that d back), then Setter reference with current tool. Under: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.rear_face_depth_band_mm}}" }]
 milling_cuts = [
   { name = "depth", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.depth_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = ["{{process.left_end_skim_mm}}", "{{process.right_end_station_mm}}"] },
