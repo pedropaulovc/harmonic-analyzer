@@ -111,7 +111,7 @@ cite = ["OnlineMetals part 7486 https://www.onlinemetals.com/en/buy/carbon-steel
 [stock.c360-round-gear-blanks]
 form = "round_bar"
 material = "C36000 free-cutting brass, H02"
-note = "To order, six bars: 2-5/8 x 12 in (T108, T114, T120 and the 20 dt-cylinder-gear blanks, $279.41 guaranteed 12 in, pid 21928); 2-1/4 x 3 in (T084-T102, $70.25, pid 19930); 1-3/4 x 3 in (T072, T078, $41.36, pid 1277); 1-1/2 x 3 in (T054-T066, $36.22, pid 1274); 1-1/8 x 3 in (T036-T048, $24.97, pid 7568); 3/4 x 12 in (T030 and the dt-alignment-pinion drum, $33.52 guaranteed 12 in, pid 1266). The $239.15 and $27.09 first recorded were the 10-12 in random-length option. Not owned."
+note = "To order, six bars: 2-5/8 x 12 in (T108, T114, T120 and the 20 dt-cylinder-gear blanks, $279.41 guaranteed 12 in, pid 21928); 2-1/4 x 3 in (T084-T102, $70.25, pid 19930); 1-3/4 x 3 in (T072, T078, $41.36, pid 1277); 1-1/2 x 3 in (T054-T066, $36.22, pid 1274); 1-1/8 x 3 in (T036-T048, $24.97, pid 7568); 3/4 x 12 in (T030 and the dt-alignment-pinion drum, $33.52 guaranteed 12 in, pid 1266). The $239.15 and $27.09 first recorded were the 10-12 in random-length option. Re-read 2026-12-19 (OnlineMetals product pages through Scrapfly, 10-12 in random length, the pages' default; the guaranteed-length and 3 in custom-cut prices need the cut chosen and were not read): 21928 $252.83 (was $279.41), 19930 $190.93, 1277 $116.76, 1274 $93.32, 7568 $52.98, 1266 $26.77, all in stock. The owner's quotes workbook (rev19a, sheet Baskets) carries the 3 in cut prices of its own read (19930 $67.55, 1274 $36.30, 7568 $24.97) and the 2-5/8 random-length $239.15: the differences are the read dates and the length option, not another source. Not owned."
 dia_in = [2.625, 2.25, 1.75, 1.5, 1.125, 0.75]
 length_in = [12.0, 3.0, 3.0, 3.0, 3.0, 12.0]
 status = "to_order"
@@ -136,11 +136,20 @@ cite = ["https://github.com/pedropaulovc/harmonic-analyzer/issues/2204", "Online
 [stock.c675-round-5-8]
 form = "round_bar"
 material = "C67500 manganese bronze"
-note = "To order: 5/8 in round, 12 in. Allocation: dt-cone-tip-gear (MHA-DT-37) a 3 in piece; dt-cone-gear T024 a 1.5 in piece, T012 and T018 a 2.5 in piece each (cut on the bar's end, cad/process/dt_cone_gear/plan.toml); 2.25 in spare. Neither McMaster-Carr nor OnlineMetals lists C67500 rod (read 2026-11-12); Atlas Bronze lists Ø.625 as 6750S-5 with no online price, and the other mills found sell it by quotation, so no price is recorded; a search on 2026-12-19 found no online price either (#4639: quote or alloy, owner decision). Not owned."
+note = "Superseded by stock.c675-round-3-4 (owner ruling 2026-12-19, #4639); retired when the dt_cone_tip_gear and dt_cone_gear plans move to it. To order: 5/8 in round, 12 in. Allocation: dt-cone-tip-gear (MHA-DT-37) a 3 in piece; dt-cone-gear T024 a 1.5 in piece, T012 and T018 a 2.5 in piece each (cut on the bar's end, cad/process/dt_cone_gear/plan.toml); 2.25 in spare. Neither McMaster-Carr nor OnlineMetals lists C67500 rod (read 2026-11-12); Atlas Bronze lists Ø.625 as 6750S-5 with no online price, and the other mills found sell it by quotation, so no price is recorded; a search on 2026-12-19 found no online price either (#4639: quote or alloy, owner decision). Not owned."
 dia_in = [0.625]
 length_in = [12.0]
 status = "to_order"
 cite = ["https://www.atlasbronze.com/C67500-Product-Sheet-s/1934.htm read 2026-11-12", "https://www.bronzedistributor.com/C67500_solid_bar.html read 2026-12-19: .6250 listed, no price", "https://github.com/pedropaulovc/harmonic-analyzer/issues/4639 (source or alloy: owner decision; search of 2026-12-19)"]
+
+[stock.c675-round-3-4]
+form = "round_bar"
+material = "C67500 manganese bronze"
+note = "To order: 3/4 in round, 12 in, bought oversize and turned to 5/8 (owner ruling 2026-12-19, #4639: \"pick closest option that is in stock; prefer buying larger and turning down over changing alloy\"). Allocation: dt-cone-tip-gear (MHA-DT-37) a 3 in piece; dt-cone-gear T024 a 1.5 in piece, T012 and T018 a 2.5 in piece each (cut on the bar's end, cad/process/dt_cone_gear/plan.toml); 2.25 in spare. 3/4 in is the smallest C67500 round on the stock lists read 2026-12-19: Alaskan Copper & Brass (Seattle) stocks C67500 round rod 3/4 to 6 in, 12 ft random lengths, and Farmers Copper lists C67500 round 3/4 in up. Neither publishes a price (call or quote), so no price is recorded. Atlas Bronze catalogues Ø.625 (6750S-5) but shows neither price nor stock. Neither McMaster-Carr nor OnlineMetals lists C67500 rod (OnlineMetals' 3/4 in 673 silicon manganese bronze, part 21506, is another alloy). Not owned."
+dia_in = [0.75]
+length_in = [12.0]
+status = "to_order"
+cite = ["Owner (Pedro) ruling 2026-12-19, relayed by Main, #4639: \"pick closest option that is in stock; prefer buying larger and turning down over changing alloy\"", "Alaskan Copper & Brass stock list https://www.alaskancopper.com/PDFs/ACB_StockList.pdf read 2026-12-19: Bronze, ROUND ROD (12ft), Manganese Bronze C67500 3/4\" - 6\"", "https://www.farmerscopper.com/manganese-bronze.html read 2026-12-19 (search snippet): List of Standard Sizes, Round Rod (C67500) 3/4\" Dia. thru 6\"; request a quote", "https://www.atlasbronze.com/C67500-Product-Sheet-s/1934.htm read 2026-12-19: .6250\" 6750S-5, .7500\" 6750S-6, no price or stock shown"]
 
 [stock.1018-round-3-and-7-8]
 form = "round_bar"
@@ -363,11 +372,11 @@ cite = ["OnlineMetals part 1376 https://www.onlinemetals.com/en/buy/brass/0-125-
 [stock.c360-round-7-16]
 form = "round_bar"
 material = "C36000 free-machining brass"
-note = "To order: 7/16 in round C36000, at least 2 in (one .73 in spacer, mg_wheel_axle_spacer_spec.LENGTH 18.60 mm, plus parting, facing and a chucking end). Source: the mg-wheel-axle-spacer (MHA-MG-11) registry row, O.D. as supplied (registry material_specification and process). Supplier and price not read. Not owned."
+note = "To order: 7/16 in round C36000, at least 2 in (one .73 in spacer, mg_wheel_axle_spacer_spec.LENGTH 18.60 mm, plus parting, facing and a chucking end). Source: the mg-wheel-axle-spacer (MHA-MG-11) registry row, O.D. as supplied (registry material_specification and process). Source: OnlineMetals part 15227, 7/16 in 360-H02 extruded round, ASTM B16, 10-12 in random length $9.86 (was $12.00; product page read live 2026-12-19). Not owned."
 dia_in = [0.4375]
 length_in = [2.0]
 status = "to_order"
-cite = ["cad/config/parts/mg-wheel-axle-spacer.yaml material_specification, process", "cad/scripts/mg_wheel_axle_spacer_spec.py LENGTH"]
+cite = ["cad/config/parts/mg-wheel-axle-spacer.yaml material_specification, process", "cad/scripts/mg_wheel_axle_spacer_spec.py LENGTH", "https://www.onlinemetals.com/en/buy/brass/0-4375-brass-round-bar-360-h02-extruded/pid/15227 read live 2026-12-19: 7/16\" Brass Round Bar 360-H02 Extruded, Part #: 15227, 10\"-12\" Random Length $9.86"]
 
 [stock.c360-square-5mm-key]
 form = "square_bar"
@@ -390,11 +399,11 @@ cite = ["Midwest Steel & Aluminum, 1018 Cold Roll Steel Round Bar (https://www.m
 [stock.6061-flat-5-8x4]
 form = "flat_bar"
 material = "6061 aluminium"
-note = "To order: 6061 aluminium flat bar, 5/8 x 4 in, at least 12 in: the MHA-CH-02 channel lever's spoil plate is a new 6 in piece every lot of 20 (cad/process/ch_channel_lever, Setup 1), so 12 in gives the first lot's plate and a spare. Setup 2 mills one long edge to 3.940-3.960 and faces the top to .578-.588, so the bar's own tolerances need only leave it over 3.960 wide and over .588 thick. Allocation: ch-channel-lever (MHA-CH-02) spoil plate, delegated ruling 2026-11-26 (Main), no precedent, owner review #2144 (D44, #3607); the purchase is the owner's. Supplier, SKU and price not read. Not owned."
+note = "To order: 6061 aluminium flat bar, 5/8 x 4 in, at least 12 in: the MHA-CH-02 channel lever's spoil plate is a new 6 in piece every lot of 20 (cad/process/ch_channel_lever, Setup 1), so 12 in gives the first lot's plate and a spare. Setup 2 mills one long edge to 3.940-3.960 and faces the top to .578-.588, so the bar's own tolerances need only leave it over 3.960 wide and over .588 thick. Allocation: ch-channel-lever (MHA-CH-02) spoil plate, delegated ruling 2026-11-26 (Main), no precedent, owner review #2144 (D44, #3607); the purchase is the owner's. Source: McMaster-Carr 8975K226, 6061-T6511 extruded bar 5/8 x 4 in, thickness +/-.009, width +/-.034 (so at least .616 thick and 3.966 wide, over the .588 and 3.960 Setup 2 needs), 1 ft $40.63 (product page read live 2026-12-19). Not owned."
 section_mm = [101.6, 15.875]
 length_mm = 304.8
 status = "to_order"
-cite = ["cad/process/ch_channel_lever/plan.toml [parameters] spoil_plate_bought_mm, spoil_plate_width_min_mm, spoil_plate_thickness_max_mm", "https://github.com/pedropaulovc/harmonic-analyzer/issues/3607"]
+cite = ["cad/process/ch_channel_lever/plan.toml [parameters] spoil_plate_bought_mm, spoil_plate_width_min_mm, spoil_plate_thickness_max_mm", "https://github.com/pedropaulovc/harmonic-analyzer/issues/3607", "https://www.mcmaster.com/8975K226/ read live 2026-12-19: Multipurpose 6061 Aluminum Bar, 5/8\" Thick x 4\" Wide, Thickness Tolerance -0.009\" to 0.009\", Width Tolerance -0.034\" to 0.034\", Temper T6511, Length 1 ft $40.63 each"]
 
 [stock.taper-pin-no3-1-3-4]
 form = "taper_pin"
@@ -436,7 +445,7 @@ cite = ["Small Parts UKV18 https://www.amazon.com/dp/B0051X54YS read live 2026-1
 [stock.1018-strip-1-16x5-8]
 form = "flat_bar"
 material = "AISI 1018 cold-drawn low-carbon steel, ASTM A108"
-note = "To order: McMaster-Carr 7702N136, 1018 low-carbon steel bar 1/16 x 5/8 in, cold drawn, square edge, 6 ft. Allocation: pd-guide-lock (MHA-PD-12), four plates and one spare, each a .95 in piece sawn off the strip and filed to the .89 x .45 outline (pd_guide_lock_spec LOCK_WIDTH, LOCK_HEIGHT); the 1/16 thickness is used as supplied. The sheet's material lists AISI 1018 among its grades and 1/16 thickness as supplied within +/-.005; a narrow strip of it replaces cutting the plates out of the 1388K196 16 x 16 in sheet, which the shop has no shear to cut. $8.29 each, thickness and width -0.006 to 0 in (product page read live 2026-12-19): its thin limit, .0565, is .001 under the sheet's 1/16 +/-.005 (#4640), so each piece is miked before sawing (traveler). Not owned."
+note = "To order: McMaster-Carr 7702N136, 1018 low-carbon steel bar 1/16 x 5/8 in, cold drawn, square edge, 6 ft. Allocation: pd-guide-lock (MHA-PD-12), four plates and one spare, each a .95 in piece sawn off the strip and filed to the .89 x .45 outline (pd_guide_lock_spec LOCK_WIDTH, LOCK_HEIGHT); the 1/16 thickness is used as supplied. The sheet's material lists AISI 1018 among its grades and 1/16 thickness as supplied within +.005/-.006 (owner ruling 2026-12-19, #4640); a narrow strip of it replaces cutting the plates out of the 1388K196 16 x 16 in sheet, which the shop has no shear to cut. $8.29 each, thickness and width -0.006 to 0 in (product page read live 2026-12-19): its thin limit, .0565, is inside the sheet's +.005/-.006 (owner ruling 2026-12-19, #4640), so it is used as supplied. Not owned."
 section_mm = [15.875, 1.5875]
 length_mm = 1828.8
 status = "to_order"

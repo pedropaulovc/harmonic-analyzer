@@ -369,6 +369,8 @@ description = "White oak, kiln-dried lumber square, 1-1/16 in (5/4), surfaced fo
 description = "C36000 free-cutting brass, H02, round bar, 2-5/8 in / 2-1/4 in / 1-3/4 in / 1-1/2 in / 1-1/8 in / 3/4 in"
 [stock.c675-round-5-8]
 description = "C67500 manganese bronze, round bar, 5/8 in"
+[stock.c675-round-3-4]
+description = "C67500 manganese bronze, round bar, 3/4 in, turned to 5/8"
 [stock.gray-iron-round-1-3-4]
 description = "gray cast iron (ASTM A48 class 40), continuous cast, round bar, 1-3/4 in (cast 1/8 in over)"
 [stock.gray-iron-round-1-1-4]

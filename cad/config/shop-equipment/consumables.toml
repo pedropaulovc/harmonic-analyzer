@@ -50,6 +50,10 @@ status = "to_order"
 [consumables.epoxy-30-minute]
 name = "30-minute epoxy"
 kind = "adhesive"
+make = "Devcon"
+sku = "2 Ton (25 ml)"
+source = "https://knifekits.com/vcom/devcon-epoxy-2-ton-1oz-p-296.html"
+purchase = "Devcon 2 Ton epoxy, clear, 25 ml, \"Working Time: Approximately 30 minutes\", $6.99 at Knifekits (product page read live 2026-12-19 through Scrapfly). No plan names this key; sourced by the owner's ruling of 2026-12-19 on #3429."
 status = "to_order"
 
 [consumables.solder-60-40]
@@ -60,11 +64,19 @@ status = "to_order"
 [consumables.paste-wax]
 name = "Paste wax"
 kind = "release_agent"
+make = "Minwax"
+sku = "78500"
+source = "https://www.dunnlumber.com/minwax-paste-finishing-wax-1-lb-mw78500.html"
+purchase = "Minwax Paste Finishing Wax, natural, 1 lb (MW78500), $12.18 each, in stock at Dunn Lumber, Seattle (product page read live 2026-12-19)."
 status = "to_order"
 
 [consumables.degreaser]
 name = "Degreaser"
 kind = "solvent"
+make = "Simple Green"
+sku = "2110000413421"
+source = "https://www.homedepot.com/p/Simple-Green-Pro-HD-Heavy-Duty-Cleaner-1-Gallon-2110000413421/100550784"
+purchase = "Simple Green Pro HD heavy-duty cleaner and degreaser, 1 gal concentrate, $15.58 at The Home Depot (product page read live 2026-12-19 through Scrapfly). No plan names this key (the FR travelers degrease with acetone, dt_cone_pivot_post with the Birchwood Casey cleaner-degreaser); sourced by the owner's ruling of 2026-12-19 on #3429."
 status = "to_order"
 
 # The drawings' oil film ("protect with ISO VG 32 machine-oil film" on the
@@ -77,6 +89,10 @@ status = "to_order"
 [consumables.oil-iso-vg32]
 name = "ISO VG 32 machine oil"
 kind = "oil"
+make = "Markal (LA-CO)"
+sku = "79704"
+source = "https://www.zoro.com/markal-precision-spout-oiler-4-oz-79704/i/G1706031/"
+purchase = "Markal 79704 Zoom Spout oiler, 4 oz bottle, mineral base, ISO viscosity grade 32, $6.49 at Zoro (G1706031), In Stock (product page read live 2026-12-19 through Scrapfly). The page does not say R&O; it states the ISO grade, the mineral base and the application (bearings, motors, slides)."
 status = "to_order"
 spec = "ISO VG 32 (32 cSt at 40 °C) rust- and oxidation-inhibited (R&O) mineral machine or spindle oil, no tackifier; a small needle-spout oiler bottle (4-16 fl oz); any maker."
 note = "Not owned: to buy. The archived inventory listed it only as an illustrative example item."
@@ -94,6 +110,10 @@ note = "Owned (owner 2026-11-30). MHA-DT-37-TL-01: O1 is oil-hardening; the bit'
 [consumables.anti-scale-boric]
 name = "Anti-scale for hardening: boric acid powder, mixed to a paste with denatured alcohol"
 kind = "anti_scale"
+make = "Duda Energy"
+sku = "borp1f"
+source = "https://www.dudadiesel.com/choose_item.php?id=borp1f"
+purchase = "Duda Energy powder boric acid, 99.9+ %, 1 lb, $14.96, free shipping, in stock (product page read live 2026-12-19). The denatured alcohol it is mixed with is not part of this record."
 status = "to_order"
 note = "Not owned (owner 2026-11-30). To buy for MHA-DT-37-TL-01: brushed on the filed tip before heating so the form's edges do not scale or decarburize."
 
@@ -109,12 +129,20 @@ note = "Not owned (owner 2026-11-30). To buy for MHA-DT-37-TL-01: brushed on the
 [consumables.ral-6005-alkyd]
 name = "RAL 6005 moss-green alkyd enamel"
 kind = "paint"
+make = "Everest Automotive Market (custom mixed)"
+sku = "RAL 6005, 1K alkyd gloss"
+source = "https://everestautomotivemarket.com/industrial-paint/rals/green/ral-6005-moss-green/"
+purchase = "Everest Automotive Market, RAL 6005 Moss Green mixed to order, \"Available as 1K Alkyd in Gloss and Satin\"; aerosol, gloss, $52.39, free shipping (product page read live 2026-12-19 through Scrapfly; the quart price was not shown on the page as read)."
 status = "to_order"
 note = "Not owned: to buy. Body colour of MHA-FR-01, MHA-FR-02, MHA-FR-05 and MHA-SM-03 (each sheet's FINISH), and MHA-DT-05."
 
 [consumables.alkyd-primer]
 name = "Alkyd metal primer"
 kind = "paint"
+make = "Rust-Oleum"
+sku = "2081830"
+source = "https://www.acehardware.com/departments/paint-and-supplies/primers/primers/12191"
+purchase = "Rust-Oleum Stops Rust 2081830, gray flat oil-based alkyd spray primer, 12 oz aerosol, $9.99 at Ace Hardware (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "Not owned: to buy. Under the alkyd enamels of MHA-FR-01 and MHA-FR-02 (their FINISH: ALKYD PRIME)."
 
@@ -124,6 +152,9 @@ note = "Not owned: to buy. Under the alkyd enamels of MHA-FR-01 and MHA-FR-02 (t
 [consumables.black-alkyd-enamel]
 name = "Rust-Oleum Stops Rust Custom Spray 5-in-1 Flat Black 376855, 12 oz aerosol (oil-modified alkyd enamel)"
 kind = "paint"
+sku = "376855"
+source = "https://www.homedepot.com/p/Rust-Oleum-Stops-Rust-12-oz-Custom-Spray-5-in-1-Flat-Black-Spray-Paint-376855/323255175"
+purchase = "Rust-Oleum Stops Rust 376855 Custom Spray 5-in-1 flat black, 12 oz, $7.48 at The Home Depot (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "Not owned: to buy. MHA-FR-01 deck and underside (BLACK DECK/UNDERSIDE), the MHA-SH-01/MHA-SH-02 column clamps and the MHA-DT-02 arbor pedestal (black enamel); MHA-MS-01 stick: wiped into the graduations and numerals (black-fill)."
 cite = [
@@ -138,6 +169,9 @@ cite = [
 [consumables.rust-oleum-clean-metal-primer]
 name = "Rust-Oleum Stops Rust Clean Metal Primer 7780830, 12 oz aerosol"
 kind = "paint"
+sku = "7780830"
+source = "https://www.homedepot.com/p/Rust-Oleum-Stops-Rust-12-oz-Flat-White-Clean-Metal-Primer-Spray-7780830/100143442"
+purchase = "Rust-Oleum Stops Rust 7780830 flat white clean metal primer spray, 12 oz, $6.78 at The Home Depot (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "Not owned: to buy. Under the black enamel (consumables.black-alkyd-enamel) on bare steel: MHA-SH-01/MHA-SH-02 column clamps and the MHA-DT-02 arbor pedestal."
 cite = ["Rust-Oleum Technical Data SRT-01, Stops Rust Enamel Sprays (Rev. 121919), read 2026-11-21: 'Use of a Stops Rust Primer provides added corrosion protection, superior adhesion and hiding and is especially recommended for bare wood and metal'; '7780830 Clean Metal Primer'."]
@@ -324,8 +358,10 @@ cite = [
 name = "Birchwood Casey Cleaner-Degreaser"
 kind = "solvent"
 make = "Birchwood Casey"
+sku = "16225"
+source = "https://www.wholesalehunter.com/Product/Details/13814"
 status = "to_order"
-purchase = "The degreaser Brass Black's directions name; no size, price or stock read."
+purchase = "Birchwood Casey 16225 Cleaner-Degreaser, 3 fl oz, $5.71, In stock at Wholesale Hunter (product page read live 2026-12-19 through Scrapfly). The degreaser Brass Black's directions name."
 note = "Not owned: to buy. MHA-MG-02 blackening: degrease before and after the light abrading."
 cite = ["Birchwood Casey Deutschland, Brass Black directions steps 1 and 4 (see consumables.brass-black-birchwood-casey)"]
 
@@ -333,8 +369,10 @@ cite = ["Birchwood Casey Deutschland, Brass Black directions steps 1 and 4 (see 
 name = "Birchwood Casey Barricade rust protection oil"
 kind = "oil"
 make = "Birchwood Casey"
+sku = "33140"
+source = "https://www.lockedloaded.com/birchwood-casey-33140-barricade-aerosol-rust-protection-humidity-salt-spray-resistant-10-oz"
 status = "to_order"
-purchase = "The oil Brass Black's directions name to preserve the finish; no size, price or stock read."
+purchase = "Birchwood Casey 33140 Barricade rust protection, 10 oz aerosol, $6.65, In Stock at Locked & Loaded (product page read live 2026-12-19 through Scrapfly; Brownells' page refused the read). The oil Brass Black's directions name to preserve the finish."
 note = "Not owned: to buy. MHA-MG-02 blackening: preserve the blackened surface, overnight. MHA-SM-01 gooseneck: the finish's oil (sheet: polished bare; oil or wax), a thin film wiped on after polishing (cad/process/sm_gooseneck/plan.toml Setup 7)."
 cite = ["Birchwood Casey Deutschland, Brass Black directions step 8 (see consumables.brass-black-birchwood-casey)"]
 
@@ -342,10 +380,11 @@ cite = ["Birchwood Casey Deutschland, Brass Black directions step 8 (see consuma
 name = "Chemical-resistant gloves, chemical-resistant apron, goggles and safety glasses"
 kind = "ppe"
 status = "on_hand"
-note = "On hand (owner rulings 2026-11-28: gloves and safety glasses already owned; 2026-11-29: apron and goggles owned). Every Oxpho-Blue and Brass Black blackening setup wears the gloves, the apron and the goggles (Oxpho-Blue's sheet names all three; Brass Black's label asks protective clothing and eye and face protection on a corrosive); the safety glasses stay for chips and the air gun. Handling Brass Black (H314: severe skin burns and eye damage) and Oxpho-Blue (phosphoric acid, cupric sulfate and selenious acid)."
+note = "On hand (owner rulings 2026-11-28: gloves and safety glasses already owned; 2026-11-29: apron and goggles owned; 2026-12-19: the gloves are TITANflex Industrial Nitrile disposables). They are not heat gloves: the heat-gun and welding steps take consumables.heat-gloves-leather. Every Oxpho-Blue and Brass Black blackening setup wears the gloves, the apron and the goggles (Oxpho-Blue's sheet names all three; Brass Black's label asks protective clothing and eye and face protection on a corrosive); the safety glasses stay for chips and the air gun. Handling Brass Black (H314: severe skin burns and eye damage) and Oxpho-Blue (phosphoric acid, cupric sulfate and selenious acid)."
 cite = [
   "Owner (Pedro) ruling 2026-11-28, relayed by Main: chemical-resistant gloves and safety glasses are already owned.",
   "Owner (Pedro) ruling 2026-11-29, relayed by Main: a chemical-resistant apron and goggles are owned.",
+  "Owner (Pedro) 2026-12-19, relayed by Main: the gloves on hand are TITANflex Industrial Nitrile disposable mechanic gloves, Amazon ASIN B0BDYQ6G26 (https://www.amazon.com/dp/B0BDYQ6G26).",
   "Birchwood Casey Deutschland, Brass Black hazard labelling: P280 wear protective gloves, protective clothing, eye protection, face protection",
   "Brownells Oxpho-Blue instruction sheet 076-200-546 (see consumables.oxpho-blue): 'Avoid contact with eyes and skin.' 'Wear rubber gloves, apron and goggles.'",
 ]
@@ -356,6 +395,10 @@ cite = [
 [consumables.heat-gloves-leather]
 name = "Heat-resistant leather gloves (welding type)"
 kind = "ppe"
+make = "Tillman"
+sku = "1350"
+source = "https://www.weldersupply.com/P/1340/TillmanCowhideMIGGloves1"
+purchase = "Tillman 1350 top-grain cowhide MIG welding gloves, unlined, $16.08 a pair at Welders Supply (product page read live 2026-12-19 through Scrapfly). The owner picks the size."
 status = "to_order"
 note = "Not owned: to buy. Handling the pen hanger and its plates hot from the heat gun (Loctite 638 parted at about 250-300 °C), and the welding gloves for the two frame weldments (MHA-FR-01, MHA-FR-02; #3891 Q21)."
 cite = ["Owner (Pedro) 2026-11-29, relayed by Main (TravelerFailureActions): heat-resistant gloves for the heat-gun step", "Owner ruling 2026-12-02 (Pedro), #3891 Q21, relayed by the coordinator: the travelers list what the owner must bring as to_order records where not owned: helmet, gloves, jacket, angle grinder + flap discs, clamps/magnets, a welding plate/table surface"]
@@ -626,6 +669,9 @@ cite = ["Techniks, How To (https://www.techniks.com/how_to.htm), read 2026-12-01
 name = "Speedball Super Black India Ink, 2 oz"
 kind = "ink"
 make = "Speedball"
+sku = "3338"
+source = "https://www.speedballart.com/super-black-india-ink/"
+purchase = "Speedball 3338 Super Black India Ink, 2 oz, $7.77 list, $6.99 at Speedball (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml finish", "https://www.speedballart.com (Super Black India Ink: carbon black, waterproof once dry; read 2026-12-01)"]
 
@@ -633,12 +679,19 @@ cite = ["cad/config/parts/dt-crank-handle.yaml finish", "https://www.speedballar
 name = "Minwax Wipe-On Poly, clear satin, oil-based, 1 pint"
 kind = "varnish"
 make = "Minwax"
+sku = "40910"
+source = "https://www.paintsupply.com/product/pt-minwax-40910-clear-wipeon-poly-polyurethane-finish-satin"
+purchase = "Minwax 40910 Wipe-On Poly, clear warm satin, oil-based, 1 pint, $15.06, \"97 in stock\" at Paint Supply (product page read live 2026-12-19)."
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml finish", "https://www.minwax.com/en/products/protective-finishes/wipe-on-poly (apply with a clean lint-free cloth; recoat after 2-3 hours; sand lightly with 220 grit or finer between coats; read 2026-12-01)"]
 
 [consumables.sandpaper-320]
 name = "320 grit aluminium-oxide sandpaper sheets"
 kind = "abrasive_sheet"
+make = "3M"
+sku = "MA32040 (02040)"
+source = "https://www.wurthmachinery.com/9-x-11-320-Grit-Aluminum-Oxide-Abrasive-Sheet-5-Pack.html"
+purchase = "3M 9 x 11 in 320 grit aluminium-oxide wet-or-dry sheets, pack of 5, $8.96 at Wurth Machinery (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle.yaml finish"]
 
@@ -648,5 +701,8 @@ cite = ["cad/config/parts/dt-crank-handle.yaml finish"]
 name = "Rust-Oleum Specialty Lacquer spray, clear gloss, 11 oz (1906830)"
 kind = "lacquer"
 make = "Rust-Oleum"
+sku = "1906830"
+source = "https://www.homedepot.com/p/Rust-Oleum-Specialty-11-oz-Gloss-Clear-Lacquer-Spray-Paint-1906830/100194482"
+purchase = "Rust-Oleum Specialty 1906830 gloss clear lacquer spray, 11 oz, $7.48 at The Home Depot (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 cite = ["cad/config/parts/dt-crank-handle-ferrule.yaml finish", "https://www.rustoleum.com/product-catalog/consumer-brands/specialty/lacquer-spray (Specialty Lacquer Spray, 1906830 gloss clear)"]
