@@ -25,8 +25,9 @@ from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 
 _INCH_MM = 25.4
 _TOL_NONE = 0  # swTolType_e.swTolNONE
-# The wizard's standard place count, the one the title block reads as ±.005.
-_UNBANDED_PLACES = 3
+# The wizard's standard place count, the one the title block reads as ±.005:
+# set outright, or left at the callout's default (Precision reads -1).
+_UNBANDED_PLACES = (3, -1)
 # swDimensionTextParts_e definitions: prefix, suffix, callout above, below.
 _DEFINITION_PARTS = (5, 6, 7, 8)
 # Pocket length variables by callout word. A countersink's angle
@@ -77,7 +78,7 @@ def unbanded_wizard_pockets(views: Iterable[Any]) -> list[tuple[str, str]]:
                 length = _early_bound(raw_variable, "ICalloutLengthVariable")
                 band, places = int(variable.ToleranceType), int(length.Precision)
                 seen.append(f"{name}(tol {band}, {places} pl)")
-                if band == _TOL_NONE and places == _UNBANDED_PLACES:
+                if band == _TOL_NONE and places in _UNBANDED_PLACES:
                     found.append((str(view.Name), name))
             if any(name.startswith(("hw-cb", "hw-csk")) for name in seen):
                 _telemetry.event(
