@@ -249,7 +249,9 @@ def test_each_saw_pass_starts_and_ends_clear_of_the_crowns(ctx, tmp_path) -> Non
     """#4225/#4238: each pass runs only its chord's half-width past the load at
     each end, so no tooth is in a crown where it comes down or leaves, and
     the file leaves the vise a window inside the spindle's 13.9-187.9 mm on
-    the table (the saw's whole radius past each end left 0.5 mm)."""
+    the table (the saw's whole radius, 34.925 mm, past each end of the
+    101.6 mm load plus 2.54 mm each way spanned 176.53 mm, 2.53 mm more than
+    that 174 mm)."""
     p = PLAN["parameters"]
     r = p["saw_dia_mm"] / 2
     load = p["blanks_per_load"] * p["blank_pitch_mm"]

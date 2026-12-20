@@ -334,19 +334,19 @@ front_jack_y_mm = 43.18
 # saw_block_length_mm along its rim from saw_block_start_mm off the rim's
 # middle (negative: toward the tab) toward the side away from that wall's
 # tab, as the pinwheel of tabs turns. Each tab is sawn with the blade
-# saw_blade_wall_mm off the wall, saw_blade_tab_gap_mm past the tab toward
-# the wall's nearer end (Y or X ±29.0), the frame's arms (saw_arm_mm square)
+# saw_blade_wall_mm off the wall, starting 0.425 past the tab toward the
+# wall's nearer end (Y or X ±29.0), the frame's arms (saw_arm_mm square)
 # along the wall out past the outline, over the next rim. The process test
 # holds every arm saw_clear_mm (half an arm) off every block: the X walls'
 # arms (|X| 65.28-71.28) reach 0.67 over their end faces' blocks (|X| from
-# 70.612), so those lie across the middle, 29.0 - 3.0 = 26.0 clear along Y;
-# the Y walls' likewise 26.0 along X; past the next rim's block 65.28 - 50.8
+# 70.612), so those lie across the middle, 22.225 - 3.0 = 19.225 clear along
+# Y where the cut through the tab ends (the blade at the tab's inner side);
+# the Y walls' likewise 19.225 along X; past the next rim's block 65.28 - 50.8
 # = 14.48 (X walls) and 60.2 - 50.8 = 9.4 (Y walls).
 saw_block_in_mm = 25.4
 saw_block_start_mm = 0.0
 saw_block_length_mm = 50.8
 saw_blade_wall_mm = 0.3
-saw_blade_tab_gap_mm = 0.425
 saw_arm_mm = 6.0
 saw_clear_mm = 3.0
 # The mill's Y reach (#4225/#4238; cad/config/shop-equipment/cnc.toml

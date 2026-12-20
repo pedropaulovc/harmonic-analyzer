@@ -540,6 +540,19 @@ def test_the_render_gate_reads_picture_text_and_each_cell_line() -> None:
     ]
 
 
+def test_the_render_gate_breaks_a_line_where_a_block_or_a_placed_tspan_opens() -> None:
+    sheet = (
+        '<table><tr><td><div class="tool">hand<div>Tap</div></div></td></tr></table>'
+        "<p>ask<p>owner</p></p>"
+        '<svg><text x="14" y="92"><tspan x="14" y="92">seat</tspan><tspan x="14" y="110">owner</tspan></text></svg>'
+    )
+    assert findings(sheet) == [
+        "owner ('owner'): owner",
+        "owner ('owner'): owner",
+        "unqualified 'hand' in a tool/settings cell: 'hand Tap'",
+    ]
+
+
 def test_the_render_gate_refuses_a_parenthesised_number_in_a_line_to_type() -> None:
     """Rule T12: FluidNC reads ``(...)`` as a comment, so a number to work out
     is written ``<...>``; a G-code comment after a space, the prose around a
