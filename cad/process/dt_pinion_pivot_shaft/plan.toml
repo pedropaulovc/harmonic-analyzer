@@ -234,7 +234,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-turner"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Frame parallel: touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} per the standing page's Ball turner row, the 1-2-3 block and depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "turn-trial-crown"
@@ -258,7 +258,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_
 [[setups.operations]]
 id = "fix-trial-crown"
 cut_kind = "other"
-instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.1f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Re-chuck crowned end {{process.end_stickout_in:.2dot}} out (other end stays faced), face crown off, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check as {{op.set-ball-turner}}, then Ops {{op.turn-trial-crown:d}}–{{op.check-trial-crown:d}} again (under 1.05 left in collet: new offcut)."
+instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.1f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Re-chuck crowned end out (other end stays faced), face crown off, set it {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, touch and swing-check as {{op.set-ball-turner}} (bit kept), then Ops {{op.turn-trial-crown:d}}–{{op.check-trial-crown:d}} again (under 1.05 left in collet: new offcut)."
 
 [[setups]]
 id = "end-b-face-length"

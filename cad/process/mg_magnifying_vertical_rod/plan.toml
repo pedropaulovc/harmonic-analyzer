@@ -414,7 +414,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "mount-ball-turner"
 cut_kind = "other"
-instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder; set bit height to MT3 dead centre in quill, then remove centre and retract tailstock 4 in+ clear. Set bit to the bar's radius as the standing page's Ball turner row: reading half the {{op.saw-blank}} Ø + .1875 ({{process.ball_turner_rule_in:.4dot}} on a .250 bar), 1-2-3 block across the frame's two edges, calipers' depth rod; tighten set screw."
+instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder; set bit height to MT3 dead centre in quill, then remove centre and retract tailstock 4 in+ clear. Mike the offcut; set bit to its radius per the standing page's Ball turner row, the 1-2-3 block and calipers' depth rod ({{process.ball_turner_rule_in:.4dot}} on a .250 offcut); tighten set screw."
 
 [[setups.operations]]
 id = "zero-z-offcut"
@@ -438,7 +438,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "fix-ball-radius"
 cut_kind = "other"
-instruction = "If {{op.trial-dome}} fails: a step where it meets the bar (too round), reset the bit ({{op.mount-ball-turner}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge there (too flat), {{process.trial_step_in:.3dot}} smaller; halved on a reversal; tighten (pip, flat or ring alone: bit unchanged). Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-z-offcut:d}}–{{op.trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
+instruction = "If {{op.trial-dome}} fails: a step where it meets the bar (too round), reset the bit ({{op.mount-ball-turner}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge there (too flat), {{process.trial_step_in:.3dot}} smaller; tighten (pip, flat or ring alone: bit unchanged). Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-z-offcut:d}}–{{op.trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
 
 [[setups]]
 id = "dome-end-face-body"

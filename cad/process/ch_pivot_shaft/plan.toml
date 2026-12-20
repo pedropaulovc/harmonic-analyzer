@@ -375,7 +375,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
+instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} per the standing page's Ball turner row, the 1-2-3 block and caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
 
 [[setups.operations]]
 id = "zero-ball-offcut"
@@ -406,7 +406,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_
 [[setups.operations]]
 id = "fix-trial-dome"
 cut_kind = "other"
-instruction = "If {{op.check-trial-dome}} fails: out of band, reset the bit ({{op.set-ball-radius}}) to the reading + {{process.dome_trial_gain:.1f}} × (dome height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Chuck the offcut again, its dome {{process.end_stickout_in:.2dot}} in out of the collet, and face the dome off; then Ops {{op.chamfer-offcut:d}}, {{op.zero-ball-offcut:d}}–{{op.check-trial-dome:d}} again. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: saw a new {{process.trial_offcut_in:.2dot}} offcut and start from {{op.face-offcut-end-a}}."
+instruction = "If {{op.check-trial-dome}} fails: out of band, reset the bit ({{op.set-ball-radius}}) to the reading + {{process.dome_trial_gain:.1f}} × (dome height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Chuck the offcut again, dome end out, face the dome off, then set it {{process.end_stickout_in:.2dot}} in out; Ops {{op.chamfer-offcut:d}}, {{op.zero-ball-offcut:d}}–{{op.check-trial-dome:d}} again. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: a new {{process.trial_offcut_in:.2dot}} offcut through Ops {{op.face-offcut-end-a:d}}–{{op.chamfer-offcut:d}}, then on from {{op.zero-ball-offcut}} (bit kept)."
 
 [[setups]]
 id = "far-end-face-length"

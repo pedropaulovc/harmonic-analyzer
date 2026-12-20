@@ -169,7 +169,7 @@ s4_collet_grip_mm = 40.0
 # .145 (3.67 mm, under vise_grip_min_mm's 6 mm). Neither can both flats lie
 # off the jaws: their inner ends are 155.2 mm apart, under the 158.7 mm jaw
 # width, so the front flat is cut at the jaws' right end, between their faces
-# (cam.py's jaw_side_clearance). cam.py's GRIP_WAIVERS waives the mill-flats setup (Setup 6).
+# (cam.py's jaw_side_clearance). cam.py's GRIP_WAIVERS waives the mill-flats setup (Setup 5).
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -347,7 +347,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.4dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Frame parallel: touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.4dot}} per the standing page's Ball turner row, the 1-2-3 block and depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "trial-crown-offcut"
@@ -501,7 +501,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "check-flat-lengths"
-instruction = "Calipers: each flat's length; back flat = crown apex to its nearer end less crown height ({{op.check-crown-height}} apex − root). Front flat: rod upright on the front face against the 1-2-3 block, raise the height gauge's scriber, its underside in the flat, until it stops on the flat's end nearer the crown; station = {{op.check-crown-height}} root − that reading. Check O.D. under loupe and fingernail for collet/jaw marks."
+instruction = "Calipers: each flat's length; back flat = crown apex to its nearer end less crown height ({{op.check-crown-height}} apex − root). Front flat: rod upright on the front face against the 1-2-3 block; lower the height gauge's scriber, its underside, onto the flat's end nearer the front face; station = {{op.check-crown-height}} root − that reading − the flat's length. Check O.D. under loupe and fingernail for collet/jaw marks."
 inspection = "From crown root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long. No raised collet/jaw mark on O.D. (raised: stone flat along O.D. and re-check)."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.flat_front_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 

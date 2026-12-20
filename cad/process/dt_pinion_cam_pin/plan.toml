@@ -79,8 +79,15 @@ saw_kerf_in = 0.094
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the crown's height, faced length and sweep
 # from it): R.125 on the 5/32 rod is .0274 high, inside the drawing's R.11-.13
-# band; the trial offcut's crown height proves the setting.
+# band; the trial offcut's crown height proves the setting. The trial accepts
+# any crown in R.11-.13, so the adapter takes the crown's height over that
+# band (dome_form_radius_min/max_in, as MHA-DT-17's): the faced length it
+# binds is the root's .78-.80 plus those heights, so it holds the root for
+# any crown the trial passes (#4677: a faced length bound to R.125 alone let
+# an R.11 or R.13 crown push the root out of band).
 dome_form_radius_in = 0.125
+dome_form_radius_min_in = 0.11
+dome_form_radius_max_in = 0.13
 # The bit set as the standing page's Ball turner row says (LittleMachineShop
 # 2569 instructions: the inner frame swung 90°, a straightedge across its two
 # edges, the reading to the bit's end the radius plus 3/16), the 1-2-3 block
@@ -337,7 +344,7 @@ gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_
 [[setups.operations]]
 id = "fix-trial-crown"
 cut_kind = "other"
-instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.0f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Offcut back in the bush, crowned end {{process.end_stickout_in:.2dot}} out; face the crown off, re-touch & swing-check as {{op.set-ball-turner}}, then Ops {{op.crown-offcut:d}}–{{op.check-trial-crown:d}} again (under .30 left in the bush: new offcut)."
+instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.0f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Offcut back in the bush, crowned end out; face the crown off, then set it {{process.end_stickout_in:.2dot}} out; touch and swing-check as {{op.set-ball-turner}} (bit kept), then Ops {{op.crown-offcut:d}}–{{op.check-trial-crown:d}} again. Under .30 left in the bush: a new offcut faced both ends as {{op.face-offcut}}."
 
 [[setups]]
 id = "end-b-face-length"
