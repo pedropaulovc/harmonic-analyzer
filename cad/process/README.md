@@ -79,9 +79,10 @@ prechips adapter release before the traveler passes again.
 
 A manifest binds only what the drawing prints (`[dwg.spec.fit-necessity]`):
 never an analysis band the sheet does not print, bound
-so an adapter has limits. prechips 0.11.94 and later take the two no-band
+so an adapter has limits. prechips 0.11.95 and later take the two no-band
 forms. A hole printed at its tool's size with no band (a named reamer)
-exports `dia_ref` and the `mate` it is accepted on in place of `dia`. A
+exports `dia_ref`, listed, and the `mate` it is accepted on in place of
+`dia` (an unlisted `dia_ref` stays a plain bound number). A
 diameter made to fit its mate exports `dia_ref` (REF), `mate` or `mates`, and
 `fit_feel` (the printed acceptance, listed). The plan sizes the reamer with
 `sizing = { kind = "ref", ref_mm = "{{cad.<hole>_dia_ref_mm}}", depth_mm = … }`
