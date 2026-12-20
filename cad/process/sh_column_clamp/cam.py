@@ -1410,6 +1410,8 @@ def _back_context(
             f"the rough helix's radius {r_rough:.3f} leaves a core or exceeds the cutter's {r:.3f}"
         )
     r_open = r_finish + p["bore_open_mm"] / 2
+    # The 'bore open' cut's radial_woc_mm: the opening's radial step.
+    _agree(plan, "bore_open_radial_mm", p["bore_open_mm"] / 2)
     if 2 * (r_open + r) > g["bore_band"][1] or 2 * (r_finish + r) < g["bore_band"][0]:
         raise ValueError("the finish or the opened bore is outside the bore band")
     bore_top = height_max
