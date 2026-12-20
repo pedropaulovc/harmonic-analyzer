@@ -71,6 +71,10 @@ note = "On hand (owner, 2026-11-24): two V-blocks, 1.5 x 2 in as he stated it, a
 [fixtures.shaft-collars-1in-two-piece]
 name = "Two-piece clamp-on shaft collars, 1 in bore"
 kind = "shaft_collar"
+make = "Ruland"
+sku = "SP-16-F"
+source = "https://www.ruland.com/sp-16-f.html"
+purchase = "Ruland SP-16-F two-piece clamp collar, 1.0000 in bore, 1-3/4 in OD, .500 wide, black-oxide 1215 steel, $12.26 each (1-19), four needed (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 pieces = 4
 note = "Not owned: to buy. One on each MHA-FR-03 column, under its MHA-FR-02 socket, from the top-frame setting step until the cross screws are driven; then removed."
@@ -352,9 +356,11 @@ note = "Not owned: to buy, two. Not slotted: held down by step clamps. Webbed en
 [fixtures.c-clamps-3]
 name = "C-clamps, 3 in opening, two"
 kind = "clamp"
-status = "to_order"
+make = "Harbor Freight"
+status = "on_hand"
+location = "makerspace"
 pieces = 2
-note = "Not owned: to buy. MHA-MG-01 Setup 3: the blank clamped upright to the angle plate."
+note = "Available at the makerspace, Harbor Freight brand (owner, 2026-12-19, relayed by Main: \"available from makerspace, harborfreight brand\"); not bought. MHA-MG-01 Setup 3: the blank clamped upright to the angle plate."
 
 [fixtures.c-clamps-4]
 name = "C-clamps, 4 in opening, two"
@@ -475,6 +481,10 @@ pieces = 1
 [fixtures.sm-gooseneck-form-spoil-board]
 name = "Spoil board for the gooseneck bend form plates, MDF, 9.5 x 6.5 x 3/4 in, with two 1/4 x 1 in hex lag screws and two 1/4 x 1 in fender washers"
 kind = "fixture_plate"
+make = "McMaster-Carr"
+sku = "2726N13; 91478A542; 91090A108"
+source = "https://www.mcmaster.com/2726N13/"
+purchase = "McMaster-Carr, product pages read live 2026-12-19: 2726N13 MDF sheet 12 x 12 x 3/4 in, $10.47 each (cut to 9.5 x 6.5); 91478A542 zinc-plated steel hex head wood (lag) screw, 1/4 in x 1 in, $10.72 per pack of 100; 91090A108 zinc-plated oversized washer for 1/4 in screw, .281 ID x 1.000 OD, $5.67 per pack of 50."
 status = "to_order"
 note = "Not owned: to buy. Plain 3/4 in MDF, a 9.5 x 6.5 in piece (or a larger piece cut to it); flat, no fence or pocket; and two 1/4 x 1 in hex lag screws with two 1/4 x 1 in fender washers (Ø1.00 in), which screw each form plate down through its stud holes before its arc is cut. Each plate lies on it 1/4 in in from each end, its back edge flush with the board's (nothing stands behind the plate on the PM-30MV's table: the spindle reaches only 180 mm back from the table's front edge, owner measurement 2026-12-08), the board's other 1/2 in in front of it. The step clamps bear through the plate onto it; every plate's arc scores it."
 pieces = 1
@@ -963,6 +973,10 @@ pieces = 1
 [fixtures.mandrel-bolt-set-3-8-16]
 name = "Mandrel bolt set: a 3/8-16 x 1-1/2 in fully threaded hex bolt, its nut and two 3/8 x 1-1/2 in OD fender washers"
 kind = "fixture"
+make = "McMaster-Carr"
+sku = "92865A628; 95462A031; 91090A115"
+source = "https://www.mcmaster.com/92865A628/"
+purchase = "McMaster-Carr, product pages read live 2026-12-19: 92865A628 grade 5 zinc-plated hex head screw, 3/8-16 x 1-1/2 in, fully threaded, $11.74 per pack of 25; 95462A031 grade 5 zinc-plated hex nut, 3/8-16, $8.70 per pack of 100; 91090A115 zinc-plated oversized washer for 3/8 in screw, .406 ID x 1.500 OD, $16.88 per pack of 100."
 status = "to_order"
 note = "Not owned (none on record): to buy. MHA-DT-35 Setup 3: the blank clamped between the two washers on the bolt, the bolt's shank in the 3-jaw."
 

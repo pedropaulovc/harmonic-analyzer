@@ -78,6 +78,10 @@ status = "on_hand"
 [tools.straightedge]
 name = "Straightedge"
 kind = "straightedge"
+make = "iGaging"
+sku = "T21578"
+source = "https://www.grizzly.com/products/igaging-12-bevel-edge-straight-edges-with-scale/t21578"
+purchase = "Grizzly T21578 (iGaging) 12 in bevel-edge straightedge, hardened steel, ground and lapped, $25.95, \"Only 7 left\" (product page read live 2026-12-19 through Scrapfly). No plan names this key (pd_transgear_removable uses the 12 in combination square's blade); sourced by the owner's ruling of 2026-12-19 on #3429."
 status = "to_order"
 
 [tools.straightedge-24]
@@ -246,6 +250,10 @@ note = "On hand (owner, 2026-11-24)."
 [tools.socket-7-16-quarter-drive]
 name = "7/16 in 6-point socket, 1/4 in square drive"
 kind = "socket"
+make = "TEKTON"
+sku = "SHD02011"
+source = "https://www.tekton.com/1-4-inch-drive-x-7-16-inch-shallow-6-point-socket-shd02011"
+purchase = "TEKTON SHD02011, 1/4 in drive x 7/16 in shallow 6-point socket, $4.00 (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "Not owned on record: to buy, or flip to on_hand if the owner's socket set has one. Turns the MHA-DT-03-TL-VN-50 nut on tools.torque-driver-real-avid-smart-torq's 1/4 in square-drive adapter."
 
@@ -255,6 +263,10 @@ note = "Not owned on record: to buy, or flip to on_hand if the owner's socket se
 [tools.socket-11-32-quarter-drive]
 name = "11/32 in 6-point socket, 1/4 in square drive"
 kind = "socket"
+make = "TEKTON"
+sku = "SHD02009"
+source = "https://www.tekton.com/1-4-inch-drive-x-11-32-inch-shallow-6-point-socket-shd02009"
+purchase = "TEKTON SHD02009, 1/4 in drive x 11/32 in shallow 6-point socket, $4.00 (product page read live 2026-12-19 through Scrapfly; SupplyHouse also lists it at $4.00, In Stock)."
 status = "to_order"
 note = "Not owned on record: to buy, or flip to on_hand if the owner's socket set has one. Turns the round cutting arbor's #8-32 nut on tools.torque-driver-real-avid-smart-torq's 1/4 in square-drive adapter."
 
@@ -291,6 +303,10 @@ note = "Owner confirmed on hand 2026-11-19."
 [tools.pliers-chain-nose-smooth]
 name = "Chain-nose pliers, smooth (unserrated) jaws, fine tips, about 5 in long, two pairs"
 kind = "pliers"
+make = "Lindstrom"
+sku = "7890 (Supreme, smooth)"
+source = "https://www.wirejewelry.com/lindstrom-jewelry-pliers/Lindstrom_Supreme_Chain_Nose_Pliers-15645-1346.html"
+purchase = "Lindstrom Supreme chain-nose pliers, smooth jaw, 5.2 in, $49.95 a pair at WireJewelry.com, two pairs (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "To buy: two pairs. MHA-DT-27 (dt_crank_pin_ring) Setup 2 closes the .040 C26000 wire ring on its Ø.43 ID, one pair either side of the butt joint, twisting the ends sideways. Smooth jaws (no serrations) so the bright, uncoated brass is not marked; tips fine enough (about 1/16 in at the end) to grip the wire beside the joint; about 5 in long for control. tools.pliers (owned) records no type or jaw, so it is not assumed to serve."
 
@@ -352,6 +368,10 @@ note = "Ordered 2026-12-09 (Amazon Order #114-1292137-0216245, ASIN B0G3NN3KBX, 
 [tools.diamond-hone-fine]
 name = "Fine diamond hone, 600 grit or finer, flat plate (credit-card size or larger)"
 kind = "sharpening_stone"
+make = "DMT"
+sku = "D3F"
+source = "https://www.woodcraft.com/products/dmt-dia-sharp-credit-card-diamond-stone-sharpener-fine"
+purchase = "DMT D3F Dia-Sharp credit-card diamond sharpener, fine (600 mesh, 25 micron), $14.39, \"In Stock Online\" at Woodcraft (product page read live 2026-12-19 through Scrapfly; DMT's own page showed it sold out the same day)."
 status = "to_order"
 note = "Not owned (owner 2026-11-30: \"no fine hone\"). To buy for MHA-DT-37-TL-01: hones the hardened bit's face flat and its edges keen; the owned two-grit stone (100/320) is too coarse for a .011 in tip."
 
@@ -522,6 +542,10 @@ note = "Owner 2026-11-29: on hand; make not confirmed. Blade 6 in, 32 TPI: assum
 [tools.jewelers-saw]
 name = "Jeweler's saw, adjustable frame, 4 in throat, plain-end blades for steel"
 kind = "saw"
+make = "Grobet"
+sku = "49.724; blades Grobet 49.446"
+source = "https://taytools.com/grobet-sawframe-swiss-4-inchdeep-adjust"
+purchase = "Grobet 49.724 Swiss adjustable saw frame, 4 in throat, $32.00, \"10+ Available\" at Taylor Tools (product page read live 2026-12-19 through Scrapfly). Blades: Pike (Grobet 49.446) size 2/0, .010 thick x .021 wide, 53 teeth per inch, 5-1/4 in, box of 144, \"metal cutting\", $33.75 (was $37.50) at QTE North America (https://qtena.com/pike-jewelers-saws-size-20-br-made-in-switzerland-br-grobet-49446-p-5966.html, read live 2026-12-19 in a browser; dimensions from Grobet USA's 49.446 page, read live 2026-12-19). 53 TPI keeps several teeth in MHA-FR-05's .110 thick tabs. Pike blades are the standard plain-end jeweler's blade; neither page states the end, so check it at receipt."
 status = "to_order"
 
 # The bench vise's soft jaws. Owner ruling 2026-11-29 (Pedro): no soft jaws

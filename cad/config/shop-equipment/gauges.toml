@@ -194,6 +194,10 @@ cite = ["Owner (Pedro) 2026-11-17, PR #2874: \"I do have surface plate, and feel
 [gauges.depth-micrometer]
 name = "Depth micrometer (or depth gauge)"
 kind = "depth_micrometer"
+make = "Shars"
+sku = "303-2507"
+source = "https://www.shars.com/0-6-0-001-graduation-depth-micrometer-2"
+purchase = "Shars 303-2507, 0-6 in x .001 in depth micrometer, 2.5 in base, six rods, $97.95, in stock (product page read live 2026-12-19 through Scrapfly). No plan names this record (dt_cone_swing_platform uses the calipers' depth rod); it is sourced by the owner's ruling of 2026-12-19 on #3429 (\"agent picks a stocked supplier/SKU for each\")."
 status = "to_order"
 
 [gauges.feeler-gauges]
