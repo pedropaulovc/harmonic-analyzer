@@ -3101,18 +3101,20 @@ def test_a_coordinate_pick_runs_zoomed_and_widens_only_on_a_miss(monkeypatch):
     assert exact.picked_at == [pytest.approx(2 * _drawing_scan._HIT_ZOOM_HALF)]
     assert exact.span is None and events == []  # back at fit, nothing to report
 
-    near = _PickWindow(offset=0.0003)  # 0.3 mm off its edge
+    near = _PickWindow(offset=0.0001)  # 0.1 mm off its edge
     assert _drawing_scan.select_at_sheet_point(
         SimpleNamespace(currentModel=near), "EDGE", (0.1, 0.2)
     )
-    assert near.picked_at == [pytest.approx(0.005), pytest.approx(0.02), pytest.approx(0.08)]
-    assert near.span is None and [event["rung"] for event in events] == [2]
+    assert near.picked_at == [pytest.approx(0.005), pytest.approx(0.02)]
+    assert near.span is None and [event["rung"] for event in events] == [1]
 
-    nothing = _PickWindow(offset=1.0)
+    # A point a millimetre from anything selected its neighbour on the fitted
+    # sheet; it is a miss now, on every window.
+    nothing = _PickWindow(offset=0.001)
     assert not _drawing_scan.select_at_sheet_point(
         SimpleNamespace(currentModel=nothing), "EDGE", (0.1, 0.2)
     )
-    assert nothing.picked_at[-1] is None  # the fitted sheet was the last rung
+    assert nothing.picked_at == [pytest.approx(0.005), pytest.approx(0.02)]
 
 
 def test_a_nested_zoom_returns_to_the_enclosing_square():
@@ -3209,16 +3211,6 @@ def test_viewport_pixel_size_is_the_inverse_of_the_window_scale(monkeypatch):
     with pytest.raises(RuntimeError, match="degenerate"):
         _drawing_balloons.drawing_viewport_pixel_size(_FakeAdapter(model))
 
-
-def test_the_fitted_rung_of_a_nested_pick_really_fits_the_sheet():
-    """Inside a caller's zoomed block the last rung must still be the fitted
-    sheet (and say so), then hand the caller's zoom back."""
-    window = _PickWindow(offset=0.0015)  # only the fitted sheet's aperture reaches it
-    adapter = SimpleNamespace(currentModel=window)
-    with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.012):
-        assert _drawing_scan.select_at_sheet_point(adapter, "EDGE", (0.1, 0.2))
-        assert window.picked_at[-1] is None
-        assert window.span == pytest.approx(0.024)
 
 
 def test_find_edge_near_returns_a_point_that_selects_its_edge_zoomed_in(monkeypatch):
