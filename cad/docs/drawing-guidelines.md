@@ -69,8 +69,8 @@ the only capability figure a review may use.
 | feature | narrowest band held and checked, inch sheet | the same, unconverted millimetre sheet | with |
 |---|---|---|---|
 | location of a drilled hole from a datum edge or bore | ±.005 | ±0.12 mm | 3D probe, DRO, spot drill; height gauge and pin |
-| location of a reamed or bored hole or a milled step, up to 6 in (150 mm) from its datum | ±.002 | ±0.05 mm | as above, then ream or bore; surface plate, pin, indicator |
-| the same, more than 6 in (150 mm) from its datum, measured along the toleranced direction | ±.004 | ±0.10 mm | DRO over long travel in a shop without temperature control |
+| location of a reamed or bored hole or a milled step, up to 6 in from its datum | ±.002 | ±0.05 mm, up to 150 mm from its datum | as above, then ream or bore; surface plate, pin, indicator |
+| the same, more than 6 in from its datum, measured along the toleranced direction | ±.004 | ±0.10 mm, more than 150 mm from its datum | DRO over long travel in a shop without temperature control |
 | milled width, thickness or slot | ±.001 | ±0.025 mm | micrometer, gauge blocks |
 | turned diameter | ±.001 | ±0.025 mm | micrometer |
 | turned length or shoulder | ±.001 | ±0.025 mm | DRO, depth micrometer |
