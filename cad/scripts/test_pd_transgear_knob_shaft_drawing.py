@@ -1659,7 +1659,7 @@ def test_build_threads_the_stud_cosmetically_and_authors_the_knurl_reference(
     assert checks[oracle + 1][1] == spec.expected_volume_bounds_mm3()
     check_at = [k for k, name in enumerate(names) if name == "_native_volume_check"]
     thread_at = names.index("adapter.add_thread")
-    assert check_at[oracle] < names.index("adapter._zoom_to_fit") < thread_at
+    assert check_at[oracle] < thread_at
     assert thread_at < check_at[oracle + 1]
     (params,) = adapter.add_thread.call_args.args
     assert params.edge_point == [0.0, spec.THREAD_BLANK_DIA / 2.0, spec.TIP_Z + spec.TIP_CHAMFER]

@@ -766,18 +766,23 @@ class PlainEntity:
         return self.at
 
 
-def _part_with(tree, *, edges=(), vertices=()):
+def _part_with(tree, *, edges=(), vertices=(), faces=()):
     """Give a Tree double one solid body and a selection manager."""
     selection = Selection()
     edge_entities = tuple(PlainEntity(at, selection) for at in edges)
     vertex_entities = tuple(PlainEntity(at, selection, 3) for at in vertices)
-    body = SimpleNamespace(GetEdges=lambda: edge_entities, GetVertices=lambda: vertex_entities)
+    face_entities = tuple(PlainEntity(at, selection, 2) for at in faces)
+    body = SimpleNamespace(
+        GetEdges=lambda: edge_entities,
+        GetVertices=lambda: vertex_entities,
+        GetFaces=lambda: face_entities,
+    )
     tree.GetType = lambda: 1  # swDocPART
     tree.GetBodies2 = lambda _type, _visible: (body,)
     tree.SelectionManager = selection
     tree.ClearSelection2 = selection.clear
     tree.Extension = SimpleNamespace(SelectByID2=_raise("view pick"))
-    return edge_entities, vertex_entities
+    return edge_entities, vertex_entities, face_entities
 
 
 def _point_model(created):
@@ -824,12 +829,27 @@ def test_a_single_point_call_that_adds_two_points_is_ambiguous():
 def test_a_vertex_point_selects_the_vertex_on_it_under_its_mark():
     """A plane's three_point/parallel_point vertices are point picks too."""
     tree = Tree(*PART)
-    _, (on, off) = _part_with(tree, vertices=[(0.01, 0.0, 0.0), (0.0103, 0.0, 0.0)])
+    _, (on, _off), _ = _part_with(tree, vertices=[(0.01, 0.0, 0.0), (0.0103, 0.0, 0.0)])
 
     assert features._select_by_point(Adapter(tree), "VERTEX", [10.0, 0.0, 0.0], 1, True)
     assert tree.SelectionManager.items == [(on, 3, 1)]
     assert not features._select_by_point(Adapter(tree), "VERTEX", [11.0, 0.0, 0.0], 2, True)
     assert tree.SelectionManager.items == [(on, 3, 1)]
+
+
+def test_an_axis_point_on_a_thin_cylinder_face_selects_the_face():
+    """Two rim edges 0.4 mm either side of the point are equally near it, and
+    either is nearer than the 0.5 mm edge reach; only an edge the point lies ON
+    may stand for the axis, so the face under the point is chosen."""
+    tree = Tree(*PART)
+    _, _, (face,) = _part_with(
+        tree,
+        edges=[(0.01, 0.0, -0.0004), (0.01, 0.0, 0.0004)],
+        faces=[(0.01, 0.0, 0.0)],
+    )
+
+    assert features._select_reference_point(Adapter(tree), [10.0, 0.0, 0.0], 1) == "FACE"
+    assert tree.SelectionManager.items == [(face, 2, 1)]
 
 
 @windows_only

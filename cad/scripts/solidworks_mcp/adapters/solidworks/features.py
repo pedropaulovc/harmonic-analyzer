@@ -1270,6 +1270,11 @@ def _all_body_edges(adapter: Any) -> list[Any]:
     return _body_entities(adapter, "GetEdges")
 
 
+def _all_body_faces(adapter: Any) -> list[Any]:
+    """Return all solid-body faces in the active model as unwrapped dispatches."""
+    return _body_entities(adapter, "GetFaces")
+
+
 # ``SelectByID2`` entity type -> (``IBody2`` member listing it, its interface,
 # its ``swSelectType_e`` code as the selection manager reports it).
 _BODY_ENTITY_KINDS = {
@@ -1690,14 +1695,17 @@ def _add_chamfer_impl(
 def _select_reference_point(adapter: Any, point_mm: list[float], mark: int) -> str | None:
     """Select a part's axis reference at ``point_mm`` (mm) under ``mark``, by geometry.
 
-    The body edge on the point (a linear edge along the axis, or a circular
-    edge about it), else the face on it (a cylindrical face about the axis).
-    Returns the selected entity type, or ``None`` when neither lies there. A
-    reference-axis feature has a name: select it by name instead.
+    The body edge the point lies on (within 1 µm: a linear edge along the axis,
+    or a circular edge about it), else the face nearest it within 0.5 mm (a
+    cylindrical face about the axis), so an edge merely near a face point never
+    preempts the face. Returns the selected entity type, or ``None`` when
+    neither lies there. A reference-axis feature has a name: select it by name
+    instead.
     """
-    for entity_type in ("EDGE", "FACE"):
-        if _select_by_point(adapter, entity_type, point_mm, mark, True):
-            return entity_type
+    if _select_points_geometric(adapter, "EDGE", [point_mm], mark, True, 0.001) is None:
+        return "EDGE"
+    if _select_by_point(adapter, "FACE", point_mm, mark, True):
+        return "FACE"
     return None
 
 
