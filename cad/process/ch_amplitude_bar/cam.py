@@ -67,8 +67,27 @@ cutting feed, real G0 above the stock.
 from __future__ import annotations
 
 import math
-import re
 from typing import Any
+
+from _cam_flatbar import (
+    CENTRE_DRILL,
+    CLEAR_MM,
+    DRILL_POINT_DEG,
+    SAFE_MM,
+    agree as _agree,
+    cut as _cut,
+    levels as _levels,
+    op_with_cut as _op_with_cut,
+    pecked as _pecked,
+    point as _point,
+    r as _r,
+    reamed as _reamed,
+    setting as _setting,
+    shop_tool as _shop_tool,
+    side as _side,
+    spot as _spot,
+    spot_depth as _spot_depth,
+)
 
 STEM = "ch_amplitude_bar"
 COMMENT = "MHA-CH-01 amplitude bar, one load"
@@ -96,25 +115,8 @@ LOAD_FIRST_TOOL = ("ch-amplitude-bar-00-riser-face", "ch-amplitude-bar-01-foot-e
 # list among these (the cutoff saw, the press and the files are not).
 CAM_TOOLS = ("em-half", "saw", "spot", "drill-49", "reamer-0775", "em-half-long")
 IN = 25.4
-# ANSI #1 combined drill and countersink, 60° included (McMaster 2925A11,
-# "for 3/64 in drill bit"): the shop record names the tool, not its geometry.
-CENTRE_DRILL = {
-    "pilot_mm": 3 / 64 * IN,
-    "pilot_length_mm": 3 / 64 * IN,
-    "body_mm": 1 / 8 * IN,
-    "point_deg": 60.0,
-}
-# Jobber drills' point (the shop records give the diameter only).
-DRILL_POINT_DEG = 118.0
 # Passes start and finish with the cutter this far clear of the load's sides.
 APPROACH_MM = 2.54
-# Plunges and drill R planes start this far above the stock top: real G0
-# brings the tool down to it.
-SAFE_MM = 1.0
-# Moves between cuts run this far above the stock top.
-CLEAR_MM = 5.0
-# Rapid re-entry into a pecked hole stops this far above the last peck.
-PECK_REENTRY_MM = 0.5
 # Keep-outs: each vise jaw's depth outward from the gripped face.
 JAW_DEPTH_MM = IN
 # A saw pass's deepest step into the end (the plan's top-notch steps): the
@@ -139,9 +141,8 @@ STAND_STEP_MM = 0.127
 RUNOUT_INSET_MM = 3.175
 # The saw is touched off with its rim this far in over the bar ends.
 TOUCH_IN_MM = 3.0
-# A plan number the recipe recomputes must agree to this (its rounding); a
-# runout limit to this.
-PLAN_TOL_MM = 0.01
+# A runout limit the recipe recomputes must agree to this (a plan number to
+# _cam_flatbar.PLAN_TOL_MM).
 RUNOUT_TOL_MM = 0.0005
 # Machinery's Handbook milling power for the saw's passes, the figures
 # prechips' milling screen takes for milling_material steel_1018: unit power
@@ -167,90 +168,10 @@ RISER_GRIP_MIN_MM = 12.7
 RISER_FACE_CUT_MIN_MM = 0.0254
 
 
-def _plan_operations(plan: dict[str, Any]):
-    for setup in plan["setups"]:
-        yield from setup.get("operations", ())
-
-
-def _op_with_cut(
-    plan: dict[str, Any], name: str
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    for op in _plan_operations(plan):
-        for cut in op.get("milling_cuts", ()):
-            if cut["name"] == name:
-                return op, cut
-    raise KeyError(f"plan has no milling cut {name!r}")
-
-
-def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
-    """A number, or a ``{{process.<parameter>}}`` binding read from [parameters]."""
-    if isinstance(value, str):
-        match = re.fullmatch(r"\{\{process\.(\w+)\}\}", value.strip())
-        if not match:
-            raise ValueError(
-                f"{what} = {value!r}: only numbers and {{{{process.…}}}} bindings are read"
-            )
-        value = plan["parameters"][match.group(1)]
-    return float(value)
-
-
-def _cut(plan: dict[str, Any], name: str, key: str) -> float:
-    """Field ``key`` of the plan's milling cut ``name``."""
-    return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
-
-
-def _setting(
-    plan: dict[str, Any], shop: dict[str, Any], cut: str
-) -> tuple[float, float]:
-    """(rpm, mm/min) of the operation holding ``cut``: the shop setting it
-    names (chip load × flutes × rpm), or, with no setting, the rpm and feed
-    the cut itself authors."""
-    op, record_cut = _op_with_cut(plan, cut)
-    if "settings" not in op:
-        return _cut(plan, cut, "rpm"), _cut(plan, cut, "feed_mm_min")
-    record = shop["settings"][op["settings"]]
-    rpm = float(record["rpm"])
-    feed = record["chip_load_mm_per_tooth"] * record["flutes"] * rpm
-    for key, expected in (("rpm", rpm), ("feed_mm_min", feed)):
-        if key in record_cut and not math.isclose(
-            _cut(plan, cut, key), expected, abs_tol=1e-3
-        ):
-            raise ValueError(
-                f"'{cut}' {key} {_cut(plan, cut, key):g} is not its setting's {expected:g}"
-            )
-    return rpm, feed
-
-
-def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
-
-
-def _levels(top: float, bottom: float, max_step: float) -> list[float]:
-    """Equal steps no larger than ``max_step`` from ``top`` to ``bottom``,
-    ``bottom`` last."""
-    n = math.ceil((top - bottom) / max_step - 1e-9)
-    return [top - (top - bottom) * (k + 1) / n for k in range(n - 1)] + [bottom]
-
-
-def _r(value: float) -> float:
-    """A coordinate as the post prints it (3 places)."""
-    return round(value + 0.0, 3)
-
-
 def _box(
     name: str, x: tuple[float, float], y: tuple[float, float], z_top: float
 ) -> dict[str, Any]:
     return {"name": name, "x": [x[0], x[1]], "y": [y[0], y[1]], "z_top": z_top}
-
-
-def _agree(
-    plan: dict[str, Any], key: str, value: float, tol: float = PLAN_TOL_MM
-) -> None:
-    """A plan parameter the recipe recomputes from the export and the shop."""
-    stated = plan["parameters"][key]
-    if not math.isclose(stated, value, abs_tol=tol):
-        raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
 
 
 def _saw_torque_nm(step: float, width: float, feed: float, rpm: float) -> float:
@@ -282,23 +203,6 @@ def _mid(band: list[float]) -> float:
     return (band[0] + band[1]) / 2
 
 
-def _spot_depth(dia: float) -> float:
-    """Depth below the surface at which the #1 centre drill's 60° countersink
-    reaches ``dia``; refused unless it is between the pilot and the body."""
-    pilot, body = CENTRE_DRILL["pilot_mm"], CENTRE_DRILL["body_mm"]
-    if not pilot < dia <= body:
-        raise ValueError(
-            f"spot Ø{dia:.3f} is not between the pilot Ø{pilot:.3f} and the body Ø{body:.3f}"
-        )
-    half = math.radians(CENTRE_DRILL["point_deg"] / 2)
-    return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
-
-
-def _point(dia: float) -> float:
-    """A twist drill's point length."""
-    return dia / 2 / math.tan(math.radians(DRILL_POINT_DEG / 2))
-
-
 def _frame(
     origin: list[float], y_axis: list[float], z_axis: list[float]
 ) -> dict[str, Any]:
@@ -318,33 +222,6 @@ def _to(frame: dict[str, Any], p: list[float]) -> list[float]:
     return [sum(axis[i] * d[i] for i in range(3)) for axis in frame["axes"]]
 
 
-def _side(
-    xs: list[float],
-    zs: list[float],
-    y: tuple[float, float],
-    top: float,
-    clear: float | None = None,
-) -> list[str]:
-    """Side passes at each Z in ``zs`` and, at each, each cutter-centre X in
-    ``xs`` in order, every pass from ``y[0]`` to ``y[1]`` (one direction):
-    down to the level at feed beside the load, along Y at feed, up and back
-    in rapids at ``clear`` (default the stock top plus ``CLEAR_MM``)."""
-    clear = _r(top + CLEAR_MM if clear is None else clear)
-    safe = _r(top + SAFE_MM)
-    y0, y1 = _r(y[0]), _r(y[1])
-    lines = [f"G0 Z{clear:.3f}"]
-    for z in zs:
-        for x in xs:
-            lines += [
-                f"G0 X{_r(x):.3f} Y{y0:.3f}",
-                f"G0 Z{safe:.3f}",
-                f"G1 Z{_r(z):.3f} F{{feed}}",
-                f"G1 Y{y1:.3f} F{{feed}}",
-                f"G0 Z{clear:.3f}",
-            ]
-    return lines
-
-
 def _face(x: tuple[float, float], ys: list[float], z: float, top: float) -> list[str]:
     """A zigzag face at ``z``: one X pass per Y in ``ys`` in order,
     alternating direction from ``x[0]``; the plunge and every stepover beside
@@ -361,54 +238,6 @@ def _face(x: tuple[float, float], ys: list[float], z: float, top: float) -> list
             lines.append(f"G1 Y{y:.3f} F{{feed}}")
         lines.append(f"G1 X{_r(x[1] if k % 2 == 0 else x[0]):.3f} F{{feed}}")
     return lines + [f"G0 Z{clear:.3f}"]
-
-
-def _spot(xy: tuple[float, float], top: float, z: float, clear: float) -> list[str]:
-    clear, r_plane = _r(clear), _r(top + SAFE_MM)
-    return [
-        f"G0 Z{clear:.3f}",
-        f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
-        f"G0 Z{r_plane:.3f}",
-        f"G1 Z{_r(z):.3f} F{{feed}}",
-        f"G0 Z{r_plane:.3f}",
-        f"G0 Z{clear:.3f}",
-    ]
-
-
-def _pecked(
-    xy: tuple[float, float], top: float, tip: float, peck: float, clear: float
-) -> list[str]:
-    """Drill from ``top`` to ``tip`` in pecks of ``peck``, each with a full
-    retract to the R plane and a rapid back to just above the last peck.
-    Moves to and from the hole run at ``clear``."""
-    clear, r_plane = _r(clear), _r(top + SAFE_MM)
-    depths = []
-    depth = top
-    while depth - peck > tip + 1e-6:
-        depth -= peck
-        depths.append(_r(depth))
-    depths.append(_r(tip))
-    lines = [f"G0 Z{clear:.3f}", f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}", f"G0 Z{r_plane:.3f}"]
-    previous = None
-    for z in depths:
-        if previous is not None:
-            lines += [f"G0 Z{r_plane:.3f}", f"G0 Z{_r(previous + PECK_REENTRY_MM):.3f}"]
-        lines.append(f"G1 Z{z:.3f} F{{feed}}")
-        previous = z
-    return lines + [f"G0 Z{r_plane:.3f}", f"G0 Z{clear:.3f}"]
-
-
-def _reamed(xy: tuple[float, float], top: float, tip: float, clear: float) -> list[str]:
-    """Ream from the R plane to ``tip`` and back out, both at feed."""
-    clear, r_plane = _r(clear), _r(top + SAFE_MM)
-    return [
-        f"G0 Z{clear:.3f}",
-        f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
-        f"G0 Z{r_plane:.3f}",
-        f"G1 Z{_r(tip):.3f} F{{feed}}",
-        f"G1 Z{r_plane:.3f} F{{feed}}",
-        f"G0 Z{clear:.3f}",
-    ]
 
 
 def _geometry(features: dict[str, Any]) -> dict[str, Any]:

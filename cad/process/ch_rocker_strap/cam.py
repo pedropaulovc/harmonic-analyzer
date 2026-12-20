@@ -74,8 +74,18 @@ from __future__ import annotations
 
 import itertools
 import math
-import re
 from typing import Any
+
+# SAFE_MM: only this much of each plunge is above the stock, and FreeCAD
+# measures each G83 peck from that R plane. CLEAR_MM: moves between holes.
+from _cam_flatbar import (
+    CLEAR_MM,
+    SAFE_MM,
+    cut as _cut,
+    op_with_cut as _op_with_cut,
+    setting,
+    shop_tool as _shop_tool,
+)
 
 STEM = "ch_rocker_strap"
 COMMENT = "MHA-CH-13 rocker strap"
@@ -137,12 +147,6 @@ FACE_CLEAR_MM = 3.175
 # Face 1 roughs at a fixed Z; the thinnest blank the plan allows must still
 # lose at least this skin (.004 in) there, so the mill-finish face comes off.
 FACE_SKIN_MIN_MM = 0.1016
-# Plunges and drill R planes start this far above the stock top: real G0
-# brings the tool down to it, so only this much of each plunge is above the
-# stock. FreeCAD measures each G83 peck from the R plane.
-SAFE_MM = 1.0
-# Moves between holes run this far above the stock top.
-CLEAR_MM = 5.0
 # Each face file starts and ends with the Tri Fly this far above the plate:
 # it rises before it moves across, and the operator jogs it clear of the
 # blank to turn it over between files.
@@ -170,50 +174,13 @@ THROUGH_MARGIN_MM = 0.1
 SEAM_OFFSET_MIN_MM = 12.7
 
 
-def _plan_operations(plan: dict[str, Any]):
-    for setup in plan["setups"]:
-        yield from setup.get("operations", ())
-
-
-def _op_with_cut(
-    plan: dict[str, Any], name: str
-) -> tuple[dict[str, Any], dict[str, Any]]:
-    for op in _plan_operations(plan):
-        for cut in op.get("milling_cuts", ()):
-            if cut["name"] == name:
-                return op, cut
-    raise KeyError(f"plan has no milling cut {name!r}")
-
-
-def _cut(plan: dict[str, Any], name: str, key: str) -> float:
-    """Field ``key`` of the plan's milling cut ``name``: a number, or a
-    ``{{process.<parameter>}}`` binding read from the plan's [parameters]. A
-    ``{{cad.…}}`` binding is the prechips adapter's, which this recipe cannot
-    evaluate, so it is refused."""
-    value = _op_with_cut(plan, name)[1][key]
-    if isinstance(value, str):
-        match = re.fullmatch(r"\{\{process\.(\w+)\}\}", value.strip())
-        if not match:
-            raise ValueError(
-                f"'{name}' {key} = {value!r}: only numbers and {{{{process.…}}}} bindings are read"
-            )
-        value = plan["parameters"][match.group(1)]
-    return float(value)
-
-
 def _setting(
     plan: dict[str, Any], shop: dict[str, Any], cut: str
 ) -> tuple[float, float, int]:
     """(rpm, mm/min, flutes) of the shop cutting setting the operation holding
-    ``cut`` names: feed = chip load × flutes × rpm."""
-    op, _cut_record = _op_with_cut(plan, cut)
-    record = shop["settings"][op["settings"]]
-    rpm = float(record["rpm"])
-    return (
-        rpm,
-        record["chip_load_mm_per_tooth"] * record["flutes"] * rpm,
-        record["flutes"],
-    )
+    ``cut`` names (:func:`_cam_flatbar.setting`)."""
+    rpm, feed = setting(plan, shop, cut)
+    return rpm, feed, shop["settings"][_op_with_cut(plan, cut)[0]["settings"]]["flutes"]
 
 
 def _cut_feed(plan: dict[str, Any], name: str) -> tuple[float, float]:
@@ -226,15 +193,11 @@ def _cut_feed(plan: dict[str, Any], name: str) -> tuple[float, float]:
     return rpm, _cut(plan, name, "feed_mm_min")
 
 
-def _shop_tool(plan: dict[str, Any], shop: dict[str, Any], tool: str) -> dict[str, Any]:
-    ref = next(t["ref"] for t in plan["tools"] if t["id"] == tool)
-    return shop["tools"][ref]
-
-
 def _levels(top: float, bottom: float, max_step: float) -> tuple[float, list[float]]:
     """FreeCAD's step-down (equal steps no deeper than ``max_step``, rounded up
     at 1 µm so the last lands on ``bottom`` instead of adding a sliver level)
-    and the levels it cuts at."""
+    and the levels it cuts at; not :func:`_cam_flatbar.levels`, which lays
+    the hand-written passes of the other flat-bar recipes."""
     n = math.ceil((top - bottom) / max_step - 1e-9)
     step = math.ceil((top - bottom) / n * 1e6) / 1e6
     return step, [top - step * (k + 1) for k in range(n - 1)] + [bottom]

@@ -475,19 +475,12 @@ def context(
             "dt-crank-arm-03-handle-end's round reaches the jaws at their farthest from the hub tip"
         )
 
-    # Tap stack ceiling (the tap files' hold): spindle-to-table maximum less
-    # the tool-change clearance, the vise bed, the parallels, the bar and the
-    # collet's gauge, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - t
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # Tap stack ceiling (the tap files' hold) over the vise bed, the
+    # parallels and the bar.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + t, p["r8_collet_gauge_mm"]))
 
     # The end mill's speed and feed are the shop setting's (2800 rpm, its
     # chip load times its flutes): the seat's helix and the rounds' levels
@@ -957,8 +950,6 @@ def context(
         ],
         ["dt-crank-arm-04-pivot-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

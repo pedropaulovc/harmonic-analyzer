@@ -828,21 +828,15 @@ def context(
         raise ValueError(
             "process.upright_rod_riser_height_mm + upright_vise_rod_dia_mm must stay inside the upright grip below the jaw tops"
         )
-    # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the tallest tapping setup (dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: the 1/2
-    # in parallels and the block before its seat is faced, the setup's work
-    # top) and the collet's gauge, rounded down to .01 in; the tap's own
-    # reach the stack less the guide.
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed and the tallest tapping setup
+    # (dt-cone-tip-block-04-seat/dt-cone-tip-block-05-foot-tap: the 1/2 in
+    # parallels and the block before its seat is faced, the setup's work
+    # top); the tap's own reach the stack less the guide.
     machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - p["seat_raw_max_mm"]
-        - p["r8_collet_gauge_mm"]
-    )
-    stack_max = math.floor(stack / 0.254 + 1e-9) * 0.254
+    stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + p["seat_raw_max_mm"], p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack_max)
     _agree(
         plan,
@@ -851,15 +845,8 @@ def context(
     )
     # dt-cone-tip-block-09-adjuster-tap taps the 1/4-28 with the block lying on the 1-1/2 in parallels: its
     # own ceiling, the deepest block in place of the upright one.
-    adj_stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["riser_height_mm"]
-        - f["south_face"]["depth"][1]
-        - p["r8_collet_gauge_mm"]
-    )
-    adj_stack_max = math.floor(adj_stack / 0.254 + 1e-9) * 0.254
+    adj_stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["riser_height_mm"] + f["south_face"]["depth"][1], p["r8_collet_gauge_mm"])
     _agree(
         plan,
         "adjuster_wrench_reach_max_mm",
@@ -1902,8 +1889,6 @@ def context(
             ],
             [program, "air_feed", {"z_top": top}],
         ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

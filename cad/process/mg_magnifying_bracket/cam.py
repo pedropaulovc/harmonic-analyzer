@@ -749,19 +749,12 @@ def context(
     jaw_left = foot + p["foot_jaw_clear_mm"]
     _agree(plan, "neck_overhang_mm", jaw_left)
     _agree(plan, "nose_overhang_mm", part_max - jaw_right)
-    # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallels, the foot's length standing up and
-    # the collet's gauge, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - width
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed, the parallels and the foot's
+    # length standing up.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + width, p["r8_collet_gauge_mm"]))
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -1503,8 +1496,6 @@ def context(
         ],
         [name, "air_feed", {"z_top": neck}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

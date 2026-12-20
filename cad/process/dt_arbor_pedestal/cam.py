@@ -833,19 +833,12 @@ def context(
         ("vise_foot_inset_mm", width),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
-    # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallels, the longest blank less the seat
-    # skim and the collet's gauge, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - upright_top
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed, the parallels and the longest
+    # blank less the seat skim.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + upright_top, p["r8_collet_gauge_mm"]))
     # The dt-arbor-pedestal-08-outline beam's strap section: the crown's Ø less the bore's largest.
     _agree(plan, "strap_net_width_mm", 2 * g["radius"] - g["bore_dia"][1])
     # dt-arbor-pedestal-04-step-bore's air prove-out: Z0 raised by the least .1 in multiple that puts
@@ -1647,8 +1640,6 @@ def context(
         ],
         [name, "keep_out", {"radius": r, "boxes": outline_keep}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

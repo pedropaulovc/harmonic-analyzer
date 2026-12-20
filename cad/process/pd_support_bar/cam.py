@@ -942,16 +942,12 @@ def context(
             f"process.tap_point_depth_mm {tap_point} is not between the bar plus the "
             f"tap's chamfer {depth_hi + TAP_CHAMFER_MM:.3f} and its thread {TAP_THREAD_MM}"
         )
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["riser_height_mm"]
-        - depth_hi
-        - p["r8_collet_gauge_mm"]
-    )
-    stack_max = math.floor(stack / 0.254 + 1e-9) * 0.254
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed, the parallels and the
+    # deepest bar.
+    stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["riser_height_mm"] + depth_hi, p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack_max)
     _agree(
         plan,
@@ -1558,8 +1554,6 @@ def context(
         ],
         ["pd-support-bar-06-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

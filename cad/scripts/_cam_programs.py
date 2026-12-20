@@ -126,6 +126,25 @@ def extra_input_paths(stem: str, root: Path | None = None) -> dict[str, Path]:
     return paths
 
 
+@functools.lru_cache(maxsize=256)
+@_bg._persisted_facts("cam_recipe_imports")
+def _imports_from_source(text: str) -> tuple[str, ...]:
+    names: set[str] = set()
+    for node in ast.walk(ast.parse(text)):
+        if isinstance(node, ast.Import):
+            names.update(alias.name.partition(".")[0] for alias in node.names)
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+            names.add(node.module.partition(".")[0])
+    return tuple(sorted(names))
+
+
+def recipe_helper_paths(stem: str, root: Path | None = None) -> dict[str, Path]:
+    """Each :data:`RECIPE_HELPERS` module the recipe imports, by its
+    ``manifest.json`` name."""
+    imported = _imports_from_source(_bg.read_source(recipe_path(stem, root)))
+    return {name: path for module, (name, path) in RECIPE_HELPERS.items() if module in imported}
+
+
 def cam_errors(
     root: Path = PROCESS_ROOT,
     enrolled: Iterable[str] | None = None,
@@ -177,6 +196,10 @@ CNC_EQUIPMENT_PATH = _shop_equipment.DIRECTORY / "cnc.toml"
 # cam task.
 FACE_PATH = SCRIPTS_DIR / "_cam_face.py"
 TOOLS_CUTTING_PATH = _cam_face.TOOLS_PATH
+# Shared recipe helpers a recipe imports at module level, so freecadcmd runs
+# them too, outside cam_nc's import closure: each an input (by the name here)
+# of the cam tasks whose recipe imports it, and of no other.
+RECIPE_HELPERS = {"_cam_flatbar": ("flatbar", SCRIPTS_DIR / "_cam_flatbar.py")}
 # The PM-30MV's FreeCAD machine definition: the runtime posts every Job
 # through it (units, precision, post, drill expansion, spindle range), so its
 # text shapes the posted bytes: an input of every cam task.
@@ -212,8 +235,9 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     posted set fresh) and the machine definition
     ``shop-equipment/pm-30mv.fcm``, the ``recipe``, the FreeCAD ``runtime``,
     the ``gcode`` module it writes the recipe's own sections in inches with,
-    the ``face`` layout module and each file the recipe declares it reads
-    (``extra/<path>``, :func:`extra_input_paths`)."""
+    the ``face`` layout module, each :data:`RECIPE_HELPERS` module the recipe
+    imports (``flatbar``) and each file it declares it reads (``extra/<path>``,
+    :func:`extra_input_paths`)."""
     family = _process_plans.family_parts(stem, PROCESS_ROOT)
     bundles: dict[str, Path] = {}
     for part in family.values():
@@ -232,6 +256,7 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
         "runtime": RUNTIME_PATH,
         "gcode": GCODE_PATH,
         "face": FACE_PATH,
+        **recipe_helper_paths(stem),
         **extra_input_paths(stem),
     }
 

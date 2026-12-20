@@ -1188,20 +1188,13 @@ def context(
         f"G0 Z{_r(clear10):.3f}",
     ]
 
-    # Tap stack ceiling for the vise setup: spindle-to-table maximum less
-    # the tool-change clearance, the vise bed, the parallels, the bar and the
-    # collet's gauge, rounded down to .01 in; the tap in its wrench reaches
-    # at most that less the tap guide's 3 1/8 in, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - t_max
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # Tap stack ceiling for the vise setup, over the vise bed, the parallels
+    # and the bar; the tap in its wrench reaches at most that less the tap
+    # guide's 3 1/8 in, rounded down to .01 in.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + t_max, p["r8_collet_gauge_mm"]))
     _agree(
         plan,
         "tap_wrench_reach_max_mm",
@@ -1960,8 +1953,6 @@ def context(
             },
         ],
     ]
-
-    import _cam_fixtures
 
     def plate_fixture_solids(dx: float, dy: float, z_plate: float, extra_circles=()):
         z_under = z_plate - plate_t

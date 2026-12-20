@@ -664,21 +664,14 @@ def context(
         raise ValueError(
             "mg-wheel-bar-05-height's parallels are not mg-wheel-bar-03-left's: Z0 would not stand"
         )
-    # Setup 3's hand taps under the spring tap guide: the stack's ceiling is
-    # the spindle-to-table maximum less the tool-change clearance, the vise
-    # bed, the parallels, the thickest bar and the collet's gauge, rounded down
-    # to .01 in; the tap's reach in its wrench is that less the guide's
-    # overall length, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["riser_height_mm"]
-        - depth_hi
-        - p["r8_collet_gauge_mm"]
-    )
-    stack = math.floor(stack / 0.254 + 1e-9) * 0.254
+    import _cam_fixtures
+
+    # Setup 3's hand taps under the spring tap guide: the stack's ceiling
+    # over the vise bed, the parallels and the thickest bar; the tap's reach
+    # in its wrench is that less the guide's overall length, rounded down to
+    # .01 in.
+    stack = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["riser_height_mm"] + depth_hi, p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack)
     _agree(
         plan,
@@ -1110,8 +1103,6 @@ def context(
         ]
         for k, (_speeds, checks) in enumerate(program_sections):
             expect += [[f"{name}@{k}", check, kwargs] for check, kwargs in checks]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,
