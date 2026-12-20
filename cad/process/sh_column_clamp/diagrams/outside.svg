@@ -24,7 +24,7 @@
   <polyline class="leader" points="520 536.31 223.01 456.31 223.01 367.73"/>
   <circle class="leader-dot" cx="223.01" cy="367.73" r="1.8"/>
   <text class="label" x="113" y="552.31" text-anchor="middle">face to depth</text>
-  <text class="label" x="113" y="568.31" text-anchor="middle">.680–.690</text>
+  <text class="label" x="113" y="568.31" text-anchor="middle">{{cad.bore_axis_depth_min_in:.3dot}}–{{cad.bore_axis_depth_max_in:.3dot}}</text>
   <text class="label" x="300" y="552.31" text-anchor="middle">parallels against</text>
   <text class="label" x="300" y="568.31" text-anchor="middle">the jaws</text>
   <text class="label" x="520" y="552.31" text-anchor="middle">jaws on the top</text>
