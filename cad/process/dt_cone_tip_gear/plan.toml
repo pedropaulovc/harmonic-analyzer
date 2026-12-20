@@ -21,9 +21,11 @@
 #   on the head's own tailstock centre, the leaves' outside indicated .0010
 #   TIR by a foil shim under a jaw. The fly cutter in the 3/8 R8 collet, on
 #   the operator's side, cutting under M3: Z0 its bit's axis (the form's
-#   centreline) from the bar's cutting end on a leaf on the leaves' crest
-#   plus the bit's height H over that end, read with the calipers' outside
-#   jaws; Y0 the bit's tip on a leaf on the leaves' outside; X0 the tail-side
+#   centreline), first from the bar's cutting end on a leaf on the leaves'
+#   crest plus the bit's height H over that end (calipers' outside jaws),
+#   then centred by the form itself pinching a .0015 feeler blade on the
+#   leaves' top and from below, Z0 at the middle of the two; Y0 the bit's
+#   tip on a leaf on the leaves' outside; X0 the tail-side
 #   face, touched by the 3D probe on that face's outer edge from the tail
 #   side, the probe's tool length offset cancelled (`G49`) before the hand
 #   Z0.
@@ -99,6 +101,36 @@
 #   face, where the bit's tip stands .011 over the Ø.0607 stem at the full
 #   plunge and its edge clears the leaves; cam.py refuses either clearance
 #   lost.
+# - Fed along X, not plunged (#3944 item 6, Gemini F-06's radial plunge): a
+#   plunge with the cutter's centre held over the face's middle cuts the
+#   floor as an arc of the swing's R.2875. At the faces, .147 either side,
+#   the tip stands R − √(R² − .147²) = .0404 short of its depth, so the
+#   .0419 space would be .0015 deep at its ends: the spaces must run full
+#   depth across the .2934 face. The traverse cuts each section of the space
+#   at the swing's deepest point, where the bit's edge lies in that section,
+#   so the form is copied whole (no flank undercut); elsewhere on the
+#   engaged arc (31° of it at the outside) the chip thins to nothing toward
+#   that point, and the push stays within 31° of the gear's axis, along the
+#   piece between the head's chuck and its tailstock centre, not across it.
+#   The overrun toward that centre is the file's end, not a jog limit: at
+#   x_end_in (.06 past the tail-side face) the bit reaches X.14 at the tail
+#   stub's radius, .11 short of its face (X.25), the centre past X.55;
+#   cam.py refuses the stub's clearance lost.
+# - Z0 centred by pinch (#3944 item 4, Fable CT-04 and Gemini F-04): the
+#   bar-end touch carries the calipers' .001 on H, and .001 of the form off
+#   the axis skews the flanks ±.9°, which the over-pins size cannot see. So
+#   the bar-end Z0 only brings the form near; Op centre-z-cutter then has
+#   the form pinch a .0015 feeler blade on the leaves' top and again from
+#   below, the tip .010 inside their outside (pinch_y_in): the two DRO Z
+#   readings stand symmetric about the leaves' centre whatever the form's
+#   width, H or the cross hole's tilt, and the blade cancels. Each pinch is
+#   read twice within .0002 (the Z DRO's .005 mm), so Z0 lands within .0002
+#   of the leaves' centre (flanks ±.2°); the leaves indicated to .0010 TIR
+#   put that centre within .0005 of the head's axis: .0007 in all (±.6°),
+#   under the .001 the panel flagged. The bar hangs .34 under the bit's axis;
+#   at Y-.0300 it passes down beside the leaves (its side .22 off their
+#   axis), and under them nothing stands from X-1.20 (the jaw faces) to the
+#   centre past X.55.
 # - Paths: the rapids run at Y-.0300 (the tip .030 outside the leaves) and
 #   Y-.3000 between X-.4934 and X.0600. The head's jaw faces stand at X-1.20
 #   (1.75 from the tail end, which is .55 past X0) and the bar's face at
@@ -233,13 +265,20 @@ probe_over_axis_in = 0.06
 probe_edge_drop_in = 0.0346
 probe_edge_lead_in = 0.0116
 x_probe_set_in = 0.0455
-# Z0: the bar's cutting end on the leaf on the leaves' crest; the bit's
-# axis stands H − its radius (.0625) over that end.
+# Z0 for now: the bar's cutting end on the leaf on the leaves' crest; the
+# bit's axis stands H − its radius (.0625) over that end.
 leaf_in = 0.002
 bit_radius_in = 0.0625
 # Y0: the bit's tip .004 short of the leaves' outside (the first run's
 # allowance).
 first_run_shallow_in = 0.004
+# Z0 centred (Op centre-z-cutter): the form pinches a .0015 feeler blade on
+# the leaves' top, then from below, its tip .010 inside their outside (the
+# first run's .004 plus that .010 on Y0); it comes down over them and up
+# under them from Z±.15, the tip .030 outside them at Y-.0300.
+pinch_leaf_in = 0.0015
+pinch_y_in = 0.014
+pinch_clear_z_in = 0.15
 # The plunge, from the leaves' Ø.1692 to the floor's mid-band .0854: .0419;
 # the rough pass .020 short.
 plunge_in = 0.0419
@@ -532,8 +571,8 @@ machine = "PM-30MV CNC / BS-0 dividing head level at the table's left end, its t
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "the tail-side face; +X toward the tail", y = "the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside; +Y into the work ({{op.zero-y-cutter}})", z = "the bit's axis on the gear's axis ({{op.zero-z-cutter}})" }
-datum = "Program dt-cone-tip-gear-01-leaves; it loads no tool. X0 (the tail-side face's outer edge) and the interim Z0 by the 3D probe ({{op.probe-leaves}}, with its setter reference); the fly cutter's own touch-offs follow with no tool length offset (`G49`) and no setter reference (its bit is not measured)."
+zero = { offset = "`G54`", x = "the tail-side face; +X toward the tail", y = "the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside; +Y into the work ({{op.zero-y-cutter}})", z = "the bit's axis on the gear's axis ({{op.centre-z-cutter}})" }
+datum = "Program dt-cone-tip-gear-01-leaves; it loads no tool. X0 (the tail-side face's outer edge) and the interim Z0 by the 3D probe ({{op.probe-leaves}}, with its setter reference); the fly cutter's own touch-offs follow with no tool length offset (`G49`) and no setter reference (its bit is not measured): Z0 near from the bar's end ({{op.zero-z-cutter}}), Y0, then Z0 centred by the form's pinch ({{op.centre-z-cutter}})."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -576,7 +615,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Spindle stopped. `G0 X-.1500` (the fly cutter bar over the leaves), Y by jog until its cutting end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: Z0 is where the bit's axis, the form's centreline, meets the gear's axis. No setter reference: no tool in this setup is measured."
+instruction = "Z0, near. Spindle stopped. `G0 X-.1500` (the fly cutter bar over the leaves), Y by jog until its cutting end is over the axis by eye, Z down by jog, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P1 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`: the form near the axis; {{op.centre-z-cutter}} centres it. No setter reference: no tool here is measured."
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the front: the fly cutter bar's cutting end on the {{process.leaf_in:.3dot}} feeler blade on the leaves' crest, the bit in the cross hole above; H from that end to the bit's top; the bit's axis at D/2 + .002 + H − .0625 over the gear's axis, Z0." }
 
 [[setups.operations]]
@@ -586,6 +625,16 @@ tool = "feelers"
 drilling = "none"
 sizing = "other"
 instruction = "Y0. Z up .50; Y toward the operator .60; `G0 X-.1500`, `G0 Z0`. Turn the spindle by hand until the bit points at the work. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} feeler blade just drags between the bit's tip and the leaves' outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (the first run's allowance less the feeler blade). `G0 Y{{process.y_index_in:.4dot}}`."
+
+[[setups.operations]]
+id = "centre-z-cutter"
+speed_kind = "other"
+tool = "feelers"
+drilling = "none"
+sizing = "other"
+instruction = "Z0, centred. Spindle stopped, the bit pointing at the work. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 X-.1500 Y{{process.pinch_y_in:.4dot}}` (tip .010 inside the leaves). A {{process.pinch_leaf_in:.4dot}} feeler blade on the crest; jog Z down, .0001 steps near, until the form pinches it: Zt, the DRO Z. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 Y-.0300`, `G0 Z-{{process.pinch_clear_z_in:.4dot}}`, `G0 Y{{process.pinch_y_in:.4dot}}`; the blade held up under the leaves, jog Z up until the form pinches it from below: `G10 L20 P1 Z<(the DRO Z − Zt) ÷ 2>`. `G0 Y-.0300`, `G0 Z0`."
+inspection = "Each pinch taken twice (backed off .0020, then in again) before it is used, the two DRO Z readings within .0002: Z0 then stands on the leaves' centre within .0002, the flanks square to it within ±.2°. Apart: wipe the form, the blade and the leaves; this op again."
+gauge_checks = "other"
 
 [[setups.operations]]
 id = "cut-spaces-1-4"

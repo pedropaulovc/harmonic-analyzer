@@ -116,6 +116,14 @@
 #   block. A tooth's lower flat side touches the block on a .002 feeler
 #   blade, its spacers and nut beside the block, once a cutter (each range
 #   in Setup 11): Z = w/2 + .002 − A there.
+# - The central plane on the axis within .0005 (#3941; the clock stack's
+#   dt_cone_gear_tl_arbor_clock_stack.CUTTER_CENTRING, owner 2026-11-30;
+#   also the teeth's symmetry on T012-T024): A's two latched reads, R and K,
+#   each held to .003 mm by Reading a size's Status re-read (.00012 each,
+#   .00024), the drag found in .0001 steps and read on the Z DRO's .005 mm
+#   (.0002), w/2 and D/2 (or P/2) miked (.00005 each): .00054 at the worst,
+#   .0005 as the shop reads it. The touch's Check repeats the drag to the
+#   DRO's .0002, the one term no earlier op proves.
 # - Every cutter move to or from the block, or onto the work, starts with Z
 #   up until the stub arbor's nut stands over the work (and the tailstock) and
 #   comes down beside the blank with the rim clear of it.
@@ -211,6 +219,7 @@ rows = [
   ["After {{setup.arbor-press-broach-16}}", "Make the arbors now, each by its own traveler: each is fitted to blanks made in Setups {{setup.lathe-16-keyed-blanks:d}}–{{setup.arbor-press-broach-16:d}}. Setups {{setup.lathe-t012-t018-end:d}}–{{setup.lathe-split-bushes-face:d}} need neither arbor and may run meanwhile."],
   ["Round arbor", "MHA-DT-03-TL-07 and its collar TL-08; TL-07's seat is turned to T024's reamed bore. {{setup.cnc-mill-dividing-head-2}} waits for it."],
   ["Keyed arbor", "MHA-DT-03-TL-03: its {{op.keyed-arbor.finish-seat}} fits the seat to the broached blanks of this traveler and of the crank drive gear MHA-DT-07. Then the kit MHA-DT-03-TL-05 through step 9 of its sheet (the key MHA-DT-03-TL-06 bonded; step 8 slides a blank on). {{setup.cnc-mill-dividing-head-3}} waits for the kit."],
+  ["Crank drive gear", "MHA-DT-07, 64 teeth, is cut on the same kit after the last cone gear: the dividing head tilted 12° for it, its 24DP #2 cutter on its own 1 in stub arbor."],
   ["At assembly", "Two of the drawing's notes are finished off this traveler. Note 1's fit on T024 and the keyed gears: the lands of the cone gear shaft MHA-DT-04 are turned to these bores by its own traveler. Note 2's last check, the teeth turning with no bind, is made when the drive train is put together."],
   ["Faces", "First face: the one faced on the piece's end (Setups {{setup.lathe-16-keyed-blanks:d}}, {{setup.lathe-t024s-blank-1:d}}, {{setup.lathe-t012-t018-end:d}}). Parted face: the other (on T012 and T018 the sawn end), faced to the width in Setup {{setup.lathe-turned-round-face:d}} or {{setup.lathe-split-bushes-face:d}}. On an arbor the first face seats on the shoulder."],
   ["Face mark", "On the keyed blanks and T024 a dab of marking fluid near the first face's rim, from the tag on (Ops {{op.tag-blank:d}}, {{op.part-off-t024:d}})."],
@@ -1112,7 +1121,9 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the gear's top; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth (not a gullet) .12 over the block, the spacers and nut beside it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the gear's top; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth (not a gullet) .12 over the block, the spacers and nut beside it. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+inspection = "The touch again (Z up .010, down by .0001 steps to the drag): the DRO Z within .0002 of w/2 + .0020 − A. The central plane then stands on the axis within .0005. Off: wipe the tooth, the blade and the block's top; this op again."
+gauge_checks = "other"
 diagram = { file = "diagrams/zero.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line, the cutter's tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
@@ -1389,7 +1400,9 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 on the block. Z up until the stub arbor's nut stands over T024's top; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+instruction = "Z0 on the block. Z up until the stub arbor's nut stands over T024's top; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+inspection = "As {{op.touch-off-z-bar}}: the touch again, the DRO Z within .0002 of w/2 + .0020 − A; the central plane on the axis within .0005."
+gauge_checks = "other"
 diagram = { file = "diagrams/zero-round.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the round arbor's end, the #5 cutter's tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]
@@ -1453,6 +1466,8 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.keyed_span_mm}
 [[setups.operations]]
 id = "set-keyed-head"
 instruction = "The BS-0 as {{op.mount-dividing-head}}, its tailstock in the same T-slot to the right, its centre wound back: the point 1.0 or more clear of the arbor's end until {{op.clamp-keyed-blank}} puts it in. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth. From the flat's levelling ({{op.orient-key-flat}}) to the blank's last tooth the crank turns one way only, clockwise facing the plate: the worm's backlash is then always taken up the same way."
+inspection = "TL-01 on (T048, T096, T102, T114; .25 thick against the stock plates' .277): the plate does not rock on the hub; the sector arms swing over its face and stay where set; the index pin, let go over a hole, drops in to its stop on its spring alone, the crank not rocking. Else: the plate off, its back face, the hub and the head's face wiped, its screws even; again. Still loose: no cut on it; the plate back to its own traveler."
+gauge_checks = "other"
 
 [[setups.operations]]
 id = "check-keyed-arbor"
@@ -1534,7 +1549,9 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the blank and the tailstock; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+instruction = "Z0 on the block. Z up until the stub arbor's nut stands over the blank and the tailstock; over the block's middle along X, the cutter's centre about 1.25 to the operator's side of it: a tooth .12 over the block, the spacers and nut beside it. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P1 Z<w/2 + {{process.leaf_in:.4dot}} − A>` (the block's top A under the axis)."
+inspection = "As {{op.touch-off-z-bar}}: the touch again, the DRO Z within .0002 of w/2 + .0020 − A; the central plane on the axis within .0005."
+gauge_checks = "other"
 diagram = { file = "diagrams/zero-keyed.svg", alt = "To scale, from the right at the block: the 1-2-3 block under the axis's line past the tailstock, the range's cutter with a tooth on the .002 feeler blade on its top, the spacers and nut beside it; A from the block's top to the axis; the central plane w/2 + .002 over the block's top." }
 
 [[setups.operations]]

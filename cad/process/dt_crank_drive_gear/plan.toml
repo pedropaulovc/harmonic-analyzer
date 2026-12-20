@@ -70,6 +70,15 @@
 # - Walls at the drawing's limits: the keyway's floor at T .4055 from the
 #   bore's far wall is .218 off the axis, under the teeth's root at about
 #   1.30: 1.08 of wall.
+# - The cutter's central plane crosses the axis within .0005 (#3941: the
+#   teeth's symmetry, the figure the cone gears' clock stack books for the
+#   same touch-off): R − K, two latched reads each held to .003 mm by
+#   Reading a size's Status re-read (.00024), the drag found in .0001 steps
+#   on the Z DRO's .005 mm (.0002), w/2 and D's share miked (.0001): .00054
+#   at the worst. Op touch-off-z's Check repeats the drag to the DRO's .0002.
+# - Order with the cone gears (#3941): this gear is cut on the kit after the
+#   last cone gear MHA-DT-03, so the kit's head is tilted once and the 24DP
+#   cutter's stub arbor goes in after the last 48DP one.
 title = "Crank Drive Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -87,6 +96,7 @@ standing = true
 title = "This job"
 rows = [
   ["Make first", "Setups {{setup.lathe-face-turn-outside:d}}–{{setup.arbor-press-broach-keyway:d}} make the bored and broached blank. Then the keyed arbor MHA-DT-03-TL-03 is fitted to its bore (that traveler) and the arbor kit is put together through step 9 of its sheet MHA-DT-03-TL-05 (the key MHA-DT-03-TL-06 bonded) before {{setup.cnc-mill-dividing-head}}."],
+  ["Cut last", "{{setup.cnc-mill-dividing-head}} runs on the kit after the last cone gear MHA-DT-03 is cut on it: the dividing head is tilted 12° once, and this gear's 24DP cutter follows the cone gears' 48DP ones."],
   ["Faces", "Chamfered face: the first one faced ({{setup.lathe-face-turn-outside}}), with the bore's chamfer. Parted face: the parted one ({{setup.lathe-turned-round-face}})."],
 ]
 
@@ -648,7 +658,9 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up until the arbor's nut stands above the blank's top; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from {{op.turn-od}}). Z up clear of the blank."
+instruction = "Z0. Z up until the arbor's nut stands above the blank's top; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from {{op.turn-od}}). Z up clear of the blank."
+inspection = "Before Z goes up clear: the touch again (Z up .010, down by .0001 steps to the drag), the DRO Z within .0002 of the value set. The central plane then crosses the axis within .0005: the teeth's symmetry. Off: wipe the tooth, the leaf and the block's top; this op again."
+gauge_checks = "other"
 diagram = { file = "diagrams/zblock.svg", alt = "To scale, from the right: the 1-2-3 block 3 in tall on the table under the axis's line; the cutter's tooth over it on the leaf, the spacers and nut under the cutter beside the block." }
 
 [[setups.operations]]

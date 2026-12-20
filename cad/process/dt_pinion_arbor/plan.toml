@@ -45,7 +45,7 @@
 # ruling 2026-11-25, option A) the MHA-DT-01 drum slides over both: its
 # front end leads from the back crown over the back journal and seats .19
 # min on the front one, so its whole bore passes the back journal and its
-# front end takes the front one. Setup 7 measures each strap's bore and the
+# front end takes the front one. Setup 6 measures each strap's bore and the
 # drum's two ends with the telescoping gauge and the micrometer before the
 # shaft is finished; each journal's aim is its own strap's bore less .002,
 # held .0004 under the drum bore it must enter, never over .3117 (the collar
@@ -66,11 +66,11 @@
 # A journal turned too far under its strap re-pairs with the other strap or
 # a strap made again (a strap's bore is .3125 at least). No gauge pins on the
 # journals. The bond lands are made to the MHA-DT-01 drum's 5/16 drilled
-# bore too (note 3; owner ruling 2026-11-24, fit audit question 13): Setup 7
+# bore too (note 3; owner ruling 2026-11-24, fit audit question 13): Setup 6
 # skims the lands only where the aim leaves the drum less than .002 clear.
 # The spans are made to the MHA-DT-33 collar's
 # 5/16 drilled bore too (note 2; drawing-guidelines rule 4, form 2):
-# Setup 7's aim keeps them under its .3125 minimum, and Setup 8 slides the
+# Setup 6's aim keeps them under its .3125 minimum, and Setup 7 slides the
 # collar, then the drum, over them by hand.
 #
 # To order before Setup 4 runs: the .2510 reamer (tools.reamer-2510, owner
@@ -109,7 +109,7 @@ part = "dt-pinion-arbor"
 # Not in the rod collet session (standing page; owner ruling 2026-12-06,
 # audit Q-T2: the ER-32 holder in the 4-jaw, collets 4-12 mm, a grip of at
 # least 2/3 of the collet's 40 mm, 27 mm):
-# Setup 7 stays on the 3-jaw over the shim wrap:
+# Setup 6 stays on the 3-jaw over the shim wrap:
 # the Ø.59 head (15.0 mm) is over the 12 mm collet.
 [parameters]
 quantity = 1
@@ -131,12 +131,14 @@ face_allowance_in = 0.02
 # SR.43 on the Ø.59: .43 − √(.43² − .295²) = .1172) plus the .48 head.
 crown_height_in = 0.1172
 head_rear_z_in = 0.5972
-# Setup 6 accepts the rear face .5872-.6072 from the faced end (an in-process
-# aim of .5972): the holes, drilled .3672 and 2.0972 from that end, then stand
-# inside the drawing's .23 ±.01 and 1.50 ±.01 from it, and the head inside
-# .47-.49; Setup 8 accepts the holes on the drawing's limits.
-head_rear_min_in = 0.5872
-head_rear_max_in = 0.6072
+# Setup 5 accepts the rear face .5922-.6022 from the faced end (an in-process
+# aim of .5972, ±.005, half the drawing's ±.01 on the hole's station: the
+# sharp-nose tool cuts the face to the DRO within .002, and the other half
+# is left to where the mill put the cross hole, .3672 from that end): the
+# hole then stands inside the drawing's .23 ±.01 from the rear face, and the
+# head inside .47-.49; Setup 7 accepts the hole on the drawing's limits.
+head_rear_min_in = 0.5922
+head_rear_max_in = 0.6022
 # The neck's end (the shaft's shoulder) from the faced end: plus the .41 neck.
 neck_end_z_in = 1.0072
 # Setup 3: the back end 1.00 in out; faced to length from the faced head
@@ -144,7 +146,7 @@ neck_end_z_in = 1.0072
 # .5972, the 9.35 rim and the SR.28 crown's height on the Ø.3125 (.28 −
 # √(.28² − .15625²) = .0477), 9.9949, read with the height gauge. Over
 # 9.9969 the back end is skimmed again. Scrap under 9.990: the rear face is
-# cut at .5972 on the DRO (within .002) and Setup 7 steps the crown's last
+# cut at .5972 on the DRO (within .002) and Setup 6 steps the crown's last
 # step at Z+9.3912 from it, so .5992 + 9.3912 = 9.9904 must stand on metal.
 end_stickout_mm = 25.4
 overall_in = 9.9949
@@ -152,6 +154,11 @@ overall_min_in = 9.990
 overall_max_in = 9.9969
 overall_min_mm = 253.746
 overall_max_mm = 253.9213
+# Setup 6's stick-out for lathe_holding: the head's rear face .25 out of the
+# jaw fronts, plus the back end's apex from that face at its longest, the
+# blank's longest accepted length less the rear face's nearest accepted
+# station: .25 + 9.9969 − .5922 = 9.6547 in.
+shaft_stickout_mm = 245.2294
 back_crown_height_in = 0.0477
 # Setup 3's centre drill: its countersink's mouth across the back end, inside
 # the crown's Ø.12 step.
@@ -159,8 +166,8 @@ centre_mouth_in = 0.08
 # Setup 4 (mill, shop workholding.vise-pm-6, fixtures.parallels-lms-1232,
 # 1/8 in thick, 6 in long): one 1 in parallel on edge, centred between the jaws, its
 # left end flush with the jaws' left face; the blank (still 5/8 bar its whole
-# length) on its top edge, the faced head end 2.25 in out past the jaws' left
-# face (both holes in the overhang). The blank runs past the jaws' right end.
+# length) on its top edge, the faced head end .75 in out past the jaws' left
+# face (the cross hole in the overhang). The blank runs past the jaws' right end.
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -208,15 +215,15 @@ reamer_2510_oal_mm = 152.4
 spot_feed_per_min_mm = 45.72
 drill_c_feed_per_min_mm = 76.2
 ream_feed_per_min_mm = 40.64
-# Setup 7: the 3-jaw on the head over the shim wrap, the back end on the
-# live centre (the dead centre from Op 510). Stage 7a clamps the steady rest
+# Setup 6: the 3-jaw on the head over the shim wrap, the back end on the
+# live centre (the dead centre from set-follow-rest). Stage 6a clamps the steady rest
 # on the bed over the uncut 5/8 bar at Z+4.00 (steady_rest_z_in, 3.0 in right
 # of Z+1.00 for carriage clearance) to rough the 0.59 in head-end stub
 # (passes down to Ø.420 run to Z+.410 to clear the 5/8 bar flush with the
 # neck; passes below Ø.420 and semi-finish/finish stop at Z+.420, leaving
 # .010 on the Ø.420 shoulder for Op 500's sharp-nose tool) in .030/side passes
 # to Ø.330, semi-finish to A + .002 and finish in one .001/side pass to A
-# (one feed setting, lathe-ar-1018, throughout). Stage 7b lifts the steady
+# (one feed setting, lathe-ar-1018, throughout). Stage 6b lifts the steady
 # rest off, swaps to the dead centre and bolts the follow rest to the saddle's
 # headstock side in trailing mode (AR left edge ahead of the fingers; far
 # tailstock-side face of fingers T <= .40 in, rest_trail_max_in, behind AR
@@ -248,7 +255,7 @@ relief_rough_start_z_in = 6.75
 # Bench: the cross hole's station is read over the MHA-DT-15 rod itself with
 # the calipers (fit audit F14: the rod is its gauge). The 1/16 collar pin hole
 # is match-drilled at assembly (MHA-DT-00 step 11, #2378), not here.
-# Setup 7: each MHA-DT-14 strap's arbor bore, 5/16 drilled (.3125-.3165 at
+# Setup 6: each MHA-DT-14 strap's arbor bore, 5/16 drilled (.3125-.3165 at
 # the DRILLED HOLES row). Each journal is accepted from its aim down to .0004
 # under it; strap_bore_max_fit_in is the largest bore for which that whole
 # window, at the journal_aim_in cap, stays inside the drawing's .001-.003
@@ -260,7 +267,7 @@ relief_rough_start_z_in = 6.75
 # journal_clearance_aim_in, plus the slide) is opened to it with the
 # adjustable set, never past drilled_bore_max_in.
 strap_bore_max_fit_in = 0.3143
-# Setup 7: the bond lands are made to the MHA-DT-01 drum's 5/16 drilled bore
+# Setup 6: the bond lands are made to the MHA-DT-01 drum's 5/16 drilled bore
 # (note 3, .002-.008 clear; owner ruling 2026-11-24, fit audit question 13):
 # they take the shaft's aim A unless that leaves the drum's smaller end D
 # under .002 clear; then they are skimmed to D − land_clearance_aim_in. A D
@@ -268,7 +275,7 @@ strap_bore_max_fit_in = 0.3143
 # lands are modelled to (D − .003 − .0004).
 land_clearance_aim_in = 0.003
 drum_bore_min_fit_in = 0.3119
-# Setup 7: the drum slides over both journals (owner ruling 2026-11-25,
+# Setup 6: the drum slides over both journals (owner ruling 2026-11-25,
 # option A). Each journal's aim stays journal_drum_clearance_in under the
 # drum bore it enters (the spans' .0004 under the drum's and the collar's
 # 5/16): the front's under DF, the back's under D. A journal, its aim down to
@@ -322,6 +329,7 @@ ref = "lathe-ar-tcmt-hfp"
 [[tools]]
 id = "sharp"
 name = "Sharp-nose turning tool, R.004 max"
+short = "sharp-nose tool"
 ref = "lathe-tool-sharp-nose"
 
 [[tools]]
@@ -758,11 +766,11 @@ holding = "3-jaw over a brass shim wrap on the Ø.59 head, its rear face .25 out
 zero = { offset = "Carriage DRO", z = "the head's rear face (faced with the sharp-nose tool in {{setup.head-end-neck-sr}})" }
 datum = "Touched with each tool's left edge, the follow rest off; every station is +Z from it."
 diagram = { file = "diagrams/shaft.svg", alt = "To scale: the blank between the 3-jaw on the head (over a brass shim) and the MT3 live centre in the back end, Z0 the head's rear face; steady rest on the uncut 5/8 bar at Z+{{process.steady_rest_z_in:.1f}}; the AR tool roughs the head-end stub from Z+{{process.rest_joint_in:.2f}} toward the shoulder, the follow rest OFF." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = 245.36, minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
-# Default Setup 7 support (Stage 7b full-length passes, Ops 520-540, trailing follow rest): chuck_z -6.35 (.25 rear-face stickout),
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{cad.head_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.shaft_stickout_mm}}", minimum_diameter_mm = "{{cad.bond_relief_dia_mm}}", support = "tailstock" }
+# Default Setup 6 support (Stage 6b full-length passes, trailing follow rest): chuck_z -6.35 (.25 rear-face stickout),
 # max back apex Z+239.01, pad width .25 in (6.35 mm) centered .275 in (6.985 mm) behind AR edge -> far face T = .40 in (10.16 mm);
 # engage_z 228.15 mm (Z+8.98) leaves full .40 in starter land even on shortest accepted blank (Z_back_min 238.32 mm).
-# Stage 7a overrides with steady rest (Z+4.00 = 101.6 mm); mid-shaft ops (570-670) override with leading follower on uniform A/relief.
+# Stage 6a overrides with steady rest (Z+4.00 = 101.6 mm); mid-shaft ops override with leading follower on uniform A/relief.
 turning_support = { kind = "follower", side = "trailing", chuck_z_mm = -6.35, centre_z_mm = 239.01, engage_z_mm = 228.15, offset_mm = 6.985, pad_width_mm = 6.35 }
 
 [[setups.operations]]
@@ -859,7 +867,7 @@ instruction = "Spindle stopped: lift the steady rest off; swap the live centre f
 
 [[setups.operations]]
 id = "rough-shaft"
-# minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 7a stub (Z+.41..1.00).
+# minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 6a stub (Z+.41..1.00).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Shaft rough", phase = "rough", start_z_mm = 239.01, end_z_mm = 25.4, kept_start_z_mm = 239.01, kept_end_z_mm = 25.4, start_diameter_mm = "{{process.bar_dia_mm}}", end_diameter_mm = 8.382, max_radial_doc_mm = 1.016, feed_mm_rev = 0.1016, minimum_diameter_mm = 7.84098 },
@@ -876,7 +884,7 @@ cut_diameter_mm = "{{process.bar_dia_mm}}"
 
 [[setups.operations]]
 id = "finish-shaft"
-# minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 7a stub (Z+.41..1.00).
+# minimum_diameter_mm = 7.84098 accounts for the already-finished Stage 6a stub (Z+.41..1.00).
 cut_kind = "longitudinal_turning"
 turning_cuts = [
   { name = "Shaft semi-finish", phase = "rough", start_z_mm = 239.01, end_z_mm = 25.4, kept_start_z_mm = 239.01, kept_end_z_mm = 25.4, start_diameter_mm = 8.382, end_diameter_mm = 7.94258, max_radial_doc_mm = 0.2197, feed_mm_rev = 0.1016, minimum_diameter_mm = 7.84098 },
