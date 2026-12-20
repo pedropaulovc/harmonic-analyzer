@@ -64,7 +64,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "{{setup.datum-end-face}} faces the datum end. {{setup.trial-offcut-set-ball}} sets the ball turner's radius once, on the trial offcut; its set screw then stays untouched for both domes. {{setup.far-end-face-length}} faces the far end to length and domes it, {{setup.datum-end-form-dome}} domes the datum end, {{setup.mill-flats}} mills both flats (ch-fulcrum-shaft-01-flats)."],
+  ["Route", "{{setup.datum-end-face}} faces the datum end. {{setup.trial-offcut-set-ball}} sets the ball turner's radius once, on the trial offcut. {{setup.far-end-face-length}} faces the far end to length and domes it, {{setup.datum-end-form-dome}} domes the datum end, {{setup.mill-flats}} mills both flats (ch-fulcrum-shaft-01-flats)."],
 ]
 
 [cad]
@@ -320,7 +320,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to the bar's R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
+instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to the bar's R{{cad.dome_far_form_radius_in:.3dot}} per the standing page's Ball turner row, the 1-2-3 block and caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
 
 [[setups.operations]]
 id = "zero-z-offcut"
@@ -351,7 +351,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "fix-trial-dome"
 cut_kind = "other"
-instruction = "If {{op.check-trial-dome}} fails: a step at the O.D. (radius under the bar's), reset the bit ({{op.set-ball-radius}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (over), {{process.trial_step_in:.3dot}} smaller; halved on a reversal (pip, flat or ring alone: bit unchanged). Face off ({{op.face-offcut}}), re-pull {{process.end_stickout_in:.2dot}} out and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: saw a new {{process.trial_offcut_in:.2dot}} offcut, from {{op.face-offcut}}."
+instruction = "If {{op.check-trial-dome}} fails: a step at the O.D. (radius under the bar's), reset the bit ({{op.set-ball-radius}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (over), {{process.trial_step_in:.3dot}} smaller (pip, flat or ring alone: bit unchanged). Face off ({{op.face-offcut}}), re-pull {{process.end_stickout_in:.2dot}} out and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: saw a new {{process.trial_offcut_in:.2dot}} offcut, from {{op.face-offcut}}."
 
 [[setups]]
 id = "far-end-face-length"
@@ -542,7 +542,7 @@ instruction = "Break the flats' edges with the smooth file, R{{cad.edge_break_in
 
 [[setups.operations]]
 id = "inspect-flats-od"
-instruction = "Inspect both flats (calipers from datum tip to datum flat, and from far tip to far flat using {{op.measure-tip-length}} length) and inspect the O.D. along its length for jaw marks."
+instruction = "Calipers: each flat's length; datum tip to the datum flat's end nearer it; far tip to the far flat's end nearer it, then far flat station = {{op.measure-tip-length}} length − that reading − its length. Inspect the O.D. along its length for jaw marks."
 inspection = "Datum flat {{cad.flat_datum_station_min_in:.2dot}}–{{cad.flat_datum_station_max_in:.2dot}}, far flat {{cad.flat_far_station_min_in:.2dot}}–{{cad.flat_far_station_max_in:.2dot}} from datum tip; each {{cad.flat_datum_length_min_in:.2dot}}–{{cad.flat_datum_length_max_in:.2dot}} long; no jaw marks on O.D. Any fail: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_datum_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_datum_length_band_mm}}" }]
 

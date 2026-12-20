@@ -313,7 +313,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-turner"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, then tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Frame parallel: touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand to verify clearance (touching: reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, then tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} per the standing page's Ball turner row, the 1-2-3 block and depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand to verify clearance (touching: reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "crown-offcut"
@@ -347,7 +347,7 @@ machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
 holding = "Turned round in the split bush: end B {{process.end_stickout_in:.2dot}} in out of the bush's front face, end A toward the chuck; the bush in the 3-jaw on {{process.bush_grip_in:.2dot}} in, its nick at jaw 1, the jaws closed until the blank cannot be turned by hand."
-zero = { offset = "DRO", z = "for the crown, where the ball turner's tip touches end B's faced end ({{op.zero-ball-turner}})" }
+zero = { offset = "Carriage DRO", z = "end B: touched with the AR before each skim ({{op.face-end-b}}), then with the ball turner's tip for the crown ({{op.zero-ball-turner}})" }
 datum = "End B's length is read by the calipers across both faces ({{op.face-end-b}})."
 diagram = { file = "diagrams/end-b.svg", alt = "To scale: the blank turned round in the split bush, end B .40 out: the AR tool faces it to length." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bush_dia_mm}}", stock_diameter_mm = "{{process.bush_dia_mm}}", stickout_mm = "{{process.end_stickout_mm}}", minimum_diameter_mm = "{{cad.stock_dia_mm}}", support = "none" }
