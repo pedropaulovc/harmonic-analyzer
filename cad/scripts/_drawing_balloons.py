@@ -1469,14 +1469,6 @@ def _verdict_text(picks: Sequence[RayPick]) -> str:
     )
 
 
-def _covered_text(picks: Sequence[RayPick]) -> str:
-    """Why each probed point is not the part's drawn ink, in probe order."""
-    return "; ".join(
-        "covered by " + ",".join(pick.covered_by) if pick.covered_by else "not on an edge"
-        for pick in picks
-    )
-
-
 @_telemetry.traced("drawing.pick_balloon_anchor", label_param="stem")
 def _select_balloon_anchor(
     adapter: Any,
@@ -1526,13 +1518,13 @@ def _select_balloon_anchor(
         if chosen is None:
             raise RuntimeError(
                 f"{label}: {stem} frozen balloon anchor {anchor.point_mm} on "
-                f"{instance} is not its drawn ink: {_covered_text(picks)}"
+                f"{instance} is not its drawn ink: {_verdict_text(picks)}"
             )
         method, point, edge = "frozen", points[0], picks[0].edges[0]
     elif chosen is not None:
         method, point, edge = "walk", points[chosen], picks[chosen].edges[0]
     else:
-        walk_text = _covered_text(picks)
+        walk_text = _verdict_text(picks)
         listed, edge_points = _visible_edge_points(adapter, view, first)
         scan_attrs["visible"] = f"{first.path}={listed}"
         points = [point for point, _edge in edge_points]

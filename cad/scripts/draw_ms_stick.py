@@ -521,39 +521,11 @@ def _engraving_detail(
     parent = _early_bound(parent, "IView")
     if not ddoc.ActivateView(view_name(adapter, parent)):
         raise RuntimeError(f"cannot activate engraving detail {detail_label} parent")
-    draw.ClearSelection2(True)
     center = model_point_in_view(
         adapter, parent, model_center, label=f"engraving detail {detail_label} centre")
-    sketch = _early_bound(parent.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    points = []
     radius = radius_mm * 0.5 / 1000.0
-    for x, y in (center, (center[0] + radius, center[1])):
-        point = _early_bound(utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint")
-        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-        points.append(tuple(float(value) for value in projected.ArrayData))
-    manager = _early_bound(draw.SketchManager, "ISketchManager")
-    previous = bool(manager.AddToDB)
-    manager.AddToDB = True
-    try:
-        circle = manager.CreateCircle(*points[0], *points[1])
-    finally:
-        manager.AddToDB = previous
-    if circle is None:
-        raise RuntimeError(f"failed to draw engraving detail {detail_label} fence")
-    actual_centre, actual_radius = native_circle_geometry(
-        circle, label=f"engraving detail {detail_label} fence")
-    asked_radius = math.dist(points[0], points[1])
-    _telemetry.info(f"engraving detail {detail_label} fence: centre {actual_centre} (asked {points[0]}), "
-                    f"radius {actual_radius} (asked {asked_radius})")
-    if math.dist(actual_centre, points[0]) > 1e-7 or abs(actual_radius - asked_radius) > 1e-7:
-        raise RuntimeError(f"engraving detail {detail_label}: the authored fence moved or changed radius")
-    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
-    data = _early_bound(selection.CreateSelectData(), "ISelectData")
-    data.View = parent
-    if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
-        raise RuntimeError(f"engraving detail {detail_label}: cannot select its fence")
+    _sketch_view_circle(
+        adapter, parent, center, radius, label=f"engraving detail {detail_label} fence")
     detail = ddoc.CreateDetailViewAt4(*view_xy, 0.0, 0, *scale,
                                     detail_label, 1, True, False, False, 5)
     if detail is None:

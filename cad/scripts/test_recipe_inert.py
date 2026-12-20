@@ -127,6 +127,8 @@ MUTATOR_ROOTS = {
 PRE_SAVE = {
     "record_seat_provenance",
     "note_seats_before_connect",
+    # Read between one drawing's stamped export and the next document's save.
+    "running_seat_liveness",
 }
 # ctypes structures and prototypes the module builds itself.
 LOCAL_ATTRIBUTE_STORES = {"cb", "argtypes", "restype"}
