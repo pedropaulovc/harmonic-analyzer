@@ -142,6 +142,18 @@ def _join(adapter, first: str, second: str, label: str) -> None:
     check(label, adapter.add_sketch_constraint(first, second, "coincident"))
 
 
+def _spline_end(adapter, spline: str, end: str) -> str:
+    """Register the spline's first or last sketch point as its own entity:
+    ``ISketchSpline`` declares no ``GetStartPoint2``/``GetEndPoint2`` (the
+    adapter's ``.start``/``.end`` refs), its ends are the first and last of
+    ``GetPoints2``."""
+    points = _early_bound(adapter._sketch_entities[spline], "ISketchSpline").GetPoints2()
+    if not points:
+        raise RuntimeError(f"{spline}: GetPoints2 returned no sketch points")
+    point = _early_bound(points[0 if end == "start" else -1], "ISketchPoint")
+    return adapter._register_sketch_entity("SplinePoint", point)
+
+
 def _check_spline_fit(adapter) -> None:
     """Read the rebuilt HandleProfile's spline back against the outline: the
     distance from each outline sample to the native curve, and the radius the
@@ -277,8 +289,8 @@ def build(adapter) -> dict[str, str]:
     ):
         check(f"{label} {relation}", adapter.add_sketch_constraint(entity, None, relation))
     check("grip spline fixed", adapter.add_sketch_constraint(grip, None, "fix"))
-    _join(adapter, f"{grip}.start", f"{nose_face}.end", "grip on the nose face")
-    _join(adapter, f"{grip}.end", f"{end_face}.start", "grip on the end face")
+    _join(adapter, _spline_end(adapter, grip, "start"), f"{nose_face}.end", "grip on the nose face")
+    _join(adapter, _spline_end(adapter, grip, "end"), f"{end_face}.start", "grip on the end face")
     add_diametric_linear_dimension(
         adapter,
         centerline,
