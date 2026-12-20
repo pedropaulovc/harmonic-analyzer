@@ -565,7 +565,7 @@ drilling = "none"
 sizing = "other"
 instruction = "{{fluid.tap}} on the broach's teeth. The broach into the bushing's slot, pilot end down, teeth toward the slot's open side, square to the blank's face. Press it through in one steady pass, no shim; never draw it back up through the cut. It drops through the plate's slot into a box set under it. Bushing out; brush the chips out."
 feed = "arbor press lever, steady"
-inspection = "Calipers' inside jaws from the bore's far wall to the keyway's floor: T {{cad.keyway_t_min_in:.4dot}}–{{cad.keyway_t_max_in:.4dot}}. The key MHA-DT-VN-71 slides through the keyway by the fingers. Out of band or the key refused: scrap; a new piece from {{setup.lathe-face-turn-outside}}."
+inspection = "Calipers' inside jaws from the bore's far wall to the keyway's floor: T {{cad.keyway_t_min_in:.4dot}}–{{cad.keyway_t_max_in:.4dot}}. The key MHA-DT-VN-71 slides through the keyway by the fingers, no rock. Out of band, the key refused or rocking: scrap; a new piece from {{setup.lathe-face-turn-outside}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.keyway_t_band_mm}}" }]
 
 [[setups.operations]]
@@ -585,8 +585,8 @@ machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, tilted {{pr
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: parted face on the shoulder, chamfered face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "the chamfered face at the cutter's height, +X toward the tail", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank", z = "the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face" }
-datum = "Program dt-crank-drive-gear-01-teeth; it loads no tool and runs on the cutter's own touch-offs. X0 is set in {{op.probe-x-face}}, Z0 in {{op.touch-off-z}}, Y0 in {{op.touch-off-y}}."
+zero = { offset = "`G55`", x = "the chamfered face at the cutter's height, +X toward the tail", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank", z = "the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face" }
+datum = "Runs in `G55` (A zero off the vise). Program dt-crank-drive-gear-01-teeth (selects `G55`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in {{op.probe-x-face}}, Z0 in {{op.touch-off-z}}, Y0 in {{op.touch-off-y}}."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the parted face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -622,7 +622,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (rule; nearer, its body meets the chuck), level with the axis by eye: Zero tab Y, corner BL, on the grip's operator side; then `G10 L20 P1 Y<the DRO Y − {{process.grip_r_in:.4dot}}>` (the grip's side at −{{process.grip_r_in:.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; ball over the crest: Z zero + setter reference (Zeroing); X and Y back over the work (jog X over the crest, `G0 Y0`)."
+instruction = "3D probe in and `G55` selected, as A zero off the vise. The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (nearer, its body meets the chuck), level with the axis by eye: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − {{process.grip_r_in:.4dot}}>` (the grip's side at −{{process.grip_r_in:.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; ball over the crest: Z zero + setter reference (Zeroing); then jog X over the crest, `G0 Y0`."
 
 [[setups.operations]]
 id = "clamp-blank"
@@ -640,7 +640,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. From `G0 Z{{process.probe_clear_z_in:.4dot}}`, the ball at Y0 .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (its centre {{process.x0_touch_rise_in:.3dot}} over the cutter's height, over the nut): Zero tab X, corner BR, on the chamfered face; `G10 L20 P1 X<the DRO X + {{process.x_probe_lean_in:.4dot}} − {{process.x0_drift_in:.4dot}}>` (lean less drift). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: the rim top's place on Z (Reading a size; Z0 kept): R. `G0 X3.0000 Y0` (X, Y first): the block top's place on Z the same way: K. probe out."
+instruction = "X0. From `G0 Z{{process.probe_clear_z_in:.4dot}}`, the ball at Y0 .08 past the chamfered face, `G0 Z{{process.x0_probe_z_in:.4dot}}` (centre {{process.x0_touch_rise_in:.3dot}} over the cutter's height): Zero tab X, corner BR; `G10 L20 P2 X<the DRO X + {{process.x_probe_lean_in:.4dot}} − {{process.x0_drift_in:.4dot}}>` (ball's lean on the 12° face +{{process.x_probe_lean_in:.4dot}}; face's drift there −{{process.x0_drift_in:.4dot}}). `G0 Z{{process.probe_clear_z_in:.4dot}}`, `G0 X{{process.x_rim_in:.4dot}} Y0`: the rim top's place on Z (Reading a size; Z0 kept): R. `G0 X3.0000 Y0`: the block top's the same way: K. Probe out."
 
 [[setups.operations]]
 id = "load-cutter"
@@ -658,8 +658,8 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up until the arbor's nut stands above the blank's top; `G0 X3.0000 Y-1.4500`: the cutter's teeth over the 1-2-3 block, its spacers and nut beside it. Turn a tooth, not a gullet, over the block. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P1 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (D from {{op.turn-od}}). Z up clear of the blank."
-inspection = "Before Z goes up clear: the touch again (Z up .010, down by .0001 steps to the drag), the DRO Z within .0002 of the value set. The central plane then crosses the axis within .0005: the teeth's symmetry. Off: wipe the tooth, the leaf and the block's top; this op again."
+instruction = "Z0. Z up over the blank; `G0 X3.0000 Y-1.4500`: the cutter over the 1-2-3 block, the nut beside it, a tooth (not a gullet) over it. Jog Z down, .0001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P2 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>` (rim top over Z0 {{process.z_factor:.4dot}} × D − .0742; ball's slope +.0012; leaf +.0020; half of w; block top under the rim −(R − K)), D from {{op.turn-od}}."
+inspection = "Before Z goes up clear of the blank: the touch again (Z up .010, down by .0001 steps to the drag), the DRO Z within .0002 of the value set. The central plane then crosses the axis within .0005: the teeth's symmetry. Off: wipe the tooth, the leaf and the block's top; this op again."
 gauge_checks = "other"
 diagram = { file = "diagrams/zblock.svg", alt = "To scale, from the right: the 1-2-3 block 3 in tall on the table under the axis's line; the cutter's tooth over it on the leaf, the spacers and nut under the cutter beside the block." }
 
@@ -669,7 +669,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05, then `G0 Y-2.7000` (toward the operator): the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05, then `G0 Y-2.7000` (toward the operator): the cutter stands clear beside the blank. `G0 X{{process.x_cross_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the blank. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (the first run's allowance − the leaf). `G0 Y{{process.y_index_in:.4dot}}`."
+
+[[setups.operations]]
+id = "prove-teeth-in-air"
+cut_kind = "other"
+instruction = "Proving dt-crank-drive-gear-01-teeth in air before space 1: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.cutter_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`. The head is not indexed for it."
 
 [[setups.operations]]
 id = "cut-teeth"
@@ -691,7 +696,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "fix-tooth-depth"
-instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as {{op.cut-teeth}} for {{process.span_stop_space:g}} more spaces and read W over 7 of the new teeth: in band, carry on round past space 64 and again through every space cut before this correction (the tally shows them); the plate comes back to the same holes. Still over: this op again."
+instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: MDI `G55` (the file's `M2` left `G54`), `G10 L20 P2 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>` (the plunge per unit of span {{process.span_gain:.2dot}}; the band's middle {{process.span_mid_in:.4dot}}), which deepens every cut by that much. Carry on as {{op.cut-teeth}} for {{process.span_stop_space:g}} more spaces and read W over 7 of the new teeth: in band, carry on round past space 64 and again through every space cut before this correction (the tally shows them); the plate comes back to the same holes. Still over: this op again."
 
 [[setups.operations]]
 id = "check-teeth"

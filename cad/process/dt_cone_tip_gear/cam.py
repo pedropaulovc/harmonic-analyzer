@@ -17,7 +17,7 @@ in bar MHA-DT-37-TL-02) runs in the 3/8 R8 collet on the operator's side.
 dt-cone-tip-gear-01-leaves cuts one tooth space and ends; the operator
 indexes the head 4 notches of its direct plate and runs it again, 6 times.
 
-Work frame (G54), set by the traveler's touch-offs: X0 the north face, +X
+Work frame (G55), set by the traveler's touch-offs: X0 the north face, +X
 toward the tail (3D probe); Z0 the bit's axis, the form's centreline, on the
 gear's axis (the bar's end on a leaf on the crest, plus the bit's height
 over it); Y0 the bit's tip on the leaves' outside less the first run's
@@ -51,6 +51,9 @@ LOAD_FIRST_TOOL: tuple[str, ...] = ()
 ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("cutter",)
+# Setup 3's zeros are off the vise (standing "A zero off the vise", owner
+# 2026-12-19): the file runs in G55, its first line selects it.
+WORK_OFFSETS = {"space": "G55"}
 IN = 25.4
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_IN = 0.0001
@@ -221,7 +224,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "stock": stock,
         "teeth": teeth,
         "tool": {"name": cutter_tool["name"], "number": 1, "dia": dia, "rpm": rpm, "feed": feed, "plunge": feed},
-        "lines": lines,
+        "lines": [WORK_OFFSETS["space"], *lines],
         "expect": expect,
     }
 
