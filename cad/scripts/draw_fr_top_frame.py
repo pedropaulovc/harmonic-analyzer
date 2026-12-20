@@ -44,6 +44,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
+from _drawing_detail_letter import place_detail_letter
 from _drawing_annotation_extent import move_annotation, require_clear, sheet_region
 from _drawing_common import (
     DrawingOutputs,
@@ -3204,11 +3205,7 @@ def _underside_detail(
     circle = _early_bound(circles[0], "IDetailCircle")
     angle = math.radians(letter_deg)
     letter_xy = (center[0] + radius * math.cos(angle), center[1] + radius * math.sin(angle))
-    circle.SetLabelPosition(*letter_xy)  # VT_VOID; read back
-    rebuild_drawing(adapter, label=f"detail {letter} letter")
-    placed = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(placed) != 2 or math.dist(placed, letter_xy) > 1e-8:
-        raise RuntimeError(f"detail {letter}'s letter did not persist: {placed}")
+    place_detail_letter(adapter, circle, letter_xy, label=letter)
     outline = tuple(float(value) for value in detail.GetOutline())
     position = tuple(float(value) for value in detail.Position)
     if len(outline) != 4 or len(position) != 2:

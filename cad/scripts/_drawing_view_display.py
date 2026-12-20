@@ -8,6 +8,7 @@ from __future__ import annotations
 
 from typing import Any
 
+import _telemetry
 from _com import _early_bound
 
 
@@ -17,6 +18,7 @@ _SW_HLV = 1  # swDisplayMode_e.swHIDDEN_GREYED
 _SW_HLR = 2  # swDisplayMode_e.swHIDDEN
 
 
+@_telemetry.traced("drawing.hidden_lines_removed")
 def set_hidden_lines_removed(adapter: Any, view: Any) -> None:
     """Remove the hidden edges from ``view`` -- the print's default.
 
@@ -41,6 +43,7 @@ def set_hidden_lines_removed(adapter: Any, view: Any) -> None:
         )
 
 
+@_telemetry.traced("drawing.hidden_lines_visible")
 def set_hidden_lines_visible(adapter: Any, view: Any) -> None:
     """Show hidden edges (greyed) in ``view`` -- for a view whose job is to
     communicate internal/cross-drilled features.

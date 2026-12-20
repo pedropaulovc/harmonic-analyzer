@@ -56,6 +56,7 @@ from _drawing_attachment import (
     _assert_leader_lands,
     _is_same_attachment,
 )
+from _drawing_detail_letter import place_detail_letter
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -794,11 +795,7 @@ def _place_detail_letters(adapter: Any, front: Any) -> None:
         raise RuntimeError(f"rocker requires exactly D/E native parent circles, got {labels!r}")
     for label, xy in DETAIL_LETTER_XY.items():
         circle = _early_bound(circles[labels.index(label)], "IDetailCircle")
-        circle.SetLabelPosition(*xy)  # VT_VOID; getter returns two out doubles
-        rebuild_drawing(adapter, label=f"place detail {label} parent letter")
-        actual = tuple(float(v) for v in circle.GetLabelPosition())
-        if len(actual) != 2 or not all(math.isfinite(v) for v in actual) or math.dist(actual, xy) > 1e-8:
-            raise RuntimeError(f"detail {label}: native letter stayed at {actual!r}, requested {xy}")
+        place_detail_letter(adapter, circle, xy, label=label)
 
 
 def _pin_sheet_scale(adapter: Any, sheet: Any) -> None:

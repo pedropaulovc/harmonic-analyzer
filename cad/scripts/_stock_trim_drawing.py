@@ -19,6 +19,7 @@ from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import view_name
 
 from _com import _early_bound, _read_member
+from _drawing_detail_letter import place_detail_letter
 from _drawing_projection import model_point_in_view
 
 
@@ -130,13 +131,7 @@ def position_parent_detail_letter(adapter: Any, front: Any, sheet: TrimSheet) ->
         label="parent detail letter reference",
     )
     target = tuple(center[i] + sheet.parent_letter_offset[i] for i in range(2))
-    circle.SetLabelPosition(*target)
-    adapter.currentModel.EditRebuild3()
-    actual = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(actual) != 2 or math.dist(actual, target) > 1e-8:
-        raise RuntimeError(
-            f"parent detail-circle label position did not persist: {actual}"
-        )
+    place_detail_letter(adapter, circle, target, label="A")
 
 
 def verify_machining_controls(

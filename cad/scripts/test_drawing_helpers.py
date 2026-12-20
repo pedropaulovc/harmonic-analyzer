@@ -2332,6 +2332,9 @@ def test_frozen_anchor_selects_at_its_exploded_projection_and_records_it(monkeyp
             "point_mm": "1.000,2.000,3.000",
             "sheet_mm": "128.000,451.000",
             "tried": 1,
+            "chosen": 0,
+            "candidates_mm": "1.000,2.000,3.000",
+            "verdicts": "drawn",
         }
     ]
 
@@ -3126,3 +3129,127 @@ def test_a_nested_zoom_returns_to_the_enclosing_square():
                 raise RuntimeError("inner")
         assert window.span == pytest.approx(0.024)
     assert window.span is None
+
+
+def test_walk_points_are_the_parts_extremes_whichever_body_comes_first(monkeypatch):
+    """#1985: IComponent2.GetBody hands back one body of a multibody part and
+    not always the same one, so the walk probed one chain-link plate's points
+    on one build and the mirrored plate's on the next. Every body is asked
+    and each direction keeps the part's own extreme."""
+    monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda obj, *_a: obj)
+    adapter = SimpleNamespace(_attempt=lambda call, default=None: call())
+    near_plate = _body([(0.0, 0.0, 0.0), (0.008, 0.002, 0.001)])
+    far_plate = _body([(0.0, 0.0, 0.004), (0.008, 0.002, 0.005)])
+
+    def walk(*bodies):
+        leaf = SimpleNamespace(
+            component=SimpleNamespace(GetBodies3=lambda _kind: (bodies, ()))
+        )
+        return _drawing_balloons._walk_points(adapter, leaf)
+
+    count, points = walk(near_plate, far_plate)
+    assert count == 2
+    assert walk(far_plate, near_plate) == (2, points)
+    # The part's extremes: its lowest corner is on one plate, its highest on the other.
+    assert {(0.0, 0.0, 0.0), (0.008, 0.002, 0.005)} <= set(points)
+
+
+class _LetterCircle:
+    """A detail circle whose letter a rebuild displaces ``drifts`` times."""
+
+    def __init__(self, drifts: int):
+        self.position = (0.1, 0.2)
+        self.drifts = drifts
+        self.sets = 0
+
+    def SetLabelPosition(self, x, y):  # noqa: N802
+        self.sets += 1
+        self.position = (x, y + 0.001) if self.sets <= self.drifts else (x, y)
+
+    def GetLabelPosition(self):  # noqa: N802
+        return self.position
+
+    def GetProfileItems(self):  # noqa: N802
+        return ()
+
+
+@pytest.mark.parametrize(("drifts", "placements"), [(0, 1), (1, 2), (9, None)])
+def test_detail_letter_is_placed_again_after_a_rebuild_moved_it(
+    monkeypatch, drifts, placements
+):
+    """#1422: the letter's read-back guard failed on one seat and passed on
+    another with nothing logged but the read-back. The shared guard places
+    the letter again when a rebuild moved it, and a letter that never stands
+    fails naming the request and every placement."""
+    import _drawing_detail_letter
+
+    monkeypatch.setattr(_drawing_detail_letter, "_early_bound", lambda obj, *_a: obj)
+    monkeypatch.setattr(_drawing_detail_letter, "rebuild_drawing", lambda *_a, **_k: None)
+    circle = _LetterCircle(drifts)
+    adapter = SimpleNamespace(_attempt=lambda call, default=None: call())
+    if placements is None:
+        with pytest.raises(RuntimeError, match=r"requested \(0\.3, 0\.4\).*placement 3"):
+            _drawing_detail_letter.place_detail_letter(
+                adapter, circle, (0.3, 0.4), label="E"
+            )
+        return
+    _drawing_detail_letter.place_detail_letter(adapter, circle, (0.3, 0.4), label="E")
+    assert circle.sets == placements and circle.position == (0.3, 0.4)
+
+
+def test_viewport_pixel_size_is_the_inverse_of_the_window_scale(monkeypatch):
+    monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda value, _kind: value)
+    model = SimpleNamespace(ActiveView=SimpleNamespace(Transform=SimpleNamespace(
+        ArrayData=(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 2000.0, 0, 0, 0)
+    )))
+    assert _drawing_balloons.drawing_viewport_pixel_size(
+        _FakeAdapter(model)
+    ) == pytest.approx((0.0005, 0.0005))
+    model.ActiveView.Transform.ArrayData = (0,) * 16
+    with pytest.raises(RuntimeError, match="degenerate"):
+        _drawing_balloons.drawing_viewport_pixel_size(_FakeAdapter(model))
+
+
+def test_the_fitted_rung_of_a_nested_pick_really_fits_the_sheet():
+    """Inside a caller's zoomed block the last rung must still be the fitted
+    sheet (and say so), then hand the caller's zoom back."""
+    window = _PickWindow(offset=0.0015)  # only the fitted sheet's aperture reaches it
+    adapter = SimpleNamespace(currentModel=window)
+    with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.012):
+        assert _drawing_scan.select_at_sheet_point(adapter, "EDGE", (0.1, 0.2))
+        assert window.picked_at[-1] is None
+        assert window.span == pytest.approx(0.024)
+
+
+def test_find_edge_near_returns_a_point_that_selects_its_edge_zoomed_in(monkeypatch):
+    """Codjiflo P2 on #4655: the search must step onto the edge instead of
+    accepting the nominal point at a wide aperture, so the dimension pick
+    that follows hits at the tight zoom on any window."""
+    import _drawing_edge_dimensions
+
+    edge_x = 0.1 + 0.00061  # the edge stands 0.61 mm right of the nominal point
+
+    class _EdgeWindow(_PickWindow):
+        def _select(self, _name, _kind, x, _y, _z, append, _mark, _callout, _option):
+            self.offset = abs(x - edge_x)
+            return super()._select(_name, _kind, x, _y, _z, append, _mark, _callout, _option)
+
+    window = _EdgeWindow(offset=0.0)
+    window.ActivateView = lambda _name: True
+    window.ClearSelection2 = lambda _all: setattr(window, "selected", 0)
+    monkeypatch.setattr(_drawing_edge_dimensions, "_early_bound", lambda obj, *_a: obj)
+    monkeypatch.setattr(_drawing_edge_dimensions, "view_name", lambda _adapter, _view: "v")
+    adapter = SimpleNamespace(currentModel=window)
+    x, y = _drawing_edge_dimensions.find_edge_near(
+        adapter, object(), (0.1, 0.2), axis="x", label="face"
+    )
+    assert y == 0.2
+    tight_aperture = window.aperture_px * 2 * _drawing_scan._HIT_ZOOM_HALF / window.PIXELS
+    assert abs(x - edge_x) <= tight_aperture
+    assert _drawing_scan.select_at_sheet_point(
+        adapter, "EDGE", (x, y), halves=(_drawing_scan._HIT_ZOOM_HALF,)
+    )
+    with pytest.raises(RuntimeError, match="no edge within"):
+        _drawing_edge_dimensions.find_edge_near(
+            adapter, object(), (0.11, 0.2), axis="x", label="face"
+        )

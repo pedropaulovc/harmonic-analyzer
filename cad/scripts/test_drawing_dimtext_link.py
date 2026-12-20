@@ -124,6 +124,7 @@ def test_new_project_drawing_disables_link_external_dim_text(monkeypatch) -> Non
         ViewZoomtofit2=lambda: events.append("Zoom"),
         ForceRebuild3=lambda _top: True,
         Extension=preferences,
+        ActiveView=SimpleNamespace(GetVisibleBox=lambda: (0, 0, 1010, 598), Scale2=2.1),
     )
 
     def _run_command(cmd: int, title: str) -> bool:

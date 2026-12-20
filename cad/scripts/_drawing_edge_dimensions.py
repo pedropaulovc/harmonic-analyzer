@@ -14,7 +14,7 @@ from solidworks_mcp.adapters.solidworks.drawing import view_name
 
 from _com import _early_bound
 from _drawing_attachment import _is_same_attachment
-from _drawing_scan import select_at_sheet_point
+from _drawing_scan import _HIT_ZOOM_HALF, select_at_sheet_point
 import _telemetry
 
 
@@ -149,6 +149,15 @@ def add_edge_dimension(
     return dimension
 
 
+# find_edge_near's two passes. The coarse pass steps the point at a zoom
+# whose pick aperture (a few pixels of a 40 mm square: over 0.1 mm on any
+# seat) spans the step, so an edge between two steps is not missed; the fine
+# pass steps across that hit at the zoom every later pick of the point runs
+# under, so the point returned selects its edge there without widening.
+_FIND_COARSE_HALF = 0.02
+_FIND_FINE_STEP_M = 0.00002
+
+
 @_telemetry.traced("drawing.find_edge_near", label_param="label")
 def find_edge_near(
     adapter: Any,
@@ -161,24 +170,50 @@ def find_edge_near(
     step_m: float = 0.00025,
     entity_type: str = "EDGE",
 ) -> tuple[float, float]:
-    """Refine an approximate sheet point to a selectable drawing edge."""
+    """Refine an approximate sheet point to a point on a drawing edge."""
     draw = adapter.currentModel
     ddoc = _early_bound(draw, "IDrawingDoc")
     if not ddoc.ActivateView(view_name(adapter, view)):
         raise RuntimeError(f"failed to activate {label} drawing view")
-    steps = int(round(span_m / step_m))
-    offsets = sorted((index * step_m for index in range(-steps, steps + 1)), key=abs)
-    for offset in offsets:
+
+    def hit(offset: float, half: float) -> bool:
         x = xy[0] + (offset if axis == "x" else 0.0)
         y = xy[1] + (offset if axis == "y" else 0.0)
         draw.ClearSelection2(True)
-        if not select_at_sheet_point(adapter, entity_type, (x, y)):
-            continue
+        selected = select_at_sheet_point(adapter, entity_type, (x, y), halves=(half,))
         draw.ClearSelection2(True)
-        if offset:
-            _telemetry.debug(f"{label}: edge found {offset * 1000:+.2f} mm off nominal")
-        return x, y
-    raise RuntimeError(f"{label}: no edge within {span_m * 1000:.1f} mm")
+        return selected
+
+    def stepped(centre: float, reach: float, step: float) -> list[float]:
+        steps = int(round(reach / step))
+        return sorted(
+            (centre + index * step for index in range(-steps, steps + 1)),
+            key=lambda offset: abs(offset - centre),
+        )
+
+    coarse = next(
+        (offset for offset in stepped(0.0, span_m, step_m) if hit(offset, _FIND_COARSE_HALF)),
+        None,
+    )
+    if coarse is None:
+        raise RuntimeError(f"{label}: no edge within {span_m * 1000:.1f} mm")
+    fine = next(
+        (offset for offset in stepped(coarse, 2.0 * step_m, _FIND_FINE_STEP_M) if hit(offset, _HIT_ZOOM_HALF)),
+        None,
+    )
+    if fine is None:
+        raise RuntimeError(
+            f"{label}: an edge selects {coarse * 1000:+.2f} mm off nominal in a "
+            f"{_FIND_COARSE_HALF * 2000:g} mm window, but no point within "
+            f"{step_m * 2000:.2f} mm of it selects one zoomed in"
+        )
+    _telemetry.annotate(coarse_mm=coarse * 1000.0, offset_mm=fine * 1000.0)
+    if fine:
+        _telemetry.debug(f"{label}: edge found {fine * 1000:+.3f} mm off nominal")
+    return (
+        xy[0] + (fine if axis == "x" else 0.0),
+        xy[1] + (fine if axis == "y" else 0.0),
+    )
 
 
 def assert_dimension_measures(

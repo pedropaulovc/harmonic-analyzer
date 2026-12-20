@@ -85,6 +85,20 @@ def _zoomed_on(adapter: Any, centre: Sequence[float], half: float) -> Iterator[N
     _restore_zoom(draw)
 
 
+@contextlib.contextmanager
+def _at_fit(adapter: Any) -> Iterator[None]:
+    """Show the fitted sheet, then return to the enclosing zoom square."""
+    if not _ZOOM_STACK:
+        yield
+        return
+    draw = adapter.currentModel
+    draw.ViewZoomtofit2()
+    try:
+        yield
+    finally:
+        _restore_zoom(draw)
+
+
 # A coordinate pick's zoom ladder (half-spans of the zoom square, metres).
 # SelectByID2 at a sheet point is the window's hit test: its aperture is a
 # few PIXELS, so fit to sheet it is millimetres of paper and scales with the
@@ -104,33 +118,28 @@ def select_at_sheet_point(
     *,
     append: bool = False,
     mark: int = 0,
+    halves: Sequence[float | None] = _PICK_ZOOM_HALVES,
 ) -> bool:
     """Select the ``entity_type`` drawn at sheet point ``xy`` (metres).
 
-    The hit test runs zoomed onto the point, tightest rung of
-    :data:`_PICK_ZOOM_HALVES` first, and the fit is restored before
-    returning: the selection survives the zoom (the #1667 balloon hit test
-    read its selection after the same restore), which is checked here.
-    Returns False when no rung selects anything.
+    The hit test runs zoomed onto the point, tightest rung of ``halves``
+    first, and the fit is restored before returning: the selection survives
+    the zoom (the #1667 balloon hit test read its selection after the same
+    restore), which is checked here. Returns False when no rung selects
+    anything. A search that steps the point itself passes its own single
+    rung, so a miss stays a miss.
     """
     draw = adapter.currentModel
     manager = draw.SelectionManager
     before = int(manager.GetSelectedObjectCount2(-1)) if append else 0
     x, y = float(xy[0]), float(xy[1])
-    for rung, half in enumerate(_PICK_ZOOM_HALVES):
-        if half is None:
+    for rung, half in enumerate(halves):
+        with _at_fit(adapter) if half is None else _zoomed_on(adapter, (x, y), half):
             selected = bool(
                 draw.Extension.SelectByID2(
                     "", entity_type, x, y, 0.0, append, mark, null_callout(), 0
                 )
             )
-        else:
-            with _zoomed_on(adapter, (x, y), half):
-                selected = bool(
-                    draw.Extension.SelectByID2(
-                        "", entity_type, x, y, 0.0, append, mark, null_callout(), 0
-                    )
-                )
         if not selected:
             continue
         after = int(manager.GetSelectedObjectCount2(-1))

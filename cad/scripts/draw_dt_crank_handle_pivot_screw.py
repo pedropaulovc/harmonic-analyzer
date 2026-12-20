@@ -43,6 +43,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _com import _early_bound, _read_member
 from _check import check
+from _drawing_detail_letter import place_detail_letter
 from _drawing_centerline import add_view_centerline
 from _drawing_common import (
     DrawingOutputs,
@@ -823,11 +824,7 @@ def _side_detail(adapter: Any, side: Any, spec: SideDetail) -> Any:
             f"expected one {name} circle on the side view, found "
             f"{[str(circle.GetLabel()) for circle in circles]}"
         )
-    mine[0].SetLabelPosition(*spec.letter_xy)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in mine[0].GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, spec.letter_xy) > 1e-8:
-        raise RuntimeError(f"{name}'s letter did not persist: {letter}")
+    place_detail_letter(adapter, mine[0], spec.letter_xy, label=spec.letter)
     return detail
 
 

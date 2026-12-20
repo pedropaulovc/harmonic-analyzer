@@ -84,6 +84,7 @@ from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _printed_limits import drilled_limits, limits
+from _drawing_detail_letter import place_detail_letter
 from _drawing_scan import _zoomed_on
 from _drawing_sections import create_section_view
 from _drawing_sheets import create_blank_drawing_sheets
@@ -914,16 +915,7 @@ def _place_detail_parent_letter(
     ]
     if len(circles) != 1:
         raise RuntimeError(f"expected one detail {letter} circle, found {len(circles)}")
-    circle = circles[0]
-    circle.SetLabelPosition(*xy)  # VT_VOID; prove by readback.
-    rebuild_drawing(adapter, label=f"place detail {letter} parent letter")
-    actual = tuple(float(value) for value in circle.GetLabelPosition())
-    if (
-        len(actual) != 2
-        or not all(math.isfinite(value) for value in actual)
-        or math.dist(actual, xy) > 1e-8
-    ):
-        raise RuntimeError(f"detail {letter} parent letter did not persist: {actual}")
+    place_detail_letter(adapter, circles[0], xy, label=letter)
 
 
 # What is left of each pivot-axis extension line next to its dimension line

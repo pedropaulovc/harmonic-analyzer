@@ -23,6 +23,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound, _read_member
+from _drawing_detail_letter import place_detail_letter
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -600,11 +601,7 @@ def _notch_detail(adapter: Any, front: Any) -> Any:
             f"expected one detail circle on the front view, found {len(circles)}"
         )
     circle = _early_bound(circles[0], "IDetailCircle")
-    circle.SetLabelPosition(*NOTCH_DETAIL_LETTER_XY)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, NOTCH_DETAIL_LETTER_XY) > 1e-8:
-        raise RuntimeError(f"notch detail letter did not persist: {letter!r}")
+    place_detail_letter(adapter, circle, NOTCH_DETAIL_LETTER_XY, label="notch")
     return detail
 
 
