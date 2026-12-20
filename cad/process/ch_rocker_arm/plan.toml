@@ -528,9 +528,9 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-end-g-height"
 steps = [
-  { kind = "action", text = "First arm, still clamped, spindle off at its switch, stopped: probe in (console `M6 T99`, Measure tool) over end G's land, `G0 X.1500 Y0`: its place on Z, h (Reading a size, a face's place)." },
+  { kind = "action", text = "First arm, clamped, spindle off at its switch, stopped: probe in (console `M6 T99`, Measure tool); places on Z (Reading a size, a face's place) of end G's land, `G0 X.1500 Y0`, and the strap beside the hub, `G0 X.4000 Y0`: h = first − second." },
   { kind = "check", text = "h + t/2 {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}, t the strap beside the hub (micrometer, once unclamped): the drawing's .004 position of the strap to G." },
-  { kind = "stop", text = "Out: that arm is scrap; find and fix Z0 before the second arm is clamped." },
+  { kind = "stop", text = "Out: that arm is scrap; find the cause (a chip, a lifted strap) before the second arm is clamped." },
 ]
 
 # Setup 4: the second end and both holes, strap face 2 (the hub's +Z end)

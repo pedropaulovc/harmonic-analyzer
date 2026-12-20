@@ -1311,7 +1311,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "restore-under-z0"
-instruction = "If this clamping's check raised Z0 by e, after its files, spindle off at its switch, stopped, T1 in: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back down e), then Setter reference with current tool; e over {{process.under_span_mm:in.3dot}} (the files' span): down {{process.under_span_mm:in.3dot}} per run. Clamps back to the front T-slot, file 07 (`M6 T1`; set 2800); clamps to the middle T-slot, file 08: the last level leaves {{process.finish_stock_mm:in.3dot}} above Z0."
+instruction = "If this clamping's check raised Z0 by e, after its files, spindle off at its switch, stopped, T1 in: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back down e), then Setter reference with current tool; e over {{process.under_span_mm:in.3dot}} (the files' span): down {{process.under_span_mm:in.3dot}} per run. Clamps back to the front T-slot, file 07 (`M6 T1`; set 2800); then, spindle off at its switch, stopped: clamps to the middle T-slot, file 08: the last level leaves {{process.finish_stock_mm:in.3dot}} above Z0."
 
 [[setups.operations]]
 id = "rough-under-near"
