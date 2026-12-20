@@ -60,6 +60,23 @@ CONTROLLER_STOP = re.compile(
 )
 
 
+# A step that says again what the Spindle row says (owner ruling 2026-12-20):
+# the R60-era "spindle off at its switch, stopped" clause or a pointer to the
+# row. Switching the spindle on stays a step's own action.
+STANDING_REPEAT = re.compile(
+    r"\bspindle\s+(?:switched\s+)?off\s+at\s+its\s+switch|\bSpindle\s+row\b",
+    re.IGNORECASE,
+)
+
+
+def repeat_findings(texts: Iterator[tuple[str, str]]) -> list[str]:
+    return [
+        f"{where}: {m[0]!r} repeats the standing page's Spindle row (owner ruling 2026-12-20)"
+        for where, text in texts
+        for m in STANDING_REPEAT.finditer(text)
+    ]
+
+
 def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
     return [
         f"{where}: {m[0]!r} credits the controller with starting or stopping the spindle (cnc.toml: NoSpindle)"
@@ -71,7 +88,8 @@ def findings(texts: Iterator[tuple[str, str]]) -> list[str]:
 @pytest.mark.parametrize("stem", _process_plans.TRAVELER_STEMS)
 def test_no_plan_credits_the_controller_with_a_spindle_stop(stem: str) -> None:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
-    assert findings(plan_text(plan, stem)) == []
+    texts = list(plan_text(plan, stem))
+    assert findings(iter(texts)) + repeat_findings(iter(texts)) == []
 
 
 @pytest.mark.parametrize("path", _process_plans.shop_files(), ids=lambda p: p.name)
@@ -131,6 +149,23 @@ def test_the_standing_page_states_the_spindle_rule_once() -> None:
 )
 def test_a_controller_stop_is_caught(text: str) -> None:
     assert findings(iter([("op", text)])) != []
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "The file ends with the drill raised clear; spindle off at its switch, stopped.",
+        "Spindle switched off at its switch; back the tailstock away.",
+        "Spindle row first. The stub arbor in.",
+        "After space 8, as the Spindle row: calipers over 3 teeth.",
+    ],
+)
+def test_a_step_repeating_the_spindle_row_is_caught(text: str) -> None:
+    assert repeat_findings(iter([("op", text)])) != []
+
+
+def test_switching_the_spindle_on_is_no_repeat() -> None:
+    assert repeat_findings(iter([("op", "`G0 Z.0394`; spindle on at its switch, set 400, hands clear.")])) == []
 
 
 @pytest.mark.parametrize(

@@ -399,7 +399,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "recut-slot-depth"
-instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-saddle-blank:d}}–{{op.probe-saddle-blank:d}}). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run {{op.mill-saddle-slot}}'s MDI once, its `G1` Z word `Z-<the shortfall>`, with no finish repeat. repeat {{op.mike-slot-depth}}."
+instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-saddle-blank:d}}–{{op.probe-saddle-blank:d}}). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run {{op.mill-saddle-slot}}'s MDI once, its `G1` Z word `Z-<the shortfall>`, with no finish repeat. Repeat {{op.mike-slot-depth}}."
 
 # Setup 2: the bond (owner ruling 2026-11-24, fit audit question 2), moved
 # from the hub traveler. The hub stands on its lathe-faced end (Op 20 or Op

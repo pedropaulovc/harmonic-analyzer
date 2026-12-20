@@ -1202,7 +1202,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Lock; run dt-cone-gear-01-bar-end: space 1, rough and finish passes; it ends at Y-.2000. Spindle row first: unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns, one way), lock; spindle on, run again, then off. Z up 1.00 (`G91 G0 Z1.0000`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
+instruction = "Lock; run dt-cone-gear-01-bar-end: space 1, rough and finish passes; it ends at Y-.2000. Unlock, index to the opposite space (T012: 12 holes; T018: 20 crank turns, one way), lock; spindle on, run again, then off. Z up 1.00 (`G91 G0 Z1.0000`, `G90`; the file's start returns to Z0). A Ø.040 pin in each space, the micrometer over them, rocked for the most: W (first run {{process.first_run_shallow_in:.3dot}} shallow: W near the band's top, within .002)."
 diagram = { file = "diagrams/pins.svg", alt = "To scale: a gear end-on with two opposite spaces cut, a Ø.040 pin in each, the micrometer's faces over the pins reading W." }
 settings = "gear-cutter-48dp-c675"
 milling_cuts = [

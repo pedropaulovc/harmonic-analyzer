@@ -74,7 +74,7 @@ all_unproven_note = ""
 [standing]
 title = "Shop standing instructions"
 intro = "These hold for every traveler in this shop. A traveler does not repeat them; where one of its steps differs, the step says so."
-pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: units, a failed check, chatter, homing, Feed Hold, the reset switch, tool changes, 3D-probe zeroing, zeros that stand, the session vise check, proving a file, burrs, the work stop, finishing chemicals, picture colours, shop values). Read them before the first setup; this sheet does not repeat them."
+pointer = "Shop standing instructions apply (shop-standing-instructions.pdf: the spindle switch, units, a failed check, chatter, homing, Feed Hold, the reset switch, tool changes, 3D-probe zeroing, zeros that stand, the session vise check, proving a file, burrs, the work stop, finishing chemicals, picture colours, shop values). Read them before the first setup; this sheet does not repeat them."
 legend = true
 notes = ["standing-every", "standing-mill", "standing-lathe", "standing-shop-values"]
 
