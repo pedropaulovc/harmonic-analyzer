@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" width="760" height="490" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above (the sawn end right, toward the chuck left): the piece end for end, its turned Ø.625 in the 3-jaw (jaws schematic, body cut short), 1.75 out; the sawn end turned to Ø.625 over 1.50, the last .10 onto the far end's cut (which starts 1.40 from the sawn end), .25 short of the jaw fronts, the AR tool at the end of a pass; the .0625 a side taken off shaded. -->
+  <rect class="paper" x="0" y="0" width="760" height="490"/>
+  <text class="title" x="20" y="22">{{op.turn-near-end}}: the sawn end to Ø.625, onto the first cut (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="10.00" y="141.25" width="680.00" height="187.50"/>
+  <rect class="clamp" x="60.00" y="51.25" width="105.00" height="90.00"/>
+  <rect class="clamp" x="60.00" y="328.75" width="105.00" height="90.00"/>
+  <rect class="fixture-vise" x="10.00" y="55.00" width="50.00" height="360.00"/>
+  <line class="centre-line" x1="10.00" y1="235.00" x2="750.00" y2="235.00"/>
+  <rect class="part-removed" x="270.00" y="122.50" width="420.00" height="18.75"/>
+  <rect class="part-removed" x="270.00" y="328.75" width="420.00" height="18.75"/>
+  <path class="cutter" d="M240.00 328.75L252.00 328.75L272.00 400.00L232.00 400.00Z"/>
+  <line class="arrow" x1="350.00" y1="365.00" x2="290.00" y2="365.00"/>
+  <text class="label" x="356.0" y="369.0">feed toward the chuck</text>
+  <line class="dims" x1="240.00" y1="137.00" x2="240.00" y2="95.00"/>
+  <line class="dims" x1="690.00" y1="118.00" x2="690.00" y2="95.00"/>
+  <line class="dims" x1="240.00" y1="101.00" x2="690.00" y2="101.00"/>
+  <text class="label" x="465.0" y="93.0" text-anchor="middle">{{process.near_turn_in:.2dot}}, onto the first cut</text>
+  <text class="label" x="175.0" y="44.0">{{op.turn-far-end}}'s Ø.625</text>
+  <line class="leader" x1="177.00" y1="49.00" x2="200.00" y2="141.25"/>
+  <circle class="leader-dot" cx="200.00" cy="141.25" r="2.00"/>
+  <line class="dims" x1="165.00" y1="422.75" x2="165.00" y2="446.00"/>
+  <line class="dims" x1="690.00" y1="350.00" x2="690.00" y2="446.00"/>
+  <line class="dims" x1="165.00" y1="440.00" x2="690.00" y2="440.00"/>
+  <text class="label" x="427.5" y="460.0" text-anchor="middle">{{process.s2_out_in:.2dot}} out of the jaw fronts (rule)</text>
+  <text class="label" x="480.0" y="400.0">AR tool</text>
+  <line class="leader" x1="478.00" y1="396.00" x2="265.00" y2="385.00"/>
+  <circle class="leader-dot" cx="265.00" cy="385.00" r="2.00"/>
+  <text class="label" x="20.0" y="470.0">3-jaw</text>
+  <line class="leader" x1="40.00" y1="458.00" x2="110.00" y2="418.75"/>
+  <circle class="leader-dot" cx="110.00" cy="418.75" r="2.00"/>
+</svg>

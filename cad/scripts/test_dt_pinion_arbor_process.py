@@ -256,7 +256,8 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     max_back_apex_mm = (p["overall_max_in"] - p["head_rear_min_in"]) * IN
     min_back_apex_mm = (p["overall_min_in"] - p["head_rear_max_in"]) * IN
     rear_face_stickout_mm = 0.25 * IN
-    assert setup7["lathe_hold"]["stickout_mm"] >= max_back_apex_mm + rear_face_stickout_mm - 0.05
+    assert setup7["lathe_hold"]["stickout_mm"] == "{{process.shaft_stickout_mm}}"
+    assert p["shaft_stickout_mm"] == pytest.approx(max_back_apex_mm + rear_face_stickout_mm, abs=1e-3)
 
     # Stage 7a joint keeps the entire front journal inside Stage 7b (on the follow rest)
     # and leaves >= 2.5 in carriage clearance to the steady rest at Z+4.0.

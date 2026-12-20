@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 490" width="760" height="490" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, to scale at 300 px/in, from above (the free end right, toward the chuck left): the 3 in piece of 3/4 bar 1.35 in the 3-jaw (jaws schematic, body cut short), 1.65 out; its end turned to Ø.625 for 1.60, to .05 from the jaw fronts, the AR tool at the end of a pass; the .0625 a side taken off shaded. -->
+  <rect class="paper" x="0" y="0" width="760" height="490"/>
+  <text class="title" x="20" y="22">{{op.turn-far-end}}: the far end to Ø.625 (to scale, 300 px/in)</text>
+  <rect class="part-kept" x="10.00" y="122.50" width="130.00" height="225.00"/>
+  <rect class="part-kept" x="140.00" y="141.25" width="480.00" height="187.50"/>
+  <rect class="clamp" x="40.00" y="32.50" width="85.00" height="90.00"/>
+  <rect class="clamp" x="40.00" y="347.50" width="85.00" height="90.00"/>
+  <rect class="fixture-vise" x="10.00" y="55.00" width="30.00" height="360.00"/>
+  <line class="centre-line" x1="10.00" y1="235.00" x2="750.00" y2="235.00"/>
+  <rect class="part-removed" x="140.00" y="122.50" width="480.00" height="18.75"/>
+  <rect class="part-removed" x="140.00" y="328.75" width="480.00" height="18.75"/>
+  <path class="cutter" d="M141.00 328.75L153.00 328.75L173.00 400.00L133.00 400.00Z"/>
+  <line class="arrow" x1="250.00" y1="365.00" x2="190.00" y2="365.00"/>
+  <text class="label" x="256.0" y="369.0">feed toward the chuck</text>
+  <line class="dims" x1="140.00" y1="118.00" x2="140.00" y2="80.00"/>
+  <line class="dims" x1="620.00" y1="118.00" x2="620.00" y2="80.00"/>
+  <line class="dims" x1="140.00" y1="86.00" x2="620.00" y2="86.00"/>
+  <text class="label" x="380.0" y="78.0" text-anchor="middle">Ø.625 for {{process.far_turn_in:.2dot}}, to .05 from the jaw fronts</text>
+  <line class="dims" x1="125.00" y1="441.00" x2="125.00" y2="461.00"/>
+  <line class="dims" x1="620.00" y1="350.00" x2="620.00" y2="461.00"/>
+  <line class="dims" x1="125.00" y1="455.00" x2="620.00" y2="455.00"/>
+  <text class="label" x="372.5" y="478.0" text-anchor="middle">{{process.far_out_in:.2dot}} out of the jaw fronts (rule)</text>
+  <text class="label" x="150.0" y="50.0">the 3/4 as bought, 1.35 in the jaws</text>
+  <line class="leader" x1="152.00" y1="55.00" x2="132.00" y2="125.00"/>
+  <circle class="leader-dot" cx="132.00" cy="125.00" r="2.00"/>
+  <text class="label" x="300.0" y="420.0">AR tool</text>
+  <line class="leader" x1="298.00" y1="416.00" x2="165.00" y2="390.00"/>
+  <circle class="leader-dot" cx="165.00" cy="390.00" r="2.00"/>
+  <text class="label" x="20.0" y="478.0">3-jaw</text>
+  <line class="leader" x1="40.00" y1="466.00" x2="80.00" y2="437.50"/>
+  <circle class="leader-dot" cx="80.00" cy="437.50" r="2.00"/>
+</svg>

@@ -17,7 +17,7 @@ stub arbor in the spindle, on the operator's side of the blank.
 dt-crank-drive-gear-01-teeth cuts one tooth space and ends; the operator
 indexes the head one space and runs it again, 64 times.
 
-Work frame (G54), each axis set by the traveler's touch-offs with the cutter
+Work frame (G55), each axis set by the traveler's touch-offs with the cutter
 itself: X0 the chamfered face where the cutter's plane meets it, +X toward the
 tail; Z0 the cutter's central plane where it crosses the gear's axis, .07
 from the chamfered face (the drawing's crossing); Y0 the cutter's tooth tip on
@@ -54,6 +54,9 @@ LOAD_FIRST_TOOL: tuple[str, ...] = ()
 ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("cutter",)
+# Setup 4's zeros are off the vise (standing "A zero off the vise", owner
+# 2026-12-19): the file runs in G55, its first line selects it.
+WORK_OFFSETS = {"space": "G55"}
 IN = 25.4
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_IN = 0.0001
@@ -192,7 +195,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "stock": stock,
         "teeth": teeth,
         "tool": {"name": cutter_tool["name"], "number": 1, "dia": dia, "rpm": rpm, "feed": feed, "plunge": plunge_feed},
-        "lines": lines,
+        "lines": [WORK_OFFSETS["space"], *lines],
         "expect": expect,
     }
 

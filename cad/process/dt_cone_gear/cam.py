@@ -20,7 +20,7 @@ Three programs, one a work-holding (``plan.toml``), each one tooth space:
 - dt-cone-gear-03-keyed: T030-T120 on the keyed arbor MHA-DT-03-TL-03.
 The operator indexes the BS-0 one tooth and runs the file again.
 
-Work frame (G54), set by the traveler's touch-offs: X0 the face away from
+Work frame (G55), set by the traveler's touch-offs: X0 the face away from
 the head (the free face on the bar, the parted face on an arbor), +X away
 from the head (3D probe on a jaw's front face); Z0 the cutter's central
 plane on the gear's axis (a tooth's flat side on a feeler blade on a 1-2-3
@@ -62,6 +62,9 @@ LOAD_FIRST_TOOL: tuple[str, ...] = ()
 ENFORCE_GRIP = True
 # The plan's tools the mill runs.
 CAM_TOOLS = ("cutter",)
+# The head setups' zeros are off the vise (standing "A zero off the vise",
+# owner 2026-12-19): every file runs in G55, its first line selects it.
+WORK_OFFSETS = {"bar": "G55", "round": "G55", "keyed": "G55"}
 IN = 25.4
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_IN = 0.0001
@@ -235,7 +238,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                     "feed": feed_in * IN,
                     "plunge": ENTRY_FEED_IN_MIN * IN,
                 },
-                "lines": lines,
+                "lines": [WORK_OFFSETS[key], *lines],
             }
         )
         expect += [

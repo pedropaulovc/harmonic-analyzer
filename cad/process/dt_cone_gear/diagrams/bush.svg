@@ -27,4 +27,6 @@
   <text class="label" x="300.0" y="400.0">faced off: .1066</text>
   <line class="leader" x1="302.00" y1="386.00" x2="505.00" y2="260.00"/>
   <circle class="leader-dot" cx="505.00" cy="260.00" r="2.00"/>
+  <line class="datum" x1="520.00" y1="332.00" x2="520.00" y2="372.00"/>
+  <text class="datum-label" x="524.0" y="372.0">Z0</text>
 </svg>
