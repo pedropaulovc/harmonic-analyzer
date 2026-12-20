@@ -390,7 +390,7 @@ instruction = "3D probe, ball over the bare plate top right of the tape: Z zero 
 [[setups.operations]]
 id = "test-bond"
 steps = [
-  { kind = "action", text = "Bond test (spindle off at its switch and stopped, Z up clear): push the cover hard along and across; try lifting each corner with a thumbnail." },
+  { kind = "action", text = "Bond test (Z up clear): push the cover hard along and across; try lifting each corner with a thumbnail." },
   { kind = "check", text = "No movement, no creak, no lifted corner." },
   { kind = "stop", text = "Any movement: leave plate in vise, free piece and cover per {{op.free-piece}}, peel tape, clean with acetone and repeat Ops {{op.tape-plate-piece:d}}–{{op.test-bond:d}}." },
 ]
