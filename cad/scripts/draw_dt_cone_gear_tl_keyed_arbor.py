@@ -558,9 +558,11 @@ if -min(z for z, _y in CENTRE_WINDOW_IN) * spec.INCH <= spec.centre_depth_mm(
     spec.TAIL_CENTRE_DIA
 ):
     raise AssertionError("the centre-hole window stops short of the hole's point")
-# Owner ruling 2026-12-20 on #4689 (option B, "accept and print the note"):
-# the keyseat's round end may break into the shoulder's relief groove or
-# leave a thin web before it, both harmless; detail A says so on a leader to
+# Owner ruling 2026-12-20 on #4689 (option B, "accept and print the note"),
+# declared as exception RV-04 (cad/config/exceptions/
+# dt-cone-gear-tl-keyed-arbor.yaml): the keyseat's round end may break into
+# the shoulder's relief groove or leave a thin web before it, both harmless;
+# detail A says so on a leader to
 # the end's apex. The note stands upper left of the detail's crop, under
 # the border and left of the groove's Ø.34 text.
 KEYSEAT_RUNOUT_NOTE = "KEYSEAT END MAY\nRUN INTO GROOVE"
@@ -697,6 +699,7 @@ def _set_affixes(adapter: Any, annotations: list[Any]) -> None:
     rebuild_drawing(adapter, label="keyed arbor centre-hole affixes")
 
 
+@_telemetry.traced("keyed_arbor.break_out_centre_hole")
 def _break_out_centre_hole(adapter: Any, side: Any) -> None:
     """Cut CENTRE_WINDOW_IN out of the side view to the axis plane, read back."""
     draw = adapter.currentModel
@@ -743,6 +746,7 @@ def _break_out_centre_hole(adapter: Any, side: Any) -> None:
     )
 
 
+@_telemetry.traced("keyed_arbor.keyseat_runout_note")
 def _add_keyseat_runout_note(adapter: Any, detail: Any) -> None:
     """KEYSEAT_RUNOUT_NOTE on a leader detail A owns, its tip on the apex of
     the keyseat's round end, toward the shoulder."""
