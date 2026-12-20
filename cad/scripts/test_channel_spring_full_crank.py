@@ -1,6 +1,7 @@
 """Offline contract: the channel spring stays on its catalogue branch over a
 whole crank turn at every station the CAD builds, 0..amplitude.max_travel_mm
-(#4668; delegated ruling 2026-12-20, option C).
+(#4668 option C: delegated ruling 2026-12-20, no precedent; owner review
+on #2144).
 
 The machine is one-sided: build_ch_channel_assembly refuses a negative
 station, the error budget runs 0..d_max and the stick is graduated from the

@@ -78,8 +78,8 @@ backed out the full calibration turn `ch_vn_spring_hook_spec` allows
 (`channel.minimumStationMm`, about -75.7 mm, exported from
 `error_budget.channel_spring_station_floor`; -79.8 mm with the anchor seated).
 Below that, the spring would go slack at the bottom of the cam stroke and the
-channel's output would clip (#4668). Coefficients therefore run from about
--0.860 to +1. Per-channel
+channel's output would clip (#4668). Coefficients therefore run from -0.86
+(the floor rounded up onto the sliders' 0.001 grid) to +1. Per-channel
 phase rotates that channel's cam. The engaged bank drive is
 `crankTurns - driveCrankOffsetTurns`; the disengaged bank holds
 `heldChannelTurns`, so re-meshing after a disengaged crank advance keeps the
@@ -105,9 +105,9 @@ stick, a gear change, the pen being installed, the output fixture being
 moved) are not modelled; the rows that showed them render the
 operating machine and are marked `"review": "unverified"`. A setting past an
 end stop of the current model (magnifying clamp, cone swing, pinion cam, wire
-fixture, channel slide floor) clamps to that stop; the Analysis presets
-`analysis-1` and `analysis-24` (and Synthesis's unused `synthesis-19`) had
-slides at about -88 mm and now hold them at the floor, and their rows say so.
+fixture, channel slide floor) clamps to that stop; presets `analysis-1`,
+`analysis-24` (Analysis) and `synthesis-19` (Synthesis, 308.3 s) had slides at
+about -88 mm and now hold them at -0.86, and their rows say so.
 The output fixture sits at its CAD rest except
 where a row lowers it to keep the pen on its hanging run, as an operator
 re-zeroes the pen. The cameras were fitted on the v39 model; later releases

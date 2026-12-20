@@ -29,9 +29,10 @@ export const MAGNIFIER_RATIO_MAX = CLAMP_MAX_MM / MECHANISM_DATA.summing.anchorA
 /**
  * Lowest coefficient: the CAD builds stations 0..+88 mm; the signed (negative)
  * side stops where a channel spring, its anchor backed out a full calibration
- * turn, would go slack at the bottom of the cam stroke (#4668).
+ * turn, would go slack at the bottom of the cam stroke (#4668). Rounded up onto
+ * the coefficient sliders' 0.001 grid so 0 and +1 stay on their steps.
  */
-export const AMPLITUDE_MIN = MECHANISM_DATA.channel.minimumStationMm / MECHANISM_DATA.channel.maximumStationMm
+export const AMPLITUDE_MIN = Math.ceil(MECHANISM_DATA.channel.minimumStationMm / MECHANISM_DATA.channel.maximumStationMm * 1000) / 1000
 
 const C = MECHANISM_DATA.channel
 const S = MECHANISM_DATA.spring

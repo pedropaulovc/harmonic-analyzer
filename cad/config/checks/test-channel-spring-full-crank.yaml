@@ -5,7 +5,7 @@ checks:
     check: "test_channel_spring_stays_above_its_free_length_over_a_crank_turn"
     kind: trace
     reason: "spring goes slack; the channel's output clips"
-    source: "delegated ruling 2026-12-20 (Main), #4668 option C (machine one-sided, 0..+88 mm; owner review on #4668); McMaster 9432K31 free length 1.948 in (ch_vn_channel_spring_stock_geom.FREE_LENGTH_MM); one counted turn of anchor back-out (ch_vn_spring_hook_spec.ADJUSTMENT_TRAVEL_MM, 0.794 mm) charged in full; the module computes it: shortest over a crank turn 64.319 mm at station 0, margin 14.05 mm"
+    source: "delegated ruling 2026-12-20 (Main), no precedent, #4668 option C (machine one-sided, 0..+88 mm); owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144); McMaster 9432K31 free length 1.948 in (ch_vn_channel_spring_stock_geom.FREE_LENGTH_MM); one counted turn of anchor back-out (ch_vn_spring_hook_spec.ADJUSTMENT_TRAVEL_MM, 0.794 mm) charged in full; the module computes it: shortest over a crank turn 64.319 mm at station 0, margin 14.05 mm"
     basis: after_setting
   - id: C-02
     check: "test_channel_spring_stays_under_its_maximum_extension_and_load"
