@@ -188,6 +188,11 @@ plate_overhang_mm = -3.137
 drill_chuck_gauge_mm = 95.0
 r8_collet_gauge_mm = 6.3
 reamer_oal_mm = 88.9
+# The #21 jobber's 3-1/4 in overall (shop tools.drill-21's note): in the
+# drill chuck it is the longest tool Setup 3 loads at an M6, longer than the
+# spot, the #43, the 1/4 in end mill and the tap guide in its collet
+# (r8_collet_gauge_mm + 79.375).
+drill_21_oal_mm = 82.55
 # Tapping the bare sub-plate under the spring tap guide
 # (tools.tap-guide-fisher; owner ruling 2026-11-21): the guide and the tap in
 # its wrench together reach at most tap_stack_max_mm below the collet face,
@@ -536,11 +541,10 @@ holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEF
 zero = { offset = "`G54`", x = "the plate's left end; for pd-transgear-arm-05-outline, the arm's left end at X {{process.pivot_on_plate_x_mm:in.4dot}} less {{process.pivot_from_end_mm:in.4dot}} ({{op.zero-arm}})", y = "the fixed jaw's face; for pd-transgear-arm-05-outline, the arm's ground edge nearer the fixed jaw at Y −{{process.arm_edge_y_mm:in.4dot}} ({{op.zero-arm}})", z = "the plate's top (face A, once the arm is on)" }
 datum = "Y0 stands from {{setup.holes-pivot-bore-spot}} (the fixed jaw). pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000; Z0 unchanged."
 diagram = { file = "diagrams/plate-drill-pivot.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #21 drill through the sub-plate into the gap between the parallels." }
-# The tap stack is not Setup 3's longest tool here (#3422): tap_stack_max_mm is
-# sized with the arm off, and this envelope's work top carries the arm for
-# the outline, so [r8_collet_gauge_mm, tap_stack_max_mm] fails
-# machine_capacity by about the arm's .375 (441.3 against 431.8 mm).
-envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
+# Longest tool: what Setup 3 loads at an M6, the drill chuck and the #21
+# (#3422). The hand tap stack is assembled under the guide in place, never
+# loaded at an M6; its fit is tap_stack_max_mm's and the reach check's.
+envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_21_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_mm}}", "{{process.arm_end_on_plate_mm}}"], seat = "the sub-plate, gripped by the jaws; the arm screwed down on it at the pivot and the pin bore", seat_mm = [0, "{{process.plate_length_mm}}"], clamps_mm = ["{{process.pivot_on_plate_x_mm}}", "{{process.pin_on_plate_x_mm}}"], section_mm = { y = "{{cad.end_face_width_mm}}", z = "{{cad.rear_face_thickness_stock_mm}}" } }
 

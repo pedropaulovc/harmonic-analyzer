@@ -136,8 +136,8 @@
 #     .046: the finished rail stands under .361; the shim lifts the last
 #     level over the shop's 1.0 mm jaw-clearance floor (the note at
 #     height_stack_mm) and the jaws still grip 6 mm.
-# So cam:pd_platen_guide does not enforce the rule (ENFORCE_GRIP off): the
-# check has no per-setup exception, and Setups 2, 4 and 7 would fail it.
+# So cam:pd_platen_guide enforces the rule on every vise setup but these:
+# its GRIP_WAIVERS waives Setups 2, 4 and 7 by their setup ids.
 #
 # NC (cam:pd_platen_guide, cad/process/pd_platen_guide/cam.py):
 # pd-platen-guide-01-underside, pd-platen-guide-02-front, pd-platen-guide-03-top, pd-platen-guide-04-depth, pd-platen-guide-05-ends-drill,

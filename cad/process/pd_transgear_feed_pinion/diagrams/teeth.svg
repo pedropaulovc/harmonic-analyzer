@@ -15,6 +15,14 @@
   <line class="hidden" x1="492.2" y1="105" x2="492.2" y2="247.5"/>
   <line class="datum" x1="560" y1="75" x2="560" y2="225"/>
   <text class="datum-label" x="564" y="87">X0</text>
+  <line class="datum" x1="347" y1="213.89" x2="506.45" y2="213.89"/>
+  <text class="datum-label" x="600" y="292">Y0 (02): the tips' outside,</text>
+  <text class="datum-label" x="600" y="308">a tooth tip on Ø{{process.od_nominal_in:.4dot}}</text>
+  <line class="leader" x1="598" y1="292" x2="500" y2="213.89"/>
+  <circle class="leader-dot" cx="500" cy="213.89" r="2"/>
+  <text class="datum-label" x="600" y="336">Z0 (02): the cutter's</text>
+  <text class="datum-label" x="600" y="352">central plane at the</text>
+  <text class="datum-label" x="600" y="368">axis's height</text>
   <line class="arrow" x1="214.2" y1="402.25" x2="214.2" y2="362.25"/>
   <text class="label" x="20" y="422.25">1. in by Y at X−.9720</text>
   <line class="arrow" x1="564.2" y1="392.25" x2="624.2" y2="392.25"/>
