@@ -318,6 +318,10 @@ note = "The 3/16 of the owned 115-piece index (1/16-1/2 by 64ths). MHA-MG-08 3/1
 
 [tools.drill-33-64]
 kind = "drill"
+make = "Eagle Cutting Tools"
+sku = "G910858682"
+source = "https://www.zoro.com/eagle-cutting-tools-3364-high-speed-steel-sd-drill-12-shank-1090-033-i/i/G910858682/"
+purchase = "Zoro G910858682 (Eagle Cutting Tools 1090-033-I), 33/64 in HSS Silver & Deming drill, 1/2 in shank, black oxide, 6 in overall, $8.99 each (product page read live 2026-12-19 through Scrapfly)."
 status = "to_order"
 note = "quotes-2026-11-17-rev3.xlsx G-drill-33-64: not owned; recommended Zoro G910858682."
 

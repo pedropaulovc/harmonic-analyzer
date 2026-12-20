@@ -54,17 +54,17 @@ note = "Not owned: to buy. Owner ruling 2026-11-29 (#3902): carries tools.knurl-
 [tools.lathe-tool-sharp-nose]
 sku = "1965"
 source = "https://littlemachineshop.com/products/tool-bits-1-4-presharpened-individual-tool-bits"
-purchase = "LittleMachineShop 1965, Tool Bit 1/4 in Right Hand Presharpened (HSS), $7.95, available (read live 2026-11-22); two in the cart: one whose nose is stoned to R.004 or less in the shop, one ground into the .020 groover (tools.grooving-tool-020; owner 2026-11-24: \"also buy the $7.95 pre-sharpened HSS bit\"). No stock insert for the owned TCMT-21.51 holders reads R.004: LittleMachineShop's TCMT-21.50 (3416) states R.008."
+purchase = "LittleMachineShop 1965, Tool Bit 1/4 in Right Hand Presharpened (HSS), $7.95 (read live 2026-11-22; the price again 2026-12-19); two in the cart: one whose nose is stoned to R.004 or less in the shop, one ground into the .020 groover (tools.grooving-tool-020; owner 2026-11-24: \"also buy the $7.95 pre-sharpened HSS bit\"). No stock insert for the owned TCMT-21.51 holders reads R.004: LittleMachineShop's TCMT-21.50 (3416) states R.008."
 kind = "turning_tool"
 status = "to_order"
-note = "Not owned: to buy. drawing cross-check 2026-11-19: MHA-PD-08 R.004 max. corners (the .030 neck at F since owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder. The shop grinds and stones the bit's trailing flank 30° off the axis (trailing_flank_deg), so a bit whose point works at a centred stub's end clears the centre's 60° point (cad/scripts/_live_centre_tools.py)."
+note = "Not owned: to buy. The inside corners that rely on its nose (drawing cross-check 2026-11-19; owner audit 2026-11-29, inside-corner seats; each plan names the tool): MHA-DT-04 collar roots R.002 MAX and step root R.004 MAX; MHA-DT-37 spigot and pivot roots R.004 MAX; MHA-MG-05 spigot root R.004 MAX; MHA-SM-05 shoulder root R.004 MAX; MHA-DT-31 shoulder root R.004 MAX; MHA-DT-12 cam root R.004 MAX; MHA-DT-12-TL-02 shoulder R.004 max; MHA-DT-12-TL-04 shoulder groove and gear-seating shoulder face R.004 MAX; MHA-DT-03-TL-03 and MHA-DT-03-TL-07 shoulder grooves and roots R.004 MAX; MHA-DT-22 head-end step and neck R.004 max and R.010 max; MHA-DT-11 necks R.010 max; MHA-PD-08 journal root and the .030 neck at F (owner ruling 2026-11-29, #3902) R.004 MAX; MHA-PD-10 boss root R.004 MAX; MHA-PD-22 pilot-root undercut floor corner R.004 MAX; MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner. MHA-DT-08's plan also names it. The shop grinds and stones the bit's trailing flank 30° off the axis (trailing_flank_deg), so a bit whose point works at a centred stub's end clears the centre's 60° point (cad/scripts/_live_centre_tools.py)."
 trailing_flank_deg = 30.0
 
 [tools.grooving-tool-020]
 kind = "grooving_tool"
 status = "to_make"
 supply = "shop_made"
-note = "Not owned: to make. Owner ruling 2026-11-24: \"Grind it\", from the pre-sharpened HSS bit he also asked for (tools.lathe-tool-sharp-nose, LittleMachineShop 1965), on the owned bench grinder (tools.bench-grinder-duracraft-60650). No insert or holder is bought. drawing cross-check 2026-11-19: MHA-PD-23 .020 +.002/.000 ring groove; MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.."
+note = "Not owned: to make. Owner ruling 2026-11-24: \"Grind it\", from the pre-sharpened HSS bit he also asked for (tools.lathe-tool-sharp-nose, LittleMachineShop 1965), on the owned bench grinder (tools.bench-grinder-duracraft-60650). No insert or holder is bought. Its one user: MHA-MG-07 thread relief, corners R.008 max. (cad/process/mg_wheel_axle). The MHA-PD-23 ring groove it once cut is retired with its ring (pd_transgear_pin_spec); MHA-MG-04's thread relief is plunged with tools.cutoff-blade-p1 (cad/process/mg_magnifying_vertical_rod)."
 
 [tools.form-tool-r024]
 kind = "form_tool"

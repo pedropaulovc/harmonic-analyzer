@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- assembly tools, gauges and consumables (#2392) ------------------------
 
@@ -27,7 +27,8 @@
 # recorded only as approved to buy, as a trial assumption or as an
 # illustrative example is status = "to_order", as is every new record: nothing
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
-# one). No vendor or SKU is asserted for a tool to buy.
+# one). A tool to buy names a vendor or SKU only from a page read live (its record
+# gives the page and the date).
 
 # Size from the pin (#3083 row 6, owner ruling 2026-11-20; #2368, the same
 # day, made MHA-DT-09 a bought No. 3 taper pin): its ends are .183-.219 in on
@@ -36,6 +37,10 @@
 [tools.taper-pin-reamer]
 name = "Taper-pin reamer No. 3, 1:48, for the MHA-DT-09 pin"
 kind = "reamer"
+make = "Alvord-Polk Tool"
+sku = "2990A21"
+source = "https://www.mcmaster.com/2990A21/"
+purchase = "McMaster-Carr 2990A21, square-shank (.1750 in) hand reamer for taper-pin holes, No. 3, 0.2294 x 0.1813 in, 1:48, HSS, straight flute (6), 2-5/16 in flute, 3-11/16 in overall, cutting diameter -0.001 to 0.001 in, $39.12 each (product page read live 2026-12-19). The square shank takes a tap wrench for the hand taper-ream; the round-shank machine reamer 2991A21 was $73.67 the same day."
 status = "to_order"
 
 # #3083 row 22 (owner ruling 2026-11-20): of the sizes the transfer steps tap,
@@ -60,7 +65,7 @@ note = "Explicit on_hand preserves the pre-split record, which had no present ke
 # Thread length only; the tap's description and tap drill are cad/process/shop/
 # tools.basebar-tap. Tap America T/A54278 (drillsandcutters.com).
 [tools.taps-unc-hand.members.8-32-plug]
-flute_len_in = { value = 0.75, measured = { status = "measured", by = "placeholder (realistic, remeasure: #1413)", date = "2026-10-12", instrument = "digital calipers, cutting length from point to flute or countersink boundary" } }
+flute_len_in = 0.75
 
 # The owner's MT3 dead centre, a dead centre in the PM-1127VF-LB tailstock
 # (MT3). Owner (Pedro) 2026-11-17, verbatim: "it was a mt3 dead center that
@@ -339,6 +344,9 @@ cite = ["LittleMachineShop listing read 2026-11-17: SKU 5948, \"Reamers in this 
 [tools.reamer-0775]
 kind = "reamer"
 status = "to_order"
+sku = "8803A168"
+source = "https://www.mcmaster.com/8803A168/"
+purchase = "McMaster-Carr 8803A168, HSS round-shank straight-flute reamer, 0.0775 in, 3/4 in flute, 3 in overall, 4 flutes, cutting diameter 0 to +0.0002 in, Alvord-Polk Tool, $22.72 each (product page read live 2026-12-19)."
 note = "quotes-2026-11-17-rev3.xlsx B-reamer-.0775: recommended McMaster-Carr 8803A168."
 
 [tools.reamer-1240]

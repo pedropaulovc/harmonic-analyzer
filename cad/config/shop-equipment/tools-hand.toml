@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- assembly tools, gauges and consumables (#2392) ------------------------
 
@@ -27,7 +27,8 @@
 # recorded only as approved to buy, as a trial assumption or as an
 # illustrative example is status = "to_order", as is every new record: nothing
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
-# one). No vendor or SKU is asserted for a tool to buy.
+# one). A tool to buy names a vendor or SKU only from a page read live (its record
+# gives the page and the date).
 
 [tools.edge-finder]
 name = "Mechanical edge finder, .200 in"
@@ -39,6 +40,7 @@ note = "Possession: logbook 2026-11-04 (\"switched to the edge finder (0.200 in,
 name = "3/8 in ground setting mandrel, long enough to pass both MHA-DT-02 pedestals"
 kind = "mandrel"
 status = "to_order"
+note = "Not bought on its own: an offcut of stock.12l14-ground-round-3-8 (McMaster-Carr 5227T252, 2 ft), which is ordered long enough for MHA-DT-13 and this mandrel (stock-to-order.toml)."
 
 [tools.arbor-press]
 name = "Central Machinery 1 ton arbor press"
@@ -371,6 +373,9 @@ cite = [
 [tools.firebricks-soft-k23]
 name = "Soft insulating firebricks, K23 or K26, 2.5 x 4.5 x 9 in, 2 to 4"
 kind = "firebrick"
+sku = "9355K2"
+source = "https://www.mcmaster.com/9355K2/"
+purchase = "McMaster-Carr 9355K2, firebrick, 2300 F maximum temperature (the K23 class), 2-1/2 x 4-1/2 x 9 in, alumina silicate ceramic, 45 lb/ft3, $10.53 each (product page read live 2026-12-19)."
 status = "to_order"
 note = "Not owned (owner 2026-11-30: \"for heat treating I suppose I also need to buy some bricks for a makeshift oven\"). To buy for MHA-DT-37-TL-01: stood as a small open-fronted chamber on a non-combustible surface, so the torch soaks the bit's last .15 in evenly to non-magnetic."
 
@@ -414,16 +419,15 @@ note = "The archived inventory listed it only as an illustrative example item."
 name = "Trial shop-made rocker template trammel, 1018 quarter-inch square bar"
 kind = "trammel"
 status = "on_hand"
-note = "Explicit on_hand preserves the pre-split record, which had no present key and so read as owned."
+note = "Explicit on_hand preserves the pre-split record, which had no present key and so read as owned. It came in with the rocker-trial shop inventory (86da3c433, 2026-10-14); no owner record says the trammel was made, its rocker-arm trammel tooling parts are no longer in the registry, and no plan, test or script reads this record."
 supply = "shop_made"
 
 [tools.rocker-trammel.members."R800"]
-# Exact authored nominal centre-to-scriber radius; authorized finished-tool trial
-# estimate, not surveyed shop geometry.
-length_mm = { value = 800, measured = { status = "measured", by = "placeholder (realistic, remeasure: #1413)", date = "2026-10-13", instrument = "digital position readout and fitted setting pins, successive transfers along bar" } }
+# Centre-to-scriber radius as authored for the trial (not surveyed).
+length_mm = 800
 
 [tools.rocker-trammel.members."R816"]
-length_mm = { value = 816, measured = { status = "measured", by = "placeholder (realistic, remeasure: #1413)", date = "2026-10-13", instrument = "digital position readout and fitted setting pins, successive transfers along bar" } }
+length_mm = 816
 
 # --- McMaster-Carr PO 0803PCAMPOS (owned) ------------------------------------
 
@@ -486,6 +490,9 @@ cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), li
 [tools.chain-breaker-25]
 name = "Roller chain breaker for ANSI #25 chain"
 kind = "chain_breaker"
+sku = "6051K35"
+source = "https://www.mcmaster.com/6051K35/"
+purchase = "McMaster-Carr 6051K35, roller chain breaker for single-strand ANSI 25, 35, 40, 41, 50 and 60 chain (pitch 1/4 to 3/4 in), steel, 10 in long, $77.11 each (product page read live 2026-12-19)."
 status = "to_order"
 note = "Pushes one outer link's pin out to cut the MHA-PD-00 chain loops (step 36). Owner ruling 2026-11-20 (Pedro), #2429, option A."
 

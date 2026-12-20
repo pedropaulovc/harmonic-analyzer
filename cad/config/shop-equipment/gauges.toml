@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- gauges ---------------------------------------------------------------
 
@@ -98,7 +98,8 @@ pieces = 1
 # recorded only as approved to buy, as a trial assumption or as an
 # illustrative example is status = "to_order", as is every new record: nothing
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
-# one). No vendor or SKU is asserted for a tool to buy.
+# one). A tool to buy names a vendor or SKU only from a page read live (its record
+# gives the page and the date).
 
 # Make only; its range and resolution are cad/process/shop/ gauges.micrometers.
 [gauges.micrometers]

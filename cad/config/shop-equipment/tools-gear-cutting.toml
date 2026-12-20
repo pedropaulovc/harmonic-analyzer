@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- gear cutting kit (#2356, #2465, #2467) ----------------------------------
 
@@ -156,6 +156,6 @@ sku = "2802A81"
 source = "https://www.mcmaster.com/2802A81/"
 purchase = "McMaster-Carr 2802A81, $36.05 each (listing read live 2026-11-12); buy two"
 status = "to_order"
-note = "Not owned: to buy (route A, owner ruling 2026-11-14, #2356). MHA-DT-04 land-1 keyseat."
+note = "Not owned: to buy (route A, owner ruling 2026-11-14, #2356). MHA-DT-04 land-1 keyseat, whose FLOOR CORNERS R.004 MAX (owner ruling 2026-11-29, keyseat option A) are the end mill's own corners: the catalogue states no corner form, so the traveler looks at them under the 10x loupe (tools.loupe-10x-reticle) before the cut (cad/process/dt_cone_gear_shaft)."
 flutes = 2
 dia_in = [0.0625, 0.0645]

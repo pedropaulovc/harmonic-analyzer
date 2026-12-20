@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- stock ------------------------------------------------------------------
 
@@ -603,3 +603,29 @@ section_mm = [152.4, 1.6002]
 length_mm = 152.4
 status = "on_hand"
 cite = ["McMaster-Carr packing list, PO 1103PCAMPOS (8227120-01, 11/03/2026), line 80: \"Ultra-Formable 260 Brass Sheet, 6\" x 6\", 0.0630\" Thick\", 1 each shipped; Your Part Number MHA-PD-12 pd-guide-lock, MHA-FR-04", "Owner (Pedro) 2026-11-23: \"add 1103PCAMPOS to inventory as all on hand\"", "Owner (Pedro) 2026-12-06, relayed by Main: a 1/2 x 1 in offcut of this sheet is free for the MHA-PN-04 packing strips (issue #3754 item 7)", "McMaster-Carr 8956K455 https://www.mcmaster.com/8956K455/ read live 2026-12-02: \"Temper Designation H02\", \"Temper Rating 1/2 Hard\", \"Specifications Met ASTM B36\", \"Thickness Tolerance -0.006\" to 0.006\"\""]
+
+# OnlineMetals order 1021921971 (placed 2026-12-12; shipped, not yet received:
+# owner, relayed by Main 2026-12-19). Order nominals, not metrology.
+
+# Dechatter test blocks for the 1018 sessions (owner approval 2026-12-12,
+# relayed by Main): nothing owned is both 25 mm or more front to back and
+# tall enough to stand 20 mm above the PM-30MV vise jaws, which #4075 needs.
+[stock.1018-flat-1-1-4x2]
+form = "flat_bar"
+material = "1018 cold-finish carbon steel"
+note = "Ordered (OnlineMetals order 1021921971, 2026-12-12, shipped): part 9902, 1-1/4 x 2 in 1018 cold finish rectangle bar, two 24 in standard lengths (not the 37 in custom cut first priced). Allocation, 1/8 in kerfs: bar 1, dechatter blocks A 6.25 in (#4076, then turned over for #4074), B 6.25 in (#4077), E 6.25 in (#3052) and one 4 in walls block (#3052's 3/8 in walls session, on end in the vise), about 0.75 in left; bar 2, blocks C and D 8.5 in each (#4075) and one more 4 in walls block, about 2.6 in left. No part is made from it."
+section_mm = [50.8, 31.75]
+length_mm = 609.6
+pieces = 2
+status = "not_received"
+cite = ["Owner (Pedro), relayed by Main and Dechatter3052 2026-12-19: OnlineMetals order 1021921971, placed 2026-12-12, shipped: 2 x 24 in of part 9902 and 4 x 12 in of part 10001", "https://www.onlinemetals.com/en/buy/carbon-steel/1-25-x-2-carbon-steel-rectangle-bar-1018-cold-finish/pid/9902 read live 2026-12-11: 1-1/4 x 2 in 1018 cold finish rectangle bar, 24 in $77.22"]
+
+[stock.a36-hr-flat-1-8x1-1-2]
+form = "flat_bar"
+material = "hot-rolled A36-type carbon steel"
+note = "Ordered (OnlineMetals order 1021921971, 2026-12-12, shipped): part 10001, 1/8 x 1-1/2 in hot-rolled A36-type flat bar, four 12 in lengths. No allocation is recorded: it is hot-rolled A36, not the 1018 CF of stock.1018-flat-1-8x1-1-2-spare (part 4807), so no traveler that assumes 1018 CF (the #3051 Tri Fly strap session among them) names it until the owner says what it is for."
+section_mm = [38.1, 3.175]
+length_mm = 304.8
+pieces = 4
+status = "not_received"
+cite = ["Owner (Pedro), relayed by Main and Dechatter3052 2026-12-19: OnlineMetals order 1021921971, placed 2026-12-12, shipped: 4 x 12 in of part 10001"]
