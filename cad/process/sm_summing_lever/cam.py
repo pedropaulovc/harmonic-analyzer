@@ -566,7 +566,7 @@ class _Surface:
                     return
                 index = tuple(picks if k in varying else slice(None) for k in range(len(shape)))
             else:
-                index = np.nonzero(mask)
+                index = np.nonzero(np.broadcast_to(mask, shape))
                 if not index[0].size:
                     return
             value = height(*(np.broadcast_to(o, shape)[index] for o in operands))
@@ -631,8 +631,8 @@ def _collapsed(a: Any) -> Any:
     """``a`` with each axis along which it does not vary cut to length one."""
     for axis in range(a.ndim):
         if a.shape[axis] > 1:
-            first = a.take([0], axis)
-            if (a == first).all():
+            first = a[(slice(None),) * axis + (slice(0, 1),)]
+            if a.strides[axis] == 0 or (a == first).all():
                 a = first
     return a
 
