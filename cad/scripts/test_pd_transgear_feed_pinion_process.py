@@ -56,16 +56,16 @@ def context() -> dict:
 def _post(ctx: dict, out: Path, teeth: list[str] | None = None, flat: list[str] | None = None, spindle: str = "M3") -> None:
     """The programs as the runtime posts them: the grbl preamble; for the flat
     the M5/M6 tool change before any move, for the teeth no M6 (the cutter is
-    on its arbor, touched off); the spindle start; the work offset build()
-    puts first and the lines with the feeds in in/min; the postamble."""
-    for name, key, tool, lines, change in (
-        (FLAT, "flat", ctx["endmill"], flat or ctx["flat_lines"], True),
-        (TEETH, "space", ctx["tool"], teeth or ctx["teeth_lines"], False),
+    on its arbor, touched off); the spindle start; the lines with the feeds
+    in in/min; the postamble."""
+    for name, tool, lines, change in (
+        (FLAT, ctx["endmill"], flat or ctx["flat_lines"], True),
+        (TEETH, ctx["tool"], teeth or ctx["teeth_lines"], False),
     ):
         text = [f"({name})", f"({ctx['comment']})", "(Begin preamble)", "G17 G90", "G20", "G54"]
         if change:
             text += ["M5", f"(TOOL CHANGE: T{tool['number']} {tool['name']})", f"M6 T{tool['number']}"]
-        text += [f"{spindle} S{tool['rpm']:g}", RECIPE.WORK_OFFSETS[key]]
+        text += [f"{spindle} S{tool['rpm']:g}"]
         text += [line.format(feed=f"{tool['feed']:.3f}", plunge=f"{tool['plunge']:.3f}") for line in lines]
         text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
@@ -85,6 +85,15 @@ def test_the_posted_programs_pass_their_checks(context, tmp_path) -> None:
     _post(context, tmp_path)
     assert _findings(context, tmp_path) == []
     assert context["teeth"] == spec.TEETH == PLAN["setups"][MILL_SETUP]["indexing"]["positions"]
+
+
+def test_both_files_cut_in_g55_selected_before_their_first_move(context) -> None:
+    # Setup 2's zeros are off the vise: each file's first body line selects
+    # G55 (the preamble and the flat's tool change stay in G54), and no other
+    # line changes the work offset.
+    for lines in (context["flat_lines"], context["teeth_lines"]):
+        assert lines[0] == "G55"
+        assert not {"G54", "G55", "G56", "G57", "G58", "G59"} & {w for line in lines[1:] for w in line.split()}
 
 
 def test_only_the_flat_loads_its_tool() -> None:
