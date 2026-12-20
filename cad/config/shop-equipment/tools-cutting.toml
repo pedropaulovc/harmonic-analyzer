@@ -283,7 +283,7 @@ flutes = 3
 oal_in = 1.5
 center_cutting = true
 corner_radius_in = 0.0
-note = "Square-cornered (McMaster square end mill): its corner is the MHA-PD-07 slot counterbores' floor corners R.005 MAX (pd_support_bar_drawing_spec) and the MHA-DT-20 hold-down counterbore's floor corner R.005 MAX (dt_cone_swing_platform_spec)."
+note = "Square-cornered (McMaster square end mill): its corner is the MHA-MS-02 roof-to-back rebate corner R.003 MAX (owner ruling 2026-11-26, #3739 option A; cad/process/ms_stop_block), the MHA-PD-07 slot counterbores' floor corners R.005 MAX (pd_support_bar_drawing_spec), the MHA-DT-20 hold-down counterbore's floor corner R.005 MAX (dt_cone_swing_platform_spec), and the MHA-PD-27 rack-screw counterbores' floor corners R.005 MAX, cut at MHA-PD-00 (cad/process/pd_platen_bottom_guide)."
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 10: \"Uncoated Carbide Square 3-Flute End Mill, 1/8\" Mill Diameter, 1-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 88815A18 product page, read live 2026-12-02 (https://www.mcmaster.com/88815A18/): \"End Mill Type Center Cutting\", \"Shank Diameter 1/8\"\", \"Diameter Tolerance -0.0020\" to 0.0000\"\""]
 
 [tools.endmill-carbide-3fl-3-16]
@@ -307,7 +307,7 @@ flutes = 3
 oal_in = 3.0
 center_cutting = true
 corner_radius_in = 0.0
-note = "Square-cornered (McMaster square end mill): its corner is the MHA-DT-20 top relief's floor corners R.015 MAX (dt_cone_swing_platform_spec)."
+note = "Square-cornered (McMaster square end mill): its corner is the MHA-DT-03-TL-01 and MHA-DT-05 interpolated counterbores' floor corners R.005 MAX (cad/process/dt_cone_gear_tl_index_plate, cad/process/dt_cone_pivot_post), the MHA-PD-02 R.010 MAX corners (cad/process/pd_platen) and the MHA-DT-20 top relief's floor corners R.015 MAX (dt_cone_swing_platform_spec). A corner-radius cutter does not replace it."
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr 88815A43 product page (read 2026-12-02, https://www.mcmaster.com/88815A43/): \"End Mill Type: Center Cutting\", \"Helix Angle: 30°\", \"Diameter Tolerance: -0.0020\\\" to 0.0000\\\"\", \"Manufacturer: Melin Tool\""]
 
 [tools.endmill-carbide-3fl-3-8]
@@ -342,6 +342,8 @@ purchase = "Haas Tooling 03-0086, $29.97 (list $50.95; $26.97 with the shop's Wi
 status = "to_order"
 pieces = 1
 flutes = 3
+dia_in = 0.5
+loc_in = 1.0
 shank_dia_in = 0.5
 oal_in = 3.0
 corner_radius_in = 0.0
@@ -1055,7 +1057,7 @@ width_in = 0.0625
 height_in = 0.5
 length_in = 4.5
 holder = "qctp-axa-lms-2280"
-note = "No printed inside corner relies on its corners: MHA-PD-22's pilot-root undercut corner is the sharp-nose tool's R.004 MAX (delegated ruling 2026-11-29, pd_transgear_drive_collar_spec: the blade's R.005 would leave the corner on the wheel's bore edge)."
+note = "The inside corners that rely on its corners (each plan names the blade): MHA-DT-32 under-head corner R.004 MAX (cad/process/dt_crank_handle_pivot_screw); MHA-PD-28 shoulder root R.005 MAX (cad/process/pd_transgear_knob_bush); MHA-PN-04 pivot shoulder R.008 MAX (cad/process/pn_pen_rod); MHA-MG-04 thread relief roots 2X R.008 MAX (cad/process/mg_magnifying_vertical_rod). MHA-PD-22's pilot-root undercut corner is the sharp-nose tool's R.004 MAX instead (delegated ruling 2026-11-29, pd_transgear_drive_collar_spec: the blade's R.005 would leave the corner on the wheel's bore edge)."
 cite = ["Owner (Pedro) 2026-11-21: \"p1 hss and 0.252\\\"\"", "Somma Tool, T-Type Cut-Off Blades H.S.S. (https://www.sommatool.com/catalog/cutting.tools/ttype_cutoff_blades.asp, read 2026-11-21): P-1, W 1/16, H 1/2 nominal, L 4-1/2", "LittleMachineShop, Cut-Off Blade P1 (https://littlemachineshop.com/products/cut-off-blade-p1, read 2026-11-21): M2 HSS, 1/16 x 1/2 x 4-1/2, T-shaped"]
 
 # The PM-1127VF-LB's tool post: the AXA (series 100) wedge-type quick-change

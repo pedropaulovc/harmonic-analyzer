@@ -52,7 +52,7 @@ note = "To order: 1/4 x 1-1/2 in 1018 CF flat, 1 piece x 12 in. Allocation: pd-t
 section_mm = [38.1, 6.35]
 length_mm = 304.8
 status = "to_order"
-cite = ["OnlineMetals part 7467 https://www.onlinemetals.com/en/buy/carbon-steel/0-25-x-1-5-carbon-steel-rectangle-bar-1018-cold-finish/pid/7467 (search listing 2026-11-20: 1/4 x 1-1/2 1018 cold finish; price not read)", "cad/config/parts/pd-transgear-arm-plate.yaml material_specification", "cad/scripts/pd_transgear_arm_plate_geometry.py WIDTH, THICKNESS_OVER_ARM"]
+cite = ["OnlineMetals part 7467 https://www.onlinemetals.com/en/buy/carbon-steel/0-25-x-1-5-carbon-steel-rectangle-bar-1018-cold-finish/pid/7467 (search listing 2026-11-20: 1/4 x 1-1/2 1018 cold finish; product page read live 2026-12-19: 12 in $8.31)", "cad/config/parts/pd-transgear-arm-plate.yaml material_specification", "cad/scripts/pd_transgear_arm_plate_geometry.py WIDTH, THICKNESS_OVER_ARM"]
 
 [stock.1018-round-3-4]
 form = "round_bar"
