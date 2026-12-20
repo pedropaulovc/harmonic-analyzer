@@ -10,8 +10,13 @@
   <rect class="bond" x="60" y="70" width="406.4" height="508"/>
   <text class="label" x="480.0" y="566.0">spoil plate 6 x 5 x 1/2</text>
   <text class="label" x="70.0" y="560.0">blue tape, CA glue, blue tape (4 strips)</text>
-  <rect class="part-waste" x="60.0" y="70.0" width="365.8" height="203.2"/>
-  <rect class="part-waste" x="60.0" y="273.2" width="365.8" height="203.2"/>
+  <rect class="part-waste" x="60.0" y="70.508" width="365.8" height="203.2"/>
+  <rect class="part-waste" x="60.0" y="273.708" width="365.8" height="203.2"/>
+  <!-- The 1/8 in tape strip on the fixed jaw's face along blank A, .005 thick (0.508 px): blank A's back edge on it, so the blanks stand 0.508 px off Y0 (to scale); the strip itself drawn 5.5 px, thicker than its .005, into the jaw's side so it shows past the Y0 line. -->
+  <rect class="bond" x="60.0" y="65.0" width="365.8" height="5.508"/>
+  <text class="label-on-clamp" x="170.0" y="55.0">its 1/8 in tape strip (.005, drawn thicker): A's back edge on it</text>
+  <line class="leader" x1="330.0" y1="59.0" x2="330.0" y2="65.0"/>
+  <circle class="leader-dot" cx="330.0" cy="65.0" r="2"/>
   <text class="label" x="433.8" y="267.2">blank A</text>
   <text class="label" x="433.8" y="470.4">blank B</text>
   <!-- The parts .110 in (2.794 mm, part_margin_y_mm) off the fixed jaw's face: their outlines drawn at the .100 layout, moved 1.016 px (0.254 mm) toward the moving jaw. -->
@@ -34,12 +39,12 @@
   <line class="hidden" x1="60" y1="213.3" x2="466.4" y2="213.3"/>
   <line class="hidden" x1="60" y1="356.5" x2="466.4" y2="356.5"/>
   <line class="hidden" x1="60" y1="499.8" x2="466.4" y2="499.8"/>
-  <line class="hidden" x1="60" y1="129.9" x2="425.8" y2="129.9"/>
-  <line class="hidden" x1="60" y1="416.5" x2="425.8" y2="416.5"/>
+  <line class="hidden" x1="60" y1="130.4" x2="425.8" y2="130.4"/>
+  <line class="hidden" x1="60" y1="417.0" x2="425.8" y2="417.0"/>
   <text class="label" x="474.0" y="490.0">dashed: tape seams, along X;</text>
-  <text class="label" x="474.0" y="507.0">the blanks' .59 and 3.41 in,</text>
-  <text class="label" x="474.0" y="524.0">the plate's 1.41, 2.82, 4.23 in,</text>
-  <text class="label" x="474.0" y="541.0">from the fixed jaw</text>
+  <text class="label" x="474.0" y="507.0">the blanks' .59 and 3.41 in from A's</text>
+  <text class="label" x="474.0" y="524.0">back edge; the plate's 1.41, 2.82,</text>
+  <text class="label" x="474.0" y="541.0">4.23 in from the fixed jaw</text>
   <line class="datum" x1="60" y1="34" x2="60" y2="628"/>
   <text class="datum-label" x="64.0" y="640.0">X0 plate left end</text>
   <line class="datum" x1="20" y1="70" x2="690" y2="70"/>

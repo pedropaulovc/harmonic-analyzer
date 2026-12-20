@@ -82,6 +82,8 @@
 </g>
 <g class="arrow" stroke="#111" stroke-width="1.5" marker-end="url(#prechips-arr)">
 <line x1="120.28" y1="270" x2="127.49" y2="270" />
+<line x1="110" y1="281" x2="110" y2="259" />
+<line x1="618" y1="330" x2="662" y2="330" />
 </g>
 <g class="axis" fill="none" stroke="#111" stroke-width="1" marker-end="url(#prechips-arr)" />
 <g class="dims" fill="none" stroke="#111" stroke-width="1">
@@ -93,6 +95,8 @@
 <circle cx="514.42" cy="232" r="1.8" class="leader-dot" fill="#333" stroke="none" />
 <polyline points="614.68 183.84 548.21 206 548.21 259.74" />
 <circle cx="548.21" cy="259.74" r="1.8" class="leader-dot" fill="#333" stroke="none" />
+<polyline points="140 330 122 316 120.28 282" />
+<circle cx="120.28" cy="282" r="1.8" class="leader-dot" fill="#333" stroke="none" />
 </g>
 <g class="leader-dot" fill="#333" stroke="none" />
 <g class="label" fill="#111">
@@ -101,6 +105,8 @@
 <text x="121.79" y="178.84" text-anchor="middle">flat .233–.243 across</text>
 <text x="476.82" y="178.84" text-anchor="middle">fixed jaw</text>
 <text x="614.68" y="178.84" text-anchor="middle">flat .233–.243 across</text>
+<text x="144" y="334">1/8 in end mill: ramped in, then full-depth passes across Y</text>
+<text x="144" y="351">(arrows, here and in the end view), stepping along X</text>
 </g>
 <g class="label-on-clamp" fill="#fff" />
 <g class="label-halo" fill="#111" stroke="#fff" stroke-width="4" paint-order="stroke" />
