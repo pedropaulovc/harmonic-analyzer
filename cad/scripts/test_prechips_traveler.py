@@ -282,7 +282,9 @@ def test_a_render_first_removes_every_sheet_a_previous_one_left(process, monkeyp
     [
         "../../out/features/../features.toml",
         "../../out/features/smoke_pair/features.toml",
-        "out/features/smoke_left/features.toml",
+        "out/features/smoke_right/features.toml",
+        # Read as one path on Windows only: the binding is spelled one way.
+        "..\\\\..\\\\out\\\\features\\\\smoke_right\\\\features.toml",
     ],
 )
 def test_a_family_binding_the_wrapper_refuses_renders_nothing(process, monkeypatch, file):

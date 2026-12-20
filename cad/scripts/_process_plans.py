@@ -50,22 +50,24 @@ PLACEHOLDER_REVISION = "placeholder"
 ENROLLED_REVISION = "{{cad.revision}}"
 
 
+_SCOPED_MANIFEST = re.compile(r"\.\./\.\./out/features/([a-z0-9_]+)/features\.toml")
+
+
 def _bound_parts_from_doc(plan: dict, stem: str) -> tuple[tuple[str, str], ...]:
     parts: dict[str, str] = {}
     for part in plan.get("parts", ()):
-        manifest = Path(part["file"])
         # The scoped manifest of the output root beside this process root,
-        # as a one-part plan's [cad] names it: its directory is the part,
-        # a plain stem that is not the family's own (whose sheet's PDF the
-        # part's placeholder would overwrite).
-        part_stem = manifest.parent.name
-        if manifest.parts != ("..", "..", "out", "features", part_stem, "features.toml") or not re.fullmatch(
-            r"[a-z0-9_]+", part_stem
-        ):
+        # as a one-part plan's [cad] names it, spelled exactly so on every
+        # OS: its directory is the part, a plain stem that is not the
+        # family's own (whose sheet's PDF the part's placeholder would
+        # overwrite).
+        bound = _SCOPED_MANIFEST.fullmatch(part["file"])
+        if bound is None:
             raise ValueError(
                 f"{stem}: part {part['id']!r} binds {part['file']!r}, "
                 "not its ../../out/features/<stem>/features.toml manifest"
             )
+        part_stem = bound[1]
         if part_stem == stem:
             raise ValueError(f"{stem}: part {part['id']!r} binds the family's own stem {stem!r}")
         if part["id"] in parts:
