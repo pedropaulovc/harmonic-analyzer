@@ -889,7 +889,8 @@ def cycle_table(nom: Nominal, step_mm: float = 0.25) -> CycleTable:
         cycles = _cycles_at(stations, nom)
         c1 = 2.0 * (cycles * np.cos(_READ_GRID)).mean(axis=1)
         c2 = 2.0 * (cycles * np.cos(2.0 * _READ_GRID)).mean(axis=1)
-        full = int(np.flatnonzero(stations == nom.d_max)[0])
+        # the stop's row (a grid row within isclose of d_max stands for it)
+        full = int(np.argmin(np.abs(stations - nom.d_max)))
         _CYCLE_TABLES[key] = CycleTable(
             stations, cycles, cycles.mean(axis=1), c1 / c1[full], c2 / c1
         )

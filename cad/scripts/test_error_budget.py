@@ -771,8 +771,8 @@ def test_graduation_error_is_shared_by_every_bar_set_at_it(nom, budget):
     sens = eb.gain_sensitivities(nom)
     zero_tick, frac = eb.stick_tick_bracket(0.0)
     assert frac == pytest.approx(0.0, abs=1e-9)
-    live_ticks = set(eb.stick_tick_bracket(nom.d_max))
-    assert zero_tick not in live_ticks
+    live_below, _ = eb.stick_tick_bracket(nom.d_max)
+    assert zero_tick not in (live_below, live_below + 1)
     grad = np.zeros((1, eb.STICK_TICK_COUNT))
     grad[0, zero_tick] = 0.05
     land = np.where(x == 0.0, -0.05, 0.0)[None, :]
