@@ -1333,8 +1333,12 @@ feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 milling_cuts = [
   { name = "slit", kind = "side", phase = "finish", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slit_step_max_mm}}", stations_mm = 0 },
 ]
-inspection = "Feeler leaves {{cad.slit_width_min_in:.3dot}} enter to adjuster, {{cad.slit_width_max_in:.3dot}} do not; slit opens into thread, W's #30 full round.\nStop: {{cad.slit_width_min_in:.3dot}} refused: needle-file slit; short of thread: `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper), then run dt-cone-tip-block-11-slit again from its start; {{cad.slit_width_max_in:.3dot}} enters or #30 clipped: scrap."
+inspection = "Feeler leaves {{cad.slit_width_min_in:.3dot}} enter to adjuster, {{cad.slit_width_max_in:.3dot}} do not; slit opens into thread, W's #30 full round.\nStop: {{cad.slit_width_min_in:.3dot}} refused: needle-file it. Short of the thread: the next op. {{cad.slit_width_max_in:.3dot}} enters or #30 clipped: scrap."
 gauge_checks = "other"
+
+[[setups.operations]]
+id = "rework-slit-deeper"
+instruction = "If the slit stops short of the thread: still clamped, `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper), then run dt-cone-tip-block-11-slit again from its start (its first passes cut air) and check again as the op before."
 
 [[setups.operations]]
 id = "unload-saw-arbor"
