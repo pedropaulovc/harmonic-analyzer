@@ -306,20 +306,71 @@ SENTENCE_END = re.compile(r"\.(?:\s|$)")
 
 def unraised_rapids(stem: str) -> list[str]:
     plan = tomllib.loads(_process_plans.plan_path(stem).read_text(encoding="utf-8"))
+    return plan_unraised_rapids(plan, stem)
+
+
+def _step_texts(op: dict, key: str) -> list[str]:
+    return [step["text"] for step in op.get(key, [])]
+
+
+# Each sheet's text of an op: the pro sheet prints `instruction` and `steps`,
+# the hobby sheet its `instruction_detailed` and `steps_detailed`, each in
+# place of the pro field when present.
+_PROFILES = {
+    "pro": lambda op: [op.get("instruction", ""), *_step_texts(op, "steps")],
+    "hobby": lambda op: [
+        op.get("instruction_detailed") or op.get("instruction", ""),
+        *(_step_texts(op, "steps_detailed") or _step_texts(op, "steps")),
+    ],
+}
+
+
+def plan_unraised_rapids(plan: dict, stem: str) -> list[str]:
+    """Each XY rapid that a sheet prints while the ball is still beside the
+    work, each sheet read on its own (its ops run in order)."""
     found = []
-    for si, setup in enumerate(plan.get("setups", []), 1):
-        beside = False
-        for oi, op in enumerate(setup.get("operations", [])):
-            text = op.get("instruction_detailed") or op.get("instruction", "")
-            pos = 0
-            for m in RAPID_XY.finditer(text):
-                beside = _beside(beside, text[pos:m.start()])
-                pos = m.end()
-                if beside:
-                    found.append(f"{stem} Setup {si} op {oi}: {text[max(0, m.start() - 60):m.end()]}… (raise Z first)")
-                beside = False
-            beside = _beside(beside, text[pos:])
+    for profile, texts in _PROFILES.items():
+        for si, setup in enumerate(plan.get("setups", []), 1):
+            beside = False
+            for oi, op in enumerate(setup.get("operations", [])):
+                for text in texts(op):
+                    pos = 0
+                    for m in RAPID_XY.finditer(text):
+                        beside = _beside(beside, text[pos:m.start()])
+                        pos = m.end()
+                        # A rapid moves the ball at the height it stood: beside
+                        # (inside a bore it touched, say) it stays beside.
+                        if beside:
+                            found.append(f"{stem} {profile} Setup {si} op {oi}: {text[max(0, m.start() - 60):m.end()]}… (raise Z first)")
+                    beside = _beside(beside, text[pos:])
     return found
+
+
+def _rapids_plan(*operations: dict) -> dict:
+    return {"setups": [{"operations": list(operations)}]}
+
+
+def test_the_pro_instruction_is_read_beside_a_detailed_one() -> None:
+    op = {
+        "instruction": "`G10 L20 P1 X-.0571`, then MDI `G0 X1.0000`.",
+        "instruction_detailed": "`G10 L20 P1 X-.0571`; raise Z clear, then MDI `G0 X1.0000`.",
+    }
+    found = plan_unraised_rapids(_rapids_plan(op), "s")
+    assert len(found) == 1 and " pro " in found[0]
+
+
+def test_steps_are_read_and_carry_the_ball_across_ops() -> None:
+    touch = {"steps": [{"kind": "action", "text": "`G10 L20 P1 Y-.0571`."}]}
+    rapid = {"steps": [{"kind": "action", "text": "MDI `G0 Y.5000`."}]}
+    found = plan_unraised_rapids(_rapids_plan(touch, rapid), "s")
+    assert [f.split()[1] for f in found] == ["pro", "hobby"]
+
+
+def test_a_rapid_out_of_a_bore_after_a_rapid_to_its_centre_is_caught() -> None:
+    op = {"instruction": "`G10 L20 P1 X-.0571`, MDI `G0 X<half that reading>`, then MDI `G0 X2.0000`."}
+    found = plan_unraised_rapids(_rapids_plan(op), "s")
+    # The rapid to the centre and the one out of the bore, on both sheets.
+    assert sum(f.endswith("then MDI `G0 X… (raise Z first)") for f in found) == 2
 
 
 def _beside(beside: bool, segment: str) -> bool:

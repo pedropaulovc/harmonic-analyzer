@@ -339,8 +339,9 @@ front_jack_y_mm = 43.18
 # along the wall out past the outline, over the next rim. The process test
 # holds every arm saw_clear_mm (half an arm) off every block: the X walls'
 # arms (|X| 65.28-71.28) reach 0.67 over their end faces' blocks (|X| from
-# 70.612), so those lie across the middle, 29.0 - 3.0 = 26.0 clear along Y;
-# the Y walls' likewise 26.0 along X; past the next rim's block 65.28 - 50.8
+# 70.612), so those lie across the middle, 22.225 - 3.0 = 19.225 clear along
+# Y where the cut through the tab ends (the blade at the tab's inner side);
+# the Y walls' likewise 19.225 along X; past the next rim's block 65.28 - 50.8
 # = 14.48 (X walls) and 60.2 - 50.8 = 9.4 (Y walls).
 saw_block_in_mm = 25.4
 saw_block_start_mm = 0.0

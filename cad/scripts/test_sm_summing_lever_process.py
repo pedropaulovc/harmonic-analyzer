@@ -1,9 +1,11 @@
 """The summing lever's plan and CAM recipe agree with its drawing.
 
 ``cad/process/sm_summing_lever/cam.py`` writes every program itself; its
-``context`` runs here once on the drawing's requirement manifest with no
-FreeCAD and no SolidWorks (about two minutes: the body's surfacing is read
-from a height map), and refuses any plan number that disagrees with the
+``context`` runs here on the drawing's requirement manifest with no
+FreeCAD and no SolidWorks (several minutes: the body's surfacing is read
+from a height map, so the surfacing paths are built once per plan cut
+setting and reused by every context built on them), and refuses any plan
+number that disagrees with the
 drawing. The posted programs are stood in for by the recipe's own lines under
 the grbl post's tool-change blocks, so every check the recipe declares runs
 on them, and seeded faults show the checks catch what they guard. The
@@ -44,6 +46,30 @@ GOUGE_TOL_MM = 0.01
 
 def _context(plan: dict = PLAN) -> dict:
     return RECIPE.context(FEATURES, plan, SHOP, "cam.step")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _surfacing_built_once():
+    """The roughing, finishing and rounding paths depend only on the body's
+    geometry and the plan's cut settings, never on the numbers the refusal
+    cases change, which ``context`` checks after building them (#4595: each
+    such case cost a whole build). Each is built once per input and handed
+    out as a copy, so a context that edits its paths edits only its own."""
+    built: dict[tuple[str, str, str], object] = {}
+
+    def once(name: str, build):
+        def path(surface, s):
+            key = (name, repr(surface.g), repr(sorted(s.items())))
+            if key not in built:
+                built[key] = build(surface, s)
+            return copy.deepcopy(built[key])
+
+        return path
+
+    with pytest.MonkeyPatch.context() as patch:
+        for name in ("_rough", "_finish", "_round"):
+            patch.setattr(RECIPE, name, once(name, getattr(RECIPE, name)))
+        yield
 
 
 @pytest.fixture(scope="module")

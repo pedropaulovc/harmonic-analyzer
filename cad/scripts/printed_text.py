@@ -165,7 +165,8 @@ class _Sheet(HTMLParser):
     """The sheet's printed text, its setting cells' texts and its code spans'
     texts (``<code>``, what the builder types). Style and script
     are skipped; a picture's text prints, whether the SVG is inline or an
-    ``<img>`` embed (``data:image/svg+xml``), each ``<text>`` its own line.
+    ``<img>`` embed (``data:image/svg+xml``), each ``<text>`` and each
+    placed ``<tspan>`` (x, y or dy) its own line.
     Its ``alt`` and ``<title>`` are not printed."""
 
     _SKIP = frozenset({"style", "script", "title", "desc"})
@@ -204,6 +205,10 @@ class _Sheet(HTMLParser):
                 inner.feed(picture)
                 self._emit("\n" + "".join(inner.text) + "\n")
             return
+        # A block, or a <tspan> placed on its own line, starts a new line in
+        # the enclosing text (and cell) before its own text.
+        if tag in self._BLOCK or (tag == "tspan" and attributes.keys() & {"x", "y", "dy"}):
+            self._emit("\n")
         classes = (attributes.get("class") or "").split()
         cell = None
         if "setting-value" in classes or "tool" in classes:

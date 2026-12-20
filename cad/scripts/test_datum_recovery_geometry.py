@@ -193,8 +193,17 @@ def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
             datum_val = _offset_value(number[1], number[2], params)
             if datum_val is None:
                 continue
+            # A recovery offset says where its place is (#3993): a
+            # parenthesised derivation with a number in its terms.
             d = zero_derivations.DERIVATION.match(datum, m.end())
-            total = None if d is None else _derivation_total(d[1], params)
+            if d is None:
+                findings.append(f"{where}: {shown} has no (derivation) of its place")
+                continue
+            terms = zero_derivations._terms(d[1].rsplit(": ", 1)[-1])
+            if all(zero_derivations._term_value(term) is None for _, term in terms):
+                findings.append(f"{where}: {shown} ({d[1]}): no derivation term carries a number")
+                continue
+            total = _derivation_total(d[1], params)
             if total is not None and abs(total - datum_val) > DERIV_TOL_IN:
                 findings.append(
                     f"{where}: {shown} ({d[1]}): the derivation gives {total:+.4f} in, "
@@ -720,6 +729,15 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     # 3. A derivation that names a place other than n is caught.
     found_stale = datum_g10_findings("synthetic_part", offset_plan(finished.replace("−2.5000", "−2.4000")))
     assert any("the derivation gives" in err for err in found_stale)
+    # 3b. A missing derivation, or one whose terms carry no number (#4482).
+    found_bare = datum_g10_findings(
+        "synthetic_part", offset_plan(finished.removesuffix(" (front edge at −2.5000)"))
+    )
+    assert any("has no (derivation)" in err for err in found_bare)
+    found_wordy = datum_g10_findings(
+        "synthetic_part", offset_plan(finished.replace("−2.5000", "the front edge"))
+    )
+    assert any("no derivation term carries a number" in err for err in found_wordy)
     # The per-plan scan reaches the sub-plate's real recovery offset.
     literal_sub = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
     literal_sub["setups"][1]["datum"] = literal_sub["setups"][1]["datum"].replace(

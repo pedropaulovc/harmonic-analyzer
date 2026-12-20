@@ -298,14 +298,17 @@ def _saw_clearances(p: dict) -> dict[str, float]:
     out over the next rim, past that rim's block saw_block_length_mm along
     it; past their own rim's block (saw_block_in_mm in from the outline) by
     the larger of the gap across the wall and the gap along it (the block
-    lies across the rim's middle from the blade)."""
+    lies across the rim's middle from the blade), along it where the cut
+    through the tab ends: the blade starts saw_blade_tab_gap_mm off the
+    tab's outer side and moves toward the rim's middle, ending at the tab's
+    inner side, the arms' nearest to that block."""
     f = FEATURES["features"]
     walls = {
         "x": (f["cavity"]["length_nominal"] / 2, f["east_end"]["plane"]["value"]),
         "y": (f["cavity"]["height_nominal"] / 2, f["top_face"]["plane"]["value"]),
     }
     arm = p["saw_arm_mm"] / 2
-    blade = p["tab_station_mm"] + p["tab_width_mm"] / 2 + p["saw_blade_tab_gap_mm"]
+    blade = p["tab_station_mm"] - p["tab_width_mm"] / 2
     far_end = p["saw_block_start_mm"] + p["saw_block_length_mm"]
     out = {}
     for axis, (half, outline) in walls.items():
