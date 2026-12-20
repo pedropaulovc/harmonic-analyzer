@@ -553,7 +553,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Bows in band, tip length out. Over: squeeze harder in former; still over, file tip flush with rail end on plate, re-round full R by eye, break edges (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max), re-check ({{op.check-bows}}). Under: flatten kink on plate, lightly press adjacent bow crest down (keep rise in band), re-check; still under at {{cad.bows_rise_min_in:.3dot}}: scrap and remake pair (Setups {{setup.bench-check-sheet-saw:d}}–{{setup.bench-free-parts-deburr:d}})."
+instruction = "Bows in band, tip length out. Over: squeeze harder in former; still over, file tip flush with rail end on plate, re-round full R by eye, break edges (R{{cad.edge_break_in:.3dot}} / {{cad.chamfer_max_in:.3dot}} max), re-check ({{op.check-bows}}). Under: flatten kink on plate, lightly press adjacent bow crest down (keep rise in band), re-check; the tips still short once the bow rise reads {{cad.bows_rise_min_in:.3dot}}: scrap and remake pair (Setups {{setup.bench-check-sheet-saw:d}}–{{setup.bench-free-parts-deburr:d}})."
 
 [[setups.operations]]
 id = "press-second-clip"
