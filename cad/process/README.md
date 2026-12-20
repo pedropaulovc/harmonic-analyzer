@@ -755,8 +755,9 @@ Its only task dependency is its own `package:manifest:<stem>` task. A release
 ships the programs, `cycle_times.json` and `manifest.json` (not the log) under
 the bundle's `nc/<stem>/`; a missing output, a program or `cycle_times.json`
 that differs from the manifest, or a manifest recording any input other than
-the current one (the feature bundle, `plan.toml`, each shop file, the recipe or
-the runtime: `_cam_programs.cam_inputs`) fails the cut.
+the current one (the feature bundle, `plan.toml`, each shop file, the recipe,
+the runtime or a file the recipe declares in `EXTRA_INPUTS`:
+`_cam_programs.cam_inputs`) fails the cut.
 
 A recipe has five parts (and the as-machined declaration, below):
 
@@ -855,6 +856,18 @@ A recipe has five parts (and the as-machined declaration, below):
   `check_engagement(..., cut=...)` with its stock box: every selected move
   that meets stock meets it on the declared side under the turn in force;
   one that meets it on both sides (a slot) fails.
+
+Two optional declarations, both module-level literals:
+
+- `EXTRA_INPUTS`: a tuple of repository-relative paths the recipe reads
+  that the CAM contract does not carry (`ms_stick`'s numeral DXFs). Each is
+  an input under `extra/<path>` (file dependency, `manifest.json`, the
+  release re-check); a declared file that does not exist, or a declaration
+  that is not a literal tuple of paths, fails the recipe's own task.
+- `ENFORCE_GRIP = True` fails the task on any vise setup that breaks rule
+  T-grip (`cam_nc.grip_report`), except those `GRIP_WAIVERS` names: plan
+  setup `id` to the argued reason, the plan's note that argues it. A waiver
+  whose setup keeps the rule fails too, so it leaves once the setup is fixed.
 
 CAM can produce toolpaths that look valid yet are wrong; the expectations
 caught a spot depth measured from the counterbore floor, a feed height below

@@ -94,6 +94,16 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-fulcrum-keeper-08-crown-tap", ("crown_tap",)),
 )
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# the three the plan's Grip note argues, waived by their setup ids.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "seat-foot-hole": "1 in kept so the 1-2-3 block plumbs I over what stands above the jaw tops (plan.toml Grip note, Setup 5)",
+    "crown-bore": "no owned parallel gives both .125 of air and a third of the part in the jaws; 1-5/8 in grips 3.67 mm "
+    "(plan.toml Grip note, Setup 6)",
+    "foot-tip-l-step": ".125 of air over the .32 step floor leaves under the 6 mm grip on any support "
+    "(plan.toml Grip note, Setup 7)",
+}
 CAM_TOOLS = (
     "em-half",
     "spot",

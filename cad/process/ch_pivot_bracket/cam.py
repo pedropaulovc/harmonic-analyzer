@@ -99,6 +99,17 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # starts on whatever the mill last held, and the tap file before its retract
 # (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# the three the plan's Grip note argues, waived by their setup ids.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "seat-hold-down-hole": "1 in kept so the 1-2-3 block plumbs I over what stands above the jaw tops "
+    "(plan.toml Grip note, Setup 5)",
+    "arch-bore": "no owned parallel gives both .125 of air and a third of the part in the jaws; 1-5/8 in grips 3.67 mm "
+    "(plan.toml Grip note, Setup 6)",
+    "foot-end-l-step": ".125 of air over the .32 step floor leaves under the 6 mm grip on any support "
+    "(plan.toml Grip note, Setup 7)",
+}
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the tap, the pins, the saw and the files are not).
 CAM_TOOLS = (

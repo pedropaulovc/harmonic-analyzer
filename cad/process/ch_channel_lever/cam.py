@@ -76,6 +76,13 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # it runs on the 1/8 in end mill ch-channel-lever-06-outline left in the spindle, already touched
 # off.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-channel-lever-07-hub")
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# the one the plan's Rule T-grip note argues, waived by its setup id.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "side-b-face-pocket": "the 5/16 in flat cannot stand .125 over the jaw tops and keep the 6 mm grip on any support "
+    "(plan.toml Rule T-grip note)",
+}
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = (

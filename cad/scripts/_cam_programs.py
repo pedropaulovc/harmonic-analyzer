@@ -24,7 +24,7 @@ import ast
 from collections.abc import Iterable
 import functools
 import importlib.util
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 import re
 from types import ModuleType
 from typing import Any
@@ -36,6 +36,8 @@ import _shop_equipment
 from export_features import OUT as CAD_OUT, bundle_paths
 
 PROCESS_ROOT = _process_plans.PROCESS_ROOT
+# ``EXTRA_INPUTS`` paths are relative to the repository root.
+REPO_ROOT = Path(__file__).resolve().parents[2]
 
 
 def cam_stems(root: Path = PROCESS_ROOT) -> tuple[str, ...]:
@@ -49,22 +51,28 @@ def recipe_path(stem: str, root: Path | None = None) -> Path:
     return (PROCESS_ROOT if root is None else Path(root)) / stem / "cam.py"
 
 
+def _assigned(tree: ast.Module, name: str) -> ast.expr | None:
+    """The value a module-level assignment binds to ``name``, if any."""
+    for node in tree.body:
+        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
+        if isinstance(target, ast.Name) and target.id == name:
+            return node.value
+    return None
+
+
 @functools.lru_cache(maxsize=256)
 @_bg._persisted_facts("cam_program_names")
 def _program_names_from_source(text: str) -> tuple[str, ...]:
-    tree = ast.parse(text)
-    for node in tree.body:
-        target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
-        if isinstance(target, ast.Name) and target.id == "PROGRAMS":
-            raw = ast.literal_eval(node.value)
-            names: list[str] = []
-            for entry in raw:
-                name, _ops = entry
-                if not isinstance(name, str):
-                    raise TypeError(f"PROGRAMS entry name must be str, got {type(name).__name__}")
-                names.append(name)
-            return tuple(names)
-    raise ValueError("missing literal PROGRAMS")
+    value = _assigned(ast.parse(text), "PROGRAMS")
+    if value is None:
+        raise ValueError("missing literal PROGRAMS")
+    names: list[str] = []
+    for entry in ast.literal_eval(value):
+        name, _ops = entry
+        if not isinstance(name, str):
+            raise TypeError(f"PROGRAMS entry name must be str, got {type(name).__name__}")
+        names.append(name)
+    return tuple(names)
 
 
 def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
@@ -79,12 +87,48 @@ def program_names(stem: str, root: Path | None = None) -> tuple[str, ...]:
         raise
 
 
+@functools.lru_cache(maxsize=256)
+@_bg._persisted_facts("cam_extra_inputs")
+def _extra_inputs_from_source(text: str) -> tuple[str, ...]:
+    value = _assigned(ast.parse(text), "EXTRA_INPUTS")
+    if value is None:
+        return ()
+    paths = ast.literal_eval(value)
+    if not isinstance(paths, tuple) or not all(isinstance(path, str) for path in paths):
+        raise TypeError("EXTRA_INPUTS must be a tuple of repository-relative path strings")
+    for path in paths:
+        pure = PurePosixPath(path)
+        if "\\" in path or pure.is_absolute() or ".." in pure.parts or str(pure) != path:
+            raise ValueError(f"EXTRA_INPUTS {path!r} is not a normalised repository-relative POSIX path")
+    if len(set(paths)) != len(paths):
+        raise ValueError("EXTRA_INPUTS names a path twice")
+    return paths
+
+
+def extra_inputs(stem: str, root: Path | None = None) -> tuple[str, ...]:
+    """The files outside the CAM contract the recipe reads, by repository-
+    relative path: its literal ``EXTRA_INPUTS`` (none when it declares none),
+    read statically like :func:`program_names`, so a broken declaration fails
+    the recipe's own ``cam:<stem>`` task, never task loading."""
+    return _extra_inputs_from_source(_bg.read_source(recipe_path(stem, root)))
+
+
+def extra_input_paths(stem: str, root: Path | None = None) -> dict[str, Path]:
+    """Each :func:`extra_inputs` path by its ``manifest.json`` name
+    (``extra/<path>``). A declared file that does not exist is refused."""
+    paths = {f"extra/{rel}": REPO_ROOT / rel for rel in extra_inputs(stem, root)}
+    if missing := [name for name, path in paths.items() if not path.is_file()]:
+        raise FileNotFoundError(f"{recipe_path(stem, root)} declares missing EXTRA_INPUTS {missing}")
+    return paths
+
+
 def cam_errors(
     root: Path = PROCESS_ROOT,
     enrolled: Iterable[str] | None = None,
 ) -> dict[str, str]:
     """Per-stem diagnostics for CAM recipes whose plan is unreadable/unenrolled
-    or whose literal ``PROGRAMS`` cannot be read, without failing import (#3243)."""
+    or whose literal ``PROGRAMS`` or ``EXTRA_INPUTS`` cannot be read (or
+    names a missing file), without failing import (#3243)."""
     if enrolled is None:
         if root == PROCESS_ROOT:
             valid_plans, plan_errs = _process_plans.TRAVELER_STEMS, _process_plans.PLAN_ERRORS
@@ -107,6 +151,7 @@ def cam_errors(
             continue
         try:
             program_names(stem, root)
+            extra_input_paths(stem, root)
         except (OSError, UnicodeError, SyntaxError, ValueError, TypeError) as exc:
             errors[stem] = f"unreadable CAM recipe {recipe_path(stem, root)}: {exc}"
     return errors
@@ -162,8 +207,9 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
     inventory record is an input, so an unrelated record edit leaves every
     posted set fresh) and the machine definition
     ``shop-equipment/pm-30mv.fcm``, the ``recipe``, the FreeCAD ``runtime``,
-    the ``gcode`` module it writes the recipe's own sections in inches with
-    and the ``face`` layout module."""
+    the ``gcode`` module it writes the recipe's own sections in inches with,
+    the ``face`` layout module and each file the recipe declares it reads
+    (``extra/<path>``, :func:`extra_input_paths`)."""
     family = _process_plans.family_parts(stem, PROCESS_ROOT)
     bundles: dict[str, Path] = {}
     for part in family.values():
@@ -182,6 +228,7 @@ def cam_inputs(stem: str, out: Path = CAD_OUT) -> dict[str, Path]:
         "runtime": RUNTIME_PATH,
         "gcode": GCODE_PATH,
         "face": FACE_PATH,
+        **extra_input_paths(stem),
     }
 
 
@@ -213,16 +260,28 @@ def cam_outputs(stem: str, out: Path = CAD_OUT) -> tuple[Path, ...]:
     )
 
 
-# Program name pattern: <slug>-<NN>-<what-it-cuts>
-_PROG_RE = re.compile(r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b")
+# Program name pattern: <slug>-<NN>-<what-it-cuts>. The slug is one of the
+# plan's own (:func:`_slug_patterns`): a free slug group would run greedily to
+# the last ``-NN-`` of a suffix such as ``tap-10-32``.
+_SUFFIX = r"[a-z0-9]+(?:-[a-z0-9]+)*"
 # Program range in prose:
 #   "<slug>-<N1>-<s1> through/to/– <slug>-<N2>-<s2>"
 #   "<slug>-<N1>-<s1> through/to/– -<N2>-<s2>"
-_PROG_RANGE_RE = re.compile(
-    r"\b([a-z][a-z0-9]*(?:-[a-z0-9]+)*)-(\d\d)-[a-z0-9]+(?:-[a-z0-9]+)*"
-    r"(?:\s*[–—]\s*|\s+-\s+|\s+(?i:to|through)\s+)"
-    r"(?:\1-|-)(\d\d)-([a-z0-9]+(?:-[a-z0-9]+)*)\b"
-)
+_RANGE_SEPARATOR = r"(?:\s*[–—]\s*|\s+-\s+|\s+(?i:to|through)\s+)"
+
+
+@functools.lru_cache(maxsize=256)
+def _slug_patterns(slugs: frozenset[str]) -> tuple[re.Pattern[str], re.Pattern[str]]:
+    """The program-name and program-range patterns for exactly ``slugs``,
+    longest first so a family part's slug wins over its family's prefix."""
+    alternation = "|".join(re.escape(slug) for slug in sorted(slugs, key=lambda s: (-len(s), s))) or r"(?!)"
+    start = rf"(?<![\w-])({alternation})-(\d\d)-"
+    return (
+        re.compile(rf"{start}({_SUFFIX})\b"),
+        re.compile(rf"{start}{_SUFFIX}{_RANGE_SEPARATOR}(?:\1-|-)(\d\d)-({_SUFFIX})\b"),
+    )
+
+
 # Shorthand numeric range after naming a program in the same string: "-12 to -30"
 _SHORT_NUM_RANGE_RE = re.compile(
     r"(?<![a-z0-9])-(\d\d)\s*(?:[–—-]|\b(?:to|through)\b)\s*-(\d\d)(?![a-z0-9-])",
@@ -254,65 +313,50 @@ def program_name_findings(
 ) -> list[str]:
     """Every program name cited in ``plan`` exists in ``programs``, and every
     program in ``programs`` is referenced by ``plan`` (directly, by range, or by
-    its ``NN-<suffix>`` short form)."""
-    if slugs is None:
-        slugs = plan_program_slugs(stem)
+    its ``NN-<suffix>`` short form). A program name is one of ``slugs`` (by
+    default the plan's own), its two-digit number and its suffix."""
+    program_re, range_re = _slug_patterns(frozenset(plan_program_slugs(stem) if slugs is None else slugs))
     prog_set = set(programs)
-    texts = _all_strings(plan)
+    # Each program as (slug, number, "<NN>-<suffix>" short form).
+    parts = {prog: (m.group(1), int(m.group(2)), f"{m.group(2)}-{m.group(3)}")
+             for prog in programs if (m := program_re.fullmatch(prog))}
     findings: list[str] = []
     seen_unknown: set[str] = set()
     referenced: set[str] = set()
     range_covered: set[tuple[str, int]] = set()
     short_covered: set[str] = set()
 
-    for text in texts:
+    def cite(full: str) -> None:
+        if full in prog_set:
+            referenced.add(full)
+        elif full not in seen_unknown:
+            seen_unknown.add(full)
+            findings.append(f"{stem}: plan references unknown program {full!r}")
+
+    for text in _all_strings(plan):
         seen_slugs_in_text: set[str] = set()
-        for match in _PROG_RE.finditer(text):
+        for match in program_re.finditer(text):
             slug, num_s, suffix = match.groups()
-            if slug not in slugs:
-                continue
             seen_slugs_in_text.add(slug)
-            full = f"{slug}-{num_s}-{suffix}"
-            if full not in prog_set:
-                if full not in seen_unknown:
-                    seen_unknown.add(full)
-                    findings.append(f"{stem}: plan references unknown program {full!r}")
-            else:
-                referenced.add(full)
-        for rm in _PROG_RANGE_RE.finditer(text):
+            cite(f"{slug}-{num_s}-{suffix}")
+        for rm in range_re.finditer(text):
             slug, lo_s, hi_s, hi_suffix = rm.groups()
-            if slug in slugs:
-                hi_full = f"{slug}-{hi_s}-{hi_suffix}"
-                if hi_full not in prog_set:
-                    if hi_full not in seen_unknown:
-                        seen_unknown.add(hi_full)
-                        findings.append(f"{stem}: plan references unknown program {hi_full!r}")
-                else:
-                    referenced.add(hi_full)
-                lo, hi = int(lo_s), int(hi_s)
-                if lo <= hi:
-                    for n in range(lo, hi + 1):
-                        range_covered.add((slug, n))
+            cite(f"{slug}-{hi_s}-{hi_suffix}")
+            range_covered.update((slug, n) for n in range(int(lo_s), int(hi_s) + 1))
         if len(seen_slugs_in_text) == 1:
             (only_slug,) = seen_slugs_in_text
             for srm in _SHORT_NUM_RANGE_RE.finditer(text):
-                lo, hi = int(srm.group(1)), int(srm.group(2))
-                if lo <= hi:
-                    for n in range(lo, hi + 1):
-                        range_covered.add((only_slug, n))
-        for prog in programs:
-            # Short form "<NN>-<suffix>" (e.g. pd_transgear_removable program table)
-            match = _PROG_RE.fullmatch(prog)
-            if match:
-                short = f"{match.group(2)}-{match.group(3)}"
-                if re.search(rf"(?<![a-z0-9-]){re.escape(short)}(?![a-z0-9-])", text):
-                    short_covered.add(prog)
+                range_covered.update((only_slug, n) for n in range(int(srm.group(1)), int(srm.group(2)) + 1))
+        # Short form "<NN>-<suffix>" (e.g. pd_transgear_removable program table)
+        short_covered.update(
+            prog for prog, (_slug, _n, short) in parts.items()
+            if re.search(rf"(?<![a-z0-9-]){re.escape(short)}(?![a-z0-9-])", text)
+        )
 
     for prog in programs:
         if prog in referenced or prog in short_covered:
             continue
-        match = _PROG_RE.fullmatch(prog)
-        if match and (match.group(1), int(match.group(2))) in range_covered:
+        if prog in parts and parts[prog][:2] in range_covered:
             continue
         findings.append(f"{stem}: recipe program {prog!r} is never referenced in plan.toml")
     return findings

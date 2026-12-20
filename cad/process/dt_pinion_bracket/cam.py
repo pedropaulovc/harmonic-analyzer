@@ -97,6 +97,13 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Every program loads its own first tool (M6, the tool setter): each setup
 # starts on whatever the mill last held.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# Setup 2, which the plan's Holding note argues, waived by its setup id.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "face-b-straps-bores": "1-5/8 in would grip the blank 3.67 mm, under the 6 mm grip, and no lower owned height "
+    "leaves .125 over the jaw tops (plan.toml Holding note)",
+}
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the files and the gauges are not).
 CAM_TOOLS = (

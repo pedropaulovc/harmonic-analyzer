@@ -1290,10 +1290,17 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # line or a rapid that cuts.
 AS_MACHINED_MODE = "report"
 
-# Rule T-grip (cam_nc's grip report) stays reported, not enforced
-# (ENFORCE_GRIP unset): the frame lying flat in Setups 2 and 7 is too thin
-# for any owned parallel to give both the 1/8 in of air and the 6 mm grip
-# (the plan's Grip note), and the check has no per-setup waiver.
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# Setups 2 and 7, waived by their setup ids: the frame lying flat is too
+# thin for any owned parallel to give both the 1/8 in of air and the 6 mm
+# grip (the plan's Grip note).
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "back-face-bk": "lying flat, the frame is too thin for any owned parallel to give both .125 of air and the 6 mm "
+    "grip (plan.toml Grip note, Setup 2)",
+    "front-face-depth-window": "lying flat, the frame is too thin for any owned parallel to give both .125 of air "
+    "and the 6 mm grip (plan.toml Grip note, Setup 7)",
+}
 
 
 def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:

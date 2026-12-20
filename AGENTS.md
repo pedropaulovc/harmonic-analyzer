@@ -754,7 +754,9 @@ milled Z at the vise jaws at least 1/8 in over the jaw tops, on the owned
 parallel leaving the least such air) is reported per vise setup into
 `grip.json` beside the programs (a report, not a task output, kept even when
 a check fails) with a warning per setup that breaks it; a recipe declaring
-`ENFORCE_GRIP = True` fails on it. `cad/scripts/grip_census.py [<stem> ...]`
+`ENFORCE_GRIP = True` fails on it, except on the setups its `GRIP_WAIVERS`
+waives by plan setup id (a waiver whose setup complies fails too).
+`cad/scripts/grip_census.py [<stem> ...]`
 prints the same report as Markdown for every stem from programs already
 posted under `cad/out/nc/`, without FreeCAD. The task's file deps include
 the feature bundle, so a CAD change re-posts the programs; the FreeCAD

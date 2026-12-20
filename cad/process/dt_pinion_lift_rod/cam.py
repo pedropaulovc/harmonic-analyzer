@@ -41,6 +41,13 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (("dt-pinion-lift-rod-01-fla
 # The program loads its own end mill (M6, the tool setter): the setup starts
 # on whatever the mill last held.
 LOAD_FIRST_TOOL = ("dt-pinion-lift-rod-01-flats",)
+# Rule T-grip (cam_nc's grip report) is enforced, the flats' setup waived by
+# its id as the plan's Mill note argues.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "mill-flats": "standing the flats .125 over the jaw tops needs a 1.657 in parallel, over the set's tallest; "
+    "1-5/8 in grips the rod 3.67 mm (plan.toml Mill note)",
+}
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = ("em-eighth",)

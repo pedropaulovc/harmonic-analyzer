@@ -193,7 +193,7 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_step(ctx, tmp_path) -> None:
     # leaves its lowest cut at the jaws at least 1/8 in over the jaw tops with
     # the least such air. Setup 5's step has no such height (1-1/2 in grips
     # under a third of the part), so the plan keeps its 1-3/8 in pair and
-    # says why; ENFORCE_GRIP stays off for it alone.
+    # says why; GRIP_WAIVERS waives it alone.
     _post(ctx, tmp_path)
     names = [name for name, _ops in RECIPE.PROGRAMS]
     report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)

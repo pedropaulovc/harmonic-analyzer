@@ -115,6 +115,17 @@ def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
         assert name in instructions
 
 
+def test_the_recipe_reads_the_numerals_through_its_declared_inputs() -> None:
+    """The DXFs the recipe declares (and so keys its posted set on) are the
+    model's stroke layers, and an export naming other layers is refused."""
+    assert [_cam_programs.REPO_ROOT / path for path in RECIPE.EXTRA_INPUTS] == [
+        path.resolve() for path in spec.NUMERAL_LAYER_DXFS]
+    features = copy.deepcopy(FEATURES)
+    features["features"]["numerals"]["stroke_layers"] = list(reversed(features["features"]["numerals"]["stroke_layers"]))
+    with pytest.raises(ValueError, match="EXTRA_INPUTS names the stroke layers"):
+        _context(features=features)
+
+
 def test_every_tick_is_cut_at_the_drawings_station(ctx) -> None:
     """Sheet 2's station table prints each graduation's distance from the end
     face nearest the 10; the recipe's X0 is that face and the stick lies
