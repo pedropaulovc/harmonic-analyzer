@@ -449,7 +449,7 @@ def _source_helpers(names: tuple[str, ...], **bindings):
         "COEFFICIENT_TOP_Y": spec.COEFFICIENT_TOP_Y,
         "COEFFICIENT_BOTTOM_Y": spec.COEFFICIENT_BOTTOM_Y,
         "COUNTER_WEB_T": spec.COUNTER_WEB_T,
-        "RIB_PROFILE": lever_build.RIB_PROFILE,
+        "PROFILE": lever_build.PROFILE,
         "MILLED_CORNER_R": cut.MILLED_CORNER_R,
         "MILLED_CORNER_R_PLACES": cut.MILLED_CORNER_R_PLACES,
         "MILLED_CORNER_FAMILIES": lever_build.MILLED_CORNER_FAMILIES,
@@ -515,7 +515,7 @@ def test_extracted_all_three_rib_operations_share_depth_and_drive_equation(rib_t
         extrude_at_offset=lambda adapter, depth, offset, *, flip: extrusions.append(
             ("edge", depth, offset, flip)
         ),
-        RIB_PROFILE=lever_build.RIB_PROFILE,
+        PROFILE=lever_build.PROFILE,
         check=lambda label, result: result,
         name_last_feature=lambda adapter, name: None,
         name_dimensions=lambda adapter, owner, names: [f"{name}@{owner}" for name in names],
@@ -540,7 +540,7 @@ def test_extracted_all_three_rib_operations_share_depth_and_drive_equation(rib_t
         ("EdgeRibThickness@EdgeRibBack", '"RibT"'),
         ("MiddleRibThickness@MiddleRib", '"RibT"'),
     ]
-    added = lever_build.RIB_PROFILE.edge_rib_added_area_mm2() * rib_t
+    added = lever_build.PROFILE.edge_rib_added_area_mm2() * rib_t
     assert [expected for _, expected, _ in gates] == pytest.approx([1000.0 + added] * 2)
 
 
@@ -1455,11 +1455,11 @@ def test_receiver_checks_connected_material_budget_after_nominal_native_readback
 
     def signed_margin(x, y, radius):
         radii.append(radius)
-        return lever_build.RIB_PROFILE.receiver_wall_margin(x, y, radius)
+        return lever_build.PROFILE.receiver_wall_margin(x, y, radius)
 
     namespace = _source_helpers(
         ("_assert_receiver_profile_walls",),
-        RIB_PROFILE=SimpleNamespace(receiver_wall_margin=signed_margin),
+        PROFILE=SimpleNamespace(receiver_wall_margin=signed_margin),
         receiver_pilot_material_wall_budget=pilot_budget,
     )
     namespace["_assert_receiver_profile_walls"](adapter)

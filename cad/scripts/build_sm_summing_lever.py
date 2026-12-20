@@ -181,14 +181,12 @@ from sm_summing_lever_spec import (
     SURFACE_FINISHES,
     UNIT,
 )
-from sm_summing_lever_profile import RibProfile, receiver_pilot_wall_budget
+from sm_summing_lever_profile import LOWER, PROFILE, UPPER, receiver_pilot_wall_budget
 
 # Uniform R.13 (.12-.14) body fillets (delegated ruling 2026-12-14 following
 # owner precedent 2026-12-02 Q28 A / Q28b A; #2144, #4541), including the six
-# in-sketch +X rib-flank runouts at X1.41.
-RIB_PROFILE = RibProfile(blend_radius=MILLED_CORNER_R)
-UPPER = RIB_PROFILE.upper
-LOWER = RIB_PROFILE.lower
+# in-sketch +X rib-flank runouts at X1.41: sm_summing_lever_profile's PROFILE
+# blends at MILLED_CORNER_R (#4556).
 
 PART_NAME = "sm-summing-lever"
 MATERIAL = "Gray Cast Iron"  # see _appearance.apply_material docstring
@@ -1083,7 +1081,7 @@ def _edge_rib(
     offset = -RIB_INNER_Z_MINUS if flip else RIB_INNER_Z_PLUS
     extrude_at_offset(adapter, RIB_T, offset, flip=flip)
     name_last_feature(adapter, stem)
-    added_volume = RIB_PROFILE.edge_rib_added_area_mm2() * RIB_T
+    added_volume = PROFILE.edge_rib_added_area_mm2() * RIB_T
     force_rebuild(adapter)
     volume_check(
         adapter, f"{stem} net rib addition", v_before + added_volume, 1e-4 * added_volume
@@ -1354,7 +1352,7 @@ def _assert_receiver_profile_walls(adapter) -> None:
             point = tuple(float(value) * 1000.0 for value in result[:3])
             distances.append(math.dist((x, y, z), point) - radius)
         native_clearance = min(distances)
-        expected = RIB_PROFILE.receiver_wall_margin(x, y, radius)
+        expected = PROFILE.receiver_wall_margin(x, y, radius)
         if not math.isclose(native_clearance, expected, abs_tol=1e-4):
             raise RuntimeError(
                 f"receiver X{x}: native pilot-profile clearance {native_clearance:.6f} "

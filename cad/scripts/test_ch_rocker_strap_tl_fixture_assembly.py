@@ -49,6 +49,23 @@ def test_mirrors_agree_with_the_strap_plan_and_the_rocker_arm(plan: dict) -> Non
     assert spec.STRAP_THICKNESS == pytest.approx(arm.ARM_THICKNESS)
 
 
+def test_hub_seat_leaf_mirrors_the_strap_plans_clamp_blank_hub_check() -> None:
+    with PLAN.open("rb") as handle:
+        setups = tomllib.load(handle)["setups"]
+    (op,) = (
+        op
+        for setup in setups
+        for op in setup.get("operations", ())
+        if op["id"] == "clamp-blank-hub"
+    )
+    leaf = f"{spec.HUB_SEAT_LEAF_IN:.4f}".removeprefix("0")
+    assert any(
+        step["kind"] == "check" and f"{leaf} feeler leaf" in step["text"]
+        for step in op["steps"]
+    )
+    assert f"{leaf} FEELER LEAF" in " ".join(spec.BLANK_STEPS.split())
+
+
 def test_kit_poses_put_the_hub_and_the_clamps_on_the_plan_stations(plan: dict) -> None:
     # The plan states the hub's Y as a distance toward the operator from Y0.
     assert spec.HUB == pytest.approx((plan["hub_x_mm"], -plan["hub_y_mm"]))

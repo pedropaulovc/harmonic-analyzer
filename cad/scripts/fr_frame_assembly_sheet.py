@@ -352,7 +352,7 @@ STEP_TEXT = {
         f"AND {_TOP} OFF {_BASE} AFTER {_step('frame-lifted-for-drill')} WHILE STEPS "
         f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
         f"AND THE MILL WORK OF {ha_steps.step_ref('drive-train-built')} RUN ON THE LOOSE "
-        "CASTINGS."
+        "FRAME PARTS."
     ),
     "frame-reassembled": (
         f"RESEAT THE COLUMNS AND {_TOP} ON {_BASE} ON THEIR MATCH MARKS AS "
@@ -409,7 +409,7 @@ STEP_TEXT = {
         f"SEAT {_SUPPORT} ON THE TOP FACE OF {_BASE}, ITS WINDOWS FACING THE SHORT "
         f"ENDS OF {_BASE} (FOR A FULL ANALYZER, STEPS "
         f"{steps.step_number('support-seated')}-{steps.step_number('post-bore-checked')} "
-        f"RUN ON THE LOOSE CASTINGS AT {ha_steps.step_ref('frame-built')})."
+        f"RUN ON THE LOOSE FRAME PARTS AT {ha_steps.step_ref('frame-built')})."
     ),
     "support-screws-snugged": (
         f"START THE FOUR {_SUPPORT_SCREW} SCREWS THROUGH {_SUPPORT} INTO {_BASE}, "

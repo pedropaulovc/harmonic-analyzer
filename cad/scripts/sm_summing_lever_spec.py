@@ -173,7 +173,9 @@ RIB_WRAP_R = 0.6 * MM_PER_IN  # R15.24 around the unchanged R12.70 pivot
 # 1.41 on the .XX grid; at its printed MAX (36.068) clear of the worst
 # protruding anchor-shank footprint at X37.970 (no jam nut, #2326).
 RIB_REACH = 35.814  # 1.41 in
-# Modeled at the title block's inside-corner ceiling, R.040 MAX.
+# The title block's inside-corner ceiling, R.040 MAX: the knife-slot floor and
+# web-boss corners. The rib-flank runouts are R.13 (sm_summing_lever_profile
+# RibProfile, sm_summing_lever_cut_spec.MILLED_CORNER_R; #4556).
 RIB_BLEND_R = inside_corner_radius_mm(unit=UNIT)
 RIB_BLEND_R_PLACES = 3
 RIB_BLEND_R_BAND = (0.0, -RIB_BLEND_R)  # (upper, lower), R.040 MAX

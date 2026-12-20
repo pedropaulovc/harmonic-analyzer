@@ -63,11 +63,13 @@ def _g1_contract(section: profile.RibProfile) -> None:
 def test_defining_dimensions_derive_the_approved_g1_profile() -> None:
     assert (spec.COEFFICIENT_T, spec.COEFFICIENT_TOP_Y, spec.COEFFICIENT_BOTTOM_Y) == pytest.approx((7.0, 3.50, -3.50))
     assert spec.COEFFICIENT_TOP_Y - spec.COEFFICIENT_BOTTOM_Y == pytest.approx(spec.COEFFICIENT_T)
-    assert (spec.COUNTER_WEB_T, spec.RIB_WRAP_R, spec.RIB_REACH, spec.RIB_BLEND_R) == pytest.approx((7.0, 15.24, 35.814, 1.016))
+    assert (spec.COUNTER_WEB_T, spec.RIB_WRAP_R, spec.RIB_REACH) == pytest.approx((7.0, 15.24, 35.814))
+    # The rib-flank runouts are the body's R.13 milled corners (#4556).
+    assert profile.PROFILE.blend_radius == pytest.approx(0.13 * spec.MM_PER_IN)
     # Independent angular construction of the approved common tangent, rather
     # than reusing RibProfile's Cartesian solution or guessing new goldens.
-    angle = math.atan2(3.50 + 1.016, 35.814) + math.acos(
-        (15.24 + 1.016) / math.hypot(35.814, 3.50 + 1.016)
+    angle = math.atan2(3.50 + 3.302, 35.814) + math.acos(
+        (15.24 + 3.302) / math.hypot(35.814, 3.50 + 3.302)
     )
     wrap = (15.24 * math.cos(angle), 15.24 * math.sin(angle))
     assert profile.UPPER.wrap_xy == pytest.approx(wrap, abs=1e-6)
@@ -177,6 +179,12 @@ def _plate_top_y_limits() -> tuple[float, float]:
     return spec.COEFFICIENT_TOP_Y - allowance, spec.COEFFICIENT_TOP_Y + allowance
 
 
+def _blend_limits() -> tuple[float, float]:
+    """The R.13 rib-flank runout at the title block's .XX: .12-.14."""
+    xx = printed_band_mm(2, unit="in")
+    return 0.13 * spec.MM_PER_IN - xx, 0.13 * spec.MM_PER_IN + xx
+
+
 def test_pilot_ordinary_bands_have_replayable_correlated_wall_witnesses() -> None:
     budgets = profile.receiver_pilot_wall_budget()
     top_limits = _plate_top_y_limits()
@@ -188,7 +196,7 @@ def test_pilot_ordinary_bands_have_replayable_correlated_wall_witnesses() -> Non
             witness = getattr(budget, side + "_witness")
             assert clearance == pytest.approx(_witness_clearance(point[0], witness, side))
             assert clearance > joint.RECEIVER_PILOT_WALL_MIN
-            assert witness[2] in (0.0, spec.RIB_BLEND_R)  # R.040 MAX, never a band.
+            assert witness[2] in _blend_limits()  # R.13 at its .XX limits.
             assert any(witness[4] == pytest.approx(limit) for limit in top_limits)
             assert any(
                 witness[5] - spec.COEFFICIENT_T == pytest.approx(deviation)
@@ -206,7 +214,7 @@ def test_pilot_ordinary_bands_have_replayable_correlated_wall_witnesses() -> Non
     for radius, reach, blend, top, thickness in product(
         span(spec.RIB_WRAP_R, spec.RIB_WRAP_R_DEVIATIONS),
         span(spec.RIB_REACH, spec.RIB_REACH_DEVIATIONS),
-        (0.0, spec.RIB_BLEND_R / 2.0, spec.RIB_BLEND_R),
+        (_blend_limits()[0], 0.13 * spec.MM_PER_IN, _blend_limits()[1]),
         (top_limits[0], spec.COEFFICIENT_TOP_Y, top_limits[1]),
         span(spec.COEFFICIENT_T, spec.COEFFICIENT_T_DEVIATIONS),
     ):
@@ -224,7 +232,7 @@ def test_independent_plate_top_boundary_catches_obsolete_half_band(monkeypatch) 
     top = _plate_top_y_limits()[1]
     wrap = spec.RIB_WRAP_R + spec.RIB_WRAP_R_DEVIATIONS[0]
     reach = spec.RIB_REACH + spec.RIB_REACH_DEVIATIONS[0]
-    blend = spec.RIB_BLEND_R
+    blend = _blend_limits()[1]
     width = spec.PLATE_W + spec.PLATE_W_DEVIATIONS[1]
     thickness = spec.COEFFICIENT_T + spec.COEFFICIENT_T_DEVIATIONS[0]
     nominal_x, nominal_y, _ = joint.LEVER_HOLE_POINTS[-1]

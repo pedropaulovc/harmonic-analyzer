@@ -139,6 +139,10 @@ CLAMP_TORQUE_IN_LB = CLAMP_TORQUE_FT_LB * 12.0
 # N-01 (cad/config/necessity/ch-rocker-strap-tl-fixture-assembly.yaml).
 PLATE_TOP_READING_IN = 0.001
 FENCE_READING_IN = 0.001
+# The hub-hole seat check: the strap plan's clamp-blank-hub leaf (the feeler
+# set's thinnest), slid at the fence beside each clamp and at the end stop
+# after a faced blank is clamped again (#4596, #4607).
+HUB_SEAT_LEAF_IN = 0.0015
 
 SCREW_TABLE_TITLE = "SCREW SCHEDULE"
 SCREW_TABLE_HEADER = ("ITEM", "NUMBER", "DESCRIPTION", "QTY", "THREAD", "TORQUE")
@@ -204,11 +208,13 @@ SCREW_TABLE_ROWS: tuple[tuple[str, ...], ...] = (
 # --- Fitting steps -------------------------------------------------------------
 # One action each, each check followed by its remedy (rules 22, 23). Sheet
 # 1: the fixture into the vise once, the fence indicated along X, the work
-# zero, the clamps. Sheet 2: each blank, in the order of the MHA-CH-13
-# traveler's setups (plan.toml: setup 1 saws, setup 2 faces and makes the
-# hub hole under the edge clamps, setup 3 cuts the outline on tape,
-# screwed down through the washer). Parallels mirror the strap plan's
-# vise_parallel_height (1 in).
+# zero, the clamps. Sheet 2: the MHA-CH-13 traveler's batch order (#4596,
+# #4607), each stage on every blank before the next: setup 2 faces every
+# blank under the edge clamps, then clamps each faced blank again for its
+# hub hole; setup 3 takes the clamps out once, then bonds and outlines each
+# blank on tape, screwed down through the washer, and sets the clamps back
+# after the last. Parallels mirror the strap plan's vise_parallel_height
+# (1 in).
 _P, _W, _C, _S = (BOM_ITEMS[s] for s in BOM_ORDER)
 _TOP_READING = f"{PLATE_TOP_READING_IN:.3f}".removeprefix("0")
 _READING = f"{FENCE_READING_IN:.3f}".removeprefix("0")
@@ -269,9 +275,28 @@ _CLAMPED += (
     f"TIGHTEN EVERY ITEM {_C} SCREW TO {CLAMP_TORQUE_IN_LB:g} IN-LB, BLANK HELD FLAT.",
     "CHECK: THE BLANK DOES NOT MOVE BY HAND.",
 )
+_TIGHTEN_STEP = _FIRST + len(_CLAMPED) - 2
 _CLAMP_CHECK = _FIRST + len(_CLAMPED) - 1
 _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
+    f"FACE IT (MHA-CH-13 TRAVELER); NEXT BLANK FROM STEP {_FIRST}.",
+)
+# Every blank faced, each is clamped again face 2 up against the fence and
+# the end stop for its hub hole; a chip or burr at either moves the hub, so
+# the leaf finds one before the hole is drilled (plan clamp-blank-hub).
+_HUB_FIRST = _FIRST + len(_CLAMPED)
+_HUB_LEAF = f"{HUB_SEAT_LEAF_IN:.4f}".removeprefix("0")
+_CLAMPED += (
+    "EVERY BLANK FACED, EACH AGAIN, FACE 2 UP: WIPE PLATE, FENCE, STOP AND "
+    f"BLANK EDGES; SEAT AS STEP {_FIRST}; TIGHTEN AS STEP {_TIGHTEN_STEP}.",
+    f"CHECK: A {_HUB_LEAF} FEELER LEAF ENTERS NEITHER AT THE FENCE BESIDE ANY "
+    f"ITEM {_C} NOR AT THE END STOP.",
+)
+_HUB_CHECK = _FIRST + len(_CLAMPED) - 1
+_CLAMPED += (
+    f"IF STEP {_HUB_CHECK} FAILS, CLEAR THE CHIP OR BURR; REPEAT FROM STEP "
+    f"{_HUB_FIRST}.",
+    f"MAKE ITS HUB HOLE, THEN THE NEXT FACED BLANK FROM STEP {_HUB_FIRST}.",
 )
 # Measurable assembly settings and acceptances (rule 22): printed in the
 # setting table on sheet 1 and marked S1-S3 on sheet 1's top view.
@@ -316,14 +341,15 @@ PLAN_FEATURE_CALLOUTS: dict[str, str] = {
 # traveler carries the stack's band and its blank-1 check (#3491: the sheet
 # only pointed at it). The blank goes down against the fence and the end stop
 # with its end mark on the stop, as it lay when its hub hole was drilled. The
-# clamps come out before the plate is taped: the plate's second strip runs
-# over their pockets, and it is cut away at the plate's front edge, short of
-# the moving jaw; the counterbore, Setup 2's chip and oil sump, is cleaned
-# (panel review 2026-11-30).
-_TAPE_FIRST = _CLAMP_CHECK + 2
+# clamps come out once, before the plate is first taped: the plate's second
+# strip runs over their pockets, and it is cut away at the plate's front
+# edge, short of the moving jaw; they stay out until the last strap is cut
+# (plan degrease-plate). The counterbore, Setup 2's chip and oil sump, is
+# cleaned for each blank (panel review 2026-11-30).
+_TAPE_FIRST = _FIRST + len(_CLAMPED)
 _TAPED: tuple[str, ...] = (
-    f"TAKE EVERY ITEM {_C} OUT WITH SCREW, O-RING AND ANY SHIM.",
-    "LIFT THE BLANK OFF THE PLATE.",
+    f"BEFORE THE FIRST BLANK, TAKE EVERY ITEM {_C} OUT WITH SCREW, O-RING AND "
+    "ANY SHIM.",
     "BLOW OUT AND WIPE THE COUNTERBORE AND ITS THREAD.",
     "WIPE PLATE TOP AND BLANK UNDERSIDE WITH ISOPROPYL ALCOHOL.",
     "TAPE THE PLATE: 2 STRIPS ALONG X FROM THE FENCE, BUTTED.",
@@ -350,22 +376,22 @@ _TAPED += (
     f"RUN ITEM {_S} THROUGH ITEM {_W} INTO ITEM {_P}, SNUG.",
 )
 # After the outline the hub hardware comes out, the bonded part and waste are
-# lifted off and the plate's tape and CA residue are cleaned before the clamps
-# go back for the next blank's Setup 2 (plan.toml Setup 4; v57 machinist
-# review).
+# lifted off and the plate's tape and CA residue are cleaned before the next
+# blank is bonded; the clamps go back after the last strap (plan.toml
+# clean-strap; v57 machinist review).
 _AFTER_FIRST = _TAPE_FIRST + len(_TAPED)
 _AFTER: tuple[str, ...] = (
     f"AFTER THE OUTLINE, TAKE ITEM {_S} AND ITEM {_W} OUT.",
     "LIFT WASTE AND PART OFF BY WORKING UNDER THE PLATE'S TAPE.",
     f"PEEL THE PLATE'S TAPE AND CLEAN CA AND ADHESIVE OFF ITEM {_P}.",
-    f"SET EACH ITEM {_C} BACK FOR THE NEXT BLANK: STEPS {_CLAMP_SET} AND "
-    f"{_CLAMP_SET + 1}.",
+    f"NEXT BLANK FROM STEP {_TAPE_FIRST + 1}; AFTER THE LAST STRAP, SET EACH "
+    f"ITEM {_C} BACK: STEPS {_CLAMP_SET} AND {_CLAMP_SET + 1}.",
 )
 BLANK_STEPS = "\n".join(
     (
-        f"EACH BLANK (MHA-CH-13 TRAVELER), SETUP 2, UNDER ITEM {_C}:",
+        f"SETUP 2, UNDER ITEM {_C}, EVERY BLANK FACED, THEN EVERY HUB HOLE:",
         *numbered(_CLAMPED, start=_FIRST),
-        f"SETUP 3 (OUTLINE), ON {TAPE_NAME}:",
+        f"SETUP 3 (OUTLINE), EACH BLANK ON {TAPE_NAME}:",
         *numbered(_TAPED, start=_TAPE_FIRST),
         *numbered(_AFTER, start=_AFTER_FIRST),
     )
