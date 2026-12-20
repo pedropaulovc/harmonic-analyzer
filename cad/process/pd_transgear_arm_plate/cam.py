@@ -499,17 +499,19 @@ def context(
         (g["top_left"][0] - g["top_right"][0], g["top_left"][1] - g["top_right"][1])
     )
     n_top = (top_dir[1], -top_dir[0])  # right of the way: outward, anticlockwise
-    # The top corners stand at X = ±half: the top edge's extensions run on
-    # until the cutter centre stands ``lead`` clear of the side edges, as
-    # past() puts the tapers'.
-    top_s = (rc + lead) / -top_dir[0]
+    # The top edge's extensions run on from its corners until the cutter
+    # centre (offset along the leaning edge's normal) stands ``lead`` clear
+    # of the side edges, as past() puts the tapers'.
+    back = (-top_dir[0], -top_dir[1])
+    s_start = past(g["top_right"], back, n_top, 1.0)
+    s_end = past(g["top_left"], top_dir, n_top, -1.0)
     top_start = (
-        g["top_right"][0] - top_s * top_dir[0],
-        g["top_right"][1] - top_s * top_dir[1],
+        g["top_right"][0] + s_start * back[0],
+        g["top_right"][1] + s_start * back[1],
     )
     top_end = (
-        g["top_left"][0] + top_s * top_dir[0],
-        g["top_left"][1] + top_s * top_dir[1],
+        g["top_left"][0] + s_end * top_dir[0],
+        g["top_left"][1] + s_end * top_dir[1],
     )
 
     def off(q: tuple[float, float], n: tuple[float, float]) -> tuple[float, float]:
