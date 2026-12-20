@@ -169,10 +169,9 @@ HOLES row.
     what it stays clear of (`↧ n.nnn, CLEARS n.nnn POCKET`).
   That stated wall or clearance is the feature's function under this section
   and its one reason under `[dwg.spec.notes]`; it is neither narration nor a
-  second datum. The `.XXX` grade is the title block's own row, not a band
-  tightened to rescue the wall: a wall that holds only with an explicit band
-  narrower than its title-block row is fixed with geometry
-  (`[dwg.dfm.walls]`). The stated value is a claim, not proof: check it at
+  second datum. The `.XXX` grade is the title block's own row, not a
+  tightened band; an explicit band narrower than that row on a wall follows
+  `[dwg.dfm.walls]`. The stated value is a claim, not proof: check it at
   the worst case of the bands as printed (`[dwg.dfm.walls]`), never at a place
   count the sheet does not print. Where the printed bands allow less than the
   stated value, the wall is judged at what the printed bands allow, and a
@@ -426,9 +425,10 @@ made to their mate.
   is a clarity defect: it reads as a deliberate precision no one chose.
 - **Never tighten to rescue, and never invent the replacement.** A band is
   never tightened to rescue a thin wall, a short thread or a stack
-  (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`).
-  A wall stated at the title block's own `.XXX` row as
-  `[dwg.spec.decimal-places]` allows is not such a tightening.
+  (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`)
+  unless the necessity test above passes for it. A wall stated at the title
+  block's own `.XXX` row as `[dwg.spec.decimal-places]` allows is not a
+  tightening.
   When asking for a looser form, give the form (drilled, made to
   fit, reamed to the bought mate), not a new set of numbers: if the right
   size depends on a mate the sheet does not show, say so.
@@ -757,10 +757,12 @@ counterbore or countersink to an outside surface, and the ligament over a
 cross-hole. Judge it at the worst case of the printed bands (the title-block
 band for its decimal places, DRILLED HOLES, or the explicit band) plus
 realistic drill wander on a deep hole, never at nominal and never by
-root-sum-square. Fix a thin wall with geometry so the bands can stay at the
-title block, never with an explicit band narrower than its title-block row;
-stating the wall at the `.XXX` row is `[dwg.spec.decimal-places]`'s form, not
-such a band. This is the basis for a wall, a web and a
+root-sum-square. Fix a thin wall with geometry so the bands can stay loose.
+A band narrower than its title-block row that a wall needs is
+over-specification unless a `gap` entry of the package's necessity register
+covers it (`[dwg.spec.fit-necessity]`); stating the wall at the title block's
+own `.XXX` row (`[dwg.spec.decimal-places]`) is not such a band. This is the
+basis for a wall, a web and a
 ligament. It is not, by itself, the basis for a joint the assembly sets:
 `[dwg.dfm.stacks]` says how that is judged.
 
@@ -1020,8 +1022,8 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   `⌵ Ø.nnn X 82°`, `n/n-nn UNC ↧ .nn`. A counterbore or countersink is
   written with its symbol, not in words; a depth is never deferred to a view.
   A depth printed as REF in the callout is complete when a controlling
-  dimension on the views locates the floor (`↧ (.nnn)` with the floor
-  dimensioned from the axis it is cut from).
+  dimension on the views locates the floor (`↧ (.nnn)` with the floor at
+  `n.nn` from a bore axis).
 - **Words.** `MIN`, `MAX`, `REF`, `THRU` (the CAD form `THRU ALL` reads the
   same and is not a defect), `nX`, `°`, and the standard fit
   names (running, sliding, locational clearance, locational interference,
