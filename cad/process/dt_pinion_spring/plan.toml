@@ -553,10 +553,10 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-free-form"
 steps = [
-  { kind = "action", text = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; read every band straight down with a loupe." },
+  { kind = "action", text = "Spring on its aft edge on the template, foot's outside face on the foot line, hole centre on its mark; read each band straight down with a loupe." },
   { kind = "check", text = "Foot tangent {{cad.bend_foot_len_min_in:.3dot}}–{{cad.bend_foot_len_max_in:.3dot}}; kink start {{cad.kink_free_h_min_in:.3dot}}–{{cad.kink_free_h_max_in:.3dot}} and {{cad.kink_free_v_min_in:.3dot}}–{{cad.kink_free_v_max_in:.3dot}}; flat {{cad.kink_included_angle_min_deg:.0f}}°–{{cad.kink_included_angle_max_deg:.0f}}°, {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} long." },
-  { kind = "stop", text = "Short of band: {{op.bend-kink}} or {{op.bend-foot}} a degree more, then this op again." },
-  { kind = "stop", text = "Past band (full-hard bends crack if reopened) or kink start outside the box: scrap; remake from {{setup.bench-check-strip-saw}}." },
+  { kind = "stop", text = "Short of band (kink start under-bent too): {{op.bend-kink}} or {{op.bend-foot}} a degree more, then this op again." },
+  { kind = "stop", text = "Past band, or kink start off the box over-bent (full-hard bends crack if reopened): scrap; remake from {{setup.bench-check-strip-saw}}." },
 ]
 
 [[setups.operations]]

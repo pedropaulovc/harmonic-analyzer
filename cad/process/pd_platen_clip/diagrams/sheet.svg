@@ -12,11 +12,11 @@
   <text class="label" x="70.0" y="560.0">blue tape, CA glue, blue tape (4 strips)</text>
   <rect class="part-waste" x="60.0" y="70.508" width="365.8" height="203.2"/>
   <rect class="part-waste" x="60.0" y="273.708" width="365.8" height="203.2"/>
-  <!-- The 1/8 in tape strip on the fixed jaw's face along blank A, .005 thick (0.508 px): blank A's back edge on it, so the blanks stand 0.508 px off Y0 (to scale); the strip itself drawn 2.5 px, thicker than its .005, into the jaw's side so it shows. -->
-  <rect class="bond" x="60.0" y="68.0" width="365.8" height="2.508"/>
+  <!-- The 1/8 in tape strip on the fixed jaw's face along blank A, .005 thick (0.508 px): blank A's back edge on it, so the blanks stand 0.508 px off Y0 (to scale); the strip itself drawn 5.5 px, thicker than its .005, into the jaw's side so it shows past the Y0 line. -->
+  <rect class="bond" x="60.0" y="65.0" width="365.8" height="5.508"/>
   <text class="label-on-clamp" x="170.0" y="55.0">its 1/8 in tape strip (.005, drawn thicker): A's back edge on it</text>
-  <line class="leader" x1="330.0" y1="59.0" x2="330.0" y2="68.0"/>
-  <circle class="leader-dot" cx="330.0" cy="68.0" r="2"/>
+  <line class="leader" x1="330.0" y1="59.0" x2="330.0" y2="65.0"/>
+  <circle class="leader-dot" cx="330.0" cy="65.0" r="2"/>
   <text class="label" x="433.8" y="267.2">blank A</text>
   <text class="label" x="433.8" y="470.4">blank B</text>
   <!-- The parts .110 in (2.794 mm, part_margin_y_mm) off the fixed jaw's face: their outlines drawn at the .100 layout, moved 1.016 px (0.254 mm) toward the moving jaw. -->
