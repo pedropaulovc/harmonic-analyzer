@@ -493,16 +493,23 @@ current report does not discharge the operating assumptions or waivers below.
   closure is the gate the shares answer to. `spring_rate` (the matched set, #3709),
   `cam_eccentricity` (capability, above), `cone_flat_clock` and `cone_tip_bond_clock` (owner
   rulings #4354 and the phasing comb's, above), `station_setting` (the stick's reading
-  resolution) and `rocker_tip_land` take more. `rocker_tip_land` is the MHA-CH-06 outer tip land's
+  resolution) and `rocker_tip_land` take more. Both move a bar either way at every station,
+  zero and full scale included: nothing stops a bar at the pivot or at full scale (#4615,
+  owner ruling 2026-12-19). `graduation_position` (#4614) books the stick's ±.002 graduations,
+  shared by every bar set at the same reading. `rocker_tip_land` is the MHA-CH-06 outer tip land's
   location inside the arm's existing J-K profile .020: the MS-00 stop registers each bar on it
   (#2434), and no procedure step removes it. It enters at the band the arm already prints, not
   at a band tightened to fit its share, because a check is never closed by tightening a part
   (#3112). The features under their share (the arm and lever hole positions, the summing
   hooks, cam phase, mesh lag, key play, the drum axis, the stop face) leave the room it takes. The two-channel
   gate (`closure.pair_worst`) is the binding limit: read its margin in the current report
-  before loosening any channel-class term. This paragraph is the allocation record: the
-  keyed-arbor and phasing-comb part specs read `error_budget.yaml`, so a wording edit to its
-  `holds` re-keys those parts, and the figures dated there are the PR #3099 check's.
+  before loosening any channel-class term. Its limit is 2.1, not the benchmark's 2.0: with the
+  honest ordinate terms the expected worst coefficient is 2.080, and the owner accepted it
+  rather than change a part (ruling 2026-12-19 on #4614/#4615: "Accept: book the honest terms,
+  raise pair_consistency_max_fs_pct to cover 2.076 (no part change)"). This paragraph is the
+  allocation record: the keyed-arbor and phasing-comb part specs read `error_budget.yaml`, so a
+  wording edit to its `holds` re-keys those parts, and the figures dated there are the latest
+  check's (2026-12-19, #4615).
 
 ### Terms the budget reserves outside the part tolerances
 
@@ -513,7 +520,7 @@ current report does not discharge the operating assumptions or waivers below.
 | timebase | stop the crank at 2k turns, repeatable to ±8° (uniform). Evaluate the shifted physical trace through the readout procedure at each input's actual setup, not the ideal Fourier-vector slope | `closure.timebase` | 0.30 |
 | knife-edge hysteresis | rolling-resistance length 0.005 mm at each case's rest/preload force sum. `closed_form.knife` reports the worst case and each scaled station vector's spring loads/counter setting; the configured CAD case is not universal preload. The conservative numerator sums force magnitudes and reports the smaller resolved vertical load. The denominator remains the neutral small-signal loaded lift response, not a station-exact or cycle-peak transfer. Confirm gravity, operating loads, contact material/finish and reversal trace width on hardware | `closure.knife` | 0.45 |
 | **total** | residual + RSS(scatter, readout, timebase, knife) | `closure.total_mae` | **0.7 benchmark** |
-| **two-channel worst coefficient** | all sources drawn jointly through the sparse-pair readout; compare expected largest coefficient error, not an ensemble quantile, with the historical benchmark. `pair_joint` also reports quantiles and the fraction exceeding it | `closure.pair_worst` | **2.0 benchmark** |
+| **two-channel worst coefficient** | all sources drawn jointly through the sparse-pair readout; compare expected largest coefficient error, not an ensemble quantile, with the historical benchmark (2.0). `pair_joint` also reports quantiles and the fraction exceeding 2.0 | `closure.pair_worst` | **2.1** (owner ruling 2026-12-19, #4614/#4615) |
 
 `check:budget` fails if a scored term or total overruns its allowance. The wire
 moment arm at the conservative minimum clamp station limits ordinate capacity;
@@ -569,7 +576,7 @@ flowchart LR
     s2 --> s3["3. s = r₀ / (S + C₂)<br/>O'_k = r_k / s"]
     s3 --> s4a["4a. − Σ x_read κ cos(2iθ_k)"]
     t -.-> s4a
-    s4a --> s4b["4b. − Σ (x_read − x_set) cos(iθ_k)<br/>(null lift, setting bias, lift c)"]
+    s4a --> s4b["4b. − Σ (x_read − x_set) cos(iθ_k)<br/>(null lift, lift c)"]
     s4b --> s5["5. e_k = (O_k − C_k) / max|C|"]
     classDef table fill:#e2ecfd,stroke:#2b6cb0
 ```
@@ -596,14 +603,14 @@ operator forms from step 1; the table is the only data the procedure needs beyon
    linear by 0.9-1.1 % across the range (table above), and Michelson's own stick was "hand
    stamped, unevenly spaced" for the same reason. Set each bar by interpolating to 1/5 of the
    stick's 1.42 mm minor division (`READOUT.md` step 1): a 0.28 mm step gives ±0.14 mm
-   rounding, ±0.25 mm with eye and parallax (the budget's setting term). A bar at a zero
-   ordinate cannot be set below the pivot, so its setting error is one-sided [0, +0.25]: on
-   average it stands at +0.125 mm, so **record its read ordinate at that station** (0.0294,
-   not the table's 0.0281 at 0). That is a lift of the same kind as the null lift, removed by the same
-   read-vs-set vector, so only the scatter about it survives; a full-scale bar is one-sided the
-   other way, [−0.25, 0] against the travel stop, recorded at 87.875 mm (0.9986). `READOUT.md`
-   prints both numbers; the Monte Carlo samples both one-sided bands and subtracts the same
-   means.
+   rounding, ±0.25 mm with eye and parallax (the budget's setting term). Nothing stops a bar at
+   the pivot or at full scale: the arm's top edge runs on 145 mm past the pivot, and at zero the
+   bar's foot cheeks clear the hub by 0.82 mm. A bar at zero, set with the stop on the 0.2 tick,
+   therefore errs either way, like any other, so **record the table row of its set station**
+   (0.0279 at 0, 1.0000 at 88 mm); there is no end-of-scale mean to subtract, and the Monte Carlo
+   draws every station two-sided (#4615, owner ruling 2026-12-19). The stick's own graduations
+   (±.002 from the 10 end, `graduation_position`, #4614) are booked separately: every bar set at
+   the same reading shares its graduation's error.
 2. **Normalise each trial by its own k = 0 reading** in the units the operator has: with
    $S = \sum_i x^\text{read}_i$ and $C_2 = \sum_i x^\text{read}_i\kappa_i$ (both ordinate-unit
    sums from step 1) the k = 0 pen reading is $r_0 = s\,(S + C_2)$, so the trial's pen scale is
@@ -669,7 +676,7 @@ operator forms from step 1; the table is the only data the procedure needs beyon
 | station table check | one bar alone at each station, k = 0 amplitude vs a full-scale bar | slide-arc height, contact offset, gain curvature | matches the `READOUT.md` table; idle bar reads ≈ 0.029; subtract the read-vs-set vector (20ℓ at k = 0, −ℓ at odd k) from every trial |
 | station hold | one bar at half scale, one full 80-turn period, then the stick laid again at the same reading (`READOUT.md` step 1) | a bar walking along its rocker (#2434 F13) | the stop's end face still bears on the arm's outer tip with the stick's 10 end on the bar; if not, wipe the oil off the arms' top edges and the bars' foot notches and repeat |
 | broad-input benchmark | Michelson's Gaussian ($e^{-(0.1i)^2}$) and half-range rectangle, corrected readout | everything | MAE ≈ 0.7 %, max ≈ 2 % of the greatest term (historical parity) |
-| sparse-input stress | channels 1 and 20 alone | consistency without averaging | expected worst coefficient ≤ 2 % (p99 2.383 reported) |
+| sparse-input stress | channels 1 and 20 alone | consistency without averaging | expected worst coefficient ≤ 2.1 % (owner ruling 2026-12-19; p99 3.475 reported) |
 | pinion-spring bend coupon (before forming MHA-DT-24) | cut a coupon from the 2325K19 roll along its 50 in length (bend line across the rolling direction, as the part is cut); bend it 90° and 25° over a 7/32 in (Ø5.56) drill-rod mandrel, R2.78, at or under the R2.8 the ±0.5 formed band accepts on both R3.3 bends; then form one leaf and measure its free preset | whether 17-7 PH Condition C takes the tightest radius the drawing accepts at 0.015 in (the R3.3 nominal is proxied from NASA SP-5089 Table XXXI, hardened STA sheet, 0.012-0.016 in, R 0.13 in, and Condition C has less elongation, so the coupon qualifies the band's low limit, not the nominal) | no crack or orange peel on the outside of either bend under a 10× loupe; the free crest preset measures 2.55 ± 0.5 into the flank (the formed band whose every corner the preload and stress gates in `build_dt_drive_train_assembly` walk); a crack moves both nominal radii up until the coupon passes at their low limit, and re-runs the corner gates |
 
 ## Fit classes (interfaces that must carry a rule)

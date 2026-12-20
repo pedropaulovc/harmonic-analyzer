@@ -24,14 +24,22 @@ benchmark:                       # comparison values, NOT acceptance limits (see
 targets:
   scatter_mae_fs_pct: 0.30       # mean |e_k| over k, inputs and draws
   scatter_p99_max_fs_pct: 1.5    # 99th percentile of the worst coefficient of a draw
-  pair_consistency_max_fs_pct: 2.0 # EXPECTED worst coefficient of the two-channel input (mean over
+  pair_consistency_max_fs_pct: 2.1 # EXPECTED worst coefficient of the two-channel input (mean over
                                  # machines of max_k), every error source drawn JOINTLY (scatter,
                                  # both reads of each coefficient, the stall at each read, the crank
                                  # index) on the credited machine's residual (report: pair_joint).
-                                 # Compared with the benchmark's largest SINGLE tabulated difference,
-                                 # which is one machine's worst coefficient, so the comparable model
-                                 # statistic is the expected max, not a quantile of an ensemble; the
-                                 # p50/p90/p99 and the fraction of machines over 2.0 are reported.
+                                 # Compared with the benchmark's largest SINGLE tabulated difference
+                                 # (2.0), which is one machine's worst coefficient, so the comparable
+                                 # model statistic is the expected max, not a quantile of an ensemble;
+                                 # the p50/p90/p99 and the fraction of machines over 2.0 are reported.
+                                 # Raised from 2.0 by owner ruling 2026-12-19 on #4614/#4615 ("Accept:
+                                 # book the honest terms, raise pair_consistency_max_fs_pct to cover
+                                 # 2.076 (no part change)"): with rocker_tip_land and station_setting
+                                 # two-sided at every station (no stop at the pivot) and
+                                 # graduation_position booked, the expected worst is 2.080 (was
+                                 # 1.997 with both clipped at the pivot); 2.1 is the smallest
+                                 # two-place limit over it, a 0.020 margin (about two standard
+                                 # errors of the 4000-machine mean).
 
 # Per-feature headroom the report prints as `allowable`: the tolerance at which
 # a feature ALONE would consume this much (linear scaling). A drawing limit
@@ -143,6 +151,8 @@ monte_carlo:
 # Channel-specific features. `tolerance` is the +/- half-width of the drawing
 # (or matching/setup) limit; `unit` is mm unless stated. `class`:
 #   channel: scatters independently per channel (enters the sum directly)
+#   stick:   one draw per machine on its one measuring stick, shared by every
+#            bar the stick sets at the same reading (error_budget.draw_budget_feature)
 #   setup:   re-introduced every trial by the operator (measuring stick, alignment)
 # `quantity`: which transfer quantity the deviation perturbs.
 critical_features:
@@ -243,7 +253,7 @@ critical_features:
     nominal: null
     quantity: ordinate
     class: channel
-    holds: "MHA-CH-06 outer tip land, located BASIC inside the J-K surface profile .020 to A|B|C (+/-.010 in): the MHA-MS-00 stop bears on it to set that channel's bar (MHA-MS-00 steps 11-13A), so each arm's land deviation along the stick moves its bar's every station; READOUT's stick-reading column is the nominal registration (ms_stick_registration), so no procedure step removes it. Allowable check (error_budget.py, 2026-11-18, PR #3099): alone at 0.254 MAE 0.068 / pair p99 1.137 against an equal-share allowable of 0.112, so it takes more than its equal share, as station_setting does; the combined budget closes (pair expected worst 1.959 < 2.0, total MAE 0.497)"
+    holds: "MHA-CH-06 outer tip land, located BASIC inside the J-K surface profile .020 to A|B|C (+/-.010 in): the MHA-MS-00 stop bears on it to set that channel's bar (MHA-MS-00 steps 11-13A), so each arm's land deviation along the stick moves its bar's every station, either way at every station: nothing stops a bar at the pivot or at full scale, so an idle bar moves with its land too (#4615, owner ruling 2026-12-19). READOUT's stick-reading column is the nominal registration (ms_stick_registration), so no procedure step removes it. Allowable check (error_budget.py, 2026-12-19, #4615): alone at 0.254 MAE 0.043 / pair p99 1.096 against an equal-share allowable of 0.116, so it takes more than its equal share, as station_setting does; the combined budget closes (pair expected worst 2.080 < 2.1, total MAE 0.420)"
   stop_face_square:
     tolerance: 0.0508
     nominal: null
@@ -255,4 +265,10 @@ critical_features:
     nominal: null
     quantity: ordinate
     class: setup
-    holds: "measuring-stick reading: interpolate to 1/5 of the 1.42 minor division (0.28 step, +/-0.14 rounding) plus eye/parallax, at the stop's end face -- READOUT.md step 1 and MHA-MS-00 steps 11-13A (ASSEMBLY.md): stop on the rocker arm's outer tip, bar out to the stick's 10 end (#2434, delegated ruling 2026-11-17, no precedent, option 2, owner review on #2144); the table's stick reading carries the offset of the stick's 0 tick from the rocker pivot axis, zero is the stop on the 0.2 tick (every station >= 0), and the null lift vector is subtracted from every trial (tolerance-policy.md); the land and stop face the stick registers on are booked as rocker_tip_land and stop_face_square"
+    holds: "measuring-stick reading: interpolate to 1/5 of the 1.42 minor division (0.28 step, +/-0.14 rounding) plus eye/parallax, at the stop's end face -- READOUT.md step 1 and MHA-MS-00 steps 11-13A (ASSEMBLY.md): stop on the rocker arm's outer tip, bar out to the stick's 10 end (#2434, delegated ruling 2026-11-17, no precedent, option 2, owner review on #2144); the table's stick reading carries the offset of the stick's 0 tick from the rocker pivot axis, zero is the stop on the 0.2 tick, and the null lift vector is subtracted from every trial (tolerance-policy.md). Two-sided at every station, zero and full scale included (#4615, owner ruling 2026-12-19): nothing stops a bar at the pivot or at full scale (the arm's top edge runs on 145 mm past the pivot, and at zero the bar's foot cheeks clear the hub by 0.82 mm), so a bar at zero errs either way and READOUT records the set station's row, with no end-of-scale mean to subtract. The land, the stop face and the graduation the stick registers on are booked as rocker_tip_land, stop_face_square and graduation_position"
+  graduation_position:
+    tolerance: 0.0508  # +/-.002 in, MHA-MS-01's station table (ms_stick_spec.GRADUATION_POSITION_TOLERANCE_MM)
+    nominal: null
+    quantity: ordinate
+    class: stick
+    holds: "MHA-MS-01 station table: every graduation +/-.002 from the end face nearest the 10, the face that touches the bar (#4614, owner ruling 2026-12-19). The stop is clamped at a graduation, or between two, so a graduation's own deviation moves every bar set against it. One stick sets all 20 bars, so bars at the same reading share the error (every idle bar stands on the 0.2 tick), and it does not average over trials. It is not part of station_setting, which is the reading (interpolation, eye and parallax)"
