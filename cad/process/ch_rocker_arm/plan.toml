@@ -511,7 +511,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. First arm: {{op.check-end-g-height}} before it is unclamped. Then unclamp and repeat from {{op.clamp-arm-face-1}} for all arms."
+instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. Unclamp (first arm: {{op.check-end-g-height}} first); repeat from {{op.clamp-arm-face-1}} for all arms."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 fluid = "mill"
 milling_cuts = [
@@ -523,9 +523,9 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-end-g-height"
 steps = [
-  { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe in (console `M6 T99`, Measure tool), `G0 X.1500 Y0`, ball over end G's land: its place on Z, h (Reading a size, a face's place; Z0 kept). Unclamp; the strap's thickness t beside the hub, micrometer." },
-  { kind = "check", text = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}: the drawing's .004 position of the strap to G. The other end needs no reading: {{op.check-hub-length}}'s hub length and this mid-plane hold it." },
-  { kind = "stop", text = "Out: that arm is scrap; before the second arm is clamped, find and fix Z0." },
+  { kind = "action", text = "First arm, still clamped, spindle off at its switch, stopped: 3D probe in (console `M6 T99`, Measure tool), ball over end G's land at `G0 X.1500 Y0`: its place on Z, h (Reading a size, a face's place; Z0 kept). Unclamp; mic the strap beside the hub, t." },
+  { kind = "check", text = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}} (the drawing's .004 position to G); with {{op.check-hub-length}}'s hub length it holds the other end." },
+  { kind = "stop", text = "Out: that arm is scrap; find and fix Z0 before the second arm is clamped." },
 ]
 
 # Setup 4: the second end and both holes, strap face 2 (the hub's +Z end)

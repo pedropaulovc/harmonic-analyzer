@@ -51,7 +51,7 @@
   <text class="label" x="20.0" y="231.0">4 in angle plate, drilled leg<tspan x="20.0" y="246.0">up, nearer you than the upright</tspan><tspan x="20.0" y="261.0">(see-through; its face toward +X)</tspan></text>
   <line class="leader" x1="20.0" y1="330.0" x2="298.3" y2="318.2"/>
   <circle class="leader-dot" cx="298.3" cy="318.2" r="2.0"/>
-  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws through it<tspan x="20.0" y="357.0">from your side, 1.25 and 3.25 up</tspan></text>
+  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws clamp it<tspan x="20.0" y="357.0">from your side, 1.25 and 3.25 up</tspan></text>
   <line class="leader" x1="20.0" y1="500.0" x2="277.7" y2="415.3"/>
   <circle class="leader-dot" cx="277.7" cy="415.3" r="2.0"/>
   <text class="label" x="20.0" y="512.0">step clamps (two) on its foot,<tspan x="20.0" y="527.0">nearer you, one each side of the T-slot</tspan></text>

@@ -21,18 +21,18 @@
   <text class="datum-label" x="301.28" y="79.04">Z0 (the seat): {{process.seat_skim_mm:in.3dot}} off the sawn end</text>
   <text class="label" x="60" y="183.27" text-anchor="end">jaw tops</text>
   <text class="label" x="301.28" y="110">work stop rod not shown here (see from above)</text>
-  <text class="label" x="470" y="216">The seat from above:</text>
+  <text class="label" x="470" y="200">The seat from above:</text>
   <rect class="part-kept" x="470" y="230" width="92.71" height="69.85"/>
   <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 47.63 px at 5 px/mm) from the left, centred on I across the .550 width, its end on I at X0, under the jaw tops; drawn short to a break line. -->
   <path class="stop-rod" d="M420 241.11L465 241.11A5 23.81 0 0 1 465 288.74L420 288.74L415 280.8L425 272.86L415 264.93L425 257L415 249.05Z"/>
   <text class="label" x="410" y="268" text-anchor="end">work stop rod on I</text>
   <line class="datum" x1="470" y1="224" x2="470" y2="305.85"/>
-  <text class="datum-label" x="464" y="318" text-anchor="end">X0: I</text>
+  <text class="datum-label" x="464" y="222" text-anchor="end">X0: I</text>
   <line class="datum" x1="464" y1="230" x2="568.71" y2="230"/>
   <text class="datum-label" x="572.71" y="234">Y0: F</text>
   <circle class="cutter" cx="470" cy="299.85" r="31.75"/>
   <line class="arrow" x1="480" y1="299.85" x2="512" y2="299.85"/>
-  <text class="label" x="410" y="339.85">1/2 in end mill: last pass, Y −.5500, fed +X</text>
+  <text class="label" x="410" y="352">1/2 in end mill: last pass, Y −.5500, fed +X</text>
   <text class="label" x="410" y="371.28">Looking along the jaws from the right end (−X):</text>
   <text class="label" x="410" y="389.28">I at the far end (X0); F at the fixed jaw, on your right.</text>
 </svg>

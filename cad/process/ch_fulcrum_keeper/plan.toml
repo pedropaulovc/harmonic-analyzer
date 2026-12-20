@@ -875,7 +875,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "rework-step"
-instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal): X shift e = foot excess if foot over, else 0. Z drop d = lug excess if lug over; else if length over, min(length excess, max(0, lug − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001)); else 0 (set d = 0 if length − d < {{cad.foot_tip_length_min_in:.3dot}}). If e > 0 or d > 0: write e and d on the sheet; T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp against the work stop, `G10 L20 P1 X<the DRO X + e>`, rerun ch-fulcrum-keeper-06-step, remeasure."
+instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal). X shift e: foot over, its excess; else 0. Z drop d: lug over, its excess; only the length over, its excess, but at most lug − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 and not under 0; else 0. d = 0 if length − d < {{cad.foot_tip_length_min_in:.3dot}}. If e > 0 or d > 0: write e and d on the sheet; T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp against the work stop, `G10 L20 P1 X<the DRO X + e>`, rerun ch-fulcrum-keeper-06-step, remeasure."
 inspection = "All three in band: {{setup.crown-hole-tap-1}}. Still over (d = 0 or capped): rub O or foot tip flat on stone's 320 face until in band (foot tip square to I). Under: scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lug_outer_face_thickness_band_mm}}" },
@@ -1013,7 +1013,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "inspect-bore"
 instruction = "Inspect each keeper's bore: MHA-CH-04 1/4 in ground bar offcut, then F drill shank in bore (caliper shank Ø) on seat on surface plate."
-inspection = "Offcut slides through (tight: hand-turn F drill again). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}} (height gauge over shank less half Ø); centred within ±{{cad.bore_off_centre_max_in:.3dot}} (calipers from F and N over shank). Tight or out: scrap."
+inspection = "Offcut slides through (tight: hand-turn F drill again). First article only (the program places it): bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}} (height gauge over shank less half Ø); centred within ±{{cad.bore_off_centre_max_in:.3dot}} (calipers from F and N over shank). Tight or out: scrap."
 gauge_checks = [
   { gauge = "height-gauge", band_mm = "{{cad.bore_height_band_mm}}" },
   { gauge = "calipers", band_mm = ["{{process.bore_from_f_min_mm}}", "{{process.bore_from_f_max_mm}}"] },
@@ -1022,7 +1022,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "inspect-foot-hole"
 instruction = "Foot hole: its size is the #41 drill's, as drilled (Ø{{cad.foot_hole_dia_min_in:.3dot}}–{{cad.foot_hole_dia_max_in:.3dot}}); its position over the #41 drill's shank in it, the shank's Ø read with the calipers. Shank tight: turn the #41 drill through by hand first."
-inspection = "Its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face {{setup.seat-foot-hole}} located it from: calipers over the shank less half its Ø. Either out: the keeper is scrap."
+inspection = "First article only: its centre {{cad.foot_hole_station_min_in:.3dot}}–{{cad.foot_hole_station_max_in:.3dot}} from the foot tip and {{cad.foot_hole_lateral_min_in:.3dot}}–{{cad.foot_hole_lateral_max_in:.3dot}} from F, the face {{setup.seat-foot-hole}} located it from: calipers over the shank less half its Ø. Either out: the keeper is scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.foot_hole_station_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_hole_lateral_band_mm}}" },
@@ -1031,7 +1031,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "check-crown-hole"
 instruction = "Crown hole: run a #1-72 set screw (MHA-CH-VN-55) in by hand until its end shows in the bore. If blackening waits, wipe lightly with {{fluid.rust}} and bag."
-inspection = "Screw runs in (tight: hand-tap #1-72 again to {{setup.crown-hole-tap-1}} depth, blow out, retry); centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
+inspection = "Screw runs in (tight: hand-tap #1-72 again to {{setup.crown-hole-tap-1}} depth, blow out, retry). First article only: centre {{cad.crown_tap_station_min_in:.3dot}}–{{cad.crown_tap_station_max_in:.3dot}} from I (calipers over screw less half Ø). Still tight or out: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_tap_station_band_mm}}" }]
 
 [[setups]]
