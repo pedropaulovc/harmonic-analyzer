@@ -24,7 +24,6 @@ import sm_summing_lever_interface as _iface
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import (
-    inside_corner_radius_mm,
     printed_band_mm,
     printed_deviations,
 )
@@ -173,11 +172,6 @@ RIB_WRAP_R = 0.6 * MM_PER_IN  # R15.24 around the unchanged R12.70 pivot
 # 1.41 on the .XX grid; at its printed MAX (36.068) clear of the worst
 # protruding anchor-shank footprint at X37.970 (no jam nut, #2326).
 RIB_REACH = 35.814  # 1.41 in
-# Modeled at the title block's inside-corner ceiling, R.040 MAX.
-RIB_BLEND_R = inside_corner_radius_mm(unit=UNIT)
-RIB_BLEND_R_PLACES = 3
-RIB_BLEND_R_BAND = (0.0, -RIB_BLEND_R)  # (upper, lower), R.040 MAX
-RIB_BLEND_R_TOL_TYPE = 6  # swTolType_e.swTolMAX
 
 # Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
 # directly through the summation-anchor boss without a nut, cut after the

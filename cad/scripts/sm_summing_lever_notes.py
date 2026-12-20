@@ -27,7 +27,6 @@ from sm_summing_lever_spec import (
     COEFFICIENT_T,
     COEFFICIENT_T_DEVIATIONS,
     HOLE_SPEC,
-    RIB_BLEND_R,
 )
 
 # Marked-dimension contract. build_sm_summing_lever marks these.
@@ -177,7 +176,7 @@ DIMENSION_CALLOUTS_BELOW: dict[str, str] = {
     # Note 2's flag stands once in detail E, on the width (rule 4).
     "KnifeShankLength": "SHANK",
     "KnifeSlotWidth": (
-        f"END R{_inch(KNIFE_SLOT_END_R_MAX, 2)}, FLOOR R{_inch(RIB_BLEND_R, 3)} MAX\n"
+        f"END R{_inch(KNIFE_SLOT_END_R_MAX, 2)}\n"
         f"{INSERT_NOTE_LINK}"
     ),
     "KnifeStubLength": f"ROOT R{_inch(KNIFE_STUB_ROOT_R_MAX, 2)} MAX",

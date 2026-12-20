@@ -33,8 +33,8 @@ sm-summing-lever:
   # families, the four rib-ring tori, and the six rib-flank runouts carry the
   # uniform R.13 (.12-.14) cast-style transition radius (delegated ruling
   # 2026-12-14 following Q28 A / Q28b A; #2144, #4541), natively 3D-surfaced by
-  # the 1/4 in ball end mill; knife-slot corners remain END R.19, FLOOR R.040
-  # MAX. No fillet reaches the receiver entry caps or spring taps.
+  # the 1/4 in ball end mill; knife-slot corners remain END R.19, the floor
+  # at the title block's R.040 MAX. No fillet reaches the receiver entry caps or spring taps.
   # The knife stubs are the inserts' hex ends, sharp at the end face.
   # Spring seats rise .038 (0.96 mm) with the plate top; the spring pattern
   # is Ø.010 (#2326).

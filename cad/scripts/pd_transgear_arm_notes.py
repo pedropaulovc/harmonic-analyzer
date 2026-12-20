@@ -74,7 +74,8 @@ NOTES = (
     # the title block's break through the grip, the punch air and the walls).
     f"{LOCATOR_NOTE}. 2X DOWEL HOLES: PRESS FIT ON DOWEL {LOCATOR_PIN.PART_NUMBER},"
     " DOES NOT ENTER BY HAND.\n"
-    f"   MATCH-DRILL WITH ARM PLATE {_PLATE['number']} AT ASSEMBLY, {knob_setting_ref()}.",
+    "   AT ASSEMBLY, DRILL AT THE BASICS THRU THIS ARM (THE PILOT)\n"
+    f"   AND ON INTO ARM PLATE {_PLATE['number']}, {knob_setting_ref()}.",
     f"{LATCH_PIN_NOTE}. LATCH-PIN HOLE: PRESS FIT ON LATCH PIN {LATCH_PIN_NUMBER},\n"
     "   DOES NOT ENTER BY HAND.",
 )

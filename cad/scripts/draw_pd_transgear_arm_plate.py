@@ -117,6 +117,8 @@ from pd_transgear_arm_plate_geometry import (
     arm_upper_edge_y,
 )
 from pd_transgear_arm_plate_spec import (
+    BUSH_NUMBER,
+    DOWEL_NUMBER,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
@@ -130,6 +132,7 @@ from pd_transgear_arm_plate_spec import (
     PRESS_HOLE_BAND,
     REAR_VIEW_LABEL,
     REAR_VIEW_LETTER,
+    SCREW_NUMBER,
     SHEET_NAMES,
     THICKNESS_CALLOUT,
 )
@@ -255,7 +258,11 @@ part_metadata(
         (_GEOM, "END_R"),
         (_GEOM, "TOP_LEFT"),
     ),
-    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+    precision_sources=(
+        "DRAWING_PRECISION",
+        "DRAWING_PRECISION_BY_NAME",
+        (_GEOM, "PRESS_HOLE_CHAMFER_PLACES"),
+    ),
 )
 # Face A, datum A: seats on MHA-PD-18's rear face; the thickness's origin.
 requirement(
@@ -383,7 +390,7 @@ requirement(
         "chamfer_at": ("face_a", ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
         "datum": ("B", ("PART_DATUMS",)),
         "fit": ("press", ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
-        "mates": ("MHA-PD-28", ("BUSH_NUMBER",)),
+        "mates": (BUSH_NUMBER, ("BUSH_NUMBER",)),
         "callout": (PRESS_HOLE_CALLOUT, ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
     },
     precision={"dia": _P["PressHoleDia"], "chamfer_leg": PRESS_HOLE_CHAMFER_PLACES},
@@ -431,7 +438,7 @@ for _index, (_x, _y) in enumerate(SCREW_HOLES, 1):
             ),
             "csk_angle_deg_nominal": (CSK_ANGLE_DEG, ((_GEOM, "CSK_ANGLE_DEG"),)),
             "csk_at": ("rear_face", ((_NOTES, "SCREW_HOLE_CALLOUT"),)),
-            "mates": ("MHA-PD-VN-56", ("SCREW_NUMBER",)),
+            "mates": (SCREW_NUMBER, ("SCREW_NUMBER",)),
         },
         precision={"dia": _P["ScrewHoleDia"], "csk_dia": _P["CskDia"]},
     )
@@ -462,7 +469,7 @@ for _index, (_x, _y) in enumerate(LOCATOR_SITES_MM, 1):
                 GEOMETRIC_TOLERANCES_MM["locator_position"],
                 ("GEOMETRIC_TOLERANCES_MM", "GEOMETRIC_CONTROLS"),
             ),
-            "mates": ("MHA-PD-VN-64", ("DOWEL_NUMBER",)),
+            "mates": (DOWEL_NUMBER, ("DOWEL_NUMBER",)),
         },
         precision={"dia": _P["LocatorDia1"]},
     )

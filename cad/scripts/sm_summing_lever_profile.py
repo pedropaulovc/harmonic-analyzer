@@ -2,8 +2,9 @@
 
 Both 7 mm plate sections are centred on Y0. The matched bracket/receiver
 row is located from the actual coefficient top by the joint contract. Each positive-X rib
-flank is the common tangent of the origin-centred wrap and a concave R.040
-runout into its coefficient-plate face. No tangent coordinate is a design knob.
+flank is the common tangent of the origin-centred wrap and a concave R.13
+(sm_summing_lever_cut_spec.MILLED_CORNER_R) runout into its coefficient-plate
+face. No tangent coordinate is a design knob.
 Line/circle boundary integrals give exact areas and first moments: these are
 ideal prismatic unions, excluding native cap-root and longitudinal body fillets.
 """
@@ -15,6 +16,7 @@ from functools import cached_property
 from itertools import product
 import math
 
+from _printed_tolerance import printed_deviations
 import magnifying_bracket_joint_layout as joint
 import sm_summing_lever_cut_spec as cut
 import sm_summing_lever_spec as spec
@@ -28,6 +30,10 @@ Point = tuple[float, float]
 PLATE_TOP_Y_ALLOWANCE = max(
     cut.PLATE_TOP_Y_LIMITS[1] - spec.COEFFICIENT_TOP_Y,
     spec.COEFFICIENT_TOP_Y - cut.PLATE_TOP_Y_LIMITS[0],
+)
+# The R.13 rib-flank runouts print at the title block's .XX (.12-.14).
+MILLED_CORNER_R_DEVIATIONS = printed_deviations(
+    cut.MILLED_CORNER_R, cut.MILLED_CORNER_R_PLACES, unit=spec.UNIT
 )
 
 
@@ -180,7 +186,7 @@ class Branch:
 class RibProfile:
     wrap_radius: float = spec.RIB_WRAP_R
     reach: float = spec.RIB_REACH
-    blend_radius: float = spec.RIB_BLEND_R
+    blend_radius: float = cut.MILLED_CORNER_R
     top_y: float = spec.COEFFICIENT_TOP_Y
     bottom_y: float = spec.COEFFICIENT_BOTTOM_Y
     cylinder_radius: float = spec.CYL_R
@@ -327,8 +333,9 @@ def receiver_pilot_wall_budget() -> tuple[ReceiverPilotWallBudget, ...]:
     """Pilot walls with ordinary shape bands and correlated receiver locations.
 
     Width, wrap, reach and thickness each take their printed limits
-    (``spec.*_DEVIATIONS``). The R.040 MAX runout independently spans
-    0..R.040. The independent PlateTopY takes PLATE_TOP_Y_ALLOWANCE. The
+    (``spec.*_DEVIATIONS``), the R.13 rib-flank runout its .12-.14
+    (``MILLED_CORNER_R_DEVIATIONS``). The independent PlateTopY takes
+    PLATE_TOP_Y_ALLOWANCE. The
     receiver row is +/-POSITION_BAND from the ACTUAL top, just as each X
     station is from the ACTUAL free edge: their shifts
     are shared, not charged again as independent axis motion. The radius is
@@ -356,7 +363,7 @@ def receiver_pilot_wall_budget() -> tuple[ReceiverPilotWallBudget, ...]:
         profile = RibProfile(
             wrap_radius=limit(spec.RIB_WRAP_R, spec.RIB_WRAP_R_DEVIATIONS, dr),
             reach=limit(spec.RIB_REACH, spec.RIB_REACH_DEVIATIONS, dx),
-            blend_radius=spec.RIB_BLEND_R * (db + 1.0) / 2.0,
+            blend_radius=limit(cut.MILLED_CORNER_R, MILLED_CORNER_R_DEVIATIONS, db),
             plate_width=limit(spec.PLATE_W, spec.PLATE_W_DEVIATIONS, dw),
             top_y=top, bottom_y=top - thickness,
         )

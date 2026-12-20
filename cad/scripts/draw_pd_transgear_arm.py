@@ -1754,7 +1754,9 @@ def build(adapter: Any) -> dict[str, str]:
             label=label,
         )
         _set_tap_callout_text(callout, qualifier, label=label)
-        set_hole_callout_precision(callout, {"hw-thrutapdrldia": 3}, label=label)
+        set_hole_callout_precision(
+            callout, {"hw-thrutapdrldia": _PLATE_TAP_PLACES}, label=label
+        )
 
     # Sheet 2: the pin bore's rear mouth in section D-D, cut from a plan on
     # sheet 1's plan centre.

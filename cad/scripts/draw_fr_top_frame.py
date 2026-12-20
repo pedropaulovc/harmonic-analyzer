@@ -156,6 +156,7 @@ from build_fr_top_frame import (
     SET_TAP_SPEC,
     SIDE_TAP_DRILL_DIA,
     SIDE_TAP_SPEC,
+    SIDE_TAP_TWO_PIECE_HOLE_MIN,
     TAP_DRILL_MM,
     TOP_SCREW_SEAT_Z,
     WEB_IN_X,
@@ -593,20 +594,31 @@ _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # private).
 # Owner ruling 2026-12-07 (Q64 A): the #21 the tap runs in is two pieces,
 # drilled through the boss before welding and .50 deep into the side rail's
-# cope on the same axis.  Its length from the floor moves with the barrel
-# and the floor, so the native drill depth (the model's nominal two-piece
-# hole, CROSS_TAP_DRILL_DEPTH) is not printed: the drill row says
-# where the #21 runs and how deep the rail's piece is.  The thread depth
-# stays the native variable, its origin on its own row.  Rule 7 allows the
-# size, depth and thread rows plus two lines of words: the review of farm
-# run 20261207T200133130Z read the five-row form (the origin and the mate
-# on two rows of words under the extent's two) as too long, so each depth
-# row carries its origin and one row names the mate.
+# cope on the same axis.  Read on the weldment, the rail's .50 starts at a
+# face the weld buries, and "BEFORE WELDING" is sequence, the traveler's
+# (#4660; machinist reviews of farm runs 20261220T023406798Z and
+# 20261220T031647211Z).  The drill row therefore gives the hole on the
+# welded part from the counterbore floor the thread row already starts at:
+# its print-worst full-diameter length, build_fr_top_frame's
+# SIDE_TAP_TWO_PIECE_HOLE_MIN (the most inboard floor, the smallest barrel,
+# the shallowest rail hole), as a MIN, floored to the printed places.  The
+# model's nominal two-piece hole (CROSS_TAP_DRILL_DEPTH) moves with the
+# barrel and the floor, so it is not printed.  The thread depth stays the
+# native variable.  Rule 7 allows the size, depth and thread rows plus two
+# lines of words: the review of farm run 20261207T200133130Z read the
+# five-row form as too long, so each depth row carries its origin and one
+# row names the mate.
 CROSS_TAP_COUNT = "4X"
+CROSS_TAP_DRILL_DEPTH_MIN_PLACES = 2
 CROSS_TAP_DRILL_EXTENT_TEXT = (
-    "THRU BOSS, <HOLE-DEPTH>"
-    f"{render_number(SIDE_RAIL_COPE_HOLE_DEPTH / IN, UNIT, SIDE_RAIL_COPE_HOLE_PLACES)}"
-    " INTO SIDE RAIL"
+    "<HOLE-DEPTH>"
+    + render_number(
+        math.floor(SIDE_TAP_TWO_PIECE_HOLE_MIN / IN * 10**CROSS_TAP_DRILL_DEPTH_MIN_PLACES + 1e-9)
+        / 10**CROSS_TAP_DRILL_DEPTH_MIN_PLACES,
+        UNIT,
+        CROSS_TAP_DRILL_DEPTH_MIN_PLACES,
+    )
+    + " MIN FROM COUNTERBORE FLOOR"
 )
 CROSS_TAP_THREAD_ORIGIN = " FROM COUNTERBORE FLOOR"
 CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY"
@@ -4132,9 +4144,8 @@ def _count_cross_taps(display: Any) -> None:
         or re.search(r"\b2X", printed)
         or len(re.findall(rf"\b{CROSS_TAP_COUNT}", printed)) != 1
         or printed.count(CROSS_TAP_MATE_LINE) != 1
-        or printed.count("THRU BOSS,") != 1
-        or printed.count(" INTO SIDE RAIL") != 1
-        or printed.count(CROSS_TAP_THREAD_ORIGIN) != 1
+        or printed.count(" MIN FROM COUNTERBORE FLOOR") != 1
+        or printed.count(CROSS_TAP_THREAD_ORIGIN) != 2
         or "<hw-tapdrldepth>" in "".join(persisted.values())
     ):
         raise RuntimeError(
@@ -4518,8 +4529,7 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         top_left=WELDMENT_TABLE_TOP_LEFT,
         label="weldment items",
     )
-    weld_text = f"{WELD_NOTES}\n{corners.CORNER_NOTE}"
-    weld_note = add_note_block(adapter, weld_text, WELD_NOTE_XY, label="weld note")
+    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
     anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
     return list(dimensions)
 
@@ -6235,7 +6245,7 @@ requirement(
     "cross_taps",
     kind="threaded_hole",
     faces=(CylinderFace(SIDE_TAP_DRILL_DIA, contains_x_mm=COLUMN_X),),
-    requirements=("thread", "dia", "rail_hole_depth", "thread_depth"),
+    requirements=("thread", "dia", "drill_depth_min", "thread_depth"),
     fields={
         "at": (_CROSS_FLOOR, ("SCREW_AXIS_Y", (_ATTACH, "TOP_SCREW_SEAT_Z"))),
         "axis": ((0.0, 0.0, 1.0), ((_BUILD, "SIDE_SCREW_FACES"),)),
@@ -6246,7 +6256,13 @@ requirement(
         # .50 deep into the side rail's cope on the same axis; the model's
         # drill is that two-piece hole at nominal.  Two taps stand in each
         # side rail.
-        "drill_thru": ("boss_pieces", ((_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT"),)),
+        "drill_thru": ("boss_pieces", ((_BUILD, "SIDE_TAP_TWO_PIECE_HOLE_MIN"),)),
+        # The printed drill row: the hole's full diameter at least this far
+        # from the counterbore floor (#4660).
+        "drill_depth_min": (
+            SIDE_TAP_TWO_PIECE_HOLE_MIN,
+            ((_BUILD, "SIDE_TAP_TWO_PIECE_HOLE_MIN"), (_SELF, "CROSS_TAP_DRILL_EXTENT_TEXT")),
+        ),
         "rail_hole_depth": (
             limits(SIDE_RAIL_COPE_HOLE_DEPTH, SIDE_RAIL_COPE_HOLE_PLACES, unit=UNIT),
             ("SIDE_RAIL_COPE_HOLE_DEPTH", "SIDE_RAIL_COPE_HOLE_PLACES", _UNIT_SRC),
@@ -6260,7 +6276,12 @@ requirement(
         "far_wall_only": (True, (("fr_frame_cross_screw", "NEAR_WALL_CLEARANCE_SIZE"),)),
         "mate": ("MHA-FR-VN-53", ((_BUILD, "SIDE_TAP_SPEC"),)),
     },
-    precision={"dia": 3, "rail_hole_depth": SIDE_RAIL_COPE_HOLE_PLACES, "thread_depth": 2},
+    precision={
+        "dia": 3,
+        "rail_hole_depth": SIDE_RAIL_COPE_HOLE_PLACES,
+        "drill_depth_min": CROSS_TAP_DRILL_DEPTH_MIN_PLACES,
+        "thread_depth": 2,
+    },
 )
 requirement(
     "gooseneck",
