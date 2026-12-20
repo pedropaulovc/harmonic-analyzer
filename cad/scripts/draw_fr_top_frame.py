@@ -4529,8 +4529,7 @@ def _weldment_sheet(adapter: Any, ddoc: Any) -> list[Any]:
         top_left=WELDMENT_TABLE_TOP_LEFT,
         label="weldment items",
     )
-    weld_text = f"{WELD_NOTES}\n{corners.CORNER_NOTE}"
-    weld_note = add_note_block(adapter, weld_text, WELD_NOTE_XY, label="weld note")
+    weld_note = add_note_block(adapter, WELD_NOTES, WELD_NOTE_XY, label="weld note")
     anchor_note(adapter, weld_note, WELD_NOTE_XY, label="weld note")
     return list(dimensions)
 

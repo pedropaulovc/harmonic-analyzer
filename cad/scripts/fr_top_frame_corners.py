@@ -10,12 +10,14 @@ place of the title block's INSIDE CORNERS R.040 MAX: R.25 MAX where the
 hub gussets' sides at the barrel (file 08) and the crossbar's pocket ends
 under its flange (file 11); R.19 MAX where the 3/8 in end mill cuts the
 crossbar's gusset roots at its sides and its tongue roots at the gusset end
-face (file 12).  The owner's words "NOTHING SEATS IN THESE CORNERS" print
-once, as weld-sheet note 3 (``CORNER_NOTE``), not on each callout: the
-drawing review of farm run 20261206T072441969Z read the reason repeated on
-five callouts over three sheets as narration (rule 7), and the coordinator
-moved it into one note.  Nothing seats in any of the seven kinds: two meet
-the other piece of joint J2 and are checked below.  The model stays sharp
+face (file 12).  The owner's reason, "NOTHING SEATS IN THESE CORNERS",
+prints nowhere: on five callouts over three sheets the drawing review of
+farm run 20261206T072441969Z read it as narration (rule 7), and as weld-sheet
+note 3 the v4 review of farm run 20261220T075957386Z read it as a reason
+with dimensions in it that adds no requirement ([dwg.spec.notes]).  The
+callouts' MAX limits carry the requirement.  Nothing seats in any of the
+seven kinds: two meet the other piece of joint J2 and are checked below.
+The model stays sharp
 (a sharp corner meets a MAX, as the lever's "END CORNERS R.19 MAX"), so no
 part geometry changes.
 
@@ -56,8 +58,7 @@ GUSSET_ROOT_CALLOUT = _limit(END_MILL_3_8_R)
 TONGUE_ROOT_CALLOUT = _limit(END_MILL_3_8_R)
 PAD_END_CALLOUT = _limit(END_MILL_HALF_R)
 HUB_GUSSET_CALLOUT = _limit(END_MILL_HALF_R)
-# The reason, once, numbered after the shared weld notes 1 and 2.
-CORNER_NOTE = "3. NOTHING SEATS IN THE R.25 MAX AND R.19 MAX CORNERS."
+# The reason prints nowhere (module docstring); the weld notes stand alone.
 
 # Joint J2's two meeting corners (owner wording: nothing bears on either).
 # Op 410 of the traveler breaks the tongue's top edges .20 x 45 and the land
