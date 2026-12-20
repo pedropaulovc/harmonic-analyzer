@@ -512,9 +512,12 @@ def test_release_ships_a_family_traveler_once_and_a_placeholder_per_part(
     with pytest.raises(RuntimeError, match=r"traveler is stale.*release\.yaml.*prechips:standing"):
         cut_release.stage_travelers(tmp_path / "stale-revision")
     os.utime(release, (0, 0))
-    os.utime(shop, (newer, newer))
+    # A shop file newer than the page (not than the sheets) stales the page.
+    os.utime(standing, (30, 30))
+    os.utime(shop, (60, 60))
     with pytest.raises(RuntimeError, match=r"traveler is stale.*common\.toml.*prechips:standing"):
         cut_release.stage_travelers(tmp_path / "stale-standing")
+    os.utime(standing, None)
 
     # A missing placeholder, and any sheet older than plan.toml or either part's
     # manifest, fails the cut.
@@ -532,6 +535,23 @@ def test_release_ships_a_family_traveler_once_and_a_placeholder_per_part(
     os.utime(manifests[1], (newer, newer))
     with pytest.raises(RuntimeError, match="traveler is stale.*ch_rocker_hub"):
         cut_release.stage_travelers(tmp_path / "stale")
+    os.utime(manifests[1], (0, 0))
+
+    # So does a sheet older than any other file the render reads (#2787): a
+    # setup picture, the shop, a cad/config file the render checks against.
+    picture = process / stem / "diagrams" / "setup.svg"
+    picture.parent.mkdir()
+    picture.write_text("<svg/>", encoding="utf-8")
+    gauge_choice = tmp_path / "gauge-choice.toml"
+    gauge_choice.write_text("", encoding="utf-8")
+    monkeypatch.setattr(_process_plans, "PRECHIPS_CONFIGS", (gauge_choice,))
+    newer = pdfs[0].stat().st_mtime + 60
+    for path in (picture, shop, gauge_choice):
+        for other in (picture, shop, gauge_choice):
+            os.utime(other, (0, 0))
+        os.utime(path, (newer, newer))
+        with pytest.raises(RuntimeError, match=rf"traveler is stale.*{path.name}.*prechips:{stem}"):
+            cut_release.stage_travelers(tmp_path / f"stale-{path.stem}")
 
     # No traveler enrolled: no standing page is needed or shipped.
     monkeypatch.setattr(cut_release, "TRAVELER_STEMS", ())

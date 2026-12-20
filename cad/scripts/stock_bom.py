@@ -444,6 +444,7 @@ def load_plans(
     inventory = _shop_equipment.load(equipment_dir)
     errors = []
     by_part = {}
+    covered: dict[str, str] = {}  # part -> the plan that lists it
 
     def line(plan_name: str, kind: str, ref: str, name: str) -> ToolLine | None:
         if ref and ref not in shop.get(kind, {}):
@@ -504,7 +505,14 @@ def load_plans(
                 )
                 for ref in fluid_refs
             ]
-            by_part[part.replace("_", "-")] = PlanRefs(
+            key = part.replace("_", "-")
+            # A family plan and a leftover plan of one of its parts would
+            # each list it: neither may silently replace the other.
+            if key in covered:
+                errors.append(f"part {key!r} is covered by two plans: {covered[key]} and {name}")
+                continue
+            covered[key] = name
+            by_part[key] = PlanRefs(
                 stock_keys=tuple(plan.get("stock_refs", ())),
                 tools=tuple(t for t in tools if t is not None),
                 gauges=tuple(g for g in gauges if g is not None),

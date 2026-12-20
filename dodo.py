@@ -5153,7 +5153,6 @@ def _prechips_stems() -> list[str]:
 
 def _prechips_task(stem: str) -> dict[str, Any]:
     import _process_plans
-    import _shop_equipment
     from export_features import SUPPORTED_PARTS, bundle_paths
 
     label = f"prechips:{stem}"
@@ -5170,7 +5169,6 @@ def _prechips_task(stem: str) -> dict[str, Any]:
         return _failing_process_task(
             stem, label, f"traveler stem is not exported: {unexported}", targets,
         )
-    plan = _process_plans.plan_path(stem)
     cmd = [
         sys.executable, str(SCRIPTS_DIR / "prechips_traveler.py"),
         stem, "--out", str(CAD_OUT),
@@ -5179,36 +5177,9 @@ def _prechips_task(stem: str) -> dict[str, Any]:
     return {
         "name": stem,
         "file_dep": sorted({
-            # The plan directory also holds the diagrams/*.svg setup pictures
-            # the hobby traveler embeds. Not its __pycache__: importing the
-            # part's cam.py (cam_nc, test_cam_nc) writes one there at any
-            # moment, and a compiled file is no traveler input.
-            *(
-                str(_resolved(path))
-                for path in plan.parent.rglob("*")
-                if path.is_file()
-                and "__pycache__" not in path.relative_to(plan.parent).parts
-                and path.suffix.lower() != ".pyc"
-            ),
-            *(str(_resolved(path)) for path in _process_plans.cited_plan_paths(stem)),
-            *(str(_resolved(path)) for path in _process_plans.shop_files()),
-            # The inventory the shop's [sheet] inventory names: every status
-            # the sheet's marks and availability rows print.
-            *(str(_resolved(path)) for path in _shop_equipment.files()),
+            # The same list the release's stale-traveler check reads.
+            *(str(_resolved(path)) for path in _process_plans.prechips_inputs(stem)),
             *(str(_resolved(manifest)) for manifest in manifests),
-            # The render refuses a picture finding this ratchet does not list
-            # (picture_clip.check).
-            str(_resolved(REPO_ROOT / "cad" / "config" / "picture-clip-baseline.toml")),
-            # The render refuses an undeclared drill-entry hazard, or a
-            # declaration its plan does not bear out (drill_entry.check).
-            str(_resolved(REPO_ROOT / "cad" / "config" / "drill-entry.toml")),
-            # The render refuses an undeclared micrometer check on a caliper-wide
-            # band, or a declaration its plan does not bear out (gauge_choice.check).
-            str(_resolved(REPO_ROOT / "cad" / "config" / "gauge-choice.toml")),
-            # A wood or gray iron plan renders with its turning config's deeper
-            # drilling limit (_process_plans.turning_config).
-            str(_resolved(_process_plans.WOOD_TURNING_CONFIG)),
-            str(_resolved(_process_plans.GRAY_IRON_TURNING_CONFIG)),
             *_executed_closure(cmd),
         }),
         "task_dep": [f"package:manifest:{part}" for part in parts],

@@ -55,8 +55,11 @@ inclined face (rule T21): a hazard ``cad/config/drill-entry.toml`` does not
 declare, a declaration the plan's operations do not bear out, or one the
 geometry no longer needs exits 2, every output removed, each named.
 
-Only exit 0 from every run and every printed PDF is success. Every previous
-traveler is removed first, and a refusal from either run removes every output
+Only exit 0 from every run and every printed PDF is success. Every HTML and PDF
+in the part's traveler directory is removed first (a placeholder of a part the
+plan no longer names too), a present plan whose parts cannot be read (a
+``[[parts]]`` binding ``_process_plans.family_parts`` refuses, or no TOML) exits
+2, and a refusal from either run removes every output
 and returns that run's exit code (2 for a prechips refusal), so a refusal never
 leaves stale or half-paired files behind. uv's own failures exit 1 instead: a
 missing ``uv`` or an unreachable PyPI before any sheet is written, and a render
@@ -481,22 +484,21 @@ def main(argv: list[str] | None = None) -> int:
         plan = _process_plans.plan_path(args.stem)
         paths = _process_plans.traveler_paths(args.stem, args.out)
         pdf = _process_plans.traveler_pdf_path(args.stem, args.out)
-        # A plan that cannot be read has no parts to name: its own outputs go.
-        try:
-            placeholders = _process_plans.placeholder_paths(args.stem, args.out)
-        except (OSError, ValueError, KeyError):
-            placeholders = {}
-        outputs = (*paths, pdf, *(p for pair in placeholders.values() for p in pair))
-        for path in outputs:
-            path.unlink(missing_ok=True)
+        # Every sheet a previous render left goes, whatever the plan names now.
+        directory = _process_plans.traveler_dir(args.stem, args.out)
+        for pattern in ("*.html", "*.pdf"):
+            for path in directory.glob(pattern):
+                path.unlink()
+        outputs: tuple[Path, ...] = (*paths, pdf)
         if not plan.is_file():
             exc = FileNotFoundError(f"{args.stem}: no process plan at {plan}")
             return _fail(root, PACKAGE, exc, 2, outputs)
-        # A plan that cannot be read names no parts: prechips refuses it below.
         try:
+            placeholders = _process_plans.placeholder_paths(args.stem, args.out)
             parts = _process_plans.part_stems(args.stem)
-        except (OSError, ValueError, KeyError):
-            parts = ()
+        except (OSError, UnicodeError, ValueError, KeyError, TypeError) as exc:
+            return _fail(root, args.stem, exc, 2, outputs)
+        outputs = (*outputs, *(p for pair in placeholders.values() for p in pair))
         # A wood plan drills deeper (owner ruling 2026-12-02, Q41 a); a plan
         # or shop that cannot be read is prechips' to refuse.
         try:

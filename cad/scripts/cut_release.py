@@ -42,6 +42,7 @@ from _process_plans import (
     TRAVELER_STEMS,
     part_stems,
     plan_path,
+    prechips_inputs,
     shop_files,
     traveler_pdf_name,
     traveler_pdf_paths,
@@ -734,10 +735,12 @@ def stage_travelers(stage: Path) -> list[str]:
 
     Family plans ship one shared sheet under the family slug plus a one-page
     placeholder per member part. Fails on missing, empty, or stale PDFs (older
-    than ``plan.toml`` or any source ``features/<part>/features.toml``), so
-    ``doit -s release`` cannot ship outdated travelers. When any traveler is
-    staged, also copies ``travelers/shop-standing-instructions.pdf`` (checked
-    against ``cad/process/shop/*.toml``).
+    than any input the ``prechips:<stem>`` task renders from: its plan
+    directory, cited plans, shop, inventory and configs, ``prechips_inputs``,
+    or any source ``features/<part>/features.toml``), so ``doit -s release``
+    cannot ship outdated travelers. When any traveler is staged, also copies
+    ``travelers/shop-standing-instructions.pdf`` (checked against
+    ``cad/process/shop/*.toml``).
     """
     from export_features import bundle_paths
 
@@ -747,28 +750,22 @@ def stage_travelers(stage: Path) -> list[str]:
     for stem in TRAVELER_STEMS:
         rerun = f"run `doit -s prechips:{stem}`"
         plan = plan_path(stem)
-        manifests = [bundle_paths(part, out)[0] for part in part_stems(stem)]
+        if not plan.is_file():
+            raise RuntimeError(f"traveler {stem} has no process plan at {plan}")
+        inputs = [
+            *prechips_inputs(stem),
+            *(bundle_paths(part, out)[0] for part in part_stems(stem)),
+        ]
         for source in traveler_pdf_paths(stem, out):
             if not source.is_file() or source.stat().st_size == 0:
                 raise RuntimeError(f"required traveler is missing: {source} ({rerun})")
-            if not plan.is_file():
-                raise RuntimeError(
-                    f"traveler {source.name} has no process plan at {plan}"
-                )
-            if source.stat().st_mtime < plan.stat().st_mtime:
-                raise RuntimeError(
-                    f"traveler is stale: {source} is older than its plan "
-                    f"{plan} ({rerun})"
-                )
-            for manifest in manifests:
-                if not manifest.is_file():
+            for input_file in inputs:
+                if not input_file.is_file():
+                    raise RuntimeError(f"traveler {source.name} has no input at {input_file}")
+                if source.stat().st_mtime < input_file.stat().st_mtime:
                     raise RuntimeError(
-                        f"traveler {source.name} has no feature manifest at {manifest}"
-                    )
-                if source.stat().st_mtime < manifest.stat().st_mtime:
-                    raise RuntimeError(
-                        f"traveler is stale: {source} is older than its manifest "
-                        f"{manifest} ({rerun})"
+                        f"traveler is stale: {source} is older than its input "
+                        f"{input_file} ({rerun})"
                     )
             destination_dir.mkdir(parents=True, exist_ok=True)
             shutil.copy2(source, destination_dir / source.name)
