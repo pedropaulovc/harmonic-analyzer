@@ -874,13 +874,18 @@ def grip_findings(report: dict[str, Any], waivers: dict[str, str] | None = None)
     reason), and each waiver whose setup now keeps the rule, or that names
     no setup the report holds to it, so a waiver leaves once its setup is fixed."""
     waivers = waivers or {}
+    argued = {setup: reason for setup, reason in waivers.items()
+              if isinstance(setup, str) and isinstance(reason, str) and reason.strip()}
+    found = [_gcode.Finding(f"setup {setup}", "grip", "GRIP_WAIVERS must give a plan setup id the argued reason, "
+                            "citing the plan's note, not an empty one")
+             for setup in waivers if setup not in argued]
     breaks = _grip_breaks(report)
-    found = [_gcode.Finding(where, "grip", what) for row, where, what in breaks if row["id"] not in waivers]
+    found += [_gcode.Finding(where, "grip", what) for row, where, what in breaks if row["id"] not in argued]
     broken = {row["id"] for row, _where, _what in breaks}
     found += [
         _gcode.Finding(f"setup {setup}", "grip", "GRIP_WAIVERS waives it, but it keeps rule T-grip (or is no vise setup the "
                        "report holds to it): remove the waiver")
-        for setup in sorted(waivers.keys() - broken)
+        for setup in sorted(argued.keys() - broken)
     ]
     return found
 

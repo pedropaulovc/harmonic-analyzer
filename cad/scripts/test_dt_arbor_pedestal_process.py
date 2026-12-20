@@ -208,6 +208,7 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_step(ctx, tmp_path) -> None:
         for index, row in rows.items()
         if index != step and row["status"] not in (cam_nc.GRIP_OK, cam_nc.GRIP_NO_CUT)
     } == {}
+    assert RECIPE.ENFORCE_GRIP and cam_nc.grip_findings(report, RECIPE.GRIP_WAIVERS) == []
 
 
 def test_the_rigidity_holds_are_the_plans(ctx) -> None:

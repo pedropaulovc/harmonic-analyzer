@@ -52,10 +52,11 @@ def recipe_path(stem: str, root: Path | None = None) -> Path:
 
 
 def _assigned(tree: ast.Module, name: str) -> ast.expr | None:
-    """The value a module-level assignment binds to ``name``, if any."""
+    """The value a module-level assignment binds to ``name``, if any (a bare
+    annotation binds nothing, so a later assignment still counts)."""
     for node in tree.body:
         target = node.target if isinstance(node, ast.AnnAssign) else (node.targets[0] if isinstance(node, ast.Assign) else None)
-        if isinstance(target, ast.Name) and target.id == name:
+        if isinstance(target, ast.Name) and target.id == name and node.value is not None:
             return node.value
     return None
 
@@ -98,7 +99,10 @@ def _extra_inputs_from_source(text: str) -> tuple[str, ...]:
         raise TypeError("EXTRA_INPUTS must be a tuple of repository-relative path strings")
     for path in paths:
         pure = PurePosixPath(path)
-        if "\\" in path or pure.is_absolute() or ".." in pure.parts or str(pure) != path:
+        # A drive ("C:/...", "C:x") is not absolute to PurePosixPath, yet on
+        # Windows it would leave the repository root.
+        if ("\\" in path or ":" in path or pure.is_absolute() or ".." in pure.parts
+                or str(pure) != path):
             raise ValueError(f"EXTRA_INPUTS {path!r} is not a normalised repository-relative POSIX path")
     if len(set(paths)) != len(paths):
         raise ValueError("EXTRA_INPUTS names a path twice")

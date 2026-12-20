@@ -1975,6 +1975,9 @@ def test_a_waived_setup_passes_and_an_unwaived_or_stale_waiver_fails(tmp_path):
     # Once the setup keeps the rule its waiver fails.
     (stale,) = cam_nc.grip_findings(_grip_setup(tmp_path, 1.25), {"skim": reason})
     assert (stale.program, stale.check) == ("setup skim", "grip") and "keeps rule T-grip" in stale.detail
+    # A waiver with no reason waives nothing and is itself refused.
+    found = cam_nc.grip_findings(breaking, {"skim": " "})
+    assert [f.program for f in found] == ["setup skim", "setup 2 (P1)"] and "argued reason" in found[0].detail
 
 
 def test_a_setup_whose_milling_stays_off_the_jaws_is_not_held_to_t_grip(tmp_path):
@@ -2011,12 +2014,16 @@ def test_a_recipes_declared_extra_inputs_key_its_posted_set():
     assert {k: v for k, v in inputs.items() if k.startswith("extra/")} == {
         f"extra/cad/references/{name}": _cam_programs.REPO_ROOT / "cad" / "references" / name for name in names}
     assert not any(k.startswith("extra/") for k in _cam_programs.cam_inputs("ms_stop_block"))
+    # A bare annotation ahead of the assignment does not hide the declaration.
+    annotated = 'EXTRA_INPUTS: tuple[str, ...]\nEXTRA_INPUTS = ("cad/references/a.dxf",)\n'
+    assert _cam_programs._extra_inputs_from_source(annotated) == ("cad/references/a.dxf",)
 
 
 @pytest.mark.parametrize(("declaration", "error"), [
     ('EXTRA_INPUTS = ("cad/references/no-such-file.dxf",)', "declares missing EXTRA_INPUTS"),
     ("EXTRA_INPUTS = tuple(sorted(NAMES))", "malformed node"),
     ('EXTRA_INPUTS = ("cad/../../outside.dxf",)', "repository-relative"),
+    ('EXTRA_INPUTS = ("C:/outside.dxf",)', "repository-relative"),
     ('EXTRA_INPUTS = "cad/references/ms-stick-numerals-1.dxf"', "tuple of repository-relative"),
 ])
 def test_a_broken_extra_inputs_declaration_fails_its_own_recipe_not_task_loading(tmp_path, declaration, error):
