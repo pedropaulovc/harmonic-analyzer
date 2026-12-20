@@ -3195,3 +3195,61 @@ def test_detail_letter_is_placed_again_after_a_rebuild_moved_it(
         return
     _drawing_detail_letter.place_detail_letter(adapter, circle, (0.3, 0.4), label="E")
     assert circle.sets == placements and circle.position == (0.3, 0.4)
+
+
+def test_viewport_pixel_size_is_the_inverse_of_the_window_scale(monkeypatch):
+    monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda value, _kind: value)
+    model = SimpleNamespace(ActiveView=SimpleNamespace(Transform=SimpleNamespace(
+        ArrayData=(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 2000.0, 0, 0, 0)
+    )))
+    assert _drawing_balloons.drawing_viewport_pixel_size(
+        _FakeAdapter(model)
+    ) == pytest.approx((0.0005, 0.0005))
+    model.ActiveView.Transform.ArrayData = (0,) * 16
+    with pytest.raises(RuntimeError, match="degenerate"):
+        _drawing_balloons.drawing_viewport_pixel_size(_FakeAdapter(model))
+
+
+def test_the_fitted_rung_of_a_nested_pick_really_fits_the_sheet():
+    """Inside a caller's zoomed block the last rung must still be the fitted
+    sheet (and say so), then hand the caller's zoom back."""
+    window = _PickWindow(offset=0.0015)  # only the fitted sheet's aperture reaches it
+    adapter = SimpleNamespace(currentModel=window)
+    with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.012):
+        assert _drawing_scan.select_at_sheet_point(adapter, "EDGE", (0.1, 0.2))
+        assert window.picked_at[-1] is None
+        assert window.span == pytest.approx(0.024)
+
+
+def test_find_edge_near_returns_a_point_that_selects_its_edge_zoomed_in(monkeypatch):
+    """Codjiflo P2 on #4655: the search must step onto the edge instead of
+    accepting the nominal point at a wide aperture, so the dimension pick
+    that follows hits at the tight zoom on any window."""
+    import _drawing_edge_dimensions
+
+    edge_x = 0.1 + 0.00061  # the edge stands 0.61 mm right of the nominal point
+
+    class _EdgeWindow(_PickWindow):
+        def _select(self, _name, _kind, x, _y, _z, append, _mark, _callout, _option):
+            self.offset = abs(x - edge_x)
+            return super()._select(_name, _kind, x, _y, _z, append, _mark, _callout, _option)
+
+    window = _EdgeWindow(offset=0.0)
+    window.ActivateView = lambda _name: True
+    window.ClearSelection2 = lambda _all: setattr(window, "selected", 0)
+    monkeypatch.setattr(_drawing_edge_dimensions, "_early_bound", lambda obj, *_a: obj)
+    monkeypatch.setattr(_drawing_edge_dimensions, "view_name", lambda _adapter, _view: "v")
+    adapter = SimpleNamespace(currentModel=window)
+    x, y = _drawing_edge_dimensions.find_edge_near(
+        adapter, object(), (0.1, 0.2), axis="x", label="face"
+    )
+    assert y == 0.2
+    tight_aperture = window.aperture_px * 2 * _drawing_scan._HIT_ZOOM_HALF / window.PIXELS
+    assert abs(x - edge_x) <= tight_aperture
+    assert _drawing_scan.select_at_sheet_point(
+        adapter, "EDGE", (x, y), halves=(_drawing_scan._HIT_ZOOM_HALF,)
+    )
+    with pytest.raises(RuntimeError, match="no edge within"):
+        _drawing_edge_dimensions.find_edge_near(
+            adapter, object(), (0.11, 0.2), axis="x", label="face"
+        )
