@@ -543,9 +543,9 @@ note = "Owner 2026-11-29: on hand; make not confirmed. Blade 6 in, 32 TPI: assum
 name = "Jeweler's saw, adjustable frame, 4 in throat, plain-end blades for steel"
 kind = "saw"
 make = "Grobet"
-sku = "49.724"
+sku = "49.724; blades Grobet 49.446"
 source = "https://taytools.com/grobet-sawframe-swiss-4-inchdeep-adjust"
-purchase = "Grobet 49.724 Swiss adjustable saw frame, 4 in throat, $32.00, \"10+ Available\" at Taylor Tools (product page read live 2026-12-19 through Scrapfly). The blades are not chosen here: the record's plain-end blades for steel are a separate pick."
+purchase = "Grobet 49.724 Swiss adjustable saw frame, 4 in throat, $32.00, \"10+ Available\" at Taylor Tools (product page read live 2026-12-19 through Scrapfly). Blades: Pike (Grobet 49.446) size 2/0, .010 thick x .021 wide, 53 teeth per inch, 5-1/4 in, box of 144, \"metal cutting\", $33.75 (was $37.50) at QTE North America (https://qtena.com/pike-jewelers-saws-size-20-br-made-in-switzerland-br-grobet-49446-p-5966.html, read live 2026-12-19 in a browser; dimensions from Grobet USA's 49.446 page, read live 2026-12-19). 53 TPI keeps several teeth in MHA-FR-05's .110 thick tabs. Pike blades are the standard plain-end jeweler's blade; neither page states the end, so check it at receipt."
 status = "to_order"
 
 # The bench vise's soft jaws. Owner ruling 2026-11-29 (Pedro): no soft jaws
