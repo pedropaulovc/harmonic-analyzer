@@ -1,0 +1,135 @@
+"""The sheet note that states a Hole Wizard pocket's band (#4643).
+
+A Hole Wizard counterbore or countersink prints its diameter and depth in the
+wizard's standard three-place form. By the title block three places read
+``.XXX ±.005``, while every guard, the feature export and the traveler hold
+those pockets to the ``.XX`` grade (``_wizard_pocket_band``; owner rulings
+2026-11-25). The print says so itself: a sheet that carries such a callout
+carries one note naming the band (owner ruling 2026-12-19: a note on the
+sheet, not a title-block row).
+
+The note is derived from the callouts the finished sheet carries: a pocket
+variable that prints its own band, or prints at another place count, needs no
+note and gets none.
+"""
+
+from __future__ import annotations
+
+from typing import Any, Iterable
+
+from solidworks_mcp.adapters.solidworks.drawing import add_note
+
+from _com import _early_bound
+import _telemetry
+from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
+
+_INCH_MM = 25.4
+_TOL_NONE = 0  # swTolType_e.swTolNONE
+# The wizard's standard place count, the one the title block reads as ±.005.
+_UNBANDED_PLACES = 3
+# swDimensionTextParts_e definitions: prefix, suffix, callout above, below.
+_DEFINITION_PARTS = (5, 6, 7, 8)
+# Pocket length variables by callout word. A countersink's angle
+# (``hw-cskang``) is not a length and takes the title block's angular row.
+_POCKET_VARIABLES = {
+    "hw-cbdia": "CBORE",
+    "hw-cbdepth": "CBORE",
+    "hw-cskdia": "CSK",
+}
+
+
+def wizard_pocket_note_text(words: Iterable[str]) -> str:
+    """The note for a sheet whose unbanded pockets are ``words``."""
+    kinds = sorted(set(words))
+    if not kinds or not set(kinds) <= set(_POCKET_VARIABLES.values()):
+        raise ValueError(f"no Hole Wizard pocket words in {kinds!r}")
+    band = f"{WIZARD_POCKET_BAND_MM / _INCH_MM:.2f}".lstrip("0")
+    what = "DIA" if kinds == ["CSK"] else "DIA AND DEPTH"
+    return f"{' / '.join(kinds)} {what} ±{band}"
+
+
+def _callout_variable(raw: Any) -> Any:
+    """``ICalloutVariable`` late bound: the array holds the subtype's
+    interface, which does not carry the base members by early binding."""
+    from win32com.client.dynamic import Dispatch as dynamic_dispatch  # noqa: PLC0415
+
+    return dynamic_dispatch(raw._oleobj_)
+
+
+def unbanded_wizard_pockets(views: Iterable[Any]) -> list[tuple[str, str]]:
+    """``(view name, variable)`` for every Hole Wizard pocket length that
+    ``views`` print at three places with no band of its own."""
+    found: list[tuple[str, str]] = []
+    for raw_view in views:
+        view = _early_bound(raw_view, "IView")
+        for raw in view.GetDisplayDimensions() or ():
+            display = _early_bound(raw, "IDisplayDimension")
+            if not display.IsHoleCallout():
+                continue
+            printed = "\n".join(str(display.GetText(part) or "") for part in _DEFINITION_PARTS)
+            seen: list[str] = []
+            for raw_variable in display.GetHoleCalloutVariables() or ():
+                variable = _callout_variable(raw_variable)
+                name = str(variable.VariableName)
+                if name not in _POCKET_VARIABLES or f"<{name}>" not in printed:
+                    seen.append(name)
+                    continue
+                length = _early_bound(raw_variable, "ICalloutLengthVariable")
+                band, places = int(variable.ToleranceType), int(length.Precision)
+                seen.append(f"{name}(tol {band}, {places} pl)")
+                if band == _TOL_NONE and places == _UNBANDED_PLACES:
+                    found.append((str(view.Name), name))
+            if any(name.startswith(("hw-cb", "hw-csk")) for name in seen):
+                _telemetry.event(
+                    "drawing.wizard_pocket_callout",
+                    view=str(view.Name),
+                    variables=";".join(seen),
+                    definition=printed,
+                )
+    return found
+
+
+@_telemetry.traced("drawing.wizard_pocket_note", label_param="sheet_name")
+def note_wizard_pocket_band(
+    adapter: Any,
+    views: Iterable[Any],
+    *,
+    sheet_name: str,
+    note_xy: tuple[float, float] | None,
+) -> Any | None:
+    """Add the band note to the active sheet when its callouts need one.
+
+    ``note_xy`` is the recipe's place for it (sheet metres, the note's upper
+    left). A sheet with unbanded pockets and no place, or a place and no
+    unbanded pocket, fails: the note follows the callouts, never the recipe.
+    """
+    try:
+        pockets = unbanded_wizard_pockets(views)
+    except Exception as error:  # noqa: BLE001 - CENSUS run only, see below
+        _telemetry.warn(f"sheet {sheet_name!r}: Hole Wizard pocket census failed: {error!r}")
+        return None
+    _telemetry.annotate(
+        pockets=len(pockets),
+        variables=";".join(f"{view}:{name}" for view, name in pockets),
+        placed=note_xy is not None,
+    )
+    if not pockets:
+        if note_xy is not None:
+            raise RuntimeError(
+                f"sheet {sheet_name!r} has a Hole Wizard pocket note position but no "
+                "counterbore or countersink callout printing an unbanded three-place size"
+            )
+        return None
+    text = wizard_pocket_note_text(_POCKET_VARIABLES[name] for _view, name in pockets)
+    if note_xy is None:
+        # CENSUS (first fleet run of #4643): name the sheet, add nothing. The
+        # refusal replaces this once every such sheet has its place.
+        _telemetry.warn(
+            f"sheet {sheet_name!r} prints Hole Wizard pocket sizes at three places with "
+            f"no band ({pockets!r}) and has no place for the note {text!r}"
+        )
+        return None
+    note = add_note(adapter, text, note_xy[0], note_xy[1])
+    if note is None:
+        raise RuntimeError(f"sheet {sheet_name!r}: failed to add the note {text!r}")
+    return note
