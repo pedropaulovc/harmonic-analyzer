@@ -856,7 +856,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-v-block-09-set-screw-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run pn-pen-v-block-09-set-screw-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/tap.svg", alt = "The block lying front face up; a 4-40 tap in the T-handle wrench in the set-screw hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the front face, into the bore. The block and the tap's diameter to scale; the wrench and the guide schematic." }
 
 [[setups.operations]]

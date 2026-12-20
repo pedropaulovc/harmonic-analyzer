@@ -1,3 +1,50 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 3: corner up between the parallels; mg-magnifying-clamp-03-cross-bore spots and drills the cross bore. Shell: prechips.hex_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="hex-block" data-step="cross"/>
+<!-- Setup 3: corner up between the parallels; mg-magnifying-clamp-03-cross-bore spots and drills the cross bore. Hand picture taken from the hex-block template's output for this step (prechips 0.11.93, data-step cross), its coordinates kept; the plan's jaws and parallels now end in break lines at the left and the jaws at the right (both run on past the picture), and a label gives the parallels' stand-out past the jaws' left side, which the shortened plan cannot show to scale. Styles: prechips.palette. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 384.72" width="720" height="384.72" font-family="Arial, Helvetica, sans-serif" font-size="14">
+  <rect class="paper" width="720" height="384.72"/>
+  <text class="title" x="40" y="24">Corner down for the cross bore: end view, and plan</text>
+  <!-- End view. -->
+  <path class="part-kept" d="M150.0 100.2 L194.4 125.8 L194.4 177.2 L150.0 202.8 L105.6 177.2 L105.6 125.8 Z"/>
+  <rect class="part-removed" x="126.97" y="100.18" width="46.05" height="102.65"/>
+  <rect class="fixture-support" x="105.55" y="190" width="22.22" height="70"/>
+  <rect class="fixture-support" x="172.22" y="190" width="22.22" height="70"/>
+  <rect class="clamp" x="59.55" y="87.35" width="46" height="172.65"/>
+  <rect class="clamp" x="194.45" y="87.35" width="46" height="172.65"/>
+  <path class="cutter" d="M127.0 54.2L127.0 209.7L150.0 223.6L173.0 209.7L173.0 54.2L169.2 51.2L165.4 54.2L161.5 51.2L157.7 54.2L153.8 51.2L150.0 54.2L146.2 51.2L142.3 54.2L138.5 51.2L134.6 54.2L130.8 51.2Z"/>
+  <line class="centre-line" x1="150" y1="40.18" x2="150" y2="266"/>
+  <line class="datum" x1="244.45" y1="100.18" x2="260.45" y2="100.18"/>
+  <line class="arrow" x1="114.97" y1="56.18" x2="114.97" y2="92.18"/>
+  <text class="datum-label" x="179.03" y="70.18">Y0: hex axis</text>
+  <text class="datum-label" x="264.45" y="105.18">Z0: top corner</text>
+  <!-- Plan. -->
+  <rect class="part-kept" x="400" y="94.36" width="265.18" height="114.3"/>
+  <circle class="part-removed" cx="579.55" cy="151.51" r="29.6"/>
+  <rect class="fixture-support" x="376" y="94.36" width="109.73" height="28.57"/>
+  <rect class="fixture-support" x="376" y="180.08" width="109.73" height="28.57"/>
+  <rect class="clamp" x="376" y="72.36" width="313.18" height="22"/>
+  <rect class="clamp" x="376" y="208.66" width="313.18" height="22"/>
+  <!-- Break lines: the jaws and the parallels run on to the left, the jaws to the right. -->
+  <path class="dims" d="M376 68 L382 92 L370 124 L382 156 L370 188 L382 214 L376 236"/>
+  <path class="dims" d="M689 68 L695 82 L683 96 M689 204 L695 218 L683 232"/>
+  <line class="datum" x1="400" y1="64.36" x2="400" y2="238.66"/>
+  <line class="dims" x1="400" y1="151.51" x2="400" y2="46.36"/>
+  <line class="dims" x1="579.55" y1="151.51" x2="579.55" y2="46.36"/>
+  <line class="dims" x1="400" y1="50.36" x2="579.55" y2="50.36" marker-start="url(#prechips-arr)" marker-end="url(#prechips-arr)"/>
+  <text class="label" x="489.77" y="45.36" text-anchor="middle">{{cad.bore_height_min_in:.2dot}}–{{cad.bore_height_max_in:.2dot}}</text>
+  <text class="datum-label" x="395" y="250.66" text-anchor="end">X0: bottom end</text>
+  <text class="label" x="500" y="258">broken off: the parallels stand</text>
+  <text class="label" x="500" y="274">{{process.cross_parallel_out_mm:in.2f}} in out past the jaws' left side</text>
+  <!-- Callouts. -->
+  <polyline class="leader" points="133.74 338.72 127.78 290 127.78 190"/>
+  <circle class="leader-dot" cx="127.78" cy="190" r="1.8"/>
+  <polyline class="leader" points="340.62 338.72 194.45 290 194.45 151.51"/>
+  <circle class="leader-dot" cx="194.45" cy="151.51" r="1.8"/>
+  <polyline class="leader" points="519.08 338.72 485.73 290 485.73 108.64"/>
+  <circle class="leader-dot" cx="485.73" cy="108.64" r="1.8"/>
+  <text class="label" x="133.74" y="354.72" text-anchor="middle">lower flats on the parallels'</text>
+  <text class="label" x="133.74" y="370.72" text-anchor="middle">edges, corner .072 below</text>
+  <text class="label" x="340.62" y="354.72" text-anchor="middle">jaws on the upright</text>
+  <text class="label" x="340.62" y="370.72" text-anchor="middle">flats, .29 tall</text>
+  <text class="label" x="519.08" y="354.72" text-anchor="middle">parallels end .375 in:</text>
+  <text class="label" x="519.08" y="370.72" text-anchor="middle">drill exits into air</text>
+</svg>

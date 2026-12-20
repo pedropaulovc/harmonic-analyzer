@@ -948,7 +948,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-07-lever-tap: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run mg-magnifying-bracket-07-lever-tap: `M6 T5`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/nose-tap.svg", alt = "Looking at the moving jaw: the 1/4-20 tap, to scale across, in the nose hole, in the T-handle wrench; the Fisher tap guide's 1/2 in shank in the collet, its 3/16 spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the neck's face." }
 
 [[setups.operations]]
@@ -957,7 +957,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Tap 1/4-20 THRU by hand under the tap guide, spindle off (1/2 turn back each turn; every two turns jog Z down to re-seat the guide's .50 spring), until the tap's full threads clear O (point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below neck face, into open air past O). Jog Z up clear, back tap out by hand, blow hole out, and unclamp."
+instruction = "Tap 1/4-20 THRU by hand under the tap guide (1/2 turn back each turn; every two turns jog Z down to re-seat the guide's .50 spring), until the tap's full threads clear O (point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below neck face, into open air past O). Jog Z up clear, back tap out by hand, blow hole out, and unclamp."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 

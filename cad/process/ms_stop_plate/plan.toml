@@ -383,7 +383,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pil
 
 [[setups.operations]]
 id = "rework-short-pilot"
-instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #50 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z<the DRO Z + .0100>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}}."
+instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #50 shank through both), repeat its X/Y/Z touch-offs, then write s = .300 − the shorter pilot's reading and enter `G10 L20 P1 Z<the DRO Z + s>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}} on both pilots."
 
 [[setups]]
 id = "open-plates-holes"
@@ -403,8 +403,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 .010 back up (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
-instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
+instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 back up by the s written there (each one, added) (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
+instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − s>` (s: {{op.rework-short-pilot}}'s, each one added), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
 
 [[setups.operations]]
 id = "probe-x-plate"
