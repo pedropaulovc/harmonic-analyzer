@@ -773,7 +773,7 @@ tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
 instruction = "Finish {{cad.finish}}: wipe arm clean with alcohol, brighten both strap faces lightly flat along the strap with 220 sanding roll (never hub ends, outside, or holes), and wipe clean with alcohol."
-inspection = "First arm: the strap .097–.099 thick beside the hub (micrometer), as the drawing's sliding fit needs. Under: that arm is scrap; brighten the rest with fewer, lighter strokes."
+inspection = "Every arm: the strap .097–.099 thick beside the hub (micrometer), as the drawing's sliding fit needs. Under: that arm is scrap; brighten the rest with fewer, lighter strokes."
 gauge_checks = [{ gauge = "micrometers", band_mm = [2.4638, 2.5146] }]
 
 [[setups.operations]]

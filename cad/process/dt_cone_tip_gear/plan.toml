@@ -183,7 +183,7 @@
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C67500 manganese bronze, 3/4 in round turned to 5/8, a high-strength brass"
+material = "C67500 manganese bronze, 3/4 in round, a high-strength brass"
 stock = "Qty {{process.quantity:g}}. 3/4 in C67500 round: one {{process.piece_in:g}} in piece."
 shop = "../shop"
 stock_refs = ["c675-round-3-4"]

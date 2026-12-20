@@ -55,5 +55,5 @@
   <line class="leader" x1="627.96" y1="267" x2="608.2" y2="260.95"/>
   <circle class="leader-dot" cx="608.2" cy="260.95" r="2"/>
   <line class="datum" x1="520" y1="222.6" x2="560" y2="222.6"/>
-  <text class="datum-label" x="516" y="226.6" text-anchor="end">Y0 (the blank's outside)</text>
+  <text class="datum-label" x="516" y="226.6" text-anchor="end">Y0 (the tooth's tip, {{process.first_run_shallow_in:.3dot}} short of the outside)</text>
 </svg>
