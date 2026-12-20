@@ -157,6 +157,27 @@ def choose_parallel(
     return ParallelChoice(height, stickout + height - now)
 
 
+# A tap stack ceiling floors to this (.01 in): travelers print it in inches.
+TAP_STACK_FLOOR_MM = 0.254
+
+
+def tap_stack_max_mm(shop: Mapping[str, Any], work_top_mm: float, collet_gauge_mm: float) -> float:
+    """The tallest tap guide with the tap in its wrench that fits under the
+    collet face over a hand-tap setup (#3285): the PM-30MV's spindle-to-table
+    maximum (``shop`` machines.pm-30mv) less the shop's tool-change
+    clearance (limits.tool_change_clearance_mm), the work's top over the
+    table (``work_top_mm``: the vise bed, the supports and the part, or
+    whatever the setup stands on) and the collet's gauge length, floored to
+    .01 in."""
+    stack = (
+        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
+        - shop["limits"]["tool_change_clearance_mm"]
+        - work_top_mm
+        - collet_gauge_mm
+    )
+    return math.floor(stack / TAP_STACK_FLOOR_MM + 1e-9) * TAP_STACK_FLOOR_MM
+
+
 def _r(value: float) -> float:
     return round(float(value) + 0.0, 3)
 

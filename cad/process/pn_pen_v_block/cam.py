@@ -988,16 +988,11 @@ def context(
     _agree(plan, "flat_grip_mm", flat_grip)
     _agree(plan, "back_grip_mm", back_grip)
     _agree(plan, "lying_grip_mm", lying_grip)
+    import _cam_fixtures
+
     # The tap stack over Setup 9's parallels.
-    flat_top = p["flat_parallel_height_mm"] + p["vise_bed_height_mm"]
-    tap_stack = (
-        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - flat_top
-        - depth
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(tap_stack / IN * 100) / 100 * IN)
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["flat_parallel_height_mm"] + depth, p["r8_collet_gauge_mm"]))
     # The front neck step's floor stands above the jaws (pn-pen-v-block-05-front).
     if z1 - g["neck0"] - lying_grip < 1.0:
         raise ValueError("the front neck step's floor is under 1 mm above the jaw tops")
@@ -1728,8 +1723,6 @@ def context(
         ],
         ["pn-pen-v-block-09-set-screw-tap", "air_feed", {"z_top": depth}],
     ]
-
-    import _cam_fixtures
 
     # Setup 8 (07-top-bore) reseats face B (machined in 01-bottom-skim, grooved
     # in 06-bottom) on the two 1-1/4 in parallels; check_supports proves the

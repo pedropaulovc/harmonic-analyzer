@@ -1848,6 +1848,16 @@ def test_t_grip_keeps_a_part_on_the_bed_when_no_parallel_leaves_less_air():
     assert raised.height == pytest.approx(0.5 * _IN) and raised.stickout / _IN == pytest.approx(0.550)
 
 
+def test_the_tap_stack_ceiling_floors_to_hundredths_of_an_inch():
+    shop = {"machines": {"pm-30mv": {"spindle_to_table_mm": [62.484, 431.8]}},
+            "limits": {"tool_change_clearance_mm": 25.0}}
+    # #3422's hand sum: 431.8 - 25 - 73.3044 - 25.4 - 12.7 - 6.3 = 289.0956, floored to 11.38 in.
+    assert _cam_fixtures.tap_stack_max_mm(shop, 73.3044 + 25.4 + 12.7, 6.3) == pytest.approx(289.052)
+    # A stack landing on a hundredth keeps it through float noise; a hair less drops one.
+    assert _cam_fixtures.tap_stack_max_mm(shop, 116.478, 0.0) == pytest.approx(11.43 * _IN)
+    assert _cam_fixtures.tap_stack_max_mm(shop, 116.479, 0.0) == pytest.approx(11.42 * _IN)
+
+
 def test_jaw_reach_ignores_an_end_past_the_jaws_but_records_milling_between_them(tmp_path):
     jaws = [{"x": j["x"], "y": j["y"]} for j in _GRIP_JAWS]
     # Facing an end that overhangs the jaws' X -80..80 at Z 1, then a pocket
@@ -2017,6 +2027,14 @@ def test_a_recipes_declared_extra_inputs_key_its_posted_set():
     # A bare annotation ahead of the assignment does not hide the declaration.
     annotated = 'EXTRA_INPUTS: tuple[str, ...]\nEXTRA_INPUTS = ("cad/references/a.dxf",)\n'
     assert _cam_programs._extra_inputs_from_source(annotated) == ("cad/references/a.dxf",)
+
+
+def test_only_the_recipes_importing_the_flat_bar_helpers_key_them():
+    """``_cam_flatbar`` is a recipe-side module: the four flat-bar recipes that
+    import it take it as an input, and a recipe that does not stays unkeyed by it."""
+    for stem in ("ch_amplitude_bar", "ch_channel_lever", "ch_connecting_rod", "ch_rocker_strap"):
+        assert _cam_programs.cam_inputs(stem)["flatbar"] == _cam_programs.SCRIPTS_DIR / "_cam_flatbar.py"
+    assert "flatbar" not in _cam_programs.cam_inputs("ms_stop_block")
 
 
 @pytest.mark.parametrize(("declaration", "error"), [

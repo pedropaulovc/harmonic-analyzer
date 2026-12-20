@@ -810,6 +810,9 @@ def context(
             raise ValueError(f"{what}: the shortest tool does not reach the cut")
     if p["bar_top_min_mm"] + gauge + p["half_mill_projection_min_mm"] >= reach_min:
         raise ValueError("the bar is reachable on the table: the blocks are not needed")
+    # The plan's stack is the guide and the tap's reach in its wrench; the
+    # ceiling it must fit under stays unfloored here (not
+    # _cam_fixtures.tap_stack_max_mm), as the drill chuck below fits it too.
     _agree(plan, "tap_stack_max_mm", TAP_GUIDE_OAL_MM + p["tap_wrench_reach_max_mm"])
     ceiling = (
         reach_max

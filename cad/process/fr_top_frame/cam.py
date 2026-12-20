@@ -1386,18 +1386,13 @@ def context(
         _pecked(set_at, spot_face_depth, set_tip, p["set_peck_mm"], east_face + CLEAR_MM),
     ]], stock_09, {**set_holes, "z_bottom": _r(set_tip)})
 
+    import _cam_fixtures
+
     # The tap guide and the tap in its wrench stand under the collet face
     # over the set boss's face, E on its side on Setup 10's parallels: the
     # plan's stack.
-    stack = (
-        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["outer_parallel_height_mm"]
-        - boss_face
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["outer_parallel_height_mm"] + boss_face, p["r8_collet_gauge_mm"]))
 
     manual = {
         "set_tap": {

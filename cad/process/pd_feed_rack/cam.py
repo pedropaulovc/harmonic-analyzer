@@ -632,20 +632,12 @@ def context(
         if p[f"{key}_projection_min_mm"] >= p[oal]:
             raise ValueError(f"{key}_projection_min_mm: longer than the tool")
 
-    # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the stack, the thickest strip and the collet's
-    # gauge, rounded down to .01 in; the tap's own reach in its wrench that
-    # less the guide's length.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - riser
-        - h_max
-        - p["r8_collet_gauge_mm"]
-    )
-    stack_max = math.floor(stack / 0.254 + 1e-9) * 0.254
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed, the stack and the thickest
+    # strip; the tap's own reach in its wrench that less the guide's length.
+    stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + riser + h_max, p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack_max)
     _agree(
         plan,
@@ -902,8 +894,6 @@ def context(
         ],
         ["pd-feed-rack-05-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

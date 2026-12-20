@@ -1827,17 +1827,12 @@ def context(
     if h_sharp * IN > window[1] - c_max:
         raise ValueError("the sharp ridge's h overflows the floor window at C's deepest")
     insert_length = g["shank_length"] + g["stub_length"]
-    # The tap stack's ceiling under the guide (Setups 10, 11): the spindle-to-table
-    # maximum less the tool-change clearance, the blocks, the faced bar and
-    # the collet's gauge, rounded down to .01 in.
-    stack = (
-        shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["block_height_mm"]
-        - 2 * g["crest_r"]
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # The tap stack's ceiling under the guide (Setups 10, 11), over the
+    # blocks and the faced bar.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["block_height_mm"] + 2 * g["crest_r"], p["r8_collet_gauge_mm"]))
     _agree(plan, "insert_length_mm", insert_length)
     g["top"] = top
     g["end_relief"] = END_RELIEF_MM
@@ -2584,8 +2579,6 @@ def context(
     for index in (38, 39):
         name = program(index, ["em-3-8"], [speeds["slots"][0]], 0.0)
         checks(name, 0, slot_r, boxes_a, 0.0)
-
-    import _cam_fixtures
 
     # Table setups (side A & side B): 1-2-3 blocks (block_height_mm = 3 in) on
     # the table with LMS 1268 straps (19.05 mm over A/B) over the end blocks

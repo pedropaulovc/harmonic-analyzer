@@ -810,19 +810,15 @@ def context(
                 f"{name}: the tap reach is not between the thread and the drilled depth"
             )
 
-    # The tap guide's stack (mg_magnifying_clamp's rule): the spindle-to-
-    # table maximum (machines.pm-30mv) less 25.0 to bring the point down,
-    # the vise bed, the parallels, the tallest tapping setup (the thumb hole's,
-    # the height) and the collet gauge, rounded down to .01 in.
-    stack = (
-        p["spindle_to_table_mm"]
-        - 25.0
-        - p["vise_bed_height_mm"]
-        - p["riser_height_mm"]
-        - height
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / IN * 100) / 100 * IN)
+    import _cam_fixtures
+
+    # The tap guide's stack over the vise bed, the parallels and the
+    # tallest tapping setup (the thumb hole's, the height), with the shop's
+    # tool-change clearance, not a literal; the plan's copy of the machine's
+    # spindle-to-table maximum is the shop record's.
+    _agree(plan, "spindle_to_table_mm", shop["machines"]["pm-30mv"]["spindle_to_table_mm"][1])
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["riser_height_mm"] + height, p["r8_collet_gauge_mm"]))
 
     names = {t["id"]: t["name"] for t in plan["tools"]}
     numbers = {
@@ -1364,8 +1360,6 @@ def context(
         raise ValueError(
             f"every setting runs at 2800 rpm in the programs' checks, not {sorted(speeds)}"
         )
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

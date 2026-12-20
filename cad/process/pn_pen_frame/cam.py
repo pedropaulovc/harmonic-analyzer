@@ -774,19 +774,12 @@ def context(
         raise ValueError(f"the window reaches a parallel ({t} thick)")
     if 2 * t >= face_level:
         raise ValueError("two inner parallels do not fit under the skimmed blank thickness")
-    # The tap guide and the tap together: the spindle-to-table maximum less
-    # the tool-change clearance, the vise, the parallels, the frame upright
-    # and the collet, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - H
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / IN * 100 + 1e-9) / 100 * IN)
+    import _cam_fixtures
+
+    # The tap guide and the tap together, over the vise, the parallels and
+    # the frame upright.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + H, p["r8_collet_gauge_mm"]))
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -1222,8 +1215,6 @@ def context(
         ],
         ["pn-pen-frame-08-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

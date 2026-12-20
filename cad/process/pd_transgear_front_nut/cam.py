@@ -512,20 +512,13 @@ def context(
         raise ValueError("the #1 centre drill's body reaches the stub's shoulder")
     if tap_x - d364 / 2 < length - g["bevel_foot"] + AIR_MIN_MM:
         raise ValueError("the 3/64 runs into the bevel")
-    # The tap stack's ceiling (-03-set-screw-tap, the same hold): spindle-to-
-    # table maximum less the tool-change clearance, the vise bed, the
-    # parallels, the nut's top line above them and the collet's gauge,
-    # rounded down to .01 in; the tap in its wrench that less the guide.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - (drop + outer_r)
-        - p["r8_collet_gauge_mm"]
-    )
-    stack = math.floor(stack / 0.254 + 1e-9) * 0.254
+    import _cam_fixtures
+
+    # The tap stack's ceiling (-03-set-screw-tap, the same hold) over the
+    # vise bed, the parallels and the nut's top line above them; the tap in
+    # its wrench that less the guide.
+    stack = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + (drop + outer_r), p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack)
     _agree(
         plan, "tap_wrench_reach_max_mm",
@@ -701,8 +694,6 @@ def context(
         ],
         ["pd-transgear-front-nut-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

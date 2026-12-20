@@ -710,20 +710,13 @@ def context(
     _agree(plan, "vise_overhang_mm", (blank_max - jaw_w) / 2)
     _agree(plan, "vise_clamp_end_mm", (blank_max + jaw_w) / 2)
     t = p["parallel_thickness_mm"]
+    import _cam_fixtures
+
     # The tap stack's ceiling (the tap guide's reach out of its collet plus
-    # the tap's in its wrench): spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallel, the deepest rail the band allows
-    # and the collet's gauge, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["riser_height_mm"]
-        - g["depth_band"][1]
-        - p["r8_collet_gauge_mm"]
-    )
-    stack_max = math.floor(stack / 0.254 + 1e-9) * 0.254
+    # the tap's in its wrench) over the vise bed, the parallel and the
+    # deepest rail the band allows.
+    stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["riser_height_mm"] + g["depth_band"][1], p["r8_collet_gauge_mm"])
     _agree(plan, "tap_stack_max_mm", stack_max)
     # The tap's own reach in its wrench: the stack less the guide's length,
     # rounded down to .01 in.
@@ -1214,8 +1207,6 @@ def context(
             ],
             [program, "air_feed", {"z_top": depth}],
         ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

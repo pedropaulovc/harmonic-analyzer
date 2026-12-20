@@ -607,20 +607,12 @@ def context(
         raise ValueError("the #1 centre drill's body reaches the flange")
     if station + d364 / 2 > -g["step_front"] - AIR_MIN_MM:
         raise ValueError("the 3/64 runs off the step's front face")
-    # The tap stack's ceiling (-03-set-screw-tap, the same hold): spindle-to-
-    # table maximum less the tool-change clearance, the vise bed, the
-    # parallels, the step's top above them and the collet's gauge, rounded
-    # down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - (drop + step_r)
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # The tap stack's ceiling (-03-set-screw-tap, the same hold) over the
+    # vise bed, the parallels and the step's top above them.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + (drop + step_r), p["r8_collet_gauge_mm"]))
     # The 3/64's full diameter runs to the bore's axis (the tap's point
     # follows it there); its point stays off the bore's far wall.
     tap_tip = -(step_r + _point(d364))
@@ -829,8 +821,6 @@ def context(
         ],
         ["pd-transgear-disc-hub-03-set-screw-tap", "air_feed", {"z_top": 0.0}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,

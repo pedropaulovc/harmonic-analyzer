@@ -5272,9 +5272,10 @@ def _cam_task(stem: str) -> dict[str, Any]:
         # Freshness is content: a CAD change re-exports the feature bundle and
         # re-posts every program. FreeCAD itself (and its post script) is not an
         # input; its version and the post's hash are recorded in manifest.json,
-        # as is the runtime's own hash, so the runtime's text is an input too
-        # (the recipe, outside cad/scripts, is already keyed by bytes).
-        "file_dep": sorted({*deps, _source_text_dep(label, [runtime])}),
+        # as is every input's own hash (the runtime, the recipe-side helpers,
+        # the recipe), so the text of each local module among them is an input
+        # too (the recipe, outside cad/scripts, is already keyed by bytes).
+        "file_dep": sorted({*deps, _source_text_dep(label, [runtime, *(str(_resolved(p)) for p in inputs.values())])}),
         # A family recipe posts from every part's bundle.
         "task_dep": [
             f"package:manifest:{part}" for part in parts

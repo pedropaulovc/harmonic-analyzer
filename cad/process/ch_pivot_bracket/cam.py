@@ -802,19 +802,11 @@ def context(
         ("vise_seat_inset_mm", length),
     ):
         _agree(plan, key, -(jaw_w - along) / 2)
-    # The tap stack's ceiling: spindle-to-table maximum less the tool-change
-    # clearance, the vise bed, the parallels, the bracket and the collet's
-    # gauge, rounded down to .01 in.
-    machine = shop["machines"]["pm-30mv"]
-    stack = (
-        machine["spindle_to_table_mm"][1]
-        - shop["limits"]["tool_change_clearance_mm"]
-        - p["vise_bed_height_mm"]
-        - p["parallel_height_mm"]
-        - height
-        - p["r8_collet_gauge_mm"]
-    )
-    _agree(plan, "tap_stack_max_mm", math.floor(stack / 0.254 + 1e-9) * 0.254)
+    import _cam_fixtures
+
+    # The tap stack's ceiling over the vise bed, the parallels and the bracket.
+    _agree(plan, "tap_stack_max_mm", _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + height, p["r8_collet_gauge_mm"]))
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
     numbers = {
@@ -1500,8 +1492,6 @@ def context(
         ],
         [name, "air_feed", {"z_top": height}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,
