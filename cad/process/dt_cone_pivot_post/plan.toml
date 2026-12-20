@@ -1678,7 +1678,7 @@ speed_kind = "other"
 tool = "sanding-roll"
 drilling = "none"
 sizing = "other"
-instruction = "The ODs (the head, the body, the crank sleeve and both cone bosses) dulled all over with the 220 sanding roll, light strokes, for the paint's grip: SSPC-SP 3 asks that loose rust and scale come off, and turned iron has none. Mike the body O.D. .50 up from the foot, across the crank boss's line and along it: write D1 and D2. Wipe every face with acetone on a clean rag; let it dry; touch the ODs no more."
+instruction = "The ODs (the head, the body and the crank sleeve's S end) dulled all over with the 220 sanding roll, light strokes, for the paint's grip: SSPC-SP 3 asks that loose rust and scale come off, and turned iron has none. Mike the body O.D. .50 up from the foot, across the crank boss's line and along it: write D1 and D2. Wipe every face with acetone on a clean rag; let it dry; touch the ODs no more."
 
 [[setups.operations]]
 id = "mask"
@@ -1686,7 +1686,7 @@ speed_kind = "other"
 tool = "tape"
 drilling = "none"
 sizing = "other"
-instruction = "Mask with the blue tape, trimmed to each edge with a blade: the top face, the foot, both pad faces and the sleeve's two end faces (that closes every bore, counterbore and hole too); then a 1/4 in strip round each bonded seam: the sleeve where it leaves the head, both sides, and each cone boss where it leaves the body."
+instruction = "Mask with the blue tape, trimmed to each edge with a blade: the top face, the foot, both pad faces with their cone bosses all round (the bosses stand .03–.10 proud: their short ODs are the plugs' bonded seams), and the sleeve's two end faces, the N end with its short OD; that closes every bore, counterbore and hole too. Then a 1/4 in strip round the sleeve's seam where its S end leaves the head."
 
 [[setups.operations]]
 id = "enamel"
@@ -1695,11 +1695,7 @@ tool = "enamel"
 drilling = "none"
 sizing = "other"
 feed = "by brush"
-instruction = "Brush a thin coat of RAL 6005 enamel on the ODs, along them, no runs at the tape; dry to touch; a second thin coat the same. Leave it 24 h (fully dry)."
-
-[[setups.operations]]
-id = "check-film"
-instruction = "Mike the body O.D. again at D1's and D2's places, the same way across."
+instruction = "Brush a thin coat of RAL 6005 enamel on the ODs, along them, no runs at the tape; dry to touch; a second thin coat the same. Leave it 24 h (fully dry), then mike the body O.D. again at D1's and D2's places, the same way across."
 inspection = "Each reading .004–.006 over its D (2–3 mil of dry film a side). Under .004: a third thin coat, 24 h, mike again. Over .006: rub the coat down with the 220 sanding roll, light strokes, and mike again."
 gauge_checks = [{ gauge = "micrometers", band_mm = [0.1016, 0.1524] }]
 

@@ -2,5 +2,5 @@ machinist_exceptions:
   - id: TV-001
     where: "Ops 240, 310, 680, 820, 880 and 930: 'spindle off at its switch, stopped' at each hands-in step after a file has run"
     finding: "The 'spindle off at its switch, stopped' clause repeats the standing page's Spindle row ([trv.spec.standing-head])"
-    reason: "The clause is required at every hands-in step (Main ruling 2026-12-09, #4346; cad/scripts/test_traveler_spindle_stop.py holds every traveler to it: the mill's controller has no spindle control, so a file's end leaves the spindle turning) and was kept on #4688 (2026-12-20). It is not a standing-page repeat on this sheet."
+    reason: "Delegated ruling 2026-12-09 (Main, #4346; no precedent; owner review on #2144): a hands-in step says the spindle is off at its switch and stopped, because the mill's FluidNC has no spindle class (cad/config/shop-equipment/cnc.toml, NoSpindle) and a file's end, an M0, Feed Hold or Reset leaves the spindle turning; cad/scripts/test_traveler_spindle_stop.py holds the travelers to it. Delegated ruling 2026-12-20 (Main, #4688; precedent: the 2026-12-09 ruling; owner review on #2144): this sheet keeps the clause at Op 820 and states it at the other hands-in steps after a file."
     kind: accept
