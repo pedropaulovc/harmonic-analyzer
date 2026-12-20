@@ -41,7 +41,7 @@ MM_PER_IN = _lever.MM_PER_IN
 # fillet — all nine concave body-root fillet families, the four rib-to-cylinder
 # rings, and the six in-sketch rib-flank runouts at X1.41 — natively
 # 3D-surfaced by the owned 1/4 in carbide ball end mill (radius .125), leaving
-# only the Detail E knife slots to their noted END R.19, FLOOR R.040 MAX.
+# only the Detail E knife slots to their noted END R.19 (floor at the title block's R.040 MAX).
 # Prints at two places so the title block's .XX band gives the .12-.14 limit.
 # The ribs stand only RIB_WRAP_R - CYL_R = .10 above the cylinder, less than the
 # radius: a ring fillet is tangent to the cylinder and ends on the rib's crest,

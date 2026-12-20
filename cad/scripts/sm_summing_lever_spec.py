@@ -24,7 +24,6 @@ import sm_summing_lever_interface as _iface
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_TARGET_MM
 from _printed_tolerance import (
-    inside_corner_radius_mm,
     printed_band_mm,
     printed_deviations,
 )
@@ -173,10 +172,6 @@ RIB_WRAP_R = 0.6 * MM_PER_IN  # R15.24 around the unchanged R12.70 pivot
 # 1.41 on the .XX grid; at its printed MAX (36.068) clear of the worst
 # protruding anchor-shank footprint at X37.970 (no jam nut, #2326).
 RIB_REACH = 35.814  # 1.41 in
-# The title block's inside-corner ceiling, R.040 MAX: Detail E's knife-slot
-# floor (sm_summing_lever_notes). The rib-flank runouts and every other body
-# fillet are R.13 (sm_summing_lever_cut_spec.MILLED_CORNER_R; #4541, #4556).
-RIB_BLEND_R = inside_corner_radius_mm(unit=UNIT)
 
 # Counter-spring lower anchor (McMaster 9490T1, sm-vn-boss-hook) threads
 # directly through the summation-anchor boss without a nut, cut after the

@@ -511,7 +511,7 @@ requirement(
 # "MilledCornerRadius") holds on every cast-style body fillet (cylinder-to-
 # plate/web, rib-to-plate/web/cylinder, in-sketch rib-flank runouts at X1.41,
 # boss-to-web, and web side arcs to cylinder or boss), except the Detail E
-# knife slots (END R.19, FLOOR R.040 MAX).
+# knife slots (END R.19; the floor takes the title block's R.040 MAX).
 requirement(
     "ribs",
     kind="profile",

@@ -20,6 +20,7 @@ import build_sm_summing_lever as lever_build
 import sm_summing_lever_profile as profile
 import sm_summing_lever_cut_spec as cut
 import sm_summing_lever_spec as spec
+from _printed_tolerance import inside_corner_radius_mm
 from test_pd_transgear_adapter_contract import (
     _adapter_calls,
     _adapter_methods,
@@ -1047,7 +1048,7 @@ def test_native_web_junction_envelopes_refuse_escaped_faces() -> None:
     corners = [_root_face(corner, radius=m), _root_face(twin, radius=m)]
     audit(_feature_adapter(_NativeFeature(faces=corners)), "WebBossCornerFillets", 2)
     with pytest.raises(RuntimeError, match="native root radius"):
-        audit(_feature_adapter(_NativeFeature(faces=[_root_face(corner, radius=spec.RIB_BLEND_R), _root_face(twin, radius=spec.RIB_BLEND_R)])), "WebBossCornerFillets", 2)
+        audit(_feature_adapter(_NativeFeature(faces=[_root_face(corner, radius=inside_corner_radius_mm(unit=spec.UNIT)), _root_face(twin, radius=inside_corner_radius_mm(unit=spec.UNIT))])), "WebBossCornerFillets", 2)
     with pytest.raises(RuntimeError, match="escapes"):
         audit(_feature_adapter(_NativeFeature(
             faces=[_root_face((*corner[:3], spec.TIP_X + m + 0.1, *corner[4:]), radius=m)],
