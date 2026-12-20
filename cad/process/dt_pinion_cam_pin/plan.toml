@@ -15,9 +15,9 @@
 # closes. Each pin is a blank sawn a little long, faced at end A (the flat
 # datum end) with under 3 diameters out of the bush (the shop's unsupported
 # stickout limit: a .82 pin parted off the rod would stand over 5 diameters
-# out), then turned round in the same bush: end B faced to the faced length
-# (the root station plus the crown's height, the apex staying on the faced
-# plane) and crowned with the LittleMachineShop 2569 ball turner swept to
+# out), then turned round in the same bush: end B faced to the drawing's
+# overall (the apex staying on the faced plane) and crowned with the
+# LittleMachineShop 2569 ball turner swept to
 # R.125, inside the drawing's R.11-.13 band. Bench: chamfer end A's edge
 # .010-.030 X 45 (it seats on MHA-DT-14's R.008 MAX floor corner), look
 # for marks (the O.D. is never cut), oil.
@@ -81,10 +81,9 @@ saw_kerf_in = 0.094
 # from it): R.125 on the 5/32 rod is .0274 high, inside the drawing's R.11-.13
 # band; the trial offcut's crown height proves the setting. The trial accepts
 # any crown in R.11-.13, so the adapter takes the crown's height over that
-# band (dome_form_radius_min/max_in, as MHA-DT-17's): the faced length it
-# binds is the root's .78-.80 plus those heights, so it holds the root for
-# any crown the trial passes (#4677: a faced length bound to R.125 alone let
-# an R.11 or R.13 crown push the root out of band).
+# band (dome_form_radius_min/max_in, as MHA-DT-17's). The faced length is the
+# drawing's .81-.83 overall itself (#4678: the overall, seated end to apex,
+# is the printed length), so no crown the trial passes moves it.
 dome_form_radius_in = 0.125
 dome_form_radius_min_in = 0.11
 dome_form_radius_max_in = 0.13
@@ -396,8 +395,8 @@ gauge_checks = "other"
 id = "check-crown-height"
 cut_kind = "other"
 instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Read the apex and the root as {{op.check-trial-crown}} (the edge's break comes in {{setup.bench-break-edge-check}}). Crown height = apex − root."
-inspection = "Root length {{cad.dome_far_root_station_min_in:.2dot}}–{{cad.dome_far_root_station_max_in:.2dot}} from end A; crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}})."
-gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_root_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
+inspection = "Crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}})."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
 [[setups.operations]]
 id = "repeat-second-blank"
