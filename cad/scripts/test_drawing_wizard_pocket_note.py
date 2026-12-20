@@ -75,3 +75,26 @@ def test_a_place_for_the_note_on_a_sheet_that_needs_none_is_refused():
         pocket_note.note_wizard_pocket_band(
             SimpleNamespace(), [_view("top")], sheet_name="Sheet1", note_xy=(0.02, 0.05)
         )
+
+
+def test_a_hand_written_callout_is_not_asked_for_wizard_variables():
+    """MHA-DT-11's reamed bore: ``GetHoleCalloutVariables`` raises on a callout
+    that carries no wizard variables, and it has no pocket to band."""
+
+    def refuses():
+        raise RuntimeError("Bad variable type.")
+
+    reamed = SimpleNamespace(
+        IsHoleCallout=lambda: True,
+        GetText=lambda part: "2X <MOD-DIAM>\n REAM THRU" if part == 5 else "",
+        GetHoleCalloutVariables=refuses,
+    )
+    assert pocket_note.unbanded_wizard_pockets([_view("front", reamed)]) == []
+
+
+def test_an_unbanded_pocket_on_a_sheet_with_no_place_for_the_note_is_refused():
+    views = [_view("top", _callout(_CBORE, _variable("hw-cbdia"), _variable("hw-cbdepth")))]
+    with pytest.raises(RuntimeError, match="CBORE DIA AND DEPTH ±.01.*wizard_pocket_note_xy"):
+        pocket_note.note_wizard_pocket_band(
+            SimpleNamespace(), views, sheet_name="Sheet1", note_xy=None
+        )

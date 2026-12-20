@@ -2722,7 +2722,7 @@ def build(adapter: Any) -> dict[str, str]:
         sheet_scales=SHEET_SCALES,
         # The mounting counterbores' Ø (their depth prints two places), under
         # the numbered notes.
-        wizard_pocket_note_xy={"POST": (0.0201, 0.0303)},
+        wizard_pocket_note_xy={"POST": (0.0201, 0.0285)},
     )
 
 
