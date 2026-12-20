@@ -122,8 +122,8 @@ def test_the_worst_station_is_mid_bank() -> None:
     spread = {j: _slot_centre_band(j) for j in range(bank.COUNT)}
     worst = max(spread, key=lambda j: spread[j][1] - spread[j][0])
     assert worst == 12
-    assert spread[worst] == pytest.approx((-0.4543, 0.4543), abs=1e-4)
-    assert _follow_band(worst) == pytest.approx((-1.0131, 1.0131), abs=1e-4)
+    assert spread[worst] == pytest.approx((-0.4686, 0.4686), abs=1e-4)
+    assert _follow_band(worst) == pytest.approx((-1.0274, 1.0274), abs=1e-4)
 
 
 @pytest.mark.parametrize("j", range(bank.COUNT - 1))
@@ -153,10 +153,10 @@ def test_every_rocker_follows_its_rod_inside_the_hub_gaps_and_the_ears(j: int) -
     south, north = _follow_band(j)
     if j == 0:
         assert -south <= rocker.END_ARM_FOLLOW_MAX
-        assert -south == pytest.approx(0.7099, abs=1e-4)
+        assert -south == pytest.approx(0.7242, abs=1e-4)
     if j == bank.COUNT - 1:
         assert north <= rocker.END_ARM_FOLLOW_MAX
-        assert north == pytest.approx(0.8353, abs=1e-4)
+        assert north == pytest.approx(0.8496, abs=1e-4)
     # The bar leans from its lever down to the rocker it rides; over the top
     # notch's depth the lean closes a cheek on the lever plate.
     assert _cheek_closure(j) < CHEEK_CLOSURE_LIMIT
@@ -223,7 +223,7 @@ def test_the_bar_lean_books_the_lever_bank_and_closes_no_cheek() -> None:
     closures = [_cheek_closure(j) for j in range(bank.COUNT)]
     worst = max(range(bank.COUNT), key=closures.__getitem__)
     assert worst == 12
-    assert closures[worst] == pytest.approx(0.0330, abs=1e-4)
+    assert closures[worst] == pytest.approx(0.0332, abs=1e-4)
     assert closures[worst] < CHEEK_CLOSURE_LIMIT
     assert FOOT_CHEEK_CLOSURE_LIMIT == pytest.approx(0.1270)
     foot_closures = [_foot_cheek_closure(j) for j in range(bank.COUNT)]
@@ -387,9 +387,9 @@ def test_every_end_air_term_is_kitted_set_checked_or_nominal_and_the_leaf_passes
     leaf = sheet.END_HUB_LEAF_MM
     assert leaf == pytest.approx(0.007 * 25.4)
     assert air >= rocker.END_CLEARANCE_MIN[side] >= leaf
-    # North, the tight end: .0081 from the bands, against the .007 leaf.
+    # North, the tight end: .0076 from the bands, against the .007 leaf.
     if side:
-        assert air == pytest.approx(0.2061, abs=1e-4)
+        assert air == pytest.approx(0.1918, abs=1e-4)
 
 
 def test_adjacent_channel_springs_clear_at_the_catalogue_maximum_od() -> None:

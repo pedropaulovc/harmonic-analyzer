@@ -1030,8 +1030,9 @@ _BANK_X = cone_line.X_DRUM + base.BOTTOM_LENGTH / 2.0
 # direction 2026-12-20, #2144 R23: open every row unless it breaks), printed
 # inward as 6.618-6.627; the 4G tripwire keeps .0002 in of margin (-.0003 at
 # ±.0055, so the off-grid nominal's window is not widened past the band;
-# accept DT-13). Row 2 keeps cylinder_bank_layout's FRONT_STRAP_LOCATE_BAND
-# (necessity N-01: step 23's look fails at the title block).
+# accept DT-13). Row 2 uses cylinder_bank_layout's FRONT_STRAP_LOCATE_BAND,
+# the shop's .008 DRO row (necessity N-01: step 23's look fails at the title
+# block).
 BANK_X_LOCATE_BAND = 0.127  # +/-.005
 BANK_X_LIMITS = _inward_limits(_BANK_X - BANK_X_LOCATE_BAND, _BANK_X + BANK_X_LOCATE_BAND)
 # A thick front disc moves its strap to the front, hence PLUS its measured
@@ -1135,8 +1136,9 @@ SETTING_TABLE_ROWS = (
         "INDICATOR ON BLOCKS",
     ),
     # DT-00 machinist round 1: delegated ruling 2026-11-25 (Main), no
-    # precedent; owner review #2144 (D36; accept DT-15, necessity N-01): the
-    # .007 window stays and the row names the route 8T sets it by: the
+    # precedent; owner review #2144 (D36; necessity N-01): the row names the
+    # route 8T sets its .008 window by (owner direction 2026-12-20, #2144
+    # R23: the shop's DRO row, opened from .007): the
     # mill's Y DRO (MagXact MX-100M, cad/config/shop-equipment/dro.toml) from
     # its zero on the MHA-FR-01 Y datum face at 8R, the face found with the
     # edge finder (tools.edge-finder).

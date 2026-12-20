@@ -15,8 +15,8 @@
 # today; the look is added. ('relax the rest' does not apply to 8R: it fails
 # the channel axial budget.)" Those were the pre-#4166 letters of today's
 # 8S/8T (MIC MHA-DT-26, SET THE FRONT MHA-DT-02). The bank's
-# south datum chain, cylinder_bank_layout DATUM_CHAIN_STACK (DRO locate 0.10
-# plus the miked disc 0.013 = 0.113 mm), feeds test_channel_axial_budget.
+# south datum chain, cylinder_bank_layout DATUM_CHAIN_STACK (DRO locate 0.1143
+# plus the miked disc 0.013 = 0.1273 mm), feeds test_channel_axial_budget.
 # Sketch fit-audit-2026-11-23/batch-dt/cone/C9-8R-datum-chain.png. Rows 1
 # and 2 fail step 23's look (dt_cone_tip_air C-02) at the title block.
 # N-03 and N-04 gate on a contact ratio, so their margins are the contact
@@ -25,15 +25,15 @@
 # t23/fitdt-enforce-dt00).
 necessity:
   - id: N-01
-    feature: "sheet 16, setting table row 2 (steps 8S-8T, re-read at 8W-8X): front MHA-DT-02 inner face, DRO Y W + 8.612 TO W + 8.619, W the MHA-DT-26 thickness as miked"
+    feature: "sheet 16, setting table row 2 (steps 8S-8T, re-read at 8W-8X): front MHA-DT-02 inner face, DRO Y W + 8.612 TO W + 8.620, W the MHA-DT-26 thickness as miked"
     kind: gap
-    reason: "sets the bank datum; end rocker arms reach their ears"
-    source: "owner direction 2026-12-20 (#2144 R23, open every row unless it breaks): row 2 (±0.10 mm) feeds dt_cone_tip_air C-02 'step 23's look rejects an in-print build' (the .010 leaf, 0.254 mm plus its 0.0127 mm tolerance, must pass at the working pose): 0.2905 mm today, 0.0238 mm to spare; at the title block's ±.005 0.2635 mm, 0.0032 mm short, so the look would reject a build whose parts are all in print; first kept by delegated ruling 2026-11-25 (Main), D28 (D3 for row 2); owner review #2144"
+    reason: "keeps step 23's .010 look passing on an in-print build"
+    source: "owner direction 2026-12-20 (#2144 R23, open every row unless it breaks): row 2 opened to the shop's .008 DRO row (±.0045, 0.1143 mm); it feeds dt_cone_tip_air C-02 'step 23's look rejects an in-print build' (the .010 leaf, 0.254 mm plus its 0.0127 mm tolerance, must pass at the working pose): 0.2763 mm at ±.0045, 0.0096 mm to spare; at the title block's ±.005 0.2635 mm, 0.0032 mm short, so the look would reject a build whose parts are all in print (test_channel_axial_budget keeps 0.1918 mm over its 0.1778 mm leaf at ±.0045); first kept by delegated rulings 2026-11-24/25 (Main), D3 and D28; owner review #2144"
   - id: N-02
     feature: "sheet 16, setting table row 1 (step 8G): gear 0 cam face to gear 19 back face, 5.997-6.003; the 6.0000 ±.0030 closed-gear-stack dimension"
     kind: gap
     reason: "keeps the cone tip bushing off gear 19"
-    source: "owner direction 2026-12-20 (#2144 R23, open every row unless it breaks): row 1 (±.003) feeds dt_cone_tip_air C-02 'step 23's look rejects an in-print build' (the .010 leaf, 0.254 mm plus its 0.0127 mm tolerance, must pass at the working pose): 0.2905 mm today, 0.0238 mm to spare; at the title block's ±.005 0.2635 mm, 0.0032 mm short, so the look would reject a build whose parts are all in print; first kept by delegated ruling 2026-11-25 (Main), D28 (D3 for row 2); owner review #2144"
+    source: "owner direction 2026-12-20 (#2144 R23, open every row unless it breaks): row 1 (±.003) feeds dt_cone_tip_air C-02 'step 23's look rejects an in-print build' (the .010 leaf, 0.254 mm plus its 0.0127 mm tolerance, must pass at the working pose): 0.2763 mm today (row 2 at ±.0045), 0.0096 mm to spare; at the title block's ±.005 0.2493 mm, 0.0174 mm short, so the look would reject a build whose parts are all in print; first kept by delegated ruling 2026-11-25 (Main), D28; owner review #2144"
   - id: N-03
     feature: "sheet 17, row 21 (step 1S; 1W records only): T024 tooth runout .0045 TIR MAX EACH SPACE"
     kind: mesh

@@ -287,7 +287,11 @@ if RING_SLOT_MARGIN < RUNNING_FLOOR:
 # 2026-11-29, inside-corner seats).
 
 # --- datum chain for the cone-mesh and channel axial budgets ----------------
-FRONT_STRAP_LOCATE_BAND = 0.10  # DRO edge-find on the datum strap inner face
+# DRO edge-find on the datum strap inner face (MHA-DT-00 setting row 2): the
+# shop's .008 DRO row (owner direction 2026-12-20, #2144 R23: open every row
+# unless it breaks); the title block's +/-.005 fails step 23's look
+# (dt_cone_tip_air C-02; necessity N-01).
+FRONT_STRAP_LOCATE_BAND = 0.1143  # +/-.0045
 # A thick south disc requires its strap farther south: target machine z minus
 # (measured - nominal), or rear-face drawing Y PLUS that excess.
 MIC_RESIDUAL = 0.013  # half a thou: one micrometer reading

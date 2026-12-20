@@ -83,7 +83,7 @@ COLUMN_ROUGH_CUT_LENGTH_TEXT = f"{COLUMN_SUPPLY_LENGTH_MIN_IN:.2f} MIN"
 # MHA-FR-01 (+X flange face) to MHA-FR-05's +X central web face (5.880 in,
 # inside owned 6 in calipers' depth rod from a combination square standing on
 # the bench) purely so MHA-CH-08's transferred #8-32 seats keep >= 2.00 mm web
-# wall (rule 17; 2.393 mm north / 2.266 mm south worst case) while keeping
+# wall (rule 17; 2.380 mm north / 2.253 mm south worst case) while keeping
 # +0.159 mm worst-case bolt-hole travel spare to land inside the +/-.015 window
 # (rule 19). Printed rounded inward onto .001.
 SUPPORT_X_NOMINAL_MM = BASE_BOTTOM_LENGTH / 2.0 - (SUPPORT_WORLD_X + SUPPORT_WEB)

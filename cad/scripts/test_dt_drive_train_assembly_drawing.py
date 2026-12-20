@@ -853,14 +853,14 @@ def test_the_back_ear_row_prints_the_title_block_s_full_window() -> None:
 
 def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> None:
     """DT-00 machinist round 1, delegated ruling 2026-11-25 (Main), no
-    precedent; owner review #2144 (D36; accept DT-15): row 2 keeps its .007
-    window and names how 8T sets it: the mill's Y DRO from its 8R zero on
+    precedent; owner review #2144 (D36): row 2 prints the shop's .008 DRO
+    window (owner direction 2026-12-20, #2144 R23) and names how 8T sets it: the mill's Y DRO from its 8R zero on
     the MHA-FR-01 Y datum, the face found by the edge finder.  The DRO is
     owned and reads finer than .0005."""
     import tomllib
 
     (row,) = (r for r in drawing.SETTING_TABLE_ROWS if r[0] == "2")
-    assert row[4] == "W + 8.612 TO W + 8.619"
+    assert row[4] == "W + 8.612 TO W + 8.620"
     assert row[-1] == f"DRO Y FROM {drawing.DRO_ZERO_STEP} ZERO, EDGE FINDER"
     steps = " ".join(drawing.BANK_STEPS.split())
     assert "8T. SET THE FRONT MHA-DT-02 INNER FACE TO ITS Y (ROW 2), EDGE-FOUND." in steps
@@ -874,7 +874,7 @@ def test_the_front_pedestal_row_names_its_route_and_an_owned_instrument() -> Non
     gauges = tomllib.loads((cad / "process" / "shop" / "common.toml").read_text(encoding="utf-8"))
     assert gauges["gauges"]["mill-y-dro"]["resolution_mm"] <= 0.0005 * 25.4
     # The window's far end stays on the Y scale with W at MHA-DT-26's .110.
-    assert (8.619 + 0.110) * 25.4 <= gauges["gauges"]["mill-y-dro"]["range_mm"][1]
+    assert (8.620 + 0.110) * 25.4 <= gauges["gauges"]["mill-y-dro"]["range_mm"][1]
 
 
 def test_the_cone_set_is_accepted_through_a_turn_of_every_drum_gear() -> None:

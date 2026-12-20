@@ -68,7 +68,7 @@ def test_each_dro_locate_band_is_its_own_row() -> None:
     # row 5).
     assert bank.NORTH_EAR_LOCATE_BAND == pytest.approx(0.2032)
     assert min(bank.END_CLEARANCE_MIN) - bank.RUNNING_FLOOR >= 0.03
-    assert drum_bank.FRONT_STRAP_LOCATE_BAND == pytest.approx(0.10)
+    assert drum_bank.FRONT_STRAP_LOCATE_BAND == pytest.approx(0.1143)
     register = machinist_necessity.load_necessity(
         _config.CONFIG_DIR, "dt_drive_train_assembly"
     )
