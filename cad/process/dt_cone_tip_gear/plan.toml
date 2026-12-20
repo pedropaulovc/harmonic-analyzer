@@ -31,7 +31,7 @@
 #   centreline), first from the bar's cutting end on a leaf on the leaves'
 #   crest plus the bit's height H over that end (calipers' outside jaws),
 #   then centred by the form itself pinching a .0015 feeler blade on the
-#   leaves' top and from below, Z0 at the middle of the two; Y0 the bit's
+#   leaves' operator side and from below, Z0 at the middle of the two; Y0 the bit's
 #   tip on a leaf on the leaves' outside; X0 the tail-side
 #   face, touched by the 3D probe on that face's outer edge from the tail
 #   side, the probe's tool length offset cancelled (`G49`) before the hand
@@ -157,8 +157,10 @@
 # - Work offset and tool length offsets: Setup 3's zeros are on the piece in
 #   the head, not on the vise, so it runs in G55 (standing "A zero off the
 #   vise", owner 2026-12-19) and the file's first line selects it. Op 130
-#   puts the probe in with Measure tool while G54 is selected, then selects
-#   G55, and ends with console `G49`, so Ops 150 and 170's hand Z0 is stored
+#   puts the probe in with no Measure tool (the fly cutter after it is not
+#   measured, so G54 Z is left behind anyway, and Measure tool after a G55
+#   setup alarms), selects G55, and ends with console `G49`, so Ops 150 and
+#   170's hand Z0 is stored
 #   with no offset active; the file loads no tool. Its `M2` leaves G54
 #   active: the prove-in-air op and the depth fix select G55 again before a G55
 #   line. After homing again the stored G55 is back too (standing page: the

@@ -686,8 +686,8 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Light cuts, as the file runs them: rough {{process.rough_plunge_in:.4dot}} deep, then {{process.finish_pass_in:.4dot}} more to the REF {{process.plunge_in:.4dot}}, at {{process.cutter_feed_in_min:g}} in/min ({{process.plunge_feed_in_min:g}} in/min on Y), {{process.cutter_rpm:g}} rpm; never a deeper pass, a faster feed or the rough left out. Lever indicator on its base on the table, on the blank's top at the rim, clear of the cutter's path, preloaded: zero. Run dt-crank-drive-gear-01-teeth once (set {{process.cutter_rpm:g}}): space 1, tally 1; spindle off at its switch, stopped."
-inspection = "Before indexing on: the indicator within .0005 of zero (nothing moved); space 1's flanks smooth, no chatter marks (eye, fingernail). Off or marked: the nut to {{process.nut_torque_in_lb:g}} in-lb again, {{op.indicate-arbor}}'s readings again, space 1 run again. Marked again: scrap; a new blank from {{setup.lathe-face-turn-outside}}. In: indicator off."
+instruction = "Light cuts, as the file runs them: rough {{process.rough_plunge_in:.4dot}} deep, then {{process.finish_pass_in:.4dot}} more to the REF {{process.plunge_in:.4dot}}, at {{process.cutter_feed_in_min:g}} in/min ({{process.plunge_feed_in_min:g}} on Y), {{process.cutter_rpm:g}} rpm; never deeper or faster. Spindle off at its switch, stopped: lever indicator on its base on the table, on the blank's top at the rim, clear of the cutter's path, preloaded: zero. Spindle on; run dt-crank-drive-gear-01-teeth once: space 1, tally 1; spindle off at its switch, stopped."
+inspection = "Before indexing on: the indicator within .0005 of zero (nothing moved); space 1's flanks smooth, no chatter marks. Marked only: the nut to {{process.nut_torque_in_lb:g}} in-lb again, spindle on, space 1 run again, the head not moved. Off, or marked again: scrap; Ops {{op.indicate-arbor:d}}–{{op.touch-off-y:d}} again, a new blank from {{setup.lathe-face-turn-outside}}."
 gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0127, 0.0127] }]
 fluid = "mill_hss"
 rpm = 108
@@ -703,7 +703,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Unlock the head's spindle, index one space (the Index line; the crank always one way), lock, tally; spindle on, run dt-crank-drive-gear-01-teeth again, the light cuts of {{op.cut-first-space}}, ending clear at Y{{process.y_index_in:.4dot}}; spindle off at its switch, stopped; again. After space {{process.span_stop_space:g}}: calipers' knife edges over 7 teeth, square to them (leaning {{process.tilt_deg:g}}° to the faces), rocked to the least: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Indicator off. Unlock the head's spindle, index one space (the Index line; the crank always one way), lock, tally; spindle on, run dt-crank-drive-gear-01-teeth again, the light cuts of {{op.cut-first-space}}, ending clear at Y{{process.y_index_in:.4dot}}; spindle off at its switch, stopped; again. After space {{process.span_stop_space:g}}: calipers' knife edges over 7 teeth, square to them (leaning {{process.tilt_deg:g}}° to the faces), rocked to the least: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on to space 64. Over: {{op.fix-tooth-depth}}. Under: the teeth are thin; scrap, a new blank from {{setup.lathe-face-turn-outside}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 11 holes: the pin moves from the first arm's hole to the second's, 10 spaces, then the arms are swung on." }

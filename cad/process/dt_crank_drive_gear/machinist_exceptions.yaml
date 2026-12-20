@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: TV-001
     where: "Setup 4 Holding and the 64 teeth's cuts (from the first space's op through the last space): the keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the BS-0's 3-jaw, the head tilted 12°, no tail centre"
-    finding: "The cut stands 1.30-1.56 in past the dividing head's jaws with nothing under or on the work there (rule T9's about-1-in rigidity screen)"
+    finding: "The cut stands 1.30-1.56 in past the dividing head's jaws with nothing under or on the work there ([trv.setup.rigidity]'s about-1-in screen)"
     reason: "Delegated ruling 2026-12-20 via Main (owner form timed out, default applied), no precedent: 'Owner exception: accept the overhang on the .0001 estimate, with light cuts and a first-tooth check.' The arbor's computed bending at the blank is .0001 under three times the cut's load (15 lb; the plan's arbor_deflection_in, recomputed by test_dt_crank_drive_gear_process). The traveler holds the file's own light cuts as limits (rough .0643, then .0200 to the REF .0843, 1.5 in/min, 108 rpm) and checks space 1 before indexing on (indicator on the blank within .0005, flanks free of chatter). No geometry escape: the BS-0's fixed-height tailstock cannot follow the 12° tilt, the 3-4 in jack takes only vertical load under an arbor about 5.5 in up, and the 1.26-1.30 standoff is the cutter's clearance to the chuck. Owner review #2144."
     kind: accept

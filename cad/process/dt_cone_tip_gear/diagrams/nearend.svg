@@ -7,8 +7,8 @@
   <rect class="clamp" x="60.00" y="328.75" width="105.00" height="90.00"/>
   <rect class="fixture-vise" x="10.00" y="55.00" width="50.00" height="360.00"/>
   <line class="centre-line" x1="10.00" y1="235.00" x2="750.00" y2="235.00"/>
-  <rect class="part-removed" x="240.00" y="122.50" width="450.00" height="18.75"/>
-  <rect class="part-removed" x="240.00" y="328.75" width="450.00" height="18.75"/>
+  <rect class="part-removed" x="270.00" y="122.50" width="420.00" height="18.75"/>
+  <rect class="part-removed" x="270.00" y="328.75" width="420.00" height="18.75"/>
   <path class="cutter" d="M240.00 328.75L252.00 328.75L272.00 400.00L232.00 400.00Z"/>
   <line class="arrow" x1="350.00" y1="365.00" x2="290.00" y2="365.00"/>
   <text class="label" x="356.0" y="369.0">feed toward the chuck</text>
