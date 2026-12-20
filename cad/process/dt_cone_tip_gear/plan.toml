@@ -663,7 +663,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in and `G55` selected, as A zero off the vise. On the leaves' crest: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + D/2>` (the axis, for now), Setter reference with current tool. Over the pivot .10 off the leaves, `G0 Z{{process.probe_over_axis_in:.4dot}}`; Zero tab X, corner BR, on the tail-side corner: `G10 L20 P2 X<the DRO X − {{process.probe_edge_lead_in:.4dot}}>` (ball's stop past it +{{process.x_probe_set_in:.4dot}}; widget's face radius −.0571): X0. `G0 Z.5000`; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in and `G55` selected, as A zero off the vise. On the leaves' crest: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + D/2>` (the axis, for now), Setter reference with current tool. Over the pivot .10 off the leaves, `G0 Z{{process.probe_over_axis_in:.4dot}}`; Zero tab X, corner BR, on the tail-side corner: `G10 L20 P2 X<the DRO X − {{process.probe_edge_lead_in:.4dot}}>` (the corner meets the ball {{process.probe_edge_drop_in:.4dot}} under its centre: −{{process.probe_edge_lead_in:.4dot}}): X0. `G0 Z.5000`; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the leaves' tail-side corner, which it meets .0346 under its centre, .0116 short of a face's .0571; its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the pivot; X0 the tail-side face; the 3-jaw 1.20 behind it, out of the picture." }
 
 [[setups.operations]]
