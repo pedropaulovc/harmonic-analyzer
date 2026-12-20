@@ -597,7 +597,7 @@ speed_kind = "spindle"
 tool = "endmill"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`). It sweeps across the boss's top at Z{{process.flat_z_in:.4dot}} in two passes, then retracts. Spindle off at its switch, stopped: calipers from the flat to the boss's far side (wall position checked after {{op.check-flat-wall}} once the centre is out)."
+instruction = "Run pd-transgear-feed-pinion-01-flat: it loads the 1/4 end mill (`M6 T2`; it runs in `G55`). Proving it in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched). Two passes across the boss's top at Z{{process.flat_z_in:.4dot}}. Spindle stopped: calipers from the flat to the boss's far side (the wall's place is read in {{op.check-flat-wall}})."
 settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
