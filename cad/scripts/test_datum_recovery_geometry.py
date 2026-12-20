@@ -190,18 +190,19 @@ def datum_g10_findings(stem: str, plan: dict[str, Any]) -> list[str]:
                     "{{process.*}} or {{cad.*}} binding"
                 )
                 continue
-            datum_val = _offset_value(number[1], number[2], params)
-            if datum_val is None:
-                continue
             # A recovery offset says where its place is (#3993): a
-            # parenthesised derivation with a number in its terms.
+            # parenthesised derivation, each term of which carries one number
+            # (a {{cad.*}} binding counts), whatever the offset binds.
             d = zero_derivations.DERIVATION.match(datum, m.end())
             if d is None:
                 findings.append(f"{where}: {shown} has no (derivation) of its place")
                 continue
             terms = zero_derivations._terms(d[1].rsplit(": ", 1)[-1])
-            if all(zero_derivations._term_value(term) is None for _, term in terms):
-                findings.append(f"{where}: {shown} ({d[1]}): no derivation term carries a number")
+            if any(zero_derivations._term_value(term) is None for _, term in terms):
+                findings.append(f"{where}: {shown} ({d[1]}): a derivation term carries no one number")
+                continue
+            datum_val = _offset_value(number[1], number[2], params)
+            if datum_val is None:
                 continue
             total = _derivation_total(d[1], params)
             if total is not None and abs(total - datum_val) > DERIV_TOL_IN:
@@ -729,15 +730,19 @@ def test_drifted_datum_recovery_values_are_caught() -> None:
     # 3. A derivation that names a place other than n is caught.
     found_stale = datum_g10_findings("synthetic_part", offset_plan(finished.replace("−2.5000", "−2.4000")))
     assert any("the derivation gives" in err for err in found_stale)
-    # 3b. A missing derivation, or one whose terms carry no number (#4482).
+    # 3b. A missing derivation, or a term in it with no one number, even
+    # beside a numbered term or on a {{cad.*}} offset (#4482).
     found_bare = datum_g10_findings(
         "synthetic_part", offset_plan(finished.removesuffix(" (front edge at −2.5000)"))
     )
     assert any("has no (derivation)" in err for err in found_bare)
-    found_wordy = datum_g10_findings(
-        "synthetic_part", offset_plan(finished.replace("−2.5000", "the front edge"))
-    )
-    assert any("no derivation term carries a number" in err for err in found_wordy)
+    for wordy in (
+        finished.replace("−2.5000", "the front edge"),
+        finished.replace("−2.5000", "−2.4000 − edge stock"),
+        finished.replace("process.y_finished_mm", "cad.y_finished_mm").replace("−2.5000", "the front edge"),
+    ):
+        found_wordy = datum_g10_findings("synthetic_part", offset_plan(wordy))
+        assert any("a derivation term carries no one number" in err for err in found_wordy), wordy
     # The per-plan scan reaches the sub-plate's real recovery offset.
     literal_sub = copy.deepcopy(_load_plan("ch_rocker_strap_tl_sub_plate"))
     literal_sub["setups"][1]["datum"] = literal_sub["setups"][1]["datum"].replace(
