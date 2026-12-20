@@ -60,6 +60,7 @@ from dt_pinion_cam_pin_spec import (
     DRAWING_PRECISION,
     END_A_CHAMFER,
     ISOMETRIC_VIEW_NOTE,
+    OVERALL_LEN,
     PIN_DIA,
     PIN_LEN,
     SURFACE_FINISHES,
@@ -101,10 +102,10 @@ def build(adapter) -> dict[str, str]:
 
     # Shank half-profile on the Right plane (sketch u -> model -Z, v -> model
     # Y; the crank-pinion-pin idiom): the axis centerline from the seated end
-    # at the origin to the crown root, and the rectangle above it.  Its two
-    # dimensions are the print's two -- the length along the outline, the
-    # diameter as a doubled centerline-to-outline dim -- so both import into
-    # the *Right side view.
+    # at the origin to the crown root, and the rectangle above it.  Its
+    # diameter, a doubled centerline-to-outline dim, imports into the *Right
+    # side view; its length to the crown root drives the shank but does not
+    # print (the cap sketch's apex station is the print's length).
     pin = SketchDims()
     check("create_sketch pin", adapter.create_sketch("Right"))
     set_sketch_direct_db(adapter, True)
@@ -200,13 +201,16 @@ def build(adapter) -> dict[str, str]:
             f"{base}.start", "origin", "horizontal_points"
         ),
     )
+    # The apex's station from the seated end is the print's length, the
+    # faced overall (dt_pinion_cam_pin_geometry.OVERALL_LEN); the crown
+    # root's station follows from it and the sagitta.
     check(
-        "cap station",
+        "cap apex station",
         adapter.add_sketch_dimension(
-            f"{base}.start", "origin", "horizontal_distance", PIN_LEN
+            f"{close}.start", "origin", "horizontal_distance", OVERALL_LEN
         ),
     )
-    cap.record("CapZ", '"PinLen"')
+    cap.record("Overall", '"PinLen" + "CapSag"')
     check(
         "cap radius",
         adapter.add_sketch_dimension(arc, None, "radial", CAP_R),

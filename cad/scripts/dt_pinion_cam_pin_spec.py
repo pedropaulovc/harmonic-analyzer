@@ -18,6 +18,7 @@ from dt_pinion_bracket_geometry import PIN_BORE as SEAT_DIA
 from dt_pinion_cam_pin_geometry import (
     CAP_RADIUS as CAP_RADIUS,
     CAP_SAG as CAP_SAG,
+    OVERALL_LEN as OVERALL_LEN,
     PIN_DIA as PIN_DIA,
     PIN_LEN as PIN_LEN,
     SEAT_LEN as SEAT_LEN,
@@ -45,21 +46,25 @@ RETAINING_COMPOUND_MAX_GAP_MM = 0.25
 # _FPIN_S0/_S_CAM), and no part reaches the crown.  Their two places take the
 # title block's .XX band (drawing-guidelines.md rule 3 (decimal places carry
 # the tolerance)); the old +/-0.05 bands named no mate (machinist review r1 of
-# #1009).
+# #1009).  The length is the faced overall, seated end to crown apex
+# ([dwg.views.lathe]); the crown root's station follows from it and the
+# radius and does not print (machinist review of farm run
+# 20261220T024302915Z, 3 of 3 runs: a banded .79 to the root left the faced
+# overall a REF).
 
 # drawing-guidelines.md rule 11 (turned parts read like the lathe) (turned parts): the shank is a Right-plane half-profile, so its
 # diameter prints on the side view beside the length, not on the end view
 # (machinist review of 7f7fc1717).
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "PinProfile": {"PinDia", "Depth"},
-    "CapProfile": {"CapR"},
+    "PinProfile": {"PinDia"},
+    "CapProfile": {"CapR", "Overall"},
 }
 # Decimal places ARE the tolerance statement (drawing-guidelines.md rule 3 (decimal places carry the tolerance)): the drill
 # rod's REF size prints its catalogue .1563 at four, and the length and crown
 # radius take the .XX band.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "PinProfile": {"PinDia": 4, "Depth": 2},
-    "CapProfile": {"CapR": 2},
+    "PinProfile": {"PinDia": 4},
+    "CapProfile": {"CapR": 2, "Overall": 2},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: places
@@ -86,7 +91,6 @@ PIN_DIA_CALLOUT = (
     "5/32 DRILL ROD, AS SUPPLIED; BONDED FIT IN\n"
     f"{SEAT_NUMBER} FOLLOWER SEAT, {RETAINING_COMPOUND}"
 )
-DEPTH_CALLOUT = "SEATED FLAT END\nTO CROWN ROOT"
 CAP_RADIUS_CALLOUT = "OUTER CROWN"
 # End A's 45 deg chamfer (owner audit 2026-11-29, inside-corner seats): end A
 # bottoms on the follower seat's floor in MHA-DT-14, whose corners print R.008
@@ -141,6 +145,3 @@ ASSEMBLY_STEP = (
     f"FOLLOWER SEAT WITH {RETAINING_COMPOUND}."
 )
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 4:1"
-# The overall (seated end to crown apex) is a pure reference restatement;
-# its places are specification (drawing-guidelines.md rule 3 (decimal places carry the tolerance)).
-DRAWING_REFERENCE_PRECISION = 2

@@ -2046,24 +2046,24 @@ SPRING_TO_LIFT_ROD = (
 # --- return spring across the engage swing (analytic, #158) ------------------
 # Gravity moments of the swing cluster about the pivot (parked, engaged) in
 # N.mm, both acting into mesh. Measured with diagnostics/collect_dt_swing_gravity.py
-# on farm run 20261112T080234615Z-d39dff5dc53e46e598c5fa2368310a64 (5cf67631b4,
-# #1038) using hybrid volumes (mesh for drum/brackets, analytic for the other
-# five; brass 8500 nominal / 8800 corner, steel 7800 kg/m^3), with 2026-11-24
-# analytic bore adjustments for fit audit F14/F16. Update SWING_GRAVITY_BASIS
-# and SWING_GRAVITY_FINGERPRINT together (DEVELOPING.md).
-SWING_GRAVITY_NMM = (14.980239335725214, 25.47546406056267)
-SWING_GRAVITY_CORNER_NMM = (15.284948898840918, 25.98774126443521)
+# on farm run 20261220T090837113Z-87ff66d1db854df2b2cab84cc3c3b521 (b53c6324bc,
+# #4678: the cam pin's .82 overall on its grid) using hybrid volumes (mesh for
+# drum/brackets, analytic for the other five; brass 8500 nominal / 8800
+# corner, steel 7800 kg/m^3). Update SWING_GRAVITY_BASIS and
+# SWING_GRAVITY_FINGERPRINT together (DEVELOPING.md).
+SWING_GRAVITY_NMM = (14.975717449829334, 25.470293134735844)
+SWING_GRAVITY_CORNER_NMM = (15.28042701294504, 25.982570338608387)
 # Frozen calibration basis: part -> (count, volume mm^3, density kg/m^3).
 SWING_GRAVITY_BASIS = {
     "dt-alignment-pinion": (1, 26128.94294339178, 8500.0),
     "dt-pinion-arbor": (1, 13453.741545886222, 7800.0),
     "dt-pinion-pivot-shaft": (1, 6219.3351191767015, 7800.0),
-    "dt-pinion-bracket": (2, 4642.071111359271, 7800.0),
+    "dt-pinion-bracket": (2, 4642.1329136524455, 7800.0),
     "dt-pinion-arbor-collar": (1, 2113.391953300099, 7800.0),
     "dt-pinion-handle": (1, 2059.2591950522306, 7800.0),
-    "dt-pinion-cam-pin": (2, 253.14809801839277, 7800.0),
+    "dt-pinion-cam-pin": (2, 253.48251121232033, 7800.0),
 }
-SWING_GRAVITY_MASS_G = 484.4581116297606
+SWING_GRAVITY_MASS_G = 484.4642925913595
 # Frozen governing dimensions of the native-STL calibration (kept independent
 # of live config so support-layout tests flag drift).
 SWING_GRAVITY_FINGERPRINT = {

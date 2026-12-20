@@ -53,9 +53,9 @@ def test_side_view_lies_as_turned_with_the_end_view_in_projection() -> None:
     assert drawing.ISO_NOTE_XY[0] > seated_end_x + 0.015
     top = drawing.RIGHT_CENTER[1] + drawing.HALF_DIA
     bottom = drawing.RIGHT_CENTER[1] - drawing.HALF_DIA
-    # The two lengths sit above the view (overall outermost), the diameter
-    # below, the crown radius leader at the lower left of the crown.
-    assert top < drawing.RIGHT_KEEP["Depth"][1] < drawing.OVERALL_TEXT_XY[1] < 0.255
+    # The overall sits above the view, the diameter below, the crown radius
+    # leader at the lower left of the crown.
+    assert top < drawing.RIGHT_KEEP["Overall"][1] < 0.255
     assert 0.080 < drawing.RIGHT_KEEP["PinDia"][1] < bottom
     assert drawing.RIGHT_KEEP["PinDia"][0] > drawing.RIGHT_CENTER[0]
     x, y = drawing.RIGHT_KEEP["CapR"]
@@ -138,7 +138,8 @@ def test_no_gdt_the_shank_carries_the_finish_and_nothing_is_banded() -> None:
     # Rule 7: the length and the crown radius carry their values only.
     assert set(drawing.DIMENSION_CALLOUTS) == {"PinDia"}
     assert "CapR" in drawing.RIGHT_KEEP
-    assert drawing.OVERALL == pytest.approx(20.801, abs=5e-4)
+    # The faced overall prints on its .XX grid ([dwg.spec.decimal-places]).
+    assert drawing.OVERALL == pytest.approx(0.82 * 25.4, abs=1e-9)
 
 
 def test_the_cam_rides_the_shank_short_of_the_crown() -> None:
@@ -195,10 +196,10 @@ def test_shank_finish_sits_clear_above_the_shank() -> None:
     # passes below the text that sits above the shelf.
     assert y > target[1] + 0.004
     assert target[0] > x + _LEADER_ELBOW_DX + 0.005
-    # Clear of the crown-root extension line and under the Depth block.
-    assert x + _SHELF_LEFT_DX > drawing.side_view_x(drawing.PIN_LEN) + 0.005
-    # r5 layout audit: the Depth dimension line runs 8 mm under its keep point.
-    depth_line = drawing.RIGHT_KEEP["Depth"][1] - 0.008
+    # Clear of the crown apex's extension line and under the overall.
+    assert x + _SHELF_LEFT_DX > drawing.side_view_x(drawing.OVERALL) + 0.005
+    # r5 layout audit: the length's dimension line runs 8 mm under its keep point.
+    depth_line = drawing.RIGHT_KEEP["Overall"][1] - 0.008
     assert depth_line - (y + _SYMBOL_TOP_DY) > _SYMBOL_TOP_DY
     assert (
         dt_pinion_cam_pin_spec.SURFACE_FINISHES[0].production_method
@@ -263,7 +264,7 @@ def test_the_part_owns_the_printed_precision() -> None:
     } == dt_pinion_cam_pin_spec.DRAWING_DIMENSIONS
     assert dt_pinion_cam_pin_spec.DRAWING_PRECISION_BY_NAME == {
         "PinDia": 4,
-        "Depth": 2,
+        "Overall": 2,
         "CapR": 2,
     }
     assert "draw_dt_pinion_cam_pin.py" in PRECISION_MIGRATED_DRAWINGS

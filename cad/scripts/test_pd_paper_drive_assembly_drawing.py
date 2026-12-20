@@ -538,7 +538,7 @@ def test_a_feed_sleeve_found_outside_after_hanging_has_a_renewal_route() -> None
     )
     assert meshed[route : route + 4] == (
         f"FOR A {sleeve} FOUND OUTSIDE, STRIP THE CLUSTER "
-        f"({drawing.sub_step('disc-cluster-hung', 4)} BACK TO "
+        f"({drawing.sub_step('front-nut-locked', 2)} BACK TO "
         f"{drawing.sub_step('disc-cluster-hung', 1)}).",
         f"FOR IT, DO {drawing.sub_step('trial-mesh-parts-renewed', 2)}-"
         f"{drawing.sub_step('trial-mesh-parts-renewed', 3)}.",
@@ -1623,7 +1623,7 @@ def test_the_pivot_screw_is_unlocked_and_the_spacer_bonded_as_made() -> None:
     assert clamp.startswith("AT ONCE, CLAMP THE SCREW DOWN")
     assert clamp.endswith(f"BOTH ON THE PLATE OF {drawing.sub_step('hanger-pivoted', 3)}.")
     assert texts[10] == (
-        f"LET THE BOND CURE {drawing.PIVOT_SPACER_BOND_CURE_H} H, THEN UNCLAMP THE SCREW."
+        f"AFTER THE BOND HAS CURED {drawing.PIVOT_SPACER_BOND_CURE_H} H, UNCLAMP THE SCREW."
     )
     assert texts[11] == (
         f"CHECK, CURED {drawing.PIVOT_SPACER_BOND_CURE_H} H: BY HAND, THE "
@@ -1819,21 +1819,24 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
         "collar-disc-air-inspected"
     ]
     feeler = steps.COLLAR_DISC_AIR_TEXT.split()[0]
-    assert texts[3].startswith(f"CHECK: A {feeler} FEELER ENTERS ")
+    # The push and the turn are one action each ([dwg.assembly.completeness]).
+    assert texts[2] == "PUSH THE DISC AND COLLAR TOWARD EACH OTHER."
+    assert texts[3].startswith("HOLDING THEM SO, TURN THE DISC ONE FULL TURN")
+    assert texts[4].startswith(f"CHECK: A {feeler} FEELER ENTERS ")
     # #2629: a pass exit to the platen's refit leads the re-face branch.
-    assert texts[4] == (
-        f"IF {drawing.sub_step('collar-disc-air-inspected', 3)} PASSES, SKIP "
-        f"{drawing.sub_step('collar-disc-air-inspected', 5)}-"
-        f"{drawing.sub_step('collar-disc-air-inspected', 19)}."
+    assert texts[5] == (
+        f"IF {drawing.sub_step('collar-disc-air-inspected', 4)} PASSES, SKIP "
+        f"{drawing.sub_step('collar-disc-air-inspected', 6)}-"
+        f"{drawing.sub_step('collar-disc-air-inspected', 20)}."
     )
-    assert texts[5] == "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0)."
+    assert texts[6] == "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0)."
     # Delegated ruling 2026-11-30 (Main), #3902 (1): the acceptance follows
     # the nut's lock and carries its window and tilt; a short air re-sets the
     # nut toward the window's .008 while the gap allows, the step re-faced
     # only for the rest.
-    nut_reset = " ".join(texts[6].split())
+    nut_reset = " ".join(texts[7].split())
     assert nut_reset.startswith("IF THE NUT GAP ")
-    assert f"({feeler} LESS {drawing.sub_step('collar-disc-air-inspected', 5)})" in nut_reset
+    assert f"({feeler} LESS {drawing.sub_step('collar-disc-air-inspected', 6)})" in nut_reset
     assert f"IS {steps.inch_text(cluster_fit.FLOAT_RANGE[0], 3)} OR MORE" in nut_reset
     assert (
         f"AS {drawing.sub_step('front-nut-locked', 0)}-"
@@ -1845,8 +1848,8 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
     assert steps.step_number("front-nut-locked") < steps.step_number(
         "collar-disc-air-inspected"
     )
-    assert texts[20].startswith("REFIT THE PLATEN PER ")
-    read = drawing.sub_step("collar-disc-air-inspected", 5)
+    assert texts[21].startswith("REFIT THE PLATEN PER ")
+    read = drawing.sub_step("collar-disc-air-inspected", 6)
     assert (
         f"RE-FACE THE {_number('pd-transgear-feed-pinion')} STEP FACE SQUARE BY "
         f"{feeler} LESS THE {read} READING;" in flat
@@ -1862,15 +1865,15 @@ def test_the_actual_collar_disc_overlap_is_checked_before_final_platen_installat
     assert "READ SHORT" not in flat
     assert texts[-4] == (
         f"REPEAT {drawing.sub_step('collar-disc-air-inspected', 2)}-"
-        f"{drawing.sub_step('collar-disc-air-inspected', 3)}."
+        f"{drawing.sub_step('collar-disc-air-inspected', 4)}."
     )
     # #3107: a still-short air is read and re-faced again, never refitted.
     assert texts[-3] == (
-        f"IF {drawing.sub_step('collar-disc-air-inspected', 3)} STILL FAILS, REPEAT FROM "
+        f"IF {drawing.sub_step('collar-disc-air-inspected', 4)} STILL FAILS, REPEAT FROM "
         f"{read}."
     )
     assert texts[-1].startswith(
-        f"IF {drawing.sub_step('collar-disc-air-inspected', 13)} RE-FACED THE STEP, REPEAT "
+        f"IF {drawing.sub_step('collar-disc-air-inspected', 14)} RE-FACED THE STEP, REPEAT "
     )
     assert steps.COLLAR_DISC_AIR_MIN == collar.COLLAR_DISC_AIR_MIN
     assert steps.COLLAR_DISC_AIR_TEXT in _step_body("fitup-accepted")
@@ -2235,7 +2238,8 @@ def test_the_nut_is_set_and_locked_to_view_e_after_it_is_hung() -> None:
     cluster pushed rearward, then locked by a second MHA-PD-VN-73 in a spot
     drilled on the tail through its tap, and the gap read again. The step
     prints no value; the window passes every set cluster and holds the
-    floor. Dismantling backs the set screw out, then spins the nut off."""
+    floor. Dismantling backs the set screw out, then runs the nut off: every
+    strip runs the lock's sub-steps backward from the set screw."""
     import pd_paper_drive_cluster_float_spec as cluster_float
     import pd_transgear_front_nut_spec as front_nut
 
@@ -2246,8 +2250,9 @@ def test_the_nut_is_set_and_locked_to_view_e_after_it_is_hung() -> None:
     hung = [" ".join(text.split()) for text in texts["disc-cluster-hung"]]
     nut, washer = _number("pd-transgear-front-nut"), _number("pd-transgear-thrust-washer")
     assert hung[3].startswith(f"FIT THE {washer} WASHER ON THE PIN, ON THE SLEEVE'S NOSE")
-    assert hung[4].startswith(f"RUN THE {nut} NUT ONTO THE TAIL")
-    assert "OFF: SET SCREW OUT, THEN SPIN IT OFF BY PIN SPANNER" in hung[4]
+    # One thing a sub-step ([dwg.assembly.completeness]): the removal is the
+    # strip's, which starts at the lock's set screw.
+    assert hung[4] == f"RUN THE {nut} NUT ONTO THE TAIL, SPANNER HOLES FORWARD."
     locked = [" ".join(text.split()) for text in texts["front-nut-locked"]]
     view = drawing.CLUSTER_FLOAT_VIEW_NAME
     run_up, spot, screw, check, redo, lock_check, lock_redo = locked
@@ -3085,8 +3090,8 @@ def test_every_screwed_setting_has_a_holding_check() -> None:
     )
     assert (
         f"IF A {sub('hanger-pivoted', 15)}-{sub('hanger-pivoted', 17)} CHECK THEN "
-        f"FAILS, DO {sub('collar-disc-air-inspected', 7)}-"
-        f"{sub('collar-disc-air-inspected', 9)}, THEN "
+        f"FAILS, DO {sub('collar-disc-air-inspected', 8)}-"
+        f"{sub('collar-disc-air-inspected', 10)}, THEN "
         f"{sub('fitup-mesh-remedied', 16)}-{sub('fitup-mesh-remedied', 20)}."
     ) in accepted
     assert texts["fitup-mesh-remedied"][16].startswith(
@@ -5704,19 +5709,20 @@ def test_the_platen_air_is_accepted_on_a_leaf_that_proves_its_floor() -> None:
     assert steps.PLATEN_AIR_LEAF_TEXT == ".002"
     rows = drawing.setting_table_rows(operating_domain=_unit_operating_domain())
     (row,) = (row for row in rows if row[2].startswith("DISC REAR FACE TO PLATEN"))
-    check = drawing.sub_step("platen-air-accepted", 1)
+    check = drawing.sub_step("platen-air-accepted", 2)
     assert row[1] == check
     assert row[3] == ".002 PASSES" and row[4] == "FEELER"
     texts = drawing._step_text(operating_domain=_unit_operating_domain())
     platen = [" ".join(text.split()) for text in texts["platen-air-accepted"]]
-    assert platen[0] == "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN."
-    assert platen[1].startswith(f"CHECK (ROW {row[0]}, SHEET ")
-    assert "A .002 FEELER" in platen[1] and "BEHIND THE DISC'S TOP RIM" in platen[1]
+    assert platen[0] == "PUSH THE SLEEVE REARWARD."
+    assert platen[1] == "HOLDING IT REARWARD, TURN THE DISC ONE FULL TURN."
+    assert platen[2].startswith(f"CHECK (ROW {row[0]}, SHEET ")
+    assert "A .002 FEELER" in platen[2] and "BEHIND THE DISC'S TOP RIM" in platen[2]
     # Machinist review of farm run 20261130T215040293Z (rule 22): one action
     # to a remedy, the once-a-turn one naming the hub's set screw (the hub
     # also carries the disc's screws), then the one return.
     screw = _number("pd-vn-transgear-hub-set-screw")
-    assert platen[2:] == [
+    assert platen[3:] == [
         f"IF NIPPED ONCE A TURN, SLACKEN THE {screw} HUB SET SCREW.",
         "IF NIPPED ONCE A TURN, RESEAT THE HUB AS "
         f"{drawing.sub_step('disc-cluster-assembled', 1)}-"
@@ -5725,7 +5731,7 @@ def test_the_platen_air_is_accepted_on_a_leaf_that_proves_its_floor() -> None:
         f"{steps.step_number('lock-gaps-checked')}.",
         f"AFTER EITHER, REPEAT FROM {drawing.sub_step('platen-air-accepted', 0)}.",
     ]
-    assert ";" not in " ".join(platen[2:])
+    assert ";" not in " ".join(platen)
 
 
 def test_the_necessity_register_cites_only_steps_and_rows_the_sheet_prints() -> None:

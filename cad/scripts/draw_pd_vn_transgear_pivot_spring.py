@@ -17,6 +17,7 @@ import math
 import sys
 from typing import Any
 
+from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     dimension_name,
     iter_views,
@@ -27,6 +28,7 @@ import _telemetry
 from _com import _early_bound
 from _drawing_annotation_extent import PLACE_SETTLE_M
 from _drawing_common import rebuild_drawing
+from _drawing_dimension_import import _model_item_paths
 from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_layout_audit import _Reader, _dump_annotation
 from _drawing_leaders import set_near_side_diameter
@@ -106,6 +108,99 @@ _DIAMETER_IMPORT_M = 0.018
 _LEADER_LINE_NONE = 3  # swLeaderLineVisibility_e.swLeaderLineNone
 _SW_TOL_NONE = 0  # swTolType_e.swTolNONE
 _SW_SPECIFY_CONFIG = 3  # swInConfigurationOpts_e.swSpecifyConfiguration
+# Each view keeps its reference sketch shown so its dimensions print
+# (_drawing_hidden_sketches), and that sketch's construction segments lie on
+# the outline: SolidWorks prints them in light grey over the black edges,
+# dashed on the TOP view's left flat run, which read as hidden lines with
+# nothing to show (machinist review of farm 20261220T024302915Z, 3 of 3 runs,
+# [dwg.views.sections]). They are drawn in the outline's black, as
+# draw_ch_fulcrum_keeper's reference lines.
+_REFERENCE_SKETCHES = {"*Front": "SupplierPlanRef", "*Top": "SupplierHeightRef"}
+if any(
+    _DIMENSION_OWNER[name] != _REFERENCE_SKETCHES[orientation]
+    for orientation, names in VIEW_DIMENSIONS.items()
+    for name in names
+):
+    raise AssertionError("each view's dimensions must come from its reference sketch")
+_REFERENCE_SEGMENT_COUNT = 2  # build_pd_vn_transgear_pivot_spring's per sketch
+_REFERENCE_LINE_COLOR = 0  # COLORREF black, the outline's colour
+_SW_SEL_EXT_SKETCH_SEGS = 24  # swSelectType_e.swSelEXTSKETCHSEGS
+
+
+def _blacken_reference_segments(adapter: Any, view: Any, orientation: str) -> None:
+    """Draw ``view``'s reference-sketch construction segments in black.
+
+    Each segment is named on the model's sketch feature and selected in the
+    view as ``<segment>@<sketch>@<component>@<view>``; a point pick on the
+    outline would resolve to the edge under it.
+    """
+    sketch_name = _REFERENCE_SKETCHES[orientation]
+    label = f"{supplier_spec.SKU} {orientation} {sketch_name}"
+    native = _early_bound(view, "IView")
+    model = native.ReferencedDocument
+    if model is None:
+        raise RuntimeError(f"{label}: the view references no model")
+    feature = _early_bound(model, "IPartDoc").FeatureByName(sketch_name)
+    if feature is None:
+        raise RuntimeError(f"{label}: no such feature in the spring model")
+    sketch = _early_bound(
+        _early_bound(feature, "IFeature").GetSpecificFeature2(), "ISketch"
+    )
+    segments = [
+        _early_bound(raw, "ISketchSegment") for raw in sketch.GetSketchSegments() or ()
+    ]
+    if len(segments) != _REFERENCE_SEGMENT_COUNT:
+        raise RuntimeError(
+            f"{label}: expected {_REFERENCE_SEGMENT_COUNT} segments, found {len(segments)}"
+        )
+    draw = adapter.currentModel
+    drawing = _early_bound(draw, "IDrawingDoc")
+    if not drawing.ActivateView(view_name(adapter, view)):
+        raise RuntimeError(f"{label}: failed to activate the view")
+    paths = _model_item_paths(adapter, view)
+    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    for source in segments:
+        name = str(source.GetName())
+        length_mm = float(source.GetLength()) * 1000.0
+        draw.ClearSelection2(True)
+        picked = any(
+            draw.Extension.SelectByID2(
+                f"{name}@{sketch_name}@{component}@{in_view}",
+                "EXTSKETCHSEGMENT",
+                0.0,
+                0.0,
+                0.0,
+                False,
+                0,
+                null_callout(),
+                0,
+            )
+            for component, in_view in paths
+        )
+        if not picked:
+            # The view's own instance of the model segment.
+            mapped = native.GetCorresponding(source)
+            if mapped is not None:
+                data = selection.CreateSelectData()
+                data.View = view
+                picked = bool(_early_bound(mapped, "ISketchSegment").Select4(False, data))
+        if not picked:
+            raise RuntimeError(f"{label}: cannot select {name} in the view")
+        kind = int(selection.GetSelectedObjectType3(1, -1))
+        if kind != _SW_SEL_EXT_SKETCH_SEGS:
+            raise RuntimeError(f"{label}: {name} pick resolved to type {kind}")
+        segment = _early_bound(selection.GetSelectedObject6(1, -1), "ISketchSegment")
+        picked_mm = float(segment.GetLength()) * 1000.0
+        if abs(picked_mm - length_mm) > 1e-4 or not bool(segment.ConstructionGeometry):
+            raise RuntimeError(
+                f"{label}: {name} pick resolved to {segment.GetName()} "
+                f"({picked_mm:.4f} mm, want {length_mm:.4f}; "
+                f"construction={bool(segment.ConstructionGeometry)})"
+            )
+        drawing.SetLineColor(_REFERENCE_LINE_COLOR)
+        draw.ClearSelection2(True)
+        _telemetry.info(f"{label}: {name} drawn black")
+    rebuild_drawing(adapter, label=f"{label} reference segments")
 
 
 def _view_scale(view: Any) -> float:
@@ -203,6 +298,7 @@ def annotate_pivot_spring(
     _place_front_diameter_texts(
         adapter, front_displays, centre=front_centre, od_radius_m=front_od_r
     )
+    _blacken_reference_segments(adapter, front, "*Front")
 
     top_base = model_point_in_view(
         adapter, top, (0.0, 0.0, 0.0), label=f"{supplier_spec.SKU} top base"
@@ -234,6 +330,7 @@ def annotate_pivot_spring(
         name = dimension_name(adapter, annotation)
         display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
         supplier_reference_dimension(adapter, display, **_presentation(name))
+    _blacken_reference_segments(adapter, top, "*Top")
 
     def settled() -> None:
         """Reacquire live views and annotations after the final rebuild and verify them."""

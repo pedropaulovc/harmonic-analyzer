@@ -451,6 +451,7 @@ def test_settled_reacquires_live_views_and_proves_source_identity(monkeypatch) -
     monkeypatch.setattr(drawing, "dimension_name", lambda _a, a: a.name)
     monkeypatch.setattr(drawing, "supplier_reference_dimension", lambda _a, d, **_k: d)
     monkeypatch.setattr(drawing, "_place_front_diameter_texts", lambda *_a, **_k: None)
+    monkeypatch.setattr(drawing, "_blacken_reference_segments", lambda *_a, **_k: None)
     monkeypatch.setattr(
         drawing, "assert_supplier_reference_dimension", lambda *_a, **_k: None
     )

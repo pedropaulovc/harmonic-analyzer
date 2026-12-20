@@ -182,11 +182,12 @@ def test_printed_bands_are_the_sheets() -> None:
 
     cam = manifest("dt_pinion_cam_pin")["features"]
     assert _inch(cam["outer"]["dia"]) == [0.1558, 0.1568]
-    assert _inch(cam["far_end"]["root_station"]) == [0.78, 0.80]
+    # The faced overall is the printed length; the crown root does not print.
+    assert _inch(cam["far_end"]["length"]) == [0.81, 0.83]
+    assert "root_station" not in cam["far_end"]
     assert _inch(cam["far_end"]["radius"]) == [0.11, 0.13]
     # Owner audit 2026-11-29 (inside-corner seats): end A's .02 X 45 (.XX).
     assert _inch(cam["chamfer_end_a"]["leg"]) == [0.01, 0.03]
-    assert round(cam["far_end"]["length_ref"] / IN, 2) == 0.82
 
     arm = manifest("mg_magnifying_lever")["features"]
     assert _inch(arm["far_end"]["length"]) == [6.58, 6.60]
