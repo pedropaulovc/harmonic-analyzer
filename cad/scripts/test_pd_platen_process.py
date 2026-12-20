@@ -248,6 +248,8 @@ def test_every_setup_stays_inside_the_mills_reach_on_the_table(ctx, tmp_path) ->
         ("tape_end_overhang_mm", 1.0, "bare"),
         ("tape_bar_strip_length_mm", 292.1, "past the longest blank"),
         ("tape_bar_strip_length_mm", 305.0, "skimmed seat"),
+        # 11 3/4 in: on the seat as marked, off it laid 1/16 in long (#3476).
+        ("tape_bar_strip_length_mm", 298.45, "laid 1.5875 off its mark"),
         ("tape_blank_strip_length_mm", 279.4, "longest blank bare"),
         ("bond_patch_area_mm2", 12740.17, "bond_patch_area_mm2"),
         ("spot_dia_mm", 1.8, "under the #50"),
