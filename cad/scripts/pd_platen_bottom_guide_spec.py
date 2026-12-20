@@ -41,7 +41,7 @@ from _printed_tolerance import (
     edge_break_radius_mm,
     printed_band_mm,
 )
-import _mcmaster_91794a060 as _screw
+import _mcmaster_91794a059 as _screw
 import pd_feed_rack_spec as rack
 import pd_platen_guide_spec as top_rail
 from pd_platen_spec import DRAWING_PRECISION_BY_NAME as PLATEN_PRECISION

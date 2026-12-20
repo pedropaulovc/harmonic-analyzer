@@ -101,7 +101,7 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
         "pd-platen-guide",
         smooth_annulus_limit_mm3(2.8448, 2.261, 7.9375),
     ),
-    # MHA-PD-VN-72 91794A060 #0-80 x 1/2 (pd_feed_rack_screw_spec, #3738),
+    # MHA-PD-VN-72 91794A059 #0-80 x 1/2 (pd_feed_rack_screw_spec, #3738),
     # heads on MHA-PD-27's counterbore floors 10.287 (.405) above the strip,
     # through the rail's #51 clearance into the MHA-PD-26 strip's taps drilled
     # 1.191: 12.7 - 10.287 = 2.413 in the strip.

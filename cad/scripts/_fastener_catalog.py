@@ -300,7 +300,7 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
         material="Alloy Steel",
     ),
     # Three #0-80 x 1/4 disc screws cut to fit (#2410; the four rack screws
-    # moved to 1/2 in 91794A060, MHA-PD-VN-72, in #3738).
+    # moved to 1/2 in 91794A059, MHA-PD-VN-72, in #3738).
     "sh-vn-fillister-screw-91794a055": _stock(
         "sh-vn-fillister-screw-91794a055",
         "18-8 Stainless Steel Fillister Head Slotted Screw",
@@ -311,7 +311,7 @@ FASTENERS: dict[str, PurchasedFastenerSpec] = {
     "pd-vn-feed-rack-screw": _stock(
         "pd-vn-feed-rack-screw",
         "18-8 Stainless Steel Fillister Head Slotted Screw",
-        "91794A060",
+        "91794A059",
         material="AISI 304",
     ),
     "pd-vn-transgear-arm-plate-screw": _stock(

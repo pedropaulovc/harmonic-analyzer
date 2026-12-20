@@ -2753,7 +2753,7 @@ def test_the_platen_explode_hangs_the_rack_group_below_the_platen() -> None:
     below the platen together; the rack then hangs clear under the guide and
     the screws stand above the guide's top, in sight under the platen's bottom
     edge; the top guide and every lock still rise."""
-    import _mcmaster_91794a060 as fillister
+    import _mcmaster_91794a059 as fillister
 
     def throw(family: str) -> float:
         return sum(

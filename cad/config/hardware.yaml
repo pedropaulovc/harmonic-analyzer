@@ -246,8 +246,8 @@ pd-vn-feed-rack-screw:
   designation: "#0-80 UNF-2A x 1/2 slotted fillister head machine screw, 18-8 stainless"
   standard: "ASME B18.6.3"
   envelope:
-    "head Ø": "_mcmaster_91794a060 FILLISTER_SIZE[3]"
-    "head H": "_mcmaster_91794a060 FILLISTER_SIZE[2]"
+    "head Ø": "_mcmaster_91794a059 FILLISTER_SIZE[3]"
+    "head H": "_mcmaster_91794a059 FILLISTER_SIZE[2]"
 pd-vn-transgear-knob-cup-screw:
   tier: 1
   why: "ASME B18.6.3 slotted machine screw, used as supplied"

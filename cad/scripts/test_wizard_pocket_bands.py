@@ -34,13 +34,13 @@ import export_features
 import pd_feed_rack_spec as rack
 import pd_platen_bottom_guide_spec as guide
 import pd_platen_spec as platen
-from _mcmaster_91794a060 import HEAD_DIA as RACK_SCREW_HEAD_DIA
+from _mcmaster_91794a059 import HEAD_DIA as RACK_SCREW_HEAD_DIA
 from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 from sh_vn_brass_fillister_screw_spec import HEAD_DIA as GUIDE_SCREW_HEAD_DIA
 from sh_vn_brass_fillister_screw_spec import HEAD_H as GUIDE_SCREW_HEAD_H
 from sh_vn_brass_fillister_screw_spec import THREAD as GUIDE_SCREW_THREAD
 from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
-from _mcmaster_91794a060 import THREAD as RACK_SCREW_THREAD
+from _mcmaster_91794a059 import THREAD as RACK_SCREW_THREAD
 
 INCH = 25.4
 TOL = 1e-9

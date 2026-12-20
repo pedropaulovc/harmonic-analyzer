@@ -1,7 +1,7 @@
 """Offline part, recipe and joint contracts for pd-vn-feed-rack-screw.
 
 MHA-PD-VN-72 (#3738, owner ruling 2026-11-26) moves the four feed-rack
-screws from 1/4 in 91794A055 to 1/2 in McMaster 91794A060 so MHA-PD-27's
+screws from 1/4 in 91794A055 to 1/2 in McMaster 91794A059 so MHA-PD-27's
 counterbores drop from .469 in to .219 in deep and cut with a 1/8 in end mill.
 """
 
@@ -16,10 +16,10 @@ import pd_feed_rack_spec as rack
 import pd_platen_bottom_guide_spec as guide
 from _fastener_catalog import FASTENERS
 from _hole_spec import THREAD_MAJOR_MM
-from _mcmaster_91794a060 import FILLISTER_SIZE
+from _mcmaster_91794a059 import FILLISTER_SIZE
 from _stock_fastener import RigidTransform
 from _test_stock_recipes import discovered_recipes
-from diagnostics import diag_build_91794A060 as recipe
+from diagnostics import diag_build_91794A059 as recipe
 
 STEM = "pd-vn-feed-rack-screw"
 IN = 25.4
@@ -30,7 +30,7 @@ def test_catalogue_and_recipe_are_the_verified_stock_screw() -> None:
     stock = FASTENERS[STEM]
     assert part.SPEC is stock
     assert stock.skus == tuple(row["supplier_skus"]) == (spec.SKU,)
-    assert stock.skus == ("91794A060",)
+    assert stock.skus == ("91794A059",)
     assert (
         stock.stock_name
         == row["stock_name"]
@@ -44,7 +44,7 @@ def test_catalogue_and_recipe_are_the_verified_stock_screw() -> None:
     assert row["process"] == "purchased"
     metadata = discovered_recipes()[spec.SKU]
     assert metadata.module == recipe.__name__
-    assert metadata.callable_name == "build_91794A060"
+    assert metadata.callable_name == "build_91794A059"
     # #2886: a new purchased SKU models a plain shank at the thread major.
     assert metadata.threaded is False
 
@@ -95,7 +95,7 @@ def test_builder_preserves_the_supplied_frame(monkeypatch: pytest.MonkeyPatch) -
     components = captured["components"]
     assert len(components) == 1
     assert components[0].sku == spec.SKU
-    assert components[0].author is recipe.build_91794A060
+    assert components[0].author is recipe.build_91794A059
     assert components[0].transform == RigidTransform()
     assert captured["screw_axis_planes"] == ("Front Plane", "Right Plane")
     assert captured["material"] == part.SPEC.material
