@@ -133,7 +133,14 @@ def set_view_exploded_state(
             f"{label}: set the exploded state after apply_view_configuration; the view "
             f"references {current!r}, not {configuration!r}"
         )
-    if show and bool(bound.IsExploded()):
+    was_exploded = bool(bound.IsExploded())
+    if not show and not was_exploded:
+        # Already collapsed on the referenced configuration: ShowExploded(False)
+        # changes nothing, and the rebuild after it was 14 s of a drive-train
+        # sheet set's build for 22 such calls (#438).
+        _telemetry.annotate(configuration=configuration, exploded=False, unchanged=True)
+        return
+    if show and was_exploded:
         bound.ShowExploded(False)
         if bool(bound.IsExploded()):
             raise RuntimeError(
