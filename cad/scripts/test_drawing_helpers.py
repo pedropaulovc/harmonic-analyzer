@@ -1628,22 +1628,27 @@ def test_rendered_balloon_circle_rejects_unusable_ink(geometry):
 
 
 class _ProvisionalOutlineView:
-    """A view whose outline reads ``provisional`` until its display geometry
-    is updated, then ``settled`` (#4687: ch_channel_assembly DETAIL C)."""
+    """A view whose outline reads ``provisional`` until the drawing has been
+    rebuilt and its display geometry updated, then ``settled``. The barrier
+    alone does not settle it (#4687 pass 3: ch_channel_assembly DETAIL C)."""
 
     def __init__(self, settled, provisional=None):
         self.settled, self.current = settled, provisional or settled
+        self.rebuilt = False
 
     def GetOutline(self):
         return self.current
 
     def UpdateViewDisplayGeometry(self):
-        self.current = self.settled
+        if self.rebuilt:
+            self.current = self.settled
 
 
 def _ring_positions(notes, view=None):
     view = view or _ProvisionalOutlineView((0.10, 0.10, 0.20, 0.20))
-    adapter = _FakeAdapter(_balloon_window(EditRebuild3=lambda: None))
+    adapter = _FakeAdapter(
+        _balloon_window(EditRebuild3=lambda: setattr(view, "rebuilt", True))
+    )
     _drawing_balloons._spread_balloons(adapter, view, list(notes))
     return [note.placed for note in notes]
 
@@ -1680,9 +1685,10 @@ def test_spread_balloons_land_their_circles_on_the_ring_not_their_anchors():
 def test_spread_balloons_ring_the_settled_outline_not_a_provisional_one():
     """#4687: with identical attachments, ch_channel_assembly's DETAIL C ring
     sat 7 mm further out in some builds. The outline read right after the
-    balloons were inserted was a provisional box (24.1 x 56.5 mm in one pass,
-    the settled 24.1 x 44.1 mm in the next); the ring reads it behind the
-    display-geometry barrier, so both states ring alike."""
+    balloons were inserted was a provisional box (24.1 x 56.5 mm in passes 1
+    and 3, the settled 24.1 x 44.1 mm in pass 2), and the display-geometry
+    barrier alone left it there; the ring reads it after a rebuild, so both
+    states ring alike."""
     settled = (0.3785, 0.1274, 0.4026, 0.1715)
     provisional = (0.3799, 0.1217, 0.4041, 0.1783)
     fresh = _ring_positions([_FakeNote(0.39, 0.16), _FakeNote(0.385, 0.162)],
