@@ -379,7 +379,7 @@ speed_kind = "spindle"
 tool = "em-half-hss"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle on, set 1292. Rough MDI: `G0 X-.5000 Y-.3937`; `G0 Z.3937`; `G0 Z.0787`; `G1 Z-{{process.saddle_rough_mm:in.4dot}} F1.97`; `G1 Y1.3937 F5.0`; `G1 X0`; `G1 Y-.3937`; `G1 X.5000`; `G1 Y1.3937`; `G0 Z.3937`. Then repeat to finish depth: blanks 1–2 `Z-{{process.saddle_depth_1_mm:in.4dot}}`, 3–4 `Z-{{process.saddle_depth_2_mm:in.4dot}}`, 5–6 `Z-{{process.saddle_depth_3_mm:in.4dot}}`. Spindle off at its switch."
+instruction = "Spindle on, set 1292. Rough MDI: `G0 X-.5000 Y-.3937`; `G0 Z.3937`; `G0 Z.0787`; `G1 Z-{{process.saddle_rough_mm:in.4dot}} F1.97`; `G1 Y1.3937 F5.0`; `G1 X0`; `G1 Y-.3937`; `G1 X.5000`; `G1 Y1.3937`; `G0 Z.3937`. Then repeat to finish depth: blanks 1–2 `Z-{{process.saddle_depth_1_mm:in.4dot}}`, 3–4 `Z-{{process.saddle_depth_2_mm:in.4dot}}`, 5–6 `Z-{{process.saddle_depth_3_mm:in.4dot}}`."
 rpm = 1292
 feed = "5 in/min"
 milling_cuts = [
@@ -399,7 +399,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "recut-slot-depth"
-instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-saddle-blank:d}}–{{op.probe-saddle-blank:d}}). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run {{op.mill-saddle-slot}}'s MDI once, its `G1` Z word `Z-<the shortfall>`, with no finish repeat. Spindle off at its switch; repeat {{op.mike-slot-depth}}."
+instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-saddle-blank:d}}–{{op.probe-saddle-blank:d}}). 3D probe on slot floor: Z zero + setter reference; console `M6 T5`. Spindle on, set 1292; run {{op.mill-saddle-slot}}'s MDI once, its `G1` Z word `Z-<the shortfall>`, with no finish repeat. repeat {{op.mike-slot-depth}}."
 
 # Setup 2: the bond (owner ruling 2026-11-24, fit audit question 2), moved
 # from the hub traveler. The hub stands on its lathe-faced end (Op 20 or Op
@@ -528,7 +528,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-end-g-height"
 steps = [
-  { kind = "action", text = "First arm, clamped, spindle off at its switch, stopped: probe in (console `M6 T99`, Measure tool); places on Z (Reading a size, a face's place) of end G's land, `G0 X.1500 Y0`, and the strap beside the hub, `G0 X.4000 Y0`: h = first − second." },
+  { kind = "action", text = "First arm, clamped: probe in (console `M6 T99`, Measure tool); places on Z (Reading a size, a face's place) of end G's land, `G0 X.1500 Y0`, and the strap beside the hub, `G0 X.4000 Y0`: h = first − second." },
   { kind = "check", text = "h + t/2 {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}, t the strap beside the hub (micrometer, once unclamped): the drawing's .004 position of the strap to G." },
   { kind = "stop", text = "Out: that arm is scrap; find the cause (a chip, a lifted strap) before the second arm is clamped." },
 ]
@@ -637,7 +637,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "probe-f-bore"
 steps = [
-  { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
+  { kind = "action", text = "First arm only, still clamped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
   { kind = "action", text = "Pass: unclamp, then {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47 for {{setup.drill-ref-holes}}." },

@@ -37,7 +37,8 @@ TRAVELER ADJUDICATION RULES (FOR BOTH REVIEWER AND JUDGE)
    complaint that ordinary home-shop hand tools are omitted from the Tools
    table. A contradiction the sheets themselves print (two statements that
    cannot both be obeyed, or a hands-in step at a stop the sheet does not say
-   is retracted with the spindle off) is never covered by this rule. Adhesive
+   is retracted; the spindle off before it is the standing page's Spindle row,
+   owner ruling 2026-12-20) is never covered by this rule. Adhesive
    and tape bond strength is not gated: judge it under `[trv.spec.fixtures]`.
    **Rigidity is not gated either:** `vise_holding`, `lathe_holding`,
    `milling_deflection` and `turning_deflection` are static screens on the

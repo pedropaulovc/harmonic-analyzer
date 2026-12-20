@@ -354,7 +354,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-bore"
-instruction = "When the file has ended, spindle off at its switch, stopped: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
+instruction = "When the file has ended: the bore's Ø with a telescoping gauge read on the micrometer, two places 90° apart."
 inspection = "Both {{process.bore_min_mm:in.4dot}}–{{process.bore_max_mm:in.4dot}} (in-process: the hub is .8245; under .8270 it may not enter, over .8320 it shakes). Under: {{op.rework-bore}}, then read again; still under: {{op.rework-bore}} once more, then {{op.check-on-head}}'s hub trial decides. Over: scrap it; saw another blank ({{setup.saw-check-bar-blank}})."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = ["{{process.bore_min_mm}}", "{{process.bore_max_mm}}"] }]
 
@@ -381,7 +381,7 @@ speed_kind = "spindle"
 tool = "em-quarter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line. When done, spindle off at its switch, stopped: unclamp and lift the blank off the spoil plate with the plate on its tabs."
+instruction = "Run dt-cone-gear-tl-index-plate-03-outline (`M6 T4`, set 2800): the OD anticlockwise, {{process.level_count:g}} levels each {{process.level_depth_mm:in.3dot}} deeper; the last lifts over four tabs, {{process.tab_width_mm:in.2dot}} wide. Plunges at {{process.plunge_feed_per_min_mm:in.1f}} in/min. At the stop, {{fluid.mill}} round the OD's line. When done, unclamp and lift the blank off the spoil plate with the plate on its tabs."
 diagram = { file = "diagrams/outline.svg", alt = "Plan: the OD's cutter path round the plate with the four tabs at the plate's left, right, back and front; the 1/4 end mill, to scale, lifting over the tab toward the fixed jaw on the last level. Section through it: the tab left standing on the spoil plate, the end mill's end at the tab's top." }
 settings = "endmill-carbide-3fl-1-4-6061"
 # Under a side or slot cut's cross force and upward helix lift, the spoil plate

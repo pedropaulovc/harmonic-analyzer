@@ -1861,7 +1861,7 @@ fluid = "ream"
 # Op 560's sweep holds square to the table: the drawing's perpendicularity
 # to A. Not printed (rule T15).
 instruction = "Same file, `M6 T11` (the .1240 reamer; set 300): the rear ream in and out at feed; the reamer sizes it."
-inspection = "At the `M6 T12` stop, spindle off at its switch, stopped: no MHA-SM-VN-53 dowel enters the ream by hand. The largest minus pins in the ream (.50 deep or more) and its E hole, pushed toward −X: calipers over them, less half their sizes, .295–.305. Out: stop, note it in the logbook."
+inspection = "At the `M6 T12` stop: no MHA-SM-VN-53 dowel enters the ream by hand. The largest minus pins in the ream (.50 deep or more) and its E hole, pushed toward −X: calipers over them, less half their sizes, .295–.305. Out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [7.493, 7.747] }]
 rpm = 300
 feed = "1.2 in/min"

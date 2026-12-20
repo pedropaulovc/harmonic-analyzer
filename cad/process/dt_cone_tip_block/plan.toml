@@ -1310,7 +1310,7 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP (conventional cut, teeth pushing back against +Y feed). The file lifts the saw clear and stops (`M0`): spindle off at its switch, stopped."
+instruction = "Run dt-cone-tip-block-11-slit (the saw; set 100): one light pass along +Y across the block's depth, {{process.slit_first_pass_mm:in.3dot}} into TOP (conventional cut, teeth pushing back against +Y feed). The file lifts the saw clear and stops (`M0`)."
 fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
@@ -1326,7 +1326,7 @@ speed_kind = "spindle"
 tool = "slit-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Same file after Cycle Start (still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper to {{process.slit_depth_mm:in.3dot}} REF into the adjuster. File ends clear past TOP; spindle off at its switch, stopped. Still clamped: check slit width with feeler leaves at TOP and adjuster; look into adjuster."
+instruction = "Same file after Cycle Start (still 100): three more passes along +Y, each {{process.slit_step_mm:in.3dot}} deeper to {{process.slit_depth_mm:in.3dot}} REF into the adjuster. File ends clear past TOP. Still clamped: check slit width with feeler leaves at TOP and adjuster; look into adjuster."
 fluid = "saw"
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
@@ -1338,7 +1338,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "rework-slit-deeper"
-instruction = "If the slit stops short of the thread: still clamped, `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper). Spindle on at its switch, set 100; run dt-cone-tip-block-11-slit again from its start (its first passes cut air): at its `M0` the marker lines as before, then Cycle Start. At its end spindle off at its switch, stopped; check again as the op before."
+instruction = "If the slit stops short of the thread: still clamped, `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper). Spindle on at its switch, set 100; run dt-cone-tip-block-11-slit again from its start (its first passes cut air): at its `M0` the marker lines as before, then Cycle Start. At its end, check again as the op before."
 
 [[setups.operations]]
 id = "unload-saw-arbor"

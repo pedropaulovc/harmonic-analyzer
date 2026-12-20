@@ -89,7 +89,8 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
      prying a thin taped part from one end, deburring before datum seating,
      sparing `SHARP` edges, or printed text contradictions (such as leaving a
      plug in a relief bore while drilling through into it, or a hands-in step
-     at an `M0` the sheet does not say is retracted with the spindle off).
+     at an `M0` the sheet does not say is retracted; the spindle off before
+     it is the standing page's Spindle row, owner ruling 2026-12-20).
    - **Drill entry — mandatory, every drilled, reamed or tapped hole
      (`[trv.setup.drill-entry]`):** in route order, ask what the route has
      already cut when each hole is drilled, from the printed sizes and

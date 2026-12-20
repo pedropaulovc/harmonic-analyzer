@@ -830,7 +830,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 
 [[setups.operations]]
 id = "index-socket-1"
-instruction = "Spindle off at its switch, stopped. Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the post's upper side away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
+instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the post's upper side away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
 
 [[setups.operations]]
 id = "prove-socket-in-air"
@@ -898,7 +898,7 @@ tool = "telescoping-gauges-starrett-s579gz"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped, the cutter clear: the cross-bore with a telescoping gauge read on the micrometer, two readings 90° apart near each end; write the smallest as Cmin and the largest as Cmax ({{setup.small-bar-crank-sleeve}} turns the sleeve between them)."
+instruction = "The cutter clear: the cross-bore with a telescoping gauge read on the micrometer, two readings 90° apart near each end; write the smallest as Cmin and the largest as Cmax ({{setup.small-bar-crank-sleeve}} turns the sleeve between them)."
 inspection = "Every reading {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}–{{cad.crank_boss_cross_bore_dia_max_in:.3dot}}; the sleeve's window, Cmax − .003 to Cmin − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the sleeve is turned to fit the bore as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.crank_boss_cross_bore_dia_band_mm}}" }]
 
@@ -1306,7 +1306,7 @@ speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T4`, spindle off at its switch, stopped: lower the jack .30 or more below the sleeve's N end (the drill's point comes out about .24 past it); the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face {{setup.dividing-head-hold-2-3}} finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
+instruction = "Same file, `M6 T4`: lower the jack .30 or more below the sleeve's N end (the drill's point comes out about .24 past it); the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face {{setup.dividing-head-hold-2-3}} finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
 diagram = { file = "diagrams/dh-crank-drill.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the 27/64 drill through the sleeve at X+{{process.separation_aim_in:.3dot}}, its full diameter {{process.drill_past_mm:in.2dot}} past the finished N face below." }
 settings = "dt-post-drill-27-64-gray-iron"
 hole_depth_mm = "{{cad.crank_boss_faces_length_mm}}"
@@ -1346,7 +1346,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 
 [[setups.operations]]
 id = "index-pad-1"
-instruction = "Spindle off at its switch, stopped. Index 12°: the jack back under the body {{process.jack_from_top_in:.2dot}} from the top face, low; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
+instruction = "Index 12°: the jack back under the body {{process.jack_from_top_in:.2dot}} from the top face, low; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
 
 [[setups.operations]]
 id = "prove-pad-face-in-air"
@@ -1494,7 +1494,7 @@ speed_kind = "spindle"
 tool = "reamer-4385"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.journal_bore_dia_band_mm}}", depth_mm = "{{cad.cone_boss_north_face_length_mm}}" }
-instruction = "Same file, `M6 T5`: the .4385 reamer through, fed in and back out running (set 430). The bore is the reamer's size (MHA-DT-04's journals are turned to it). When done, spindle off at its switch, stopped: take the post out of the BS-0's centres."
+instruction = "Same file, `M6 T5`: the .4385 reamer through, fed in and back out running (set 430). The bore is the reamer's size (MHA-DT-04's journals are turned to it). When done, take the post out of the BS-0's centres."
 diagram = { file = "diagrams/dh-journal-ream.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the .4385 reamer through both pads, its tip {{process.ream_past_mm:in.2dot}} past the lower pad's face; its end chamfer drawn schematic." }
 settings = "dt-post-ream-4385-gray-iron"
 milling_cuts = [
@@ -1570,7 +1570,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-counterbores"
-instruction = "Spindle off at its switch, stopped; before unclamping: each counterbore with the calipers."
+instruction = "Before unclamping: each counterbore with the calipers."
 inspection = "Counterbores Ø{{process.cbore_dia_min_in:.3dot}}–{{process.cbore_dia_max_in:.3dot}}, floors {{cad.mount_east_counterbore_depth_min_in:.2dot}}–{{cad.mount_east_counterbore_depth_max_in:.2dot}} deep. Shallow: lower Z0 by shortfall, then Setter reference with current tool; rerun, restore Z0, then Setter reference with current tool, and re-check. Small: fresh 1/4 end mill, rerun and re-check. Over Ø{{process.cbore_dia_max_in:.3dot}} or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: post is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.cbore_dia_min_mm}}", "{{process.cbore_dia_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_depth_band_mm}}" }]
 
@@ -1630,7 +1630,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "drill-hole-2-check"
-instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in {{op.probe-hole-1}}, Z0 kept; run the file again (Ops {{op.spot-mount-hole:d}}–{{op.drill-mount-hole:d}}). Then spindle off at its switch, stopped; before unclamping, each hole with pin gauges from the top."
+instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in {{op.probe-hole-1}}, Z0 kept; run the file again (Ops {{op.spot-mount-hole:d}}–{{op.drill-mount-hole:d}}). Then, before unclamping, each hole with pin gauges from the top."
 inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the .300 NO-GO pin, the first past the band's {{cad.mount_east_dia_max_in:.3dot}} top (DRILLED HOLES +.004/0), does not enter. GO pin stops: blow chips out and retry; still stops: re-probe that counterbore and rerun the file. NO-GO enters: post is scrap."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 

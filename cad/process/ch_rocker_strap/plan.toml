@@ -627,7 +627,7 @@ steps = [
 id = "load-fly-cutter"
 steps = [
   { kind = "action", text = "Once a batch, plate bare and wiped: Tri Fly in (console `M6 T1`, no Measure tool: the setter would touch its body, not an insert), steel inserts, 3/4 in R8 collet, shank in to the body." },
-  { kind = "action", text = "Spindle off at its switch, stopped. MDI `G0 X{{process.face_zero_x_mm:in.4f}} Y-{{process.face_zero_y_mm:in.4f}}`; turn the spindle by hand until an insert points to −X; jog Z down, .001 steps near, until a .002 leaf just drags under that insert on the bare plate: `G10 L20 P1 Z.0020` (the leaf)." },
+  { kind = "action", text = "MDI `G0 X{{process.face_zero_x_mm:in.4f}} Y-{{process.face_zero_y_mm:in.4f}}`; turn the spindle by hand until an insert points to −X; jog Z down, .001 steps near, until a .002 leaf just drags under that insert on the bare plate: `G10 L20 P1 Z.0020` (the leaf)." },
   { kind = "action", text = "MDI `G0 Z2.0000`; it stays in for every blank. No setter reference with it in: {{op.probe-z-hub}} takes the probe's." },
 ]
 
@@ -670,7 +670,7 @@ speed_kind = "spindle"
 tool = "face-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Run the four face files in turn (no `M6`: Tri Fly from {{op.load-fly-cutter}}; set 2300). Before each, spindle off at its switch, stopped; between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
+instruction = "Run the four face files in turn (no `M6`: Tri Fly from {{op.load-fly-cutter}}; set 2300). Between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on, never mid-cut. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
 inspection = "Before each file, clamped, spindle stopped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}. Over: stop, do not face; log where it stands up."
 gauge_checks = [{ gauge = "dti", band_width_mm = 0.0508 }]
 settings = "basebar-trifly-1018-cf"
@@ -684,7 +684,7 @@ milling_cuts = [
 # blanks wait face 2 up for their hub holes.
 [[setups.operations]]
 id = "mike-thickness"
-instruction = "Spindle off at its switch, stopped. Unclamp, lift the blank out and wipe it dry."
+instruction = "Unclamp, lift the blank out and wipe it dry."
 inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length. In band: set it aside face 2 up; next blank from {{op.load-blank}} until all {{process.quantity:d}} are faced. Thick: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
 
@@ -759,7 +759,7 @@ speed_kind = "spindle"
 tool = "hub-reamer"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.hub_dia_band_mm}}", depth_mm = "{{cad.thickness_mm}}" }
-instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400 (feeds in and out, spindle running). Spindle off at its switch, stopped; unclamp and lift out."
+instruction = "Same file, `M6 T5`: ream through, .4000 reamer in the drill chuck; set 400 (feeds in and out, spindle running). Unclamp and lift out."
 diagram = { file = "diagrams/hub-ream.svg", alt = "Section across the jaws at the hub hole: the .4000 reamer, to scale, through the blank into the plate's counterbore, its end stopped above the counterbore's floor." }
 rpm = 400
 feed = "{{process.hub_ream_feed_per_min_mm:in.1f}} in/min, in and out"
@@ -873,7 +873,7 @@ steps = [
 [[setups.operations]]
 id = "check-stack"
 steps = [
-  { kind = "action", text = "First blank only: console `M6 T2` (1/8 in end mill; it stays in for every outline). Spindle off at its switch, stopped: T2 dragging on the .200 gauge block on the blank near the hub; Stack = work Z − .2000 − its {{op.degrease-plate}} thickness." },
+  { kind = "action", text = "First blank only: console `M6 T2` (1/8 in end mill; it stays in for every outline). T2 dragging on the .200 gauge block on the blank near the hub; Stack = work Z − .2000 − its {{op.degrease-plate}} thickness." },
   { kind = "check", text = "Stack {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}." },
   { kind = "stop", text = "Outside band: peel off, clean, re-tape and re-bond from {{op.degrease-plate}}." },
 ]
@@ -894,7 +894,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 steps = [
-  { kind = "action", text = "Run ch-rocker-strap-06-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800; T2 already in: Measure tool, no swap). At `M0`, spindle off at its switch, stopped: cutter {{process.length_check_gap_mm:in.3dot}} over bare spot." },
+  { kind = "action", text = "Run ch-rocker-strap-06-outline (`M6 T2`: 1/8 in end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800; T2 already in: Measure tool, no swap). At `M0`: cutter {{process.length_check_gap_mm:in.3dot}} over bare spot." },
   { kind = "check", text = "{{process.length_check_go_mm:in.3dot}} feeler enters; {{process.length_check_no_go_mm:in.3dot}} does not." },
   { kind = "stop", text = "Fails: abort, clean tool setter, re-run." },
   { kind = "action", text = "Pass: spindle on, Cycle Start (plunge + Ops {{op.mill-slivers:d}}–{{op.mill-outline:d}})." },

@@ -329,7 +329,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-flat"
-instruction = "The program has ended; spindle off at its switch, stopped. Unclamp the blank; calipers across the flat to the rod's far side."
+instruction = "The program has ended. Unclamp the blank; calipers across the flat to the rod's far side."
 inspection = "Flat to far side {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}; flat {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} back from P1 (program-held).\nStop: Outside {{cad.flat_depth_min_in:.3dot}}–{{cad.flat_depth_max_in:.3dot}}: Z0 was off; saw a new blank ({{setup.bench-blank}}) and rerun."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_depth_band_mm}}" }]
 

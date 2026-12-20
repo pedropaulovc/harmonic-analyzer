@@ -1187,7 +1187,7 @@ instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank 
 
 [[setups.operations]]
 id = "repick-space"
-instruction = "Re-pick a space. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Re-pick a space. The arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, turning the piece by hand in the snug jaws so the tooth enters a space; rock the cutter and turn the piece until the tooth touches neither flank. Tighten the jaws evenly. `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At Y{{process.phase_y_in:.4dot}} the tooth rocks free, the light the same both sides, the jaws tight. If not: jaws snug, turn the piece away from the near flank, tighten, again."
 gauge_checks = "other"
 diagram = { file = "diagrams/phase.svg", alt = "To scale, end view: the stopped cutter's tooth in a space of the 15 teeth, short of the first pass's root, an equal gap of light between it and each flank." }
@@ -1212,7 +1212,7 @@ instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; cran
 
 [[setups.operations]]
 id = "seat-tooth-y"
-instruction = "Y from the seated tooth. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P2 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y from the seated tooth. The arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P2 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to {{op.repick-space}}, the space re-picked."
 gauge_checks = "other"
 
@@ -1222,7 +1222,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Here only after a tight spot in {{op.check-mesh-fit}} (room .0005: {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}} MAX). New depth = last + s (s {{process.deepen_first_in:.4dot}} first, {{process.deepen_in:.4dot}} after). At Y{{process.y_index_in:.4dot}}: `G10 L20 P2 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as {{setup.cnc-mill-dividing-head}}; write new depth. Spindle off at its switch, stopped, cutter clear: piece out; {{setup.bench-mha-pd-00s}} next."
+instruction = "Here only after a tight spot in {{op.check-mesh-fit}} (room .0005: {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}} MAX). New depth = last + s (s {{process.deepen_first_in:.4dot}} first, {{process.deepen_in:.4dot}} after). At Y{{process.y_index_in:.4dot}}: `G10 L20 P2 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as {{setup.cnc-mill-dividing-head}}; write new depth. Cutter clear: piece out; {{setup.bench-mha-pd-00s}} next."
 inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it."
 gauge_checks = "other"
 fluid = "mill_hss"
