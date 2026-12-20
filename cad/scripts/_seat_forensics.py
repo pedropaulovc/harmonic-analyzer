@@ -239,6 +239,28 @@ def _seat_liveness(pid: Any, started: Any) -> dict[str, Any]:
     return live
 
 
+def running_seat_liveness() -> dict[str, Any]:
+    """Uptime and memory of the running SolidWorks seat, read without an adapter.
+
+    For a COM entry point that attaches outside ``run_build`` (release
+    packaging) and wants the seat's age beside a result that may depend on
+    it (#4563: a reopened sheet dropped an edge once, on a seat hours old).
+    ``seat_count`` is the number of running ``sldworks.exe`` processes; the
+    ``seat_*`` values are the oldest one's. Never raises.
+    """
+    try:
+        seats = sorted(
+            (
+                {"seat_pid": pid, **_seat_liveness(pid, _process_started_at(pid))}
+                for pid in _sldworks_pids()
+            ),
+            key=lambda seat: -float(seat.get("seat_uptime_s", 0.0)),
+        )
+    except Exception as exc:  # noqa: BLE001 - provenance is never fatal
+        return {"seat_liveness_error": f"{type(exc).__name__}: {exc}"}
+    return {"seat_count": len(seats), **(seats[0] if seats else {})}
+
+
 def seat_provenance(adapter: Any) -> dict[str, Any]:
     """Flat ``seat_*`` attributes identifying the SolidWorks process and its liveness.
 

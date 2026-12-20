@@ -87,6 +87,9 @@ CALL_SITES: dict[tuple[str, str], frozenset[str]] = {
     # and session, then raises the pick's own failure. It never returns, but a
     # caller can catch the RuntimeError and retry; draw_rocker_arm does so.
     ("_drawing_selection.py", "_select_view_entity"): frozenset({"capture_pick_miss"}),
+    # Release prints: the seat's uptime and memory beside each reopen-export
+    # comparison (#4563). Process counters only, after the exports.
+    ("package_native.py", "finish_release_print"): frozenset({"running_seat_liveness"}),
 }
 # Allowed anywhere, but only as a statement whose value is the call: it always raises.
 TERMINAL = frozenset({"capture_com_failure"})

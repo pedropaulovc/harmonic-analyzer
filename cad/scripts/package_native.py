@@ -1593,6 +1593,7 @@ def _capture_drift_forensics(
     comparison: dict[str, Any],
     *,
     probe: dict[str, Any] | None = None,
+    seat: dict[str, Any] | None = None,
 ) -> Path | None:
     """Write failing release PDF, comparison JSON and diff overlays under FAILURES_DIR.
 
@@ -1613,6 +1614,8 @@ def _capture_drift_forensics(
         }
         if probe is not None:
             payload["probe"] = probe
+        if seat:
+            payload["seat"] = seat
         (bundle_dir / "comparison.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8"
         )
@@ -1686,6 +1689,7 @@ def verify_release_print_matches_build(
     name: str,
     probe: dict[str, Any] | None = None,
     probe_factory: Callable[[], dict[str, Any]] | None = None,
+    seat: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Prove the re-exported release PDF matches the reviewed build PDF.
 
@@ -1694,7 +1698,8 @@ def verify_release_print_matches_build(
     BUILD/REV values may differ. Any geometry, text, or layout drift evaluates
     ``probe_factory`` (if given), logs full stamp/run/character deltas,
     captures failure forensics under ``FAILURES_DIR``, and fails packaging
-    before publication.
+    before publication. ``seat`` (the seat's uptime and memory when the print
+    was compared) rides the drift record and its forensics bundle.
     """
     import _drawing_diff
 
@@ -1703,13 +1708,18 @@ def verify_release_print_matches_build(
         if probe is None and probe_factory is not None:
             probe = probe_factory()
         forensics_dir = _capture_drift_forensics(
-            name, build_pdf, release_pdf, result, probe=probe
+            name, build_pdf, release_pdf, result, probe=probe, seat=seat
         )
         detail, attrs = _format_drift_summary(result, forensics_dir, probe=probe)
+        if seat:
+            detail += "; seat " + ", ".join(
+                f"{key}={value}" for key, value in sorted(seat.items())
+            )
         _telemetry.error(
             f"{name}: stamped release print drifted from build print ({detail})",
             drawing=name,
             **attrs,
+            **(seat or {}),
         )
         raise RuntimeError(
             f"{name}: stamped release print drifted from build print ({detail})"
@@ -1730,12 +1740,20 @@ def finish_release_print(
     from _drawing_common import render_pdf_png, sanitize_pdf_metadata
 
     outputs = DRAWING_OUTPUTS[name]
-    with _telemetry.span(f"package.verify_print {name}", drawing=name):
+    # Read per print: a stamp leaf reopens ~190 drawings on one seat, and
+    # whether a drifted print came late in that session is the question.
+    seat = _seat_forensics.running_seat_liveness()
+    with _telemetry.span(f"package.verify_print {name}", drawing=name, **seat):
         title, pages = build_pdf_facts(outputs["pdf"])
         sanitize_pdf_metadata(pdf, title=title, expected_pages=pages)
         assert_pdf_revision(pdf, revision, pages=pages)
         comparison = verify_release_print_matches_build(
-            outputs["pdf"], pdf, name=name, probe=probe, probe_factory=probe_factory
+            outputs["pdf"],
+            pdf,
+            name=name,
+            probe=probe,
+            probe_factory=probe_factory,
+            seat=seat,
         )
         allowed_layouts = DRAWING_LAYOUTS[name]
         build_layouts = page_layouts(outputs["pdf"], allowed_layouts)
