@@ -250,10 +250,10 @@ if (
         "corner, and stay above the axis"
     )
 # Lower left, the sheet's one open field, under the groove: the circle spans
-# x 0.095..0.115, y 0.040..0.060, and the lead's block above it (DETAIL_KEEP)
+# x 0.090..0.110, y 0.040..0.060, and the lead's block above it (DETAIL_KEEP)
 # tops out near y 0.083, 18 mm under the overall's row and left of the title
-# block.
-DETAIL_CENTER = (0.105, 0.050)
+# block. Its right edge stays clear of detail B's under-head callout.
+DETAIL_CENTER = (0.100, 0.050)
 DETAIL_CROP_RADIUS = DETAIL_RADIUS_MM * _DS
 # The label hangs from its top centre 5 mm under the circle.
 DETAIL_LABEL_XY = (DETAIL_CENTER[0], DETAIL_CENTER[1] - DETAIL_CROP_RADIUS - 0.005)
@@ -335,6 +335,7 @@ def _detail_b_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
 # the arc centre's side, right of detail A, its leader reaching the arc over
 # open space.
 HEAD_CHAMFER_TEXT_WIDTH = 0.041
+UNDER_HEAD_RADIUS_TEXT_WIDTH = 0.041  # "MHA-DT-08 FLOOR", the widest row
 DETAIL_B_KEEP = {
     "HeadChamfer": (
         _detail_b_xy(*_BREAK_ON_OD)[0] + 0.004 + HEAD_CHAMFER_TEXT_WIDTH / 2.0,

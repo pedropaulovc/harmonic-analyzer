@@ -262,6 +262,21 @@ def test_grip_rise_from_waist_to_swell() -> None:
     )
 
 
+def test_concave_radii_centred_off_the_sheet_print_foreshortened() -> None:
+    # A concave radius's text sits on its centre's side, so SolidWorks draws
+    # its line on to the centre; one beyond the 0.2667 inner border would
+    # cross the station rows and leave the border unless foreshortened.
+    spec = dt_crank_handle_spec
+    centres = {"FlareR": spec.FLARE_CENTER, "SConcaveR": spec.S_CONCAVE_CENTER}
+    off_sheet = {n for n, (_, cy) in centres.items() if drawing._front_y(cy) > 0.2667}
+    assert off_sheet == drawing.SHORTENED_RADII
+    # The jog runs about 20 mm past the text (pd-latch-hook's R3.13), so the
+    # text stands low enough for it to stop under the waist station's row.
+    for name in drawing.SHORTENED_RADII:
+        row_y = drawing.FRONT_KEEP["WaistStation"][1]
+        assert row_y - drawing.FRONT_KEEP[name][1] >= 0.030, name
+
+
 def test_sheet_runs_at_4_to_1_with_1_to_1_isometric() -> None:
     assert drawing.SHEET_SCALE == (4.0, 1.0)
     assert drawing.RIGHT_CENTER[1] == drawing.FRONT_CENTER[1]
