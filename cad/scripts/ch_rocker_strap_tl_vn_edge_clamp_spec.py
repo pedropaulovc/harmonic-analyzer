@@ -354,14 +354,16 @@ for _name, _inch in CATALOG_LETTERS.items():
         raise AssertionError(f"{_name} does not print catalogue {_inch}")
 
 # The footer: with the sheet's PURCHASED PART line, rule 7's four short lines.
-# The supplier's document, its torque limit (the fixture's own setting prints
-# on the assembly that installs the clamp) and the O-ring as a member of this
-# item; no holding force, throw or package count (r8 LEARN review).
+# The supplier's document and the O-ring as a member of this item; no holding
+# force, throw or package count (r8 LEARN review), and no screw torque: how
+# tight the clamp is driven is an assembly instruction ([dwg.spec.notes];
+# machinist review of #4689), printed once by the fixture assembly that
+# installs it (ch_rocker_strap_tl_fixture_spec.CLAMP_TORQUE_FT_LB, held under
+# MAX_TORQUE_FT_LB).
 NUMBER = "MHA-CH-13-TL-VN-50"
 ITEM = "PITBULL CLAMP 26000, KNIFE EDGE, 4-40 X 3/8 SHCS"
 SUPPLIER_DATA = (
     # Mitee-Bite prints on the footer's SUPPLIER row.
     "PITBULL-INST-0426 ROW 26000 GOVERNS; A-D, F AS LETTERED.",
-    f"SHCS 4-40 TORQUE {MAX_TORQUE_FT_LB:.2f} FT-LB MAX.",
     f"O-RING ({O_RING_SKU}) OF {NUMBER} UNDER THE BODY; NOT SHOWN.",
 )

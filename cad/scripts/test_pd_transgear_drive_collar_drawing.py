@@ -422,10 +422,12 @@ def test_the_pilot_is_faced_to_stand_proud_of_the_knob_wheel_from_the_blank() ->
     )
     assert f"{_in(spec.PILOT_BLANK_LENGTH_MIN)} MIN" in drawing.FIT_NOTES
     fitted = steps.inch_window((spec.PILOT_LENGTH_FITTED_MIN, spec.PILOT_LENGTH_FITTED_MAX), 3)
-    assert f"FACED TO {fitted}" in drawing.FIT_NOTES
-    assert drawing.DIMENSION_CALLOUTS_BELOW["PilotLength"] == (
-        f"SEE NOTE {drawing.PILOT_NOTE}"
-    )
+    # [dwg.spec.notes]: the faced range prints on the length's own
+    # dimension, never only in the note (#4689).
+    callout = drawing.DIMENSION_CALLOUTS_BELOW["PilotLength"]
+    assert f"FACED TO {fitted}" in callout
+    assert callout.endswith(f"SEE NOTE {drawing.PILOT_NOTE}")
+    assert fitted not in drawing.FIT_NOTES
 
 
 def _in(value_mm: float) -> str:
@@ -475,15 +477,15 @@ def test_body_rear_face_reacts_at_f_over_the_whole_fitted_domain() -> None:
     assert spec.BODY_REAR_FACE_FROM_F == 0.0
     assert spec.BODY_BLANK_LENGTH_MIN >= spec.LENGTH_FITTED_MAX + spec.FACING_ALLOWANCE
     assert drawing.BODY_FIT_STEP_KEY == "collar-rear-faced-to-fit"
-    assert drawing.DIMENSION_CALLOUTS_BELOW["CollarLength"] == (
-        f"SEE NOTE {drawing.BODY_NOTE}"
-    )
+    callout = drawing.DIMENSION_CALLOUTS_BELOW["CollarLength"]
+    fitted = steps.inch_window((spec.LENGTH_FITTED_MIN, spec.LENGTH_FITTED_MAX), 3)
+    assert f"FITTED {fitted}" in callout
+    assert callout.endswith(f"SEE NOTE {drawing.BODY_NOTE}")
     note = _note(drawing.BODY_NOTE)
-    assert spec.BODY_LENGTH_CALLOUT.replace("\n", ", ") in note
+    assert fitted not in note
     assert note.endswith(f"PER {steps.step_ref(drawing.BODY_FIT_STEP_KEY)}.")
     assert "SEATED ON MHA-PD-08 15T FRONT FACE" in note
     assert f"{_in(spec.BODY_BLANK_LENGTH_MIN)} MIN" in note
-    assert f"FITTED {steps.inch_window((spec.LENGTH_FITTED_MIN, spec.LENGTH_FITTED_MAX), 3)}" in note
     assert spec.THUMBNUT_ENGAGEMENT_WORST >= shaft.ENGAGEMENT_FLOOR_D * shaft.THREAD_MAJOR
     assert spec.FRONT_BEARING_AREA_MIN > 0.0
     assert spec.NUT_KNURL_STEP_AIR > 0.0

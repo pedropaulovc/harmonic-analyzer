@@ -330,7 +330,7 @@ def test_t024_round_arbor_shoulder_friction_holds_the_cut() -> None:
 def test_setup_11_witness_flat_sweep_matches_kit_and_indicator_floor() -> None:
     """#4354: Setup 11 Ops 660/670/680 use the kit's .0020 (0.051 mm) over .250
     witness-flat sweep (above the shop's .0005 lever-test-indicator floor) and
-    cite note 1's ±1.55° keyway clock."""
+    cite the sheet's ±1.55° keyway clock."""
     import dt_cone_gear_callouts
 
     assert kit.FLAT_SWEEP_READING == pytest.approx(0.0020 * IN)

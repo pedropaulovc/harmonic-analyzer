@@ -171,6 +171,13 @@ SECTION_CALLOUTS = {
     "PocketFloorR": POCKET_CORNER_CALLOUT,
 }
 FACE_CALLOUTS = {"HoleDia": HOLE_CALLOUT}
+# The pilot depth's fitted range prints on its own dimension, above the
+# supply value ([dwg.spec.notes]: a range a size is finished to at assembly
+# never lives only in a note; [dwg.dfm.stacks]' supply and set-at-assembly
+# pair; machinist review of #4689). One row: SolidWorks drops multi-line
+# above callouts on print (draw_dt_cone_gear CALLOUTS_ABOVE).
+FITTED_DEPTH_CALLOUT = f"FITTED {PILOT_DEPTH_FITTED_TEXT}"
+SECTION_CALLOUTS_ABOVE = {"PilotDepth": FITTED_DEPTH_CALLOUT}
 
 # Half-height of BoreDia value + two callout rows + shelf spacer row.
 BORE_BLOCK_HALF_HEIGHT = 0.0130
@@ -184,6 +191,7 @@ POCKET_CORNER_HALF_WIDTH = len(POCKET_CORNER_CALLOUT) * CORNER_TEXT_ADVANCE / 2.
 PILOT_CORNER_HALF_WIDTH = len(PILOT_CORNER_CALLOUT) * CORNER_TEXT_ADVANCE / 2.0
 CORNER_ROW_Y = SECTION_BOTTOM - 0.013
 DEPTH_TEXT_HALF_WIDTH = 0.012  # half-width of "SEE NOTE 1"
+FITTED_DEPTH_TEXT_HALF_WIDTH = len(FITTED_DEPTH_CALLOUT) * CORNER_TEXT_ADVANCE / 2.0
 CBORE_DEPTH_TEXT_HALF_WIDTH = len(CBORE_DEPTH_CALLOUT) * 0.00277 / 2.0
 SECTION_KEEP = {
     "CupDia": (REAR_FACE_X - 0.030, SECTION_CENTER[1]),
@@ -191,11 +199,16 @@ SECTION_KEEP = {
     "CboreDepth": (
         REAR_FACE_X - 0.0025 - CBORE_DEPTH_TEXT_HALF_WIDTH, SECTION_TOP + 0.010
     ),
-    "PilotDepth": (FRONT_FACE_X + 0.003 + DEPTH_TEXT_HALF_WIDTH, SECTION_TOP + 0.010),
+    # The widest row, the fitted range above the value, starts 2 mm right
+    # of the front face, whose extension line the length shares up to its
+    # own row.
+    "PilotDepth": (
+        FRONT_FACE_X + 0.002 + FITTED_DEPTH_TEXT_HALF_WIDTH, SECTION_TOP + 0.010
+    ),
     "CupLength": (SECTION_CENTER[0], SECTION_TOP + 0.026),
     # 10 mm below the pilot's lower extension line to clear the isometric rim.
     "BoreDia": (
-        FRONT_FACE_X + 0.060,
+        FRONT_FACE_X + 0.062,
         SECTION_CENTER[1] - HALF_BORE - BORE_BLOCK_HALF_HEIGHT - 0.010,
     ),
     "PocketFloorR": (REAR_FACE_X + 0.011 - POCKET_CORNER_HALF_WIDTH, CORNER_ROW_Y),
@@ -210,13 +223,14 @@ _FRONT_PICK = (
     FRONT_FACE_X,
     SECTION_CENTER[1] + (BORE_DIA + OD) / 4.0 * _S / 1000.0,
 )
-FRONT_FINISH = (_FRONT_PICK, (_FRONT_PICK[0] + 0.037, _FRONT_PICK[1]))
+FRONT_FINISH = (_FRONT_PICK, (_FRONT_PICK[0] + 0.042, _FRONT_PICK[1]))
 
-# Rule 19: the supply sizes and the fitted size, with the step that sets it;
-# the float it sets and how are the assembly step's.  Below the face view.
+# Rule 19: the supply sizes, with the step that fits the pilot depth; its
+# fitted range is the dimension's (FITTED_DEPTH_CALLOUT), and the float it
+# sets and how are the assembly step's.  Below the face view.
 NOTES_TEXT = (
-    "1. LENGTH AND PILOT DEPTH ARE SUPPLY SIZES. FITTED\n"
-    f"   PILOT DEPTH {PILOT_DEPTH_FITTED_TEXT} AT {step_ref('knob-stack-fitted')}.\n"
+    "1. LENGTH AND PILOT DEPTH ARE SUPPLY SIZES. PILOT\n"
+    f"   DEPTH FITTED AT {step_ref('knob-stack-fitted')}.\n"
     f"{FIT_NOTE_TEXT}"
 )
 NOTES = f"NOTES:\n{NOTES_TEXT}"
@@ -556,6 +570,9 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, section_annotations + face_annotations, DRAWING_PRECISION_BY_NAME
     )
     set_dimension_callouts(adapter, section_annotations, SECTION_CALLOUTS)
+    set_dimension_callouts(
+        adapter, section_annotations, SECTION_CALLOUTS_ABOVE, location="above"
+    )
     set_reference_dimensions(adapter, section_annotations, REFERENCE_DIMENSIONS)
     set_dimension_callouts(adapter, face_annotations, FACE_CALLOUTS)
     create_section_axis_centerline(

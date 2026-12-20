@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: "RV-01"
+    kind: "accept"
+    where: "sheet 1, title block MATERIAL: AISI 12L14 ground steel rod"
+    finding: "a single grade where the function does not need it; list the acceptable families as alternatives ([dwg.spec.title-block])"
+    reason: "Owner ruling 2026-11-24 (Pedro, form and purchases), ground rounds: \"12L14 (free-machining; drawings change material)\", confirmed by #3561 for MHA-CH-04 and the four other ground shafts. The owner chose the one grade the shop buys (McMaster 5227T232, 1/4 in 12L14 precision-ground rod, the stock row this sheet's (Ø1/4) AS SUPPLIED O.D. is) and ruled that the drawings print it. This accepts only the single grade in the MATERIAL field, not any other title-block or note content."
