@@ -31,6 +31,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 import _config
 from _check import check
 from _com import _early_bound, _read_member
+from _drawing_detail_letter import place_detail_letter
 from _drawing_centerline import add_view_centerline
 from _drawing_common import (
     DrawingOutputs,
@@ -424,11 +425,7 @@ def _front_end_detail(adapter: Any, profile: Any) -> Any:
             f"expected one detail circle on the profile, found {len(circles)}"
         )
     circle = _early_bound(circles[0], "IDetailCircle")
-    circle.SetLabelPosition(*DETAIL_LETTER_XY)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
-        raise RuntimeError(f"the detail circle's letter did not persist: {letter}")
+    place_detail_letter(adapter, circle, DETAIL_LETTER_XY, label="front-end")
     return detail
 
 

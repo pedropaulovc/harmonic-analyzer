@@ -46,6 +46,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound, _read_member
+from _drawing_detail_letter import place_detail_letter
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -1036,14 +1037,10 @@ def _detail_view(
         raise RuntimeError(f"expected one {label} circle, found {len(circles)}")
     circle = _early_bound(circles[0], "IDetailCircle")
     letter_xy = tuple(center[i] + letter_offset[i] for i in range(2))
-    circle.SetLabelPosition(*letter_xy)  # VT_VOID: the read-back is the proof
-    draw.EditRebuild3()
+    place_detail_letter(adapter, circle, letter_xy, label=label)
     actual = tuple(float(value) for value in _read_member(annotation, "GetPosition"))
     if math.dist(actual, label_xyz) > 1e-8:
         raise RuntimeError(f"{label} label position did not persist: {actual}")
-    placed = tuple(float(value) for value in circle.GetLabelPosition())
-    if len(placed) != 2 or math.dist(placed, letter_xy) > 1e-8:
-        raise RuntimeError(f"{label} letter position did not persist: {placed}")
     return detail
 
 

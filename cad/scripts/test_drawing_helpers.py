@@ -2332,6 +2332,9 @@ def test_frozen_anchor_selects_at_its_exploded_projection_and_records_it(monkeyp
             "point_mm": "1.000,2.000,3.000",
             "sheet_mm": "128.000,451.000",
             "tried": 1,
+            "chosen": 0,
+            "candidates_mm": "1.000,2.000,3.000",
+            "verdicts": "drawn",
         }
     ]
 
@@ -3126,3 +3129,69 @@ def test_a_nested_zoom_returns_to_the_enclosing_square():
                 raise RuntimeError("inner")
         assert window.span == pytest.approx(0.024)
     assert window.span is None
+
+
+def test_walk_points_are_the_parts_extremes_whichever_body_comes_first(monkeypatch):
+    """#1985: IComponent2.GetBody hands back one body of a multibody part and
+    not always the same one, so the walk probed one chain-link plate's points
+    on one build and the mirrored plate's on the next. Every body is asked
+    and each direction keeps the part's own extreme."""
+    monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda obj, *_a: obj)
+    adapter = SimpleNamespace(_attempt=lambda call, default=None: call())
+    near_plate = _body([(0.0, 0.0, 0.0), (0.008, 0.002, 0.001)])
+    far_plate = _body([(0.0, 0.0, 0.004), (0.008, 0.002, 0.005)])
+
+    def walk(*bodies):
+        leaf = SimpleNamespace(
+            component=SimpleNamespace(GetBodies3=lambda _kind: (bodies, ()))
+        )
+        return _drawing_balloons._walk_points(adapter, leaf)
+
+    count, points = walk(near_plate, far_plate)
+    assert count == 2
+    assert walk(far_plate, near_plate) == (2, points)
+    # The part's extremes: its lowest corner is on one plate, its highest on the other.
+    assert {(0.0, 0.0, 0.0), (0.008, 0.002, 0.005)} <= set(points)
+
+
+class _LetterCircle:
+    """A detail circle whose letter a rebuild displaces ``drifts`` times."""
+
+    def __init__(self, drifts: int):
+        self.position = (0.1, 0.2)
+        self.drifts = drifts
+        self.sets = 0
+
+    def SetLabelPosition(self, x, y):  # noqa: N802
+        self.sets += 1
+        self.position = (x, y + 0.001) if self.sets <= self.drifts else (x, y)
+
+    def GetLabelPosition(self):  # noqa: N802
+        return self.position
+
+    def GetProfileItems(self):  # noqa: N802
+        return ()
+
+
+@pytest.mark.parametrize(("drifts", "placements"), [(0, 1), (1, 2), (9, None)])
+def test_detail_letter_is_placed_again_after_a_rebuild_moved_it(
+    monkeypatch, drifts, placements
+):
+    """#1422: the letter's read-back guard failed on one seat and passed on
+    another with nothing logged but the read-back. The shared guard places
+    the letter again when a rebuild moved it, and a letter that never stands
+    fails naming the request and every placement."""
+    import _drawing_detail_letter
+
+    monkeypatch.setattr(_drawing_detail_letter, "_early_bound", lambda obj, *_a: obj)
+    monkeypatch.setattr(_drawing_detail_letter, "rebuild_drawing", lambda *_a, **_k: None)
+    circle = _LetterCircle(drifts)
+    adapter = SimpleNamespace(_attempt=lambda call, default=None: call())
+    if placements is None:
+        with pytest.raises(RuntimeError, match=r"requested \(0\.3, 0\.4\).*placement 3"):
+            _drawing_detail_letter.place_detail_letter(
+                adapter, circle, (0.3, 0.4), label="E"
+            )
+        return
+    _drawing_detail_letter.place_detail_letter(adapter, circle, (0.3, 0.4), label="E")
+    assert circle.sets == placements and circle.position == (0.3, 0.4)

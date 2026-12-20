@@ -31,6 +31,7 @@ import math
 import sys
 from typing import Any
 
+from _drawing_detail_letter import place_detail_letter
 import _telemetry
 import ms_stick_callouts as callouts
 import ms_stick_spec as part
@@ -181,9 +182,9 @@ STATION_NUMERAL_COLUMN_X = 0.245
 STATION_HEADING_CHAR_WIDTH = 0.0031
 STATION_FIRST_VALUE_X = 0.271
 STATION_COLUMN_PITCH = 0.0145
-# Local fences keep extension lines beside their tick. Detail D is authored
-# with sketch inference off (EXACT_FENCES) at model radius 1.8 between the
-# first two minor ticks so inference cannot snap to a tick corner and shrink it.
+# Local fences keep extension lines beside their tick. Every fence is authored
+# with sketch inference off; Detail D's, at model radius 1.8 between the first
+# two minor ticks, was the one inference snapped to a tick corner and shrank.
 LENGTH_DETAILS = (
     ("C", (0.100, 0.245), (0.105, 0.155),
      (part.SCALE_START_X, part.BODY_WIDTH - part.TICK_LENGTH / 2.0),
@@ -195,7 +196,6 @@ LENGTH_DETAILS = (
      (part.SCALE_START_X + part.DIVISION_SPACING / 2.0, part.BODY_WIDTH - part.HALF_TICK_LENGTH / 2.0),
      {"HalfTickLength": (0.300, 0.185)}, 4.0),
 )
-EXACT_FENCES = frozenset({"D", "H"})
 NUMERAL_KEEP = {
     "NumeralHeight": (0.203, 0.183),
     "NumeralXGap": (0.088, 0.170),
@@ -501,14 +501,16 @@ def _label_parent(adapter: Any, center: tuple[float, float], *,
 def _engraving_detail(
     adapter: Any, parent: Any, *, model_center: tuple[float, float, float],
     view_xy: tuple[float, float], radius_mm: float, detail_label: str,
-    letter_clear_mm: float, scale: tuple[float, float] = DETAIL_SCALE, exact: bool = False,
+    letter_clear_mm: float, scale: tuple[float, float] = DETAIL_SCALE,
 ) -> Any:
     """Fence a useful-scale detail and set its parent letter just above it.
 
-    The fence's sheet radius is ``radius_mm / 2`` mm. With ``exact`` the
-    circle is authored straight to the sketch database (no sketch inference,
-    which otherwise snaps the centre and rim to nearby view-sketch points at a
-    screen-pixel tolerance), read back, and selected for the detail, as in
+    The fence's sheet radius is ``radius_mm / 2`` mm. The circle is authored
+    straight to the sketch database (no sketch inference, which snaps the
+    centre and rim to nearby view-sketch points at a screen-pixel tolerance:
+    which fence was drawn then depended on the seat's window, #2722, and the
+    letter of such a fence failed its read-back on one seat and passed on
+    another, #1422), read back, and selected for the detail, as in
     draw_ch_rocker_arm._create_detail; the fence then sits exactly on
     ``model_center`` with model radius ``radius_mm`` at the 1:2 parents.
     ``letter_clear_mm`` is the model distance from the centre up to the
@@ -532,29 +534,26 @@ def _engraving_detail(
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
     manager = _early_bound(draw.SketchManager, "ISketchManager")
-    if exact:
-        previous = bool(manager.AddToDB)
-        manager.AddToDB = True
-        try:
-            circle = manager.CreateCircle(*points[0], *points[1])
-        finally:
-            manager.AddToDB = previous
-        if circle is None:
-            raise RuntimeError(f"failed to draw engraving detail {detail_label} fence")
-        actual_centre, actual_radius = native_circle_geometry(
-            circle, label=f"engraving detail {detail_label} fence")
-        asked_radius = math.dist(points[0], points[1])
-        _telemetry.info(f"engraving detail {detail_label} fence: centre {actual_centre} (asked {points[0]}), "
-                        f"radius {actual_radius} (asked {asked_radius})")
-        if math.dist(actual_centre, points[0]) > 1e-7 or abs(actual_radius - asked_radius) > 1e-7:
-            raise RuntimeError(f"engraving detail {detail_label}: the authored fence moved or changed radius")
-        selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
-        data = _early_bound(selection.CreateSelectData(), "ISelectData")
-        data.View = parent
-        if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
-            raise RuntimeError(f"engraving detail {detail_label}: cannot select its fence")
-    elif manager.CreateCircle(*points[0], *points[1]) is None:
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        circle = manager.CreateCircle(*points[0], *points[1])
+    finally:
+        manager.AddToDB = previous
+    if circle is None:
         raise RuntimeError(f"failed to draw engraving detail {detail_label} fence")
+    actual_centre, actual_radius = native_circle_geometry(
+        circle, label=f"engraving detail {detail_label} fence")
+    asked_radius = math.dist(points[0], points[1])
+    _telemetry.info(f"engraving detail {detail_label} fence: centre {actual_centre} (asked {points[0]}), "
+                    f"radius {actual_radius} (asked {asked_radius})")
+    if math.dist(actual_centre, points[0]) > 1e-7 or abs(actual_radius - asked_radius) > 1e-7:
+        raise RuntimeError(f"engraving detail {detail_label}: the authored fence moved or changed radius")
+    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    data = _early_bound(selection.CreateSelectData(), "ISelectData")
+    data.View = parent
+    if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
+        raise RuntimeError(f"engraving detail {detail_label}: cannot select its fence")
     detail = ddoc.CreateDetailViewAt4(*view_xy, 0.0, 0, *scale,
                                     detail_label, 1, True, False, False, 5)
     if detail is None:
@@ -572,11 +571,7 @@ def _engraving_detail(
         raise RuntimeError(f"detail {detail_label}: expected one matching parent circle")
     letter_xy = (center[0], center[1] + max(radius_mm, letter_clear_mm) * 0.5 / 1000.0
                  + DETAIL_LETTER_GAP)
-    matching[0].SetLabelPosition(*letter_xy)
-    rebuild_drawing(adapter, label=f"place detail {detail_label} parent letter")
-    actual = tuple(float(value) for value in matching[0].GetLabelPosition())
-    if len(actual) != 2 or math.dist(actual, letter_xy) > 1e-8:
-        raise RuntimeError(f"detail {detail_label}: parent letter placement rejected: {actual}")
+    place_detail_letter(adapter, matching[0], letter_xy, label=detail_label)
     return detail
 
 
@@ -919,7 +914,7 @@ def build(adapter: Any) -> dict[str, str]:
                 adapter, length_parent,
                 model_center=(model_xy[0] / 1000.0, model_xy[1] / 1000.0, 0.0),
                 view_xy=detail_xy, radius_mm=radius_mm, detail_label=label,
-                letter_clear_mm=model_xy[1], exact=label in EXACT_FENCES)
+                letter_clear_mm=model_xy[1])
             set_hidden_lines_removed(adapter, length_detail)
             annotations += curate_view_dimensions(
                 adapter, length_detail, keep=keep, view_label=f"tick length {label}",
@@ -953,7 +948,7 @@ def build(adapter: Any) -> dict[str, str]:
             adapter, numeral_parent,
             model_center=(NUMERAL_10_MODEL_CENTER[0] / 1000.0, NUMERAL_10_MODEL_CENTER[1] / 1000.0, 0.0),
             view_xy=NUMERAL_10_CENTER, radius_mm=NUMERAL_10_RADIUS_MM, detail_label="H",
-            letter_clear_mm=NUMERAL_10_MODEL_CENTER[1], exact="H" in EXACT_FENCES)
+            letter_clear_mm=NUMERAL_10_MODEL_CENTER[1])
         set_hidden_lines_removed(adapter, numeral_10)
         annotations += curate_view_dimensions(
             adapter, numeral_10, keep=NUMERAL_10_KEEP, view_label="numeral 10 detail",

@@ -353,9 +353,8 @@ def test_local_length_fences_include_owned_ticks_without_cross_strip_routing() -
             assert diameter > math.hypot(half, lengths[name] / 2.0)
             assert model[1] == pytest.approx(spec.BODY_WIDTH - lengths[name] / 2.0)
             continue
-        # Exact fence (EXACT_FENCES): sheet radius radius_mm / 2 at the 1:2
-        # parent, so the model radius is radius_mm.
-        assert label in drawing.EXACT_FENCES
+        # Sheet radius radius_mm / 2 at the 1:2 parent, so the model radius
+        # is radius_mm.
         radius = diameter
         tick = spec.SCALE_START_X + spec.MINOR_SPACING
         edge = spec.BODY_WIDTH

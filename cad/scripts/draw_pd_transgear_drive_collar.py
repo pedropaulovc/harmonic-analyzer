@@ -28,6 +28,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound, _read_member
+from _drawing_detail_letter import place_detail_letter
 from _drawing_common import (
     DrawingOutputs,
     new_project_drawing,
@@ -681,11 +682,7 @@ def _undercut_detail(adapter: Any, side: Any) -> Any:
             f"expected one {name} circle on the section, found "
             f"{[str(circle.GetLabel()) for circle in circles]}"
         )
-    mine[0].SetLabelPosition(*DETAIL_LETTER_XY)
-    draw.EditRebuild3()
-    letter = tuple(float(value) for value in mine[0].GetLabelPosition())
-    if len(letter) != 2 or math.dist(letter, DETAIL_LETTER_XY) > 1e-8:
-        raise RuntimeError(f"{name}'s letter did not persist: {letter}")
+    place_detail_letter(adapter, mine[0], DETAIL_LETTER_XY, label=DETAIL_LETTER)
     return detail
 
 
