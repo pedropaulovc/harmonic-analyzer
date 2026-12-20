@@ -46,6 +46,7 @@
   <text class="label-halo" x="486" y="134">W</text>
   <text class="label-halo" x="600" y="222">front face</text>
   <text class="label" x="480" y="340">Pins for positions: the .250 set pin</text>
-  <text class="label" x="480" y="356">in the pivot bore, the .257 in the lift</text>
-  <text class="label" x="480" y="372">bore, the #9 drill's shank in each hold-down.</text>
+  <text class="label" x="480" y="356">in the pivot bore, the largest that enters</text>
+  <text class="label" x="480" y="372">the lift bore, the #9 drill's shank in each</text>
+  <text class="label" x="480" y="388">hold-down.</text>
 </svg>

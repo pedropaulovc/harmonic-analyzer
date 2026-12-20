@@ -579,7 +579,7 @@ speed_kind = "spindle"
 tool = "drill-9"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.west_hold_down_dia_band_mm}}", depth_mm = "{{cad.top_face_height_mm}}" }
-instruction = "Same file, `M6 T3`: #9 drill through both hold-down holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past B into the clear spaces either side of the inner 1 in parallel; set 1200. Unclamp; file the drill exits on B and the top's edges flush, so B and the top lie flat in the jaws next."
+instruction = "Same file, `M6 T3`: #9 drill through both hold-down holes, pecks of {{process.peck_mm:in.3dot}} with full retract, its full diameter {{process.drill_past_mm:in.3dot}} past B into the clear spaces either side of the inner 1 in parallel; set 1200. Unclamp."
 fluid = "drill"
 diagram = { file = "diagrams/top-drill.svg", alt = "Across the jaws from the front, 4 px/mm, and a plan: the #9 drill, to scale, at the bottom of its last peck in the west hold-down, its full diameter {{process.drill_past_mm:in.3dot}} past B, clearing the inner 1 in parallel (spaced 1/2 in off the fixed jaw by a flat 1/2 in parallel); the east hold-down next, on the fixed-jaw side of that parallel. In the plan the work stop's rod against K; across the jaws it is behind the blank, not shown." }
 rpm = 1200
@@ -634,7 +634,7 @@ instruction = "Each block whose {{op.face-west-end}} shifted Z0, once it is done
 
 [[setups.operations]]
 id = "check-hold-downs"
-instruction = "Every block: unclamp, then check both hold-downs' stations from W before going on."
+instruction = "Unclamp. Block 1 only: check both hold-downs' stations from W before going on."
 inspection = "West hold-down {{cad.west_hold_down_x_from_west_min_in:.3dot}}–{{cad.west_hold_down_x_from_west_max_in:.3dot}} and east {{cad.east_hold_down_x_from_west_min_in:.3dot}}–{{cad.east_hold_down_x_from_west_max_in:.3dot}} from W, on the top: the calipers from W over the #9 drill's shank in the hole, less half the shank's Ø (calipers)."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.west_hold_down_x_from_west_band_mm}}" },
@@ -797,8 +797,8 @@ instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_i
 
 [[setups.operations]]
 id = "inspect-bores"
-instruction = "Inspect bore positions over pins, .250 in the pivot and the largest that enters the lift bore, calipers from W or B to the pin's far side less half the pin's Ø, and the hold-downs from the front face (calipers over #9 shank). Both blocks: pivot from W & B, hold-downs from front (block 2's X0 was not probed). Block 1 only: lift from W for spacing, and lift-bore rise on surface plate (height gauge over pins)."
-inspection = "Pivot from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}}, from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}; hold-downs {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from front; bores bright, no tears. Block 1: spacing {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}, rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_max_in:.3dot}}."
+instruction = "Inspect bore positions over pins, .250 in the pivot and the largest that enters the lift bore, calipers from W or B to the pin's far side less half the pin's Ø, and the hold-downs from the front face (calipers over #9 shank). Both blocks: pivot from W & B (block 2's X0 was not probed). Block 1 only: hold-downs from front, lift from W for spacing, and lift-bore rise on surface plate (height gauge over pins)."
+inspection = "Pivot from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}}, from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}; bores bright, no tears. Block 1: hold-downs {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from front, spacing {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}, rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_x_from_west_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_height_band_mm}}" },
