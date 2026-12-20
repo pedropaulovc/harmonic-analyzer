@@ -744,8 +744,8 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap by hand under the tap guide, spindle off: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), full thread through the rail into the window. Jog Z up clear, back the tap out and blow out."
-instruction_detailed = "Tap's point in the hole, a drop of {{fluid.tap}}; jog Z down until the guide's point is pushed home. Turn the wrench, a half turn back each turn. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), point showing in window. Jog Z up clear, back tap out and blow out."
+instruction = "Tap by hand under the tap guide, spindle off; every two turns jog Z down until the guide's point is home again (the DRO Z does not follow the tap by itself): stop when DRO Z (point home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), full thread through the rail into the window. Jog Z up clear, back the tap out and blow out."
+instruction_detailed = "Tap's point in the hole, a drop of {{fluid.tap}}; jog Z down until the guide's point is pushed home. Turn the wrench, a half turn back each turn; every two turns jog Z down until the point is home again and read the DRO Z. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), point showing in window. Jog Z up clear, back tap out and blow out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]

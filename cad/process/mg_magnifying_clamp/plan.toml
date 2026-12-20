@@ -584,12 +584,6 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished clamp: length end
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Length accepted at the mg-magnifying-clamp-04-top stop. Each position below is a height over a parallel laid flat on the bench, read with the calipers' depth rod: the beam's end on top of a drill shank where it stands out of the clamp, the rod down past the clamp to the parallel; less half the shank's Ø (calipers over it). Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}: the clamp standing on its bottom end, the F drill's shank through the bore. Bore from flat A (parallel to the bore) {{cad.bore_flat_location_min_in:.3dot}}–{{cad.bore_flat_location_max_in:.3dot}}: the clamp lying on flat A, the same shank. Each tapped hole from flat A {{cad.tap_location_min_in:.3dot}}–{{cad.tap_location_max_in:.3dot}}: still on flat A, the #43 drill's shank in the hole; then the same lying on either flat next to it (60° from it). Both threads: a 4-40 screw runs in by hand. Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, except the bottom end's rod-hole mouth: no chamfer or spotface (MHA-MG-04 seat), burr only."]
-gauge_checks = [
-  { gauge = "calipers", band_mm = "{{cad.bore_height_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.bore_flat_location_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.tap_location_band_mm}}" },
-]
 
 [[setups.operations]]
 id = "deburr"
@@ -598,6 +592,16 @@ tool = "files"
 drilling = "none"
 sizing = "other"
 instruction = "Deburr: the bore's ends at both corners and inside, the top tap's mouth and the clamp's edges, the bottom end's outer edges included, scraper from the deburring set and a smooth file, to R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. The rod-hole mouth on the bottom end: burr off only, no chamfer or spotface (MHA-MG-04 shoulder seat). If {{setup.blacken-brass-black}} waits, tag AWAITING BRASS BLACK."
+
+[[setups.operations]]
+id = "inspect-positions"
+instruction = "Each place is a height over a parallel laid flat on the bench: the calipers' depth rod from the top of a drill shank standing out of the clamp down to the parallel, less half the shank's Ø (calipers over it). The bore, the F drill's shank through it: the clamp standing on its bottom end, then lying on flat A. Each tapped hole, the #43 drill's shank in it: the clamp lying on flat A."
+inspection = "Bore height {{cad.bore_height_min_in:.3dot}}–{{cad.bore_height_max_in:.3dot}}; bore from flat A {{cad.bore_flat_location_min_in:.3dot}}–{{cad.bore_flat_location_max_in:.3dot}}; each tapped hole from flat A {{cad.tap_location_min_in:.3dot}}–{{cad.tap_location_max_in:.3dot}}. Out of band: the clamp is scrap."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.bore_height_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.bore_flat_location_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.tap_location_band_mm}}" },
+]
 
 [[setups]]
 id = "blacken-brass-black"

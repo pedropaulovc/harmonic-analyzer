@@ -710,7 +710,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it stays through {{setup.top-face-height}}, whose parallels stand 1/8 in higher. Push each later blank firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it stays through {{setup.top-face-height}}, whose parallels stand 1/8 in higher."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -848,7 +848,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Work stop (base still off the vise's LEFT end): its rod's tip on the blank's LEFT face (M)."
-inspection = "Rod's top <= {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push each later blank firmly against the rod."
+inspection = "Rod's top <= {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1319,7 +1319,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Work stop, its base moved back to the table off the vise's LEFT end (from {{setup.fronts-drill}}'s RIGHT end): its rod's tip on the blank's LEFT end (far end)."
-inspection = "Rod's top <= {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push each later blank firmly against the rod."
+inspection = "Rod's top <= {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]

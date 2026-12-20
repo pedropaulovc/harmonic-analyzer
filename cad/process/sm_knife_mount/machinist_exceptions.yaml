@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 8, the knife bore's first-use gauge op: the GO and NO-GO Class ZZ pins miked and their sizes written on their tags"
+    finding: "The bought Class ZZ GO and NO-GO pins are miked and tagged before first use, re-checking a bought gauge's own specification"
+    reason: "Owner ruling 2026-11-23 (tool audit Q1, cad/config/shop-equipment/gauges.toml, the Class ZZ singles): 'ZZ singles per the record ... Accept that good holes near a limit may be refused; the traveler mikes each pin so the real window is known per pin.' Each ZZ pin record repeats it: 'miked before first use and its size written on its tag.'"
+    kind: accept

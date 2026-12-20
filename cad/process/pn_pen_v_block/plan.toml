@@ -869,8 +869,8 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Plug tap by hand under tap guide, spindle off: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}, short of far bore wall). Jog Z up clear and back plug tap out."
-instruction_detailed = "Plug tap's point in hole, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out."
+instruction = "Plug tap by hand under tap guide, spindle off; every two turns jog Z down until the guide point is home again (the DRO Z does not follow the tap by itself): stop when DRO Z (point home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}, short of far bore wall). Jog Z up clear and back plug tap out."
+instruction_detailed = "Plug tap's point in hole, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn; every two turns jog Z down until the point is home again and read DRO Z (it stands still while the spring follows the tap). Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -885,8 +885,8 @@ tool = "tap-4-40-bottoming"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Bottoming tap in the plug tap's thread under tap guide the same way: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and bore out."
-instruction_detailed = "Bottoming tap started in plug tap's thread, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out, blow out."
+instruction = "Bottoming tap in the plug tap's thread under tap guide the same way, Z jogged down to bring the point home every two turns: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and bore out."
+instruction_detailed = "Bottoming tap started in plug tap's thread, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn; every two turns jog Z down until the point is home again and read DRO Z. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out, blow out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]

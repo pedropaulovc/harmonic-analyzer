@@ -511,7 +511,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "First piece: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on S, the rod's side {{process.stop_rod_off_jaw_mm:in.2dot}} off the fixed jaw (S is only .59 across in {{setup.underside-u}}). It stays through {{setup.front-face-f-depth}}."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on S in {{setup.underside-u}}, .625 higher up it, and in {{setup.front-face-f-depth}} too. Push each later piece firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on S in {{setup.underside-u}}, .625 higher up it, and in {{setup.front-face-f-depth}} too."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -639,7 +639,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base still off the vise's LEFT end: its rod's tip on U, the rod's side {{process.stop_rod_off_jaw_mm:in.2dot}} off the fixed jaw, under the jaw tops."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the square's blade on U. Push blank 2's U firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the square's blade on U."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -684,7 +684,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base moved to the table off the vise's RIGHT end: its rod's tip on U, the rod's side {{process.stop_rod_off_jaw_mm:in.2dot}} off the fixed jaw."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2's U firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -733,7 +733,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base moved back to the table off the vise's LEFT end: its rod's tip on S, the rod's side {{process.stop_rod_off_jaw_mm:in.2dot}} off the fixed jaw."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2's S firmly against the rod; its B from S ({{op.check-datum-b}}) proves it."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Blank 2 sits on the rod: its B from S ({{op.check-datum-b}}) proves it."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -835,7 +835,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "A blank whose top {{op.face-top-seat}} shifted (tapped or scrapped at a check above), first Z0 back on the parallels for the next blank and {{setup.knife-bore-drill-31}}: console `M6 T4`, the #25 back in the drill chuck; then `G10 L20 P1 Z<the DRO Z − every d written>`, then Setter reference with current tool. Run sm-knife-mount-07-stud-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the tap hole."
+instruction = "A blank whose top {{op.face-top-seat}} shifted (tapped or scrapped at a check above), first Z0 back on the parallels for the next blank and {{setup.knife-bore-drill-31}}: console `M6 T4`, the #25 back in the drill chuck; then `G10 L20 P1 Z<the DRO Z − every d written>`, then Setter reference with current tool. Run sm-knife-mount-07-stud-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the tap hole."
 diagram = { file = "diagrams/tap.svg", alt = "The block on edge in the vise, A up; the #10-24 tap in the T-handle wrench in the tap hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the plug tap's point to go {{process.plug_tap_point_mm:in.3dot}} below A, then the bottoming tap's to {{cad.stud_tap_thread_depth_in:.3dot}} plus its chamfer c." }
 
 [[setups.operations]]
@@ -844,7 +844,7 @@ speed_kind = "other"
 tool = "tap-plug"
 drilling = "none"
 sizing = "other"
-instruction = "B's pin out (keep with blank). MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}`; stand #10-24 plug tap in wrench on A, jog Z until guide point is fully home, note DRO Z. Jog up, MDI `G0 X{{process.tap_x_mm:in.4dot}}`; tap by hand under guide (spindle off, half turn back each turn), guide point pushed home before 1/2 in, stopping at noted Z less {{process.plug_tap_point_mm:in.3dot}}. Jog up, back out, blow out."
+instruction = "B's pin out (keep with blank). MDI `G0 X{{process.tap_ref_x_mm:in.4dot}}`; stand #10-24 plug tap in wrench on A, jog Z until guide point is fully home, note DRO Z. Jog up, MDI `G0 X{{process.tap_x_mm:in.4dot}}`; tap by hand under guide (half turn back each turn), guide point pushed home before 1/2 in, stopping at noted Z less {{process.plug_tap_point_mm:in.3dot}}. Jog up, back out, blow out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
@@ -878,7 +878,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.bottom_face_hei
 
 [[setups.operations]]
 id = "mike-bore-gauges"
-instruction = "First use: reamer end chamfer ≤ .069 (calipers; over: replace). Mike GO (.4985+), NO-GO (.500−) and reamer (across opposite front margins) on .0001 mic to ±.00005; log and tag pins (reject out-of-range pins). Coupon T reamed first proves the pins accept its holes."
+instruction = "First use: reamer end chamfer ≤ .069 (calipers; over: replace). Mike the GO (.4985 plus) and NO-GO (.500 minus) pins and the reamer (across opposite front margins) with the .0001 micrometer; write each pin's size on its tag (a pin out of its window is not used). Coupon T reamed first proves the pins accept its holes."
 inspection = "GO {{cad.knife_bore_dia_min_in:.4dot}}–{{process.go_pin_max_mm:in.4dot}}, NO-GO {{process.nogo_pin_min_mm:in.4dot}}–{{cad.knife_bore_dia_max_in:.4dot}} (pins at limits sure-pass {{process.go_pin_max_mm:in.4dot}}–{{process.nogo_pin_min_mm:in.4dot}}; good bores within .0002 of a limit may be refused)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = ["{{process.go_pin_min_mm}}", "{{process.go_pin_max_mm}}"] },

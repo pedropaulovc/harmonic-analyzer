@@ -684,7 +684,7 @@ gauge_checks = [{ gauge = "digital-angle-gauge", offset_band_deg = [-1.0, 1.0] }
 
 [[setups.operations]]
 id = "rework-bend"
-instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under: pull on until the gap just past the head less the gap 6 in out is .21 in more than the logbook's (2° more). Over: push the leg back past where it rests by the logbook's springback plus 1°, each degree .105 in on that difference. Then read it again as {{op.check-bend-angle}}."
+instruction = "Bend out of its band: back in the form as before (blank in A's channel, plate B on, flush, nuts tight, the square on the back edges). Under, read A°: pull on until the gap just past the head less the gap 6 in out is the logbook's difference plus (90 − A) × .105 in; write that new difference in the logbook. Over, read A°: push the leg back past where it rests by the logbook's springback plus (A − 90)°, each degree .105 in on that difference. Then read it again as {{op.check-bend-angle}}."
 
 # --- Setup 6: accept the bend -----------------------------------------------
 [[setups]]

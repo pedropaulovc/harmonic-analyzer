@@ -1045,10 +1045,14 @@ drilling = "none"
 sizing = "other"
 instruction = "Run ms-stop-block-12-plate-tap-1: `M6 T6`, the tap guide, spindle off; the file ends Idle at the machine top over hole 1 (near the locating end)."
 
+# The depth reference stands the tap beside the hole: .100 off the #50
+# pilot's centre puts the 2-56 tap's whole point (at most its .086 major,
+# r .043) on solid face past the hole's .035 radius (.078), and .060 inside
+# the locating edge (hole .160 from it).
 [[setups.operations]]
 id = "centre-guide-hole-1"
 instruction = "Centre tap guide on hole 1 (stand 2-56 plug tap in hole, jog X/Y in .001 steps until guide point drops into wrench upright), then take depth reference: DRO Z with tap point on mating face beside hole and guide point pushed home."
-instruction_detailed = "Stand 2-56 plug tap in hole 1, jog X/Y in .001 steps until guide point drops in upright; note DRO X/Y. Lift tap, jog X +.050 over mating face, stand tap on face, push guide point home, note DRO Z; raise Z, jog X back."
+instruction_detailed = "Stand 2-56 plug tap in hole 1, jog X/Y in .001 steps until guide point drops in upright; note DRO X/Y. Lift tap, jog X +.100 over mating face, stand tap on face, push guide point home, note DRO Z; raise Z, jog X back."
 
 [[setups.operations]]
 id = "plug-tap-hole-1"

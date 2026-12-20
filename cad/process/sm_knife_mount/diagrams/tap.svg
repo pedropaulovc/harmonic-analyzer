@@ -15,7 +15,7 @@
   <text class="label-on-clamp" x="280.9" y="390.0" text-anchor="middle">fixed</text>
   <line class="datum" x1="309.9" y1="323.8" x2="329.9" y2="323.8"/>
   <text class="datum-label" x="333.9" y="327.8">Z0 = U</text>
-  <text class="label-halo" x="330.0" y="145.4">Fisher tap guide in the 1/2 in collet, spindle off</text>
+  <text class="label-halo" x="330.0" y="145.4">Fisher tap guide, pointed end out</text>
   <text class="label-halo" x="330.0" y="185.4">its spring point in the wrench's centre hole</text>
   <text class="label-halo" x="330.0" y="225.4">#10-24 tap in the T-handle wrench</text>
   <text class="label-halo" x="330.0" y="285.4">plug tap's point to .430 below A;</text>

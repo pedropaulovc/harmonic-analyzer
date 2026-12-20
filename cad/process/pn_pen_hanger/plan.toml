@@ -554,12 +554,12 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "bond-u-guide"
-instruction = "Apply a thin even film of Loctite 638 to the U-guide's flat web (stop .03 short of edges). Reseat it flush against the foot end-stop, press the web flat onto the strap front and hold it there while you snug the vise on the packing blocks; wipe squeeze-out."
+instruction = "Apply a thin even film of Loctite 638 to the U-guide's flat web (stop .03 short of edges). Reseat it flush against the foot end-stop, press the web flat onto the strap front and hold it there while you snug the vise on the packing blocks. While the 638 is wet, slide the strap across under the held U-guide until both foot corners are flush (a fingernail drawn across each: no step); wipe squeeze-out."
 
 [[setups.operations]]
 id = "cure-bond"
 instruction = "Remove the foot end-stop block after 1 h and leave clamped undisturbed for the full 24 h room-temperature cure."
-inspection = "At 24 h: no wet 638 at edges, no gap under U-guide web. Still wet: leave it clamped to 48 h and look again. A gap, or still wet at 48 h: scrap the hanger and make a new one from {{setup.saw-mic-blanks-spoil}}. Otherwise keep clamped for {{setup.slots-line-through-brass}}."
+inspection = "At 24 h: no wet 638 at edges, no gap under U-guide web, both foot corners still flush (fingernail: no step). Still wet: leave it clamped to 48 h and look again. A gap, a step at a corner, or still wet at 48 h: scrap the hanger and make a new one from {{setup.saw-mic-blanks-spoil}}. Otherwise keep clamped for {{setup.slots-line-through-brass}}."
 gauge_checks = "other"
 
 [[setups]]

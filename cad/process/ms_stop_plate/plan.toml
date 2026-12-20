@@ -223,6 +223,10 @@ ref = "pin-gauges-minus"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[setups]]
 id = "blank-sheet"
@@ -264,7 +268,7 @@ gauge_checks = [
 id = "file-size-roof-chamfers"
 machine_kind = "other"
 title = "File to size; roof chamfers"
-uses = ["soft-jaws", "square"]
+uses = ["soft-jaws", "square", "stone"]
 machine = "Bench vise with aluminium soft jaws"
 indexing = "none"
 diagram = { file = "diagrams/file.svg", alt = "The blank in the bench vise's aluminium soft jaws, at most 1/8 in above them; the file pushed along its top edge, the LOCATING EDGE." }
@@ -313,7 +317,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break every edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the scraper; no burr may stand proud of either face, because the seating face lies on the block in the pair. Lay it on the surface plate."
-inspection = "Flat: it does not rock on the surface plate, either face down. Rocks: stone the high face on the plate and recheck."
+inspection = "Flat: it does not rock on the surface plate, either face down. Rocks: stone the high face lightly on the flat stone (320 face) and recheck."
 gauge_checks = "other"
 
 [[setups]]
@@ -427,7 +431,7 @@ milling_cuts = [
 id = "deburr-inspect-pair-mark"
 machine_kind = "other"
 title = "Deburr, inspect, pair-mark"
-uses = ["pin-gauges"]
+uses = ["pin-gauges", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate, outer face up: both holes {{cad.clearance_hole_1_station_in:.3f}} and {{cad.clearance_hole_2_station_in:.3f}} from the locating end and {{cad.clearance_hole_1_height_in:.3f}} from the locating edge, the pair mark at the locating corner." }
@@ -441,8 +445,8 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr both holes on both faces with the scraper, edge break only (no countersink: the screw heads seat on the outer face). Stone the seating face lightly flat on the surface plate's edge if a burr stands."
-inspection = "Seating face down on the surface plate: it does not rock and no burr stands proud. Rocks: stone the burr off and recheck."
+instruction = "Deburr both holes on both faces with the scraper, edge break only (no countersink: the screw heads seat on the outer face). If a burr stands, stone the seating face lightly on the flat stone (320 face)."
+inspection = "Seating face down on the surface plate: it does not rock and no burr stands proud. Rocks: stone the burr off on the flat stone and recheck."
 gauge_checks = "other"
 
 [[setups.operations]]
