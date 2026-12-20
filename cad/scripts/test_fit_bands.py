@@ -122,6 +122,18 @@ OFFLINE_IMPORT_EXCLUSIONS: dict[str, str] = {}
 # Module-level *_BAND tuples that are not fit bands, so no checked consumer
 # reads them. A new band tuple must be fed to a consumer above or listed here.
 NOT_FIT_BANDS: dict[tuple[str, str], str] = {
+    # #3504: these reamed holes print their reamer's size and no band and
+    # export no band (prechips' no-band hole), so nothing reads these
+    # analysis restatements any more. They stay until their parts next
+    # rebuild, so that deleting them does not re-key the farm-built parts.
+    ("pd_transgear_arm_plate_geometry", "LOCATOR_HOLE_BAND_MM"): (
+        "restatement of the locating dowel's slip-hole limits around the .1260 "
+        "set reamer; the arm plate's walls read SLIP_HOLE_LIMITS_MM directly"
+    ),
+    ("pd_transgear_knob_bush_spec", "BORE_BAND"): (
+        "restatement of pd_transgear_knob_bush_geometry.BORE_DIA_LIMITS (the "
+        "reamed bore's analysis band), pinned equal by the knob bush drawing test"
+    ),
     ("dt_pinion_cam_pin_spec", "SEAT_BAND"): (
         "restatement of dt_pinion_bracket_spec.PIN_SEAT_DIA_BAND (checked there) "
         "for the MHA-DT-25 bond-gap arithmetic; the cam-pin drawing test pins them equal"
