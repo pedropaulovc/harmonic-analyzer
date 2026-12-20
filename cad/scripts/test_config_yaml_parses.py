@@ -151,20 +151,17 @@ def test_part_files_cannot_override_a_row_their_cache_key_omits(
     row["quantity"] = sum(row["configuration_quantities"].values())
     if also_define_own_row:
         override["zz-override"] = {"quantity": 1}
-    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
-    _config._parts_registry.cache_clear()
+    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
     _config._doc.cache_clear()
     try:
         assert _config.parts(stem)["configuration_quantities"] == original_quantities
         (parts / "zz-override.yaml").write_text(
             yaml.safe_dump(override, sort_keys=False), encoding="utf-8"
-        )
-        _config._parts_registry.cache_clear()
+        )
         _config._doc.cache_clear()
         with pytest.raises(ValueError, match="must define exactly the part 'zz-override'"):
             _config.parts(stem)
-    finally:
-        _config._parts_registry.cache_clear()
+    finally:
         _config._doc.cache_clear()
 
 
@@ -179,12 +176,10 @@ def test_part_files_reject_inline_machinist_exceptions(monkeypatch, tmp_path) ->
         yaml.safe_dump({"probe-part": {"number": "MHA-XX-01", "machinist_exceptions": []}}),
         encoding="utf-8",
     )
-    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
-    _config._parts_registry.cache_clear()
+    monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
     _config._doc.cache_clear()
     try:
         with pytest.raises(ValueError, match="cad/config/exceptions/probe-part.yaml"):
             _config._doc("parts")
-    finally:
-        _config._parts_registry.cache_clear()
+    finally:
         _config._doc.cache_clear()

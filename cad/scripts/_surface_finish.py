@@ -23,7 +23,7 @@ vocabulary.
    surface than intended and one no shop process produces.
 
    The title block carries no roughness number at all (its surface row is the
-   process statement ``CAST/MACHINED``), so these callouts are the
+   process statement ``STOCK/MACHINED``), so these callouts are the
    ONLY roughness ink on a sheet.  An inch sheet (issue #290) prints the
    same grades as their preferred microinch values (63, 32, 125).
 """
@@ -51,8 +51,8 @@ MACHINED_UM = 1.6
 # SEAT: a static mating face that locates the part against its neighbour: a
 # pedestal foot on the base, a bolted register.  Nothing runs on it, so the
 # commercial machine finish is enough; it is called out at all only because
-# the title block names no grade ("CAST/MACHINED"), so a seat that MUST be cut
-# on a part that may otherwise be left as-cast has to say so on the face.
+# the title block names no grade ("STOCK/MACHINED"), so a seat that MUST be cut
+# on a part that may otherwise stay as the stock came has to say so on the face.
 SEAT_UM = 3.2
 
 # The project grades' ISO 1302 / ASME Y14.36 preferred microinch values.  An

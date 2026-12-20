@@ -126,14 +126,16 @@ DRILLED HOLES `+.004 / 0`, edge break `R.010` or `.010` chamfer, and
 inside corners `R.040 MAX`. Unconverted millimetre sheets retain their printed
 metric grades until their package is converted.
 
-- The surface row is a process statement (`CAST/MACHINED`), not a roughness
-  grade: a face with no roughness symbol may be left as cast or as machined,
-  the builder's choice. As-cast skin can never meet a number, and "as
-  machined" on the mill or the lathe already lands where a general grade would.
-- Where the material is not critical, the material field names the acceptable
-  families as explicit alternatives (`LOW-CARBON STEEL OR GRAY IRON`). Do not
-  force an unsupported grade or write "material not critical". A specific
-  grade is required only where the part's function needs it.
+- The surface row is a process statement (`STOCK/MACHINED`), not a roughness
+  grade: a face with no roughness symbol may stay as the bar, plate or tube
+  came or be machined, the builder's choice. Mill skin cannot be held to a
+  number, and "as machined" on the mill or the lathe already lands where a
+  general grade would.
+- Where the material is not critical, the material field names the default
+  grade as an example (`LOW-CARBON STEEL, E.G. 1018 CF`); a welded part names
+  the easiest-welding grade. Do not force an unsupported grade or write
+  "material not critical". A specific grade is required only where the
+  part's function or its process needs it.
 - For a coated ferrous part, the Finish field also carries any masking and the
   corrosion protection of bare machined surfaces. Those are finish
   requirements, not manufacturing notes.
@@ -468,7 +470,7 @@ clearance depends on it.
 
 ### Roughness symbols only where a surface runs, slides or locates [dwg.spec.roughness]
 
-Because the surface row lets any face stay as cast (`[dwg.spec.title-block]`),
+Because the surface row lets any face stay as the stock came (`[dwg.spec.title-block]`),
 a roughness symbol is the only way a print requires a face to be cut at all.
 Use it sparingly and deliberately:
 

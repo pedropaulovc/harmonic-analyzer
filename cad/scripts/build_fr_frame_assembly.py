@@ -183,7 +183,7 @@ from fr_frame_attachment_spec import (
     BASE_SCREW_Y,
     CAP_MOUTH_Y,
     CAP_TOP_Y,
-    CASTING_FULL_THREAD_DEPTH,
+    FRAME_FULL_THREAD_DEPTH,
     COLUMN_BOTTOM_Y,
     COLUMN_SOCKET_DIAMETER,
     TOP_AXIS_HEIGHT_DIMENSION,
@@ -268,11 +268,11 @@ COLUMN_RADIUS = COLUMN_OUTER_DIA / 2.0
 SOCKET_RADIUS = COLUMN_SOCKET_DIAMETER / 2.0
 BASE_CROSS_SCREW_TIP_Z = BASE_SCREW_SEAT_Z - CROSS_SCREW_SHANK_LEN
 TOP_CROSS_SCREW_TIP_Z = TOP_SCREW_SEAT_Z - CROSS_SCREW_SHANK_LEN
-BASE_FAR_CASTING_ENGAGEMENT = (
+BASE_FAR_WALL_ENGAGEMENT = (
     abs(REAR_COLUMN_Z) - SOCKET_RADIUS - BASE_CROSS_SCREW_TIP_Z
 )
-TOP_FAR_CASTING_ENGAGEMENT = abs(REAR_COLUMN_Z) - SOCKET_RADIUS - TOP_CROSS_SCREW_TIP_Z
-CROSS_SCREW_THREAD_RESERVE = CASTING_FULL_THREAD_DEPTH - CROSS_SCREW_SHANK_LEN
+TOP_FAR_WALL_ENGAGEMENT = abs(REAR_COLUMN_Z) - SOCKET_RADIUS - TOP_CROSS_SCREW_TIP_Z
+CROSS_SCREW_THREAD_RESERVE = FRAME_FULL_THREAD_DEPTH - CROSS_SCREW_SHANK_LEN
 if TUBE_CROSS_HOLE_DIAMETER <= CROSS_SCREW_SHANK_DIA:
     raise AssertionError("tube cross drilling does not clear the stock cross screw")
 if CROSS_SCREW_HEAD_DIA <= 5.0:
@@ -285,10 +285,10 @@ if (
     BASE_CROSS_TAP_SPEC.size != CROSS_SCREW_THREAD
     or TOP_CROSS_TAP_SPEC.size != CROSS_SCREW_THREAD
 ):
-    raise AssertionError("cross-screw and casting tap thread designations differ")
-if min(BASE_FAR_CASTING_ENGAGEMENT, TOP_FAR_CASTING_ENGAGEMENT) < CROSS_SCREW_SHANK_DIA:
+    raise AssertionError("cross-screw and frame tap thread designations differ")
+if min(BASE_FAR_WALL_ENGAGEMENT, TOP_FAR_WALL_ENGAGEMENT) < CROSS_SCREW_SHANK_DIA:
     raise AssertionError(
-        "seated cross screw does not reach one diameter into far casting"
+        "seated cross screw does not reach one diameter into the far boss wall"
     )
 if CROSS_SCREW_THREAD_RESERVE <= 0.0:
     raise AssertionError("seated cross screw exhausts the specified full thread")

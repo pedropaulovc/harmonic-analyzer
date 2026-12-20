@@ -128,7 +128,7 @@ def test_support_finish_masks_both_mating_faces() -> None:
 
 def test_mounting_face_carries_the_seat_finish_symbol_not_a_note() -> None:
     # The foot seats on harmonic-base: the one face that MUST be cut on a part
-    # the title block otherwise leaves CAST/MACHINED. It is the -Y face at
+    # the title block otherwise leaves STOCK/MACHINED. It is the -Y face at
     # y = -HALF_Y (PlanarFace offsets run along the outward normal, so +HALF_Y),
     # and the drawing places the symbol, not a text callout.
     (control,) = drawing_spec.SURFACE_FINISHES

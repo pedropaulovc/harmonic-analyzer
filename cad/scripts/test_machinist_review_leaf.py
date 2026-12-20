@@ -1777,7 +1777,9 @@ def test_carry_skips_other_sheets_and_unreadable_entries_for_a_stamp_only_rebuil
     assert carry.review_key == "d" * 64
     assert carry.pdf_sha256 == hashlib.sha256(v48).hexdigest()
     [page] = carry.comparison["pages"]
-    assert (page["old_stamp"], page["new_stamp"]) == (["v48", "v48"], ["v49", "v49"])
+    assert (page["old_stamp"], page["new_stamp"]) == (
+        ["v48", "v48", "CAST/MACHINED"], ["v49", "v49", "CAST/MACHINED"]
+    )
 
 
 def test_carry_renders_the_sheet_once_for_all_candidates(monkeypatch):
@@ -1791,7 +1793,8 @@ def test_carry_renders_the_sheet_once_for_all_candidates(monkeypatch):
     rendered = []
     render = _drawing_diff.render_pages
     monkeypatch.setattr(
-        _drawing_diff, "render_pages", lambda path: rendered.append(path) or render(path)
+        _drawing_diff, "render_pages",
+        lambda path, *values: rendered.append(path) or render(path, *values),
     )
     sheet = _CARRY_PAIRS / "edit-b.pdf"
     assert rc.find("drive_collar", "ctx", sheet) is None

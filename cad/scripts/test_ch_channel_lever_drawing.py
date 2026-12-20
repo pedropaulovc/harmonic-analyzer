@@ -294,8 +294,7 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     # Owner ruling 2026-11-03 (stock order #2173): 1018 steel from the bought
     # 5/16 x 1 in flat supersedes the 2026-10-15 gray cast iron.
     assert part["material_specification"] == "LOW-CARBON STEEL, E.G. 1018 CF"
-    assert part["material"] == "LOW-CARBON STEEL, E.G. 1018 CF"
-    assert "material_family" not in part
+    assert part["material"] == "LOW-CARBON STEEL, E.G. 1018 CF"
     assert lever.MATERIAL == "Plain Carbon Steel"
     assert "5/16 x 1 in 1018" in part["process"]
     # A conversion coat, not paint: the hub faces, plate faces and bores

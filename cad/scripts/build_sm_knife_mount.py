@@ -139,10 +139,10 @@ BLK_BOT = BORE_CY - R_BORE - WALL  # -14.852
 # Top seat clamps flush to the faced top-frame casting underside (Ra 3.2,
 # user ruling 2026-10-12) via the #10-24 hanger bolt (build_sm_summing_assembly).
 # KNIFE_Y is machine Y of the pivot centreline (spring_mount_geom.KNIFE).
-CASTING_UNDERSIDE_Y = TOP_FRAME_UNDERSIDE_Y  # faced underside (integral crossbar)
+FRAME_UNDERSIDE_Y = TOP_FRAME_UNDERSIDE_Y  # faced underside (integral crossbar)
 MOUNT_GAP = 0.0  # seat clamped to the faced underside by the #10-24 bolt
 CONTACT_Y = KNIFE_Y + RIDGE_Y  # machine y of the knife-edge contact line (984.8272)
-BLK_TOP = CASTING_UNDERSIDE_Y - CONTACT_Y - MOUNT_GAP  # local top (14.866)
+BLK_TOP = FRAME_UNDERSIDE_Y - CONTACT_Y - MOUNT_GAP  # local top (14.866)
 if abs(BLK_TOP - sm_knife_mount_spec.BLK_TOP) > 0.005:
     raise AssertionError(
         f"knife-mount BLK_TOP {BLK_TOP:.4f} != spec {sm_knife_mount_spec.BLK_TOP}"

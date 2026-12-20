@@ -206,7 +206,7 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
         f"LEAVE THE {_COLUMN} COLUMNS AND MHA-FR-02 OFF MHA-FR-01 ONCE "
         f"{fr_steps.step_ref(build.FRAME_LIFTED_KEY)} LIFTS THEM, UNTIL "
         f"{_REERECTED_HEAD}.",
-        f"FIT {build.LOOSE_CASTINGS.text} NOW, ON THE LOOSE MHA-FR-01 AND "
+        f"FIT {build.LOOSE_FRAME_PARTS.text} NOW, ON THE LOOSE MHA-FR-01 AND "
         "MHA-FR-02, AHEAD OF ITS "
         f"{build.FRAME_ERECTED.text.removeprefix(fr_steps.DRAWING_NUMBER + ' ')}.",
     ),

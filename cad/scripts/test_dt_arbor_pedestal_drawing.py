@@ -296,7 +296,7 @@ def test_only_the_mating_foot_seat_carries_a_surface_finish_control() -> None:
     # machinist review r1, farm run 20261124T110807008Z).
     assert set(by_key) == {"foot_seat"}
     # The seat is the only face that MUST be cut on a part the title block
-    # otherwise leaves CAST/MACHINED; it is the y=0 plane facing -Y.
+    # otherwise leaves STOCK/MACHINED; it is the y=0 plane facing -Y.
     assert by_key["foot_seat"].roughness_um == 3.2
     assert by_key["foot_seat"].face.normal == (0, -1, 0)
     assert by_key["foot_seat"].face.offset_mm == 0.0

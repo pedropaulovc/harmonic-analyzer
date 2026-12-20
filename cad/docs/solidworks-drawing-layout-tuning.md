@@ -2380,7 +2380,7 @@ general all-faces grade, screw-head-bearing-front finish or new exception.
 the joint's dimensional-spec import cycle. Author it natively in the part,
 then attach the drawing symbol to a visible edge adjacent to that exact face,
 with controlled-face validation and native attachment/landing readback.
-The title block's `CAST/MACHINED` row and `blued` finish specify no roughness
+The title block's `STOCK/MACHINED` row and `blued` finish specify no roughness
 grade and do not replace the symbol. RV-02/RV-03 cover neither this seat nor
 the mounting flags or line clearance.
 

@@ -1419,7 +1419,12 @@ verdict (`_review_carry`, `carry/provenance.json`, `review_carried` in
 `cache.jsonl`); any other difference reviews the sheet again. This is the
 owner's 2026-11-14 ruling on #2714, and the comparator's documented limits
 apply to verdict reuse: an edit within 1 px or 68 grey levels that changes no
-character carries the earlier verdict.
+character carries the earlier verdict. The carry alone, never the release
+diff, also masks each title-block cell value `_review_carry.TITLE_CELL_RENAMES`
+declares, at the place the reviewed sheet printed it (today the surface row's
+CAST/MACHINED to STOCK/MACHINED; delegated ruling 2026-12-20, #4696, extending
+#2714). Delete an entry once every enrolled sheet holds a verdict on the new
+value.
 The opt-in `review_sweep` task (DEVELOPING.md, "Machinist-review sweep")
 reviews older sheets again without replacing a verdict or failing; it is never
 part of `build` or `release`.

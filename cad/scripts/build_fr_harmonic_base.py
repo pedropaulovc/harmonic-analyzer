@@ -216,7 +216,7 @@ from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER, near_wall_hole_vo
 from fr_frame_attachment_spec import (
     BASE_SCREW_SEAT_Z,
     BASE_SCREW_Y,
-    CASTING_TAP_DRILL_DEPTH,
+    FRAME_TAP_DRILL_DEPTH,
     COLUMN_SOCKET_DEPTH,
     COLUMN_SOCKET_DIAMETER,
     SCREW_SPOTFACE_DIAMETER,
@@ -558,7 +558,7 @@ _CROSS_TAP_MAJOR = THREAD_MAJOR_MM[BASE_CROSS_TAP_SPEC.size]
 # manufactured deep end. The finite backing envelope is checked separately.
 CROSS_TAP_TIP_Z = (
     BASE_SCREW_SEAT_Z
-    - CASTING_TAP_DRILL_DEPTH
+    - FRAME_TAP_DRILL_DEPTH
     - BASE_CROSS_TAP_DRILL_DIA / 2.0 * DRILL_POINT_H
 )
 CROSS_TAP_LUG_WALLS = {
@@ -2521,7 +2521,7 @@ def build(adapter) -> dict[str, str]:
         )
         v_cross = _interrupted_cross_hole_removal(
             BASE_CROSS_TAP_DRILL_DIA,
-            CASTING_TAP_DRILL_DEPTH,
+            FRAME_TAP_DRILL_DEPTH,
             COLUMN_SOCKET_DIAMETER,
         )
         after = volume_check(

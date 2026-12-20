@@ -1,7 +1,7 @@
 """Frame cross-screw installation geometry, in millimetres (decimal-inch grid).
 
 Reconstruction approved by the user: stock 90280A837 screws pass through
-match-drilled column walls and engage both casting walls. No bonded inserts.
+match-drilled column walls and engage both boss walls. No bonded inserts.
 The sockets and recessed purchased caps preserve the finished frame height.
 """
 
@@ -59,12 +59,12 @@ TOP_SCREW_SEAT_Z = 128.778  # 5.070 (.66 off the column line once it snaps to 4.
 TOP_SCREW_COUNTERBORE_DIAMETER = 8.89  # .35
 # The base keeps its spotface seat at the same diameter.
 SCREW_SPOTFACE_DIAMETER = 8.89  # .35
-# The casting is tapped continuously across the interrupted column socket.
+# Each frame boss is tapped continuously across the interrupted column socket.
 # Tube walls are clearance-drilled separately after matching their positions.
-CASTING_FULL_THREAD_DEPTH = 45.974  # 1.81
+FRAME_FULL_THREAD_DEPTH = 45.974  # 1.81
 # 1.93 MIN: the tap drill keeps two bottoming-tap pitches past the deepest
 # printed thread (1.81 + .01 .XX band), not just past its nominal.
-CASTING_TAP_DRILL_DEPTH = 49.022  # 1.93
+FRAME_TAP_DRILL_DEPTH = 49.022  # 1.93
 # Upper and lower screws share the same stock 1-3/4 in SKU and full thread.
 # The top frame's tap drill runs on into its side rail's cope hole
 # (fr_top_frame_spec.CROSS_TAP_DRILL_DEPTH).

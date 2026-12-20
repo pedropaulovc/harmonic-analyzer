@@ -1788,7 +1788,7 @@ _GRANDFATHERED_BUILDER_EDGES = {
         "dtrefactor: reads BAR_HEIGHT, CLAMP_CBORE_DEPTH, CLAMP_CBORE_DIA, CLAMP_HEAD_RECESS, CLAMP_HOLE_DIA, CLAMP_HOLE_X"
     ),
     ("build_sm_summing_assembly.py", "build_sm_knife_mount"): (
-        "dtrefactor: reads CASTING_UNDERSIDE_Y, MOUNT_GAP"
+        "dtrefactor: reads FRAME_UNDERSIDE_Y, MOUNT_GAP"
     ),
 }
 # Entry tools that open built models and therefore import their builders; they

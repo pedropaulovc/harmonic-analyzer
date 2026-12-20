@@ -50,6 +50,17 @@ CANDIDATES = 8
 # leaf's PDF out of the index. A subdirectory, because machinist_review.py
 # reads every top-level ``*.json`` of a report directory as a review.
 CARRIED_FILE = "carry/provenance.json"
+# Title-block cell values a carry may see renamed, (reviewed, now). Each is
+# located by geometry (one whole text object inside the title block, printed
+# where the reviewed value printed, within the comparator's one pixel) and
+# masked as the BUILD/REV values are; every other character and pixel must
+# still match. Delegated ruling (Main) 2026-12-20 (#4696 Q-C, logged on
+# #2144), extending the owner's #2714 ruling: the surface row CAST/MACHINED
+# became STOCK/MACHINED on every sheet, a process statement no reviewer
+# reads as a requirement change. Delete the entry once every enrolled sheet
+# holds a verdict on STOCK/MACHINED.
+TITLE_CELL_RENAMES = (("CAST/MACHINED", "STOCK/MACHINED"),)
+_TITLE_VALUES = tuple(sorted({value for pair in TITLE_CELL_RENAMES for value in pair}))
 
 
 @dataclass(frozen=True)
@@ -80,6 +91,26 @@ def index(stem: str, context: str, review_key: str, pdf: Path) -> str:
     return _cache.publish_sidecar(name, pdf.read_bytes())
 
 
+def _cells_match(reviewed: list, sheet: list) -> bool:
+    """Every page prints the same declared title cells in the same places,
+    each either unchanged or renamed as ``TITLE_CELL_RENAMES`` allows."""
+    import _drawing_diff
+
+    tolerance = _drawing_diff.SPATIAL_TOLERANCE_PIXELS
+    for old, new in zip(reviewed, sheet, strict=True):
+        if len(old.cells) != len(new.cells):
+            return False
+        for (was, (x0, y0)), (now, (x1, y1)) in zip(
+            sorted(old.cells, key=lambda cell: cell[1]),
+            sorted(new.cells, key=lambda cell: cell[1]),
+        ):
+            if abs(x0 - x1) > tolerance or abs(y0 - y1) > tolerance:
+                return False
+            if was != now and (was, now) not in TITLE_CELL_RENAMES:
+                return False
+    return True
+
+
 def find(stem: str, context: str, pdf: Path) -> Carry | None:
     """The newest reviewed PDF of ``stem`` under ``context`` that ``pdf``
     prints the same sheet as, or None. An entry that cannot be read or
@@ -91,7 +122,7 @@ def find(stem: str, context: str, pdf: Path) -> Carry | None:
     if not entries:
         return None
     try:
-        sheet = _drawing_diff.render_pages(pdf)
+        sheet = _drawing_diff.render_pages(pdf, _TITLE_VALUES)
     except (OSError, ValueError):
         return None
     try:
@@ -106,12 +137,11 @@ def find(stem: str, context: str, pdf: Path) -> Carry | None:
                 reviewed = Path(scratch) / f"{number}.pdf"
                 try:
                     reviewed.write_bytes(data)
-                    comparison = _drawing_diff.compare_pages(
-                        _drawing_diff.render_pages(reviewed), sheet
-                    )
+                    pages = _drawing_diff.render_pages(reviewed, _TITLE_VALUES)
+                    comparison = _drawing_diff.compare_pages(pages, sheet)
                 except (OSError, ValueError):
                     continue
-                if comparison["unchanged"]:
+                if comparison["unchanged"] and _cells_match(pages, sheet):
                     return Carry(
                         review_key, hashlib.sha256(data).hexdigest(), comparison
                     )

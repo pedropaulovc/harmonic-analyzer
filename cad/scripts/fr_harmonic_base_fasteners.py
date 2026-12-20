@@ -35,8 +35,8 @@ from fr_rocker_arm_support_section_spec import FOOT_THICKNESS as SUPPORT_FOOT_TH
 from fr_rocker_arm_support_spec import UNIT as SUPPORT_UNIT
 from fr_frame_attachment_spec import (
     BASE_SCREW_SEAT_Z,
-    CASTING_FULL_THREAD_DEPTH,
-    CASTING_TAP_DRILL_DEPTH,
+    FRAME_FULL_THREAD_DEPTH,
+    FRAME_TAP_DRILL_DEPTH,
     SCREW_SPOTFACE_DIAMETER,
 )
 from fr_frame_cross_screw import (
@@ -85,14 +85,14 @@ POCKET_CEILING_BAND_MM = LINEAR_BAND_MM
 STOP_PLATE_THICKNESS_ALLOWANCE_MM = printed_band_mm(2)
 
 BASE_CROSS_TAP_SPEC = HoleSpec(
-    "tapped_bottoming", "#10-32", end="blind", depth_mm=CASTING_TAP_DRILL_DEPTH,
-    thread_class="2B", overrides_mm={"ThreadDepth": CASTING_FULL_THREAD_DEPTH},
+    "tapped_bottoming", "#10-32", end="blind", depth_mm=FRAME_TAP_DRILL_DEPTH,
+    thread_class="2B", overrides_mm={"ThreadDepth": FRAME_FULL_THREAD_DEPTH},
 )
 BASE_CROSS_TAP_DRILL_DIA = TAP_DRILL_MM[BASE_CROSS_TAP_SPEC.size]
 # The callout prints both depths .XX: the drill depth is a MIN, so only the
 # full thread's .010 band eats the lead (1.93 - 1.82 = .11 >= two pitches).
-if CASTING_TAP_DRILL_DEPTH - (
-    CASTING_FULL_THREAD_DEPTH + printed_band_mm(2, unit=UNIT)
+if FRAME_TAP_DRILL_DEPTH - (
+    FRAME_FULL_THREAD_DEPTH + printed_band_mm(2, unit=UNIT)
 ) < 2.0 * IN / 32.0 - 1e-9:
     raise AssertionError("base cross tap lacks two-pitch bottoming-tap lead")
 
