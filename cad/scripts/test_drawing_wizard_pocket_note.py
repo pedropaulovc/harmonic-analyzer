@@ -58,15 +58,16 @@ def test_only_a_three_place_pocket_with_no_band_of_its_own_needs_the_note():
     ]
 
 
-def test_the_note_states_the_band_the_guards_read():
+def test_the_note_names_the_sizes_left_to_the_band_and_the_band_the_guards_read():
     band = f"{WIZARD_POCKET_BAND_MM / 25.4:.2f}".lstrip("0")
     assert band == ".01"  # the title block's inch .XX row (rulings 2026-11-25)
-    assert pocket_note.wizard_pocket_note_text(["CBORE", "CBORE"]) == "CBORE DIA AND DEPTH ±.01"
-    assert pocket_note.wizard_pocket_note_text(["CSK"]) == "CSK DIA ±.01"
-    assert (
-        pocket_note.wizard_pocket_note_text(["CSK", "CBORE"])
-        == "CBORE / CSK DIA AND DEPTH ±.01"
-    )
+    text = pocket_note.wizard_pocket_note_text
+    assert text(["hw-cbdia", "hw-cbdepth", "hw-cbdia"]) == "CBORE DIA AND DEPTH ±.01"
+    # A depth that prints its own band is not restated (MHA-DT-21's post).
+    assert text(["hw-cbdia"]) == "CBORE DIA ±.01"
+    assert text(["hw-cskdia"]) == "CSK DIA ±.01"
+    assert text(["hw-cskdia", "hw-cbdia"]) == "CBORE / CSK DIA ±.01"
+    assert text(["hw-cskdia", "hw-cbdia", "hw-cbdepth"]) == "CBORE DIA AND DEPTH, CSK DIA ±.01"
 
 
 def test_a_place_for_the_note_on_a_sheet_that_needs_none_is_refused():

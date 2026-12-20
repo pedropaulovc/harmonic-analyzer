@@ -15,6 +15,7 @@ note and gets none.
 
 from __future__ import annotations
 
+import traceback
 from typing import Any, Iterable
 
 from solidworks_mcp.adapters.solidworks.drawing import add_note
@@ -30,23 +31,34 @@ _TOL_NONE = 0  # swTolType_e.swTolNONE
 _UNBANDED_PLACES = (3, -1)
 # swDimensionTextParts_e definitions: prefix, suffix, callout above, below.
 _DEFINITION_PARTS = (5, 6, 7, 8)
-# Pocket length variables by callout word. A countersink's angle
-# (``hw-cskang``) is not a length and takes the title block's angular row.
+# Pocket length variables: the callout word and the size each prints. A
+# countersink's angle (``hw-cskang``) is not a length and takes the title
+# block's angular row.
 _POCKET_VARIABLES = {
-    "hw-cbdia": "CBORE",
-    "hw-cbdepth": "CBORE",
-    "hw-cskdia": "CSK",
+    "hw-cbdia": ("CBORE", "DIA"),
+    "hw-cbdepth": ("CBORE", "DEPTH"),
+    "hw-cskdia": ("CSK", "DIA"),
 }
 
 
-def wizard_pocket_note_text(words: Iterable[str]) -> str:
-    """The note for a sheet whose unbanded pockets are ``words``."""
-    kinds = sorted(set(words))
-    if not kinds or not set(kinds) <= set(_POCKET_VARIABLES.values()):
-        raise ValueError(f"no Hole Wizard pocket words in {kinds!r}")
+def wizard_pocket_note_text(variables: Iterable[str]) -> str:
+    """The note for a sheet whose unbanded pocket variables are ``variables``:
+    it names exactly the sizes the sheet leaves to the band."""
+    sizes: dict[str, set[str]] = {}
+    for name in variables:
+        word, size = _POCKET_VARIABLES[name]
+        sizes.setdefault(word, set()).add(size)
+    if not sizes:
+        raise ValueError("no Hole Wizard pocket variable to note")
     band = f"{WIZARD_POCKET_BAND_MM / _INCH_MM:.2f}".lstrip("0")
-    what = "DIA" if kinds == ["CSK"] else "DIA AND DEPTH"
-    return f"{' / '.join(kinds)} {what} ±{band}"
+
+    def sized(found: set[str]) -> str:
+        return " AND ".join(size for size in ("DIA", "DEPTH") if size in found)
+
+    words = sorted(sizes)
+    if len({frozenset(found) for found in sizes.values()}) == 1:
+        return f"{' / '.join(words)} {sized(sizes[words[0]])} ±{band}"
+    return ", ".join(f"{word} {sized(sizes[word])}" for word in words) + f" ±{band}"
 
 
 def _callout_variable(raw: Any) -> Any:
@@ -63,30 +75,41 @@ def unbanded_wizard_pockets(views: Iterable[Any]) -> list[tuple[str, str]]:
     found: list[tuple[str, str]] = []
     for raw_view in views:
         view = _early_bound(raw_view, "IView")
-        for raw in view.GetDisplayDimensions() or ():
-            display = _early_bound(raw, "IDisplayDimension")
-            if not display.IsHoleCallout():
-                continue
-            printed = "\n".join(str(display.GetText(part) or "") for part in _DEFINITION_PARTS)
-            seen: list[str] = []
-            for raw_variable in display.GetHoleCalloutVariables() or ():
-                variable = _callout_variable(raw_variable)
-                name = str(variable.VariableName)
-                if name not in _POCKET_VARIABLES or f"<{name}>" not in printed:
-                    seen.append(name)
+        stage = f"view {view.Name!r}: GetDisplayDimensions"
+        try:
+            for raw in view.GetDisplayDimensions() or ():
+                stage = f"view {view.Name!r}: IsHoleCallout"
+                display = _early_bound(raw, "IDisplayDimension")
+                if not display.IsHoleCallout():
                     continue
-                length = _early_bound(raw_variable, "ICalloutLengthVariable")
-                band, places = int(variable.ToleranceType), int(length.Precision)
-                seen.append(f"{name}(tol {band}, {places} pl)")
-                if band == _TOL_NONE and places in _UNBANDED_PLACES:
-                    found.append((str(view.Name), name))
-            if any(name.startswith(("hw-cb", "hw-csk")) for name in seen):
-                _telemetry.event(
-                    "drawing.wizard_pocket_callout",
-                    view=str(view.Name),
-                    variables=";".join(seen),
-                    definition=printed,
+                stage = f"view {view.Name!r}: callout definition text"
+                printed = "\n".join(
+                    str(display.GetText(part) or "") for part in _DEFINITION_PARTS
                 )
+                seen: list[str] = []
+                stage = f"view {view.Name!r}: GetHoleCalloutVariables ({printed!r})"
+                for raw_variable in display.GetHoleCalloutVariables() or ():
+                    variable = _callout_variable(raw_variable)
+                    name = str(variable.VariableName)
+                    stage = f"view {view.Name!r}: variable {name}"
+                    if name not in _POCKET_VARIABLES or f"<{name}>" not in printed:
+                        seen.append(name)
+                        continue
+                    length = _early_bound(raw_variable, "ICalloutLengthVariable")
+                    band, places = int(variable.ToleranceType), int(length.Precision)
+                    seen.append(f"{name}(tol {band}, {places} pl)")
+                    if band == _TOL_NONE and places in _UNBANDED_PLACES:
+                        found.append((str(view.Name), name))
+                if any(name.startswith(("hw-cb", "hw-csk")) for name in seen):
+                    _telemetry.event(
+                        "drawing.wizard_pocket_callout",
+                        view=str(view.Name),
+                        variables=";".join(seen),
+                        definition=printed,
+                    )
+        except Exception as error:
+            error.add_note(f"Hole Wizard pocket read failed at {stage}")
+            raise
     return found
 
 
@@ -106,8 +129,10 @@ def note_wizard_pocket_band(
     """
     try:
         pockets = unbanded_wizard_pockets(views)
-    except Exception as error:  # noqa: BLE001 - CENSUS run only, see below
-        _telemetry.warn(f"sheet {sheet_name!r}: Hole Wizard pocket census failed: {error!r}")
+    except Exception:  # noqa: BLE001 - CENSUS run only, see below
+        _telemetry.warn(
+            f"sheet {sheet_name!r}: Hole Wizard pocket census failed: {traceback.format_exc()}"
+        )
         return None
     _telemetry.annotate(
         pockets=len(pockets),
@@ -121,7 +146,7 @@ def note_wizard_pocket_band(
                 "counterbore or countersink callout printing an unbanded three-place size"
             )
         return None
-    text = wizard_pocket_note_text(_POCKET_VARIABLES[name] for _view, name in pockets)
+    text = wizard_pocket_note_text(name for _view, name in pockets)
     if note_xy is None:
         # CENSUS (first fleet run of #4643): name the sheet, add nothing. The
         # refusal replaces this once every such sheet has its place.
