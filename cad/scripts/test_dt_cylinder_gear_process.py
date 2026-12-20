@@ -80,6 +80,14 @@ def test_the_posted_programs_pass_their_checks(context, tmp_path) -> None:
     assert context["teeth"] == spec.TEETH == PLAN["setups"][4]["indexing"]["positions"] == 120
 
 
+def test_each_file_cuts_in_g55_selected_before_its_first_move(context) -> None:
+    # Setup 5's zeros are off the vise: each file's first body line selects
+    # G55 (the preamble stays in G54), and no other line changes the offset.
+    for lines in context["lines"].values():
+        assert lines[0] == "G55"
+        assert not {"G54", "G55", "G56", "G57", "G58", "G59"} & {w for line in lines[1:] for w in line.split()}
+
+
 def test_the_programs_run_on_tools_already_touched_off() -> None:
     assert RECIPE.LOAD_FIRST_TOOL == ()
     assert [name for name, _keys in RECIPE.PROGRAMS] == ["dt-cylinder-gear-01-teeth", "dt-cylinder-gear-02-notch"]

@@ -40,15 +40,15 @@ full diameter ``process.m_past_in`` past the foot (11.97 drill diameters in
 one hole: pecks of ``process.m_peck_mm`` at the deep-hole speed and feed,
 delegated ruling Q77's precedent).
 
-Work frames (G54):
-- Dividing head (01-06): X0 the cone axis on the post's axis, +X along the
-  post toward the top face (the tailstock); Y0 and Z0 the post's axis, +Z up.
-  The index turns the post about X: 0° has the cross-bore's first side (the
-  crank boss's S end in hold 2) up, 12° the first socket (pad), 180° the
+Work frames (G55 on the dividing head, G54 on the vise):
+- Dividing head (01-06), G55: X0 the cone axis on the post's axis, +X along
+  the post toward the top face (the tailstock); Y0 and Z0 the post's axis,
+  +Z up. The index turns the post about X: 0° has the cross-bore's first side
+  (the crank boss's S end in hold 2) up, 12° the first socket (pad), 180° the
   cross-bore's second side (the N end), 192° the second socket (pad).
-- Vise, upright (07): X0 Y0 the post's axis, +X along the jaws toward the
+- Vise, upright (07), G54: X0 Y0 the post's axis, +X along the jaws toward the
   crank boss's S end; Z0 the top face.
-- Vise, upright on thin parallels (08): X0 Y0 one hole's counterbore centre
+- Vise, upright on thin parallels (08), G54: X0 Y0 one hole's counterbore centre
   (+Y away from the post's axis), +X along the jaws; Z0 the top face.
 
 The crank axis is cut at the separation's middle above the cone axis
@@ -92,6 +92,17 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 )
 # Every program loads its own first tool (M6, the tool setter).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
+# The dividing-head zeros are off the vise (standing "A zero off the vise",
+# owner 2026-12-19): each of those sections cuts in G55, then selects G54
+# again for the next M6, whose Measure tool checks G54's setter reference
+# (the plan takes it back on G54 before each file runs).
+WORK_OFFSETS = dict.fromkeys(
+    (
+        "cross_bore", "socket", "south_face", "crank_spot", "crank_drill", "crank_ream",
+        "north_face", "pad_face", "journal_spot", "journal_drill", "journal_ream",
+    ),
+    "G55",
+)
 # Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
 # setup off the rule's parallel fails the post (cam_nc.grip_report).
 ENFORCE_GRIP = True
@@ -131,6 +142,14 @@ DEEP_SPEED = 0.6
 DEEP_FEED_PER_REV = 0.8
 # The thin parallels under the foot (fixtures.parallels-lms-1232).
 PARALLEL_THICK_MM = IN / 8
+
+
+def _in_wcs(key: str, lines: list[str]) -> list[str]:
+    """Section ``key``'s ``lines``: a dividing-head section in its
+    :data:`WORK_OFFSETS` offset, then back to G54 for the M6 after it."""
+    if key not in WORK_OFFSETS:
+        return lines
+    return [WORK_OFFSETS[key], *lines, "G54"]
 
 
 def _plan_operations(plan: dict[str, Any]):
@@ -650,7 +669,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         stock = extra.pop("stock", hold_stock)
         jobs.append({
             "tool": tool, "dia": cuts[cut], "shape": shape, "rpm": rpm, "feed": feed, "plunge": feed,
-            "frame": frame, "label": label, "stock": stock, "ops": [[key, label, lines]], **extra,
+            "frame": frame, "label": label, "stock": stock, "ops": [[key, label, _in_wcs(key, lines)]], **extra,
         })
 
     def program(name: str, tools: list[str], cut_names: list[str], top: float, z_min: float) -> None:

@@ -21,7 +21,7 @@ drawing's fitting window; Setup 9 runs it again on the finished shaft, the
 journal in the head's 3-jaw, with Y0 moved in .0001 then .0002 a time until
 the pair meshes with no tight spot, never past the drawing's depth MAX.
 
-Work frame (G54), set by the traveler's touch-offs: X0 the teeth's front
+Work frame (G55), set by the traveler's touch-offs: X0 the teeth's front
 face F, +X toward the tailstock; Z0 the cutter's central plane at the
 piece's axis; Y0 the cutter's tooth tip on the tips' nominal diameter, +Y
 into the piece. The cutter never leaves Z0.
@@ -49,6 +49,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # The file runs on the gear cutter already on its arbor and touched off on
 # the piece: the tool setter cannot measure it.
 LOAD_FIRST_TOOL: tuple[str, ...] = ()
+# Setups 4 and 9 have their zeros off the vise (standing "A zero off the
+# vise", owner 2026-12-19): the file runs in G55, its first line selects it.
+WORK_OFFSETS = {"space": "G55"}
 # Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip):
 # cam:pd_transgear_knob_shaft fails on a vise setup off the parallels the rule
 # picks.
@@ -213,7 +216,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "stock": stock,
         "teeth": teeth,
         "tool": {"name": cutter_tool["name"], "number": 1, "dia": dia, "rpm": rpm, "feed": feed, "plunge": plunge_feed},
-        "lines": lines,
+        "lines": [WORK_OFFSETS["space"], *lines],
         "expect": expect,
     }
 

@@ -16,7 +16,7 @@ involute cutter on the 1 in R8 stub arbor in the spindle, on the operator's
 side. dt-crank-pinion-01-teeth cuts one tooth space and ends; the operator
 indexes the head one space and runs it again, 16 times.
 
-Work frame (G54), set by the traveler's touch-offs: X0 the toothed face, +X
+Work frame (G55), set by the traveler's touch-offs: X0 the toothed face, +X
 away from the head; Z0 the cutter's central plane at the piece's axis; Y0
 the cutter's tooth tip on the tips' nominal diameter, +Y into the piece. The
 cutter never leaves Z0.
@@ -43,6 +43,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # The file runs on the gear cutter already on its arbor and touched off on
 # the piece: the tool setter cannot measure it.
 LOAD_FIRST_TOOL: tuple[str, ...] = ()
+# Setup 3's zeros are off the vise (standing "A zero off the vise", owner
+# 2026-12-19): the file runs in G55, its first line selects it.
+WORK_OFFSETS = {"space": "G55"}
 # Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
 # setup off the rule's parallel fails the post (cam_nc.grip_report).
 ENFORCE_GRIP = True
@@ -178,7 +181,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "stock": stock,
         "teeth": teeth,
         "tool": {"name": cutter_tool["name"], "number": 1, "dia": dia, "rpm": rpm, "feed": feed, "plunge": plunge_feed},
-        "lines": lines,
+        "lines": [WORK_OFFSETS["space"], *lines],
         "expect": expect,
     }
 

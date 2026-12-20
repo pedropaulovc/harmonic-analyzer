@@ -91,7 +91,7 @@
 #   Handbook lubricated μ .19), carrying the cut without loading the Ø.0375
 #   clock pin. Setup 3 grips the concentric Ø1.92 boss and Setups 4-5 stack ten
 #   blanks face to face on it, so the boss stays concentric into Setup 7;
-#   Op 370 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
+#   Op 400 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
 #   keeping peak cut torque at the boss's R.960 worst arm about the stub to
 #   4.75 in-lb at the Machinery's Handbook Table 3a 0.50 hp*min/in^3 (198 ksi)
 #   brass bound (finish pass 1.03 in-lb). Spindle forward with the tool in
@@ -157,7 +157,7 @@
 #   on it. It stays where it stands (a clean rag over it, beyond the cutter's
 #   reach in X) until the saw's Z is set, and both tools find it by its
 #   machine position (CNCjs MPos, taken with the probe in Op 230), which no
-#   G54 change moves. It is lifted away before the saw runs (the saw's disc
+#   offset change moves. It is lifted away before the saw runs (the saw's disc
 #   sweeps past X4.06 at the end of its pass).
 # - The second load does not probe the block again (owner 2026-12-19: a
 #   height already known is arithmetic, not a touch): Zb is its top's place
@@ -275,7 +275,7 @@ stack_tir_in = 0.001
 stack_tir_mm = 0.0254
 tips_aim_in = 2.534
 tips_aim_mm = 64.3636
-# The gang's rims from the shoulder (G54 X0, blank 1's back face): blank k's
+# The gang's rims from the shoulder (G55 X0, blank 1's back face): blank k's
 # rim at (k - 1) × .300 to + .118; blank 10's ends at 2.818.
 rim_end_in = 2.818
 rim_end_mm = 71.5772
@@ -856,8 +856,8 @@ machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, its tailsto
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 120 }
 holding = "The gang arbor by its Ø.61 grip in the BS-0's 3-jaw, {{process.grip_min_in:.2dot}} in or more in the jaws, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw fronts; the ten blanks clamped as {{setup.load-ten-blanks-gang}} left them. The BS-0 tailstock's centre in the arbor's tail centre, snug, locked. The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "blank 1's back face, +X toward the tailstock", y = "the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis", z = "the gang's axis, the tool's central plane there" }
-datum = "Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch; they load no tool and run on the cutter's and the saw's own touch-offs."
+zero = { offset = "`G55`", x = "blank 1's back face, +X toward the tailstock", y = "the cutting tool's tip {{process.first_run_shallow_in:.3dot}} short of the tips (the cutter) or on the tips' circle (the saw), +Y into the gang, and for the probe's moves before them the gang's axis", z = "the gang's axis, the tool's central plane there" }
+datum = "Runs in `G55` (A zero off the vise). Programs dt-cylinder-gear-01-teeth and dt-cylinder-gear-02-notch (both select `G55`); they load no tool and run on the cutter's and the saw's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-cylinder-gear-01-teeth, to scale, from above: the gang on the arbor between the BS-0's 3-jaw and its tailstock; the cutter on the operator's side at its Y entry in the air .33 behind blank 1's back face, the feed +X arrowed past blank 10." }
 envelope = { x_span_mm = 170.0, y_span_mm = 105.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.rim_over_axis_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.saw_arbor_nose_mm}}" }
 vise_hold = "other"
@@ -883,7 +883,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in (console `M6 T99`). X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). Zero tab X, corner BL: on blank 1's back face (Zeroing). Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
+instruction = "Lock the head's spindle. 3D probe in (Measure tool on the first load, none on the second), `G55`, as A zero off the vise. X0: jog the ball, by eye, into the gap between the jaw fronts and blank 1, about .10 short of its back face, {{process.probe_y_back_face_in:.2dot}} out toward you and {{process.probe_over_axis_in:.2dot}} above the axis (on the face, the body over the rims). Zero tab X, corner BL: on blank 1's back face (Zeroing). Out: `G91 G0 X-.1000`, `G0 Y-{{process.probe_out_in:.4dot}}`, `G90`: the ball outside the rims."
 
 [[setups.operations]]
 id = "probe-y-blank-1"
@@ -899,7 +899,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; its two places, toward −Y first; to cross: `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`: A10 = half their sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P1 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
+instruction = "Blank 10 the same, from its far side: `G0 X{{process.probe_x_far_in:.4dot}}`; its two places, toward −Y first; to cross: `G91 G0 Y.1000`, `G0 Z1.0000`, `G0 Y-{{process.probe_cross_in:.4dot}}`, `G0 Z-1.0000`, `G90`: A10 = half their sum. Whatever the Check, out first: `G91 G0 Y-.3000`, `G90`. A1 and A10 agreed: `G10 L20 P2 Y<the DRO Y − A10>` (+ the DRO Y, the ball now; − A10, blank 10's midpoint): Y0 on the gang's axis."
 inspection = "A1 and A10 (midpoints: true at any ball height) agree within {{process.axis_agree_in:.4dot}}: the gang's axis runs along X. Not: slacken the tailstock's bolts, tap it over in Y to bring A10 toward A1 by their difference, tighten; the op before and this one again."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0127 }]
 
@@ -909,7 +909,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); ball over it: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + half blank 5's tips (card)>` (the crest at half the tips over the axis) and Setter reference with current tool: Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
+instruction = "Z0: `G91 G0 Z{{process.probe_up_in:.4dot}}`, `G90`; `G0 X{{process.x_touch_in:.4dot}} Y0` (over blank 5's crest); ball over it: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + half blank 5's tips (card)>` (the crest at half the tips over the axis) and Setter reference with current tool: Z0 the axis. `G0 X{{process.x_touch_in:.4dot}} Y0`; `G0 Z3.0000`."
 
 [[setups.operations]]
 id = "restand-gauge-block"
@@ -944,7 +944,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 past the block's face, its teeth over its top, its nut clear; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. That `G53 G0` line again, then `G0 Z1.0000`; the rag back over the block."
+instruction = "Z for the cutter. Jog Z up until the cutter stands well clear of the rims and the block. `G53 G0 X<Xb> Y<Ye − .8000>`: the cutter's centre .80 past the block's face, its teeth over its top, its nut clear; the rag off. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P2 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`. That `G53 G0` line again, then `G0 Z1.0000`; the rag back over the block."
 
 [[setups.operations]]
 id = "set-y-cutter"
@@ -952,7 +952,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}} Y{{process.cutter_y_approach_in:.4dot}}` (over blank 5's rim, the teeth about .21 off its tips); `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}} Y{{process.cutter_y_approach_in:.4dot}}` (over blank 5's rim, the teeth about .21 off its tips); `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (Y0 {{process.first_run_shallow_in:.4dot}} short of the tips − leaf {{process.leaf_in:.4dot}}). `G0 Y{{process.y_index_in:.4dot}}`."
+
+[[setups.operations]]
+id = "prove-teeth-in-air"
+cut_kind = "other"
+instruction = "First load only: prove dt-cylinder-gear-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-trial-spaces"
@@ -986,7 +991,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "P1 or P10 over {{process.pins_less_od_max_in:.4dot}} (the two within {{process.pins_spread_stop_in:.4dot}}): pins out; unlock, 10 whole turns (space 1 at the cutter), lock. `G10 L20 P1 Y<the DRO Y − (the mean of P1 and P10 − {{process.pins_less_od_aim_in:.4dot}}) / {{process.depth_gain:g}}>`, which deepens every cut by that much. Run dt-cylinder-gear-01-teeth (set 323): space 1; {{process.opposite_turns:g}} turns (space 61), run it; then read the pins again by the op before, its 10 turns first."
+instruction = "P1 or P10 over {{process.pins_less_od_max_in:.4dot}} (the two within {{process.pins_spread_stop_in:.4dot}}): pins out; unlock, 10 whole turns (space 1 at the cutter), lock. MDI `G55` (the file's `M2` left `G54`), `G10 L20 P2 Y<the DRO Y − (the mean of P1 and P10 − {{process.pins_less_od_aim_in:.4dot}}) / {{process.depth_gain:g}}>`, which deepens every cut by that much. Run dt-cylinder-gear-01-teeth (set 323): space 1; {{process.opposite_turns:g}} turns (space 61), run it; then read the pins again by the op before, its 10 turns first."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"
@@ -1029,7 +1034,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z for the saw. Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. Jog Z down, .001 steps near, until the leaf below just drags. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. That `G53 G0` line again, then `G0 Z1.0000`; lift the block away."
+instruction = "Z for the saw. MDI `G55` (the file's `M2` left `G54`). Jog Z up until the saw clears the rims and the block. `G53 G0 X<Xb> Y<Ye − .7000>`: the saw's rim over the block's top, its cap clear of the face; the rag off. Jog Z down, .001 steps near, until the leaf below just drags. A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P2 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`. That `G53 G0` line again, then `G0 Z1.0000`; lift the block away."
 
 [[setups.operations]]
 id = "set-y-saw"
@@ -1037,7 +1042,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P1 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
+instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P2 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>` (that drop − leaf). `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
+
+[[setups.operations]]
+id = "prove-notch-in-air"
+cut_kind = "other"
+instruction = "First load only: prove dt-cylinder-gear-02-notch in air before the notch (set {{process.saw_rpm:g}}); before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "saw-notch"
