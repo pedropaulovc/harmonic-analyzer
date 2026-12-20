@@ -21,8 +21,8 @@ from _title_block_units import render_number
 # fit; its mouth under the head breaks .005 MAX, not the title block's .010
 # (rule 4: the tighter limit names what it keeps).
 FLOOR_HOLE_CALLOUT = (
-    f"{FLOOR_HOLE_DRILL} DRILL THRU\n"
-    f"FLOOR SIDE BREAK {render_number(round(FLOOR_HOLE_MOUTH_BREAK_MAX / 25.4, 3), UNIT, 3)} MAX"
+    f"{FLOOR_HOLE_DRILL} DRILL THRU\nFLOOR SIDE\n"
+    f"BREAK {render_number(round(FLOOR_HOLE_MOUTH_BREAK_MAX / 25.4, 3), UNIT, 3)} MAX"
 )
 # The depth is one of the printed lengths that set the handle's end play.
 DEPTH_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"

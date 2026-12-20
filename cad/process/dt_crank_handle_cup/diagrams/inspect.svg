@@ -9,5 +9,5 @@
   <text class="label" x="516.00" y="252.00">L {{cad.rim_length_min_in:.3dot}}–{{cad.rim_length_max_in:.3dot}}</text>
   <path class="dims" d="M258.00 202.00L258.00 272.00M250.00 202.00L266.00 202.00M250.00 272.00L266.00 272.00"/>
   <text class="label" x="148.00" y="236.00">D (depth rod)</text>
-  <text class="label" x="48.00" y="292.00">floor L less D: {{cad.floor_thickness_min_mm:in.3dot}} or more</text>
+  <text class="label" x="48.00" y="292.00">floor L less D: .060 or more</text>
 </svg>

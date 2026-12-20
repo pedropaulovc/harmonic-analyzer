@@ -53,6 +53,8 @@ face_allowance_in = 0.02
 od_end_z_in = 0.4
 od_pass_in = 0.025
 od_aim_dia_mm = 10.414
+# The outside's band low end, mm (cad.outer_dia): no pass goes under it.
+od_min_dia_mm = 10.287
 # The #15 drill's full diameter past the blade's chuck-side face.
 drill_depth_in = 0.36
 drill_depth_mm = 9.144
@@ -130,7 +132,7 @@ holding = "3-jaw on the Ø{{process.stock_dia_in:.3dot}} rod, {{process.grip_in:
 zero = { offset = "Carriage DRO", z = "the faced rim end ({{op.face-rim}})" }
 datum = "Z0 set in {{op.face-rim}}; the boring holder and the blade touched off on it when they take over. Cross-slide DRO in inch diameter mode."
 diagram = { file = "diagrams/turn.svg", alt = "{{op.turn-outside}}, to scale: the rod {{process.stickout_in:.2dot}} out of the 3-jaw, its end faced to Z0, the AR tool turning the outside to Ø{{process.od_aim_dia_mm:in.3dot}} back to Z−{{process.od_end_z_in:.2dot}}." }
-lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.stock_dia_mm}}", stock_diameter_mm = "{{process.stock_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{cad.outer_dia_min_mm}}", support = "none" }
+lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.stock_dia_mm}}", stock_diameter_mm = "{{process.stock_dia_mm}}", stickout_mm = "{{process.stickout_mm}}", minimum_diameter_mm = "{{process.od_min_dia_mm}}", support = "none" }
 
 [[setups.operations]]
 id = "face-rim"
@@ -151,12 +153,12 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the outside from Z0 to Z−{{process.od_end_z_in:.2dot}} in passes of {{process.od_pass_in:.3dot}} a side or less to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, aiming at Ø{{process.od_aim_dia_mm:in.3dot}}. Spindle stopped: mike it after the first pass and set the cross-slide DRO to the reading."
+instruction = "Turn the outside from Z0 to Z−{{process.od_end_z_in:.2dot}} in passes of {{process.od_pass_in:.3dot}} a side or less to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, aiming at Ø{{process.od_aim_dia_mm:in.3dot}}. Spindle stopped: calipers on it after the first pass; set the cross-slide DRO to the reading."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
-inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, miked (it fits MHA-DT-08's Ø.415–.425 counterbore). Over: another light pass. Under: scrap; face a fresh end and start again."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.outer_dia_band_mm}}" }]
+inspection = "Outside Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}, calipers (it fits MHA-DT-08's Ø.415–.425 counterbore). Over: another light pass. Under: scrap; face a fresh end and start again."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.outer_dia_band_mm}}" }]
 
 [[setups.operations]]
 id = "spot-centre"
@@ -196,18 +198,27 @@ settings = "lathe-plunge-em-1-4-1018"
 cut_diameter_mm = 6.35
 
 [[setups.operations]]
+id = "set-bore-tool"
+cut_kind = "other"
+speed_kind = "other"
+tool = "bore-em"
+drilling = "none"
+sizing = "other"
+instruction = "Clamp the 3/16 end mill in the AXA No. 2 boring holder on centre, about .30 out, one flute toward the near wall. Spindle stopped: touch its end on the faced end over a cigarette paper, DRO Z +.001; touch its flute on the plunged hole's wall, cross-slide DRO .250."
+
+[[setups.operations]]
 id = "bore-cup"
 cut_kind = "other"
 speed_kind = "spindle"
 tool = "bore-em"
 drilling = "none"
 sizing = "other"
-instruction = "Clamp the 3/16 end mill in the AXA No. 2 boring holder on centre, about .30 out, one flute facing the near wall. Touch its end on the faced end over a cigarette paper and set DRO Z to +.001; touch its flute on the plunged hole's wall and set the cross-slide DRO to .250. Bore the wall out in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z−{{process.depth_aim_in:.3dot}} and wound out across the floor to the #15 hole, to Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (aim Ø{{process.bore_aim_dia_mm:in.3dot}}). The end mill's end leaves the floor flat, its square corner the floor's corner, inside R{{cad.bore_corner_radius_max_mm:in.3dot}} MAX."
+instruction = "Bore in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z−{{process.depth_aim_in:.3dot}} and wound out across the floor to the hole, to Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (aim Ø{{process.bore_aim_dia_mm:in.3dot}}). The end mill's end leaves the floor flat, its square corner inside R{{cad.bore_corner_radius_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/bore.svg", alt = "{{op.bore-cup}}, to scale: the 3/16 end mill in the AXA No. 2 holder, its end on the floor at Z−{{process.depth_aim_in:.3dot}} and its near flute on the wall." }
 settings = "lathe-bore-em-3-16-1018"
 cut_diameter_mm = 8.763
-inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (telescoping gauge, miked) and depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3dot}} (calipers' depth rod on the floor beside the hole); write the depth down: D. The bore clears MHA-DT-32's head; the depth sets the handle's end play. Small or shallow: another pass. Large or deep: scrap; face a fresh end and start again."
-gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
+inspection = "Bore Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (calipers' inside jaws); depth {{cad.bore_depth_min_in:.3dot}}–{{cad.bore_depth_max_in:.3dot}} (depth rod beside the hole), written down: D. Small or shallow: another pass. Large or deep: scrap; start again."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 
 [[setups.operations]]
 id = "break-hole-mouth"
@@ -216,7 +227,7 @@ speed_kind = "spindle"
 tool = "centre-3"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 3 centre drill in the tailstock drill chuck (its 1/4 body enters the bore). Spindle running: touch its cone on the #15 hole's mouth on the floor, zero the quill scale, feed on {{process.mouth_feed_in:.3dot}} and back out: a 60° break inside the drawing's {{cad.floor_hole_mouth_break_max_mm:in.3dot}} MAX, which leaves MHA-DT-32's head its bearing on the floor."
+instruction = "The No. 3 centre drill in the tailstock drill chuck (its 1/4 body enters the bore). Spindle running: touch its cone on the #15 hole's mouth on the floor, zero the quill scale, feed on {{process.mouth_feed_in:.3dot}} and back out: a 60° break inside the drawing's .005 MAX, which leaves MHA-DT-32's head its bearing on the floor."
 diagram = { file = "diagrams/mouth.svg", alt = "{{op.break-hole-mouth}}, to scale: the No. 3 centre drill from the tailstock inside the bore, its cone fed {{process.mouth_feed_in:.3dot}} past its touch on the #15 hole's mouth on the floor." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 6.35
@@ -265,7 +276,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "Lay the smooth file flat on the bench and rub the parted bottom on it, the cup held square, until the parting pip and burr are gone and the face is flat. Calipers across rim and bottom: L. Rub on until L reads {{cad.rim_length_max_in:.3dot}} or under."
-inspection = "Length L {{cad.rim_length_min_in:.3dot}}–{{cad.rim_length_max_in:.3dot}}; floor L less D {{cad.floor_thickness_min_mm:in.3dot}} or more. L under {{cad.rim_length_min_in:.3dot}} or the floor thinner: scrap; make another."
+inspection = "Length L {{cad.rim_length_min_in:.3dot}}–{{cad.rim_length_max_in:.3dot}}; floor L less D .060 or more. L under {{cad.rim_length_min_in:.3dot}} or the floor thinner: scrap; make another."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.rim_length_band_mm}}" }]
 
 [[setups.operations]]

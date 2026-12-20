@@ -92,9 +92,9 @@ SHEET_SCALE = (5.0, 1.0)
 VIEW_SCALE = (5, 1)
 ISO_SCALE = (2, 1)
 END_CENTER = (0.065, 0.160)
-SECTION_CENTER = (0.215, 0.160)
+SECTION_CENTER = (0.205, 0.160)
 ISO_CENTER = (0.365, 0.205)
-CAPTION_XY = (0.215, 0.098)
+CAPTION_XY = (0.205, 0.098)
 ISO_NOTE_POS = (0.355, 0.160)
 
 _S = VIEW_SCALE[0] / 1000.0
@@ -108,14 +108,18 @@ RIM_X = SECTION_CENTER[0] + HALF_LENGTH
 SECTION_KEEP = {
     # The OD left of the section, its callout under the value.
     "OuterDia": (BOTTOM_X - 0.034, SECTION_CENTER[1]),
-    # The bore and the floor hole right of the section, one above the other.
-    "BoreDia": (RIM_X + 0.040, SECTION_CENTER[1] + 0.012),
-    "FloorHoleDia": (RIM_X + 0.040, SECTION_CENTER[1] - 0.014),
+    # The floor hole and the bore right of the section, the smaller nearer,
+    # each block centred between its arrows so its line breaks round it and
+    # neither crosses the other's extension lines.
+    "FloorHoleDia": (RIM_X + 0.030, SECTION_CENTER[1]),
+    "BoreDia": (RIM_X + 0.085, SECTION_CENTER[1]),
     # The length and the depth above the section, the depth on the upper row.
     "Length": (SECTION_CENTER[0], SECTION_CENTER[1] + OUTER_R + 0.010),
     "Depth": (RIM_X - DEPTH * _S / 2.0, SECTION_CENTER[1] + OUTER_R + 0.024),
-    # The floor corner's leader below the section.
-    "InsideCornerR": (SECTION_CENTER[0] - 0.004, SECTION_CENTER[1] - OUTER_R - 0.012),
+    # The floor corner's value inside the bore, out through the open rim,
+    # between the hole's and the bore's extension lines: a short leader that
+    # crosses no hatch.
+    "InsideCornerR": (RIM_X - 0.004, SECTION_CENTER[1] + 0.016),
 }
 DIMENSION_CALLOUTS = {
     "OuterDia": OUTER_DIA_CALLOUT,
@@ -179,6 +183,7 @@ requirement(
             ("OUTER_DIA", "OUTER_DIA_TOL", "UNIT", (_NOTES, "OUTER_DIA_CALLOUT")),
         ),
         "nominal_dia": (OUTER_DIA, ("OUTER_DIA",)),
+        "length_nominal": (LENGTH, ("LENGTH",)),
         "wall_min": (WALL_MIN, ("WALL_MIN",)),
     },
     precision={"dia": _P["OuterDia"]},
