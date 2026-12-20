@@ -366,11 +366,11 @@ def _on_radius(
     )
 
 
-# Rows above the section, the stations in a baseline from the nose face,
-# shortest nearest: the one that ends at the waist below the S-curve's
-# concave centre, the three that run past it above it; the counterbore depth
-# from the oak end on the second row.
-_ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
+# Rows above the section, the stations in a baseline from the nose face: the
+# one that ends at the waist below the S-curve's concave centre but above the
+# flare radius's foreshortened jog, the three that run past it above it; the
+# counterbore depth from the oak end on the second row.
+_ROW = (0.226, 0.205, 0.242, 0.250, 0.258)
 # Offset diameter text right of its target endpoint so every shelf runs right.
 _SHELF = 0.0015
 _BELOW = 0.098
@@ -390,8 +390,8 @@ FRONT_KEEP = {
     "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
     # Place the concave callouts just above their arcs, between station
     # extensions. Route the convex leader right of the head-seat block. The
-    # flare's text sits 10 mm over its arc so its foreshortened jog, which
-    # runs on past the text toward the centre, stops under the waist row.
+    # flare's foreshortened jog runs on past its text toward the centre, its
+    # centre mark 52 mm (sheet) over this point, under the waist row.
     "FlareR": _on_radius(FLARE_CENTER, spec.FLARE_R - 2.5, 261.0),
     "SConcaveR": _on_radius(S_CONCAVE_CENTER, spec.S_CONCAVE_R - 6.0, 284.0),
     "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 10.5, 97.0),

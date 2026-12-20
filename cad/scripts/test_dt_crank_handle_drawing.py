@@ -270,11 +270,12 @@ def test_concave_radii_centred_off_the_sheet_print_foreshortened() -> None:
     centres = {"FlareR": spec.FLARE_CENTER, "SConcaveR": spec.S_CONCAVE_CENTER}
     off_sheet = {n for n, (_, cy) in centres.items() if drawing._front_y(cy) > 0.2667}
     assert off_sheet == drawing.SHORTENED_RADII
-    # The jog runs about 20 mm past the text (pd-latch-hook's R3.13), so the
-    # text stands low enough for it to stop under the waist station's row.
+    # SolidWorks set the jog's centre mark 52 mm (sheet) over the flare's
+    # keep point (farm run 20261220T032654742Z), so the waist station's row
+    # stands clear above it.
     for name in drawing.SHORTENED_RADII:
         row_y = drawing.FRONT_KEEP["WaistStation"][1]
-        assert row_y - drawing.FRONT_KEEP[name][1] >= 0.030, name
+        assert row_y - drawing.FRONT_KEEP[name][1] >= 0.060, name
 
 
 def test_sheet_runs_at_4_to_1_with_1_to_1_isometric() -> None:
