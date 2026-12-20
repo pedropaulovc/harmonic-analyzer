@@ -60,7 +60,7 @@
 #   with the plunger out leaves the plunger between holes of the blank's
 #   circle; seating it by the head would cost up to half a hole at the gear
 #   (.30° on the 15 circle), past the clock stack's margin (1.482-1.503° of
-#   note 1's 1.55°), and no owned or shop-made circle is fine enough to level
+#   the sheet's 1.55°), and no owned or shop-made circle is fine enough to level
 #   the flat at a hole for every gear. So the plunger never leaves its hole: Op
 #   650 turns the head by whole holes until the flat faces the cutter, takes
 #   the worm's backlash up the indexing way and locks the spindle, then levels
@@ -1583,7 +1583,7 @@ tool = "dti"
 drilling = "none"
 sizing = "other"
 instruction = "Kit sheet steps 17–19, the indicator on its base on the mill head (the stub arbor stays in its collet: Z0 holds). Z up until the stub arbor's nut stands .50 over the tailstock; the arm down, the lever within about 15° of the flat. Every blank: jog the stylus onto step 17's zero point, .125 above the flat's middle, until it bears. Zero; sweep .250 down by Z."
-inspection = "Zero within .0020 (0.051 mm) (step 19), the flat's share of note 1's ±1.55° after key play, keyseat/cutter centring, seat float and index: on to {{op.clamp-keyed-blank}}. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
+inspection = "Zero within .0020 (0.051 mm) (step 19), the flat's share of the sheet's ±1.55° keyway clock after key play, keyseat/cutter centring, seat float and index: on to {{op.clamp-keyed-blank}}. Every reading here is relative, so the base's place matters only for reach; bumped during a reading: zero and sweep again."
 gauge_checks = [{ gauge = "dti", band_mm = [0, 0.0508] }]
 
 [[setups.operations]]

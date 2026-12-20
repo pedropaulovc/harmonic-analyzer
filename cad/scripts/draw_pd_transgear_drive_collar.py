@@ -62,9 +62,10 @@ from _session import run_build
 import _config
 import _telemetry
 from pd_paper_drive_assembly_steps import step_ref
+from pd_rack_pinion_spec import inch_text
 from pd_transgear_drive_collar_spec import (
     BODY_BLANK_LENGTH_MIN,
-    BODY_SUPPLY_NOTE,
+    BODY_LENGTH_CALLOUT,
     BORE_CALLOUT,
     BORE_DIA,
     BORE_DIA_BAND,
@@ -86,7 +87,7 @@ from pd_transgear_drive_collar_spec import (
     PILOT_LENGTH,
     PILOT_LENGTH_FITTED_MAX,
     PILOT_LENGTH_FITTED_MIN,
-    PILOT_SUPPLY_NOTE,
+    PILOT_LENGTH_CALLOUT,
     PIN_CIRCLE_RADIUS,
     PIN_HOLE_BAND,
     PIN_HOLE_CALLOUT,
@@ -159,20 +160,21 @@ END_KEEP = {
 }
 # SolidWorks put "SECTION A-A / SCALE 4:1" just under the section, where the
 # fitted-length row's dimension line (about 11 mm under the view, under its
-# two-line text) ran through "SECTION" (machinist review of bcdc09b35): the
-# caption, top-centre anchored, now stands 25 mm under the view, clear of
-# that line and above the notes block. The two
-# fitted lengths share one row just under the section, each with only a
-# pointer to its sheet note: the pilot's text right of its short span, the
-# body's left of the rear witness, which struck it inside its own span
-# (baseline run 20261031T145011192Z). The overall reference reads above
-# the section. Both diameters read right of the pilot face, each mate
-# callout clear of the other.
+# text) ran through "SECTION" (machinist review of bcdc09b35): the
+# caption, top-centre anchored, now stands 28 mm under the view, clear of
+# that line under the three-row texts and above the notes block. The two
+# fitted lengths share one row just under the section, each with its
+# fitted range and a pointer to its sheet note: the pilot's text right of
+# its short span, the body's left of the rear witness, which struck it
+# inside its own span (baseline run 20261031T145011192Z); each block's
+# widest row ("FACED TO .109-.116", about 44 mm) stands clear of its near
+# witness. The overall reference reads above the section. Both diameters
+# read right of the pilot face, each mate callout clear of the other.
 _LENGTH_ROW_Y = SIDE_CENTER[1] - HALF_OD - 0.012
-SECTION_CAPTION_XY = (SIDE_CENTER[0], SIDE_CENTER[1] - HALF_OD - 0.025)
+SECTION_CAPTION_XY = (SIDE_CENTER[0], SIDE_CENTER[1] - HALF_OD - 0.028)
 SIDE_KEEP = {
-    "PilotLength": (_PILOT_X + 0.019, _LENGTH_ROW_Y),
-    "CollarLength": (_REAR_X - 0.018, _LENGTH_ROW_Y),
+    "PilotLength": (_PILOT_X + 0.026, _LENGTH_ROW_Y),
+    "CollarLength": (_REAR_X - 0.024, _LENGTH_ROW_Y),
     # 22 mm above the axis: round 1's OD text on the axis line ran into the
     # pilot's "CLEARS BORE" beside it; raised, it reads between the OD's
     # upper extension line and the pilot block's top.  Its rows start right
@@ -282,13 +284,25 @@ def _numbered(number: int, text: str) -> str:
 
 
 # The part's own notes come first (Manufacturing Notes); the drawing's
-# fitted-length notes continue their numbering.
+# fitted-length notes continue their numbering.  Each length's fitted range
+# prints on its own dimension ([dwg.spec.notes]: a range a size is finished
+# to at assembly never lives only in a note; machinist review of #4689); its
+# note keeps the supply size and the step that sets it ([dwg.dfm.stacks]).
 PILOT_NOTE = len(DRAWING_NOTES.splitlines()) + 1
 BODY_NOTE = PILOT_NOTE + 1
+BODY_FITTED_TEXT, BODY_SEAT_TEXT = BODY_LENGTH_CALLOUT.splitlines()
 FIT_NOTES = "\n".join(
     (
-        _numbered(PILOT_NOTE, f"{PILOT_SUPPLY_NOTE}, PER {step_ref(FIT_STEP_KEY)}."),
-        _numbered(BODY_NOTE, f"{BODY_SUPPLY_NOTE}, PER {step_ref(BODY_FIT_STEP_KEY)}."),
+        _numbered(
+            PILOT_NOTE,
+            f"PILOT: SUPPLY {inch_text(PILOT_BLANK_LENGTH_MIN, 3)} MIN, "
+            f"FACED PER {step_ref(FIT_STEP_KEY)}.",
+        ),
+        _numbered(
+            BODY_NOTE,
+            f"BODY: SUPPLY {inch_text(BODY_BLANK_LENGTH_MIN, 3)} MIN; {BODY_SEAT_TEXT}, "
+            f"PER {step_ref(BODY_FIT_STEP_KEY)}.",
+        ),
     )
 )
 # The #25 chain the O.D. clears, by its drawing number (rule 4).
@@ -314,8 +328,8 @@ DIMENSION_CALLOUTS_BELOW = {
     "PilotDia": f"CLEARS {SPROCKET_NUMBER}\nSEE NOTE {WALL_NOTE}",
     "UndercutDia": f"SEE NOTE {WALL_NOTE}",
     "CollarDia": f"CLEARS CHAIN {CHAIN_NUMBER}\nON 12-TOOTH {SPROCKET_NUMBER}",
-    "PilotLength": f"SEE NOTE {PILOT_NOTE}",
-    "CollarLength": f"SEE NOTE {BODY_NOTE}",
+    "PilotLength": f"{PILOT_LENGTH_CALLOUT}\nSEE NOTE {PILOT_NOTE}",
+    "CollarLength": f"{BODY_FITTED_TEXT}\nSEE NOTE {BODY_NOTE}",
 }
 DIMENSION_SUFFIXES = {
     # The seat corner's single limit (rule 16): the model value is the MAX.
@@ -372,11 +386,11 @@ requirement(
         "outward": ([0.0, 0.0, -1.0], ("PILOT_LENGTH",)),
         "supply_length_min": (
             PILOT_BLANK_LENGTH_MIN,
-            ("PILOT_BLANK_LENGTH_MIN", "PILOT_SUPPLY_NOTE"),
+            ("PILOT_BLANK_LENGTH_MIN", (_SELF, "FIT_NOTES")),
         ),
         "fitted_length": (
             [PILOT_LENGTH_FITTED_MIN, PILOT_LENGTH_FITTED_MAX],
-            ("PILOT_LENGTH_FITTED_MIN", "PILOT_LENGTH_FITTED_MAX", "PILOT_SUPPLY_NOTE"),
+            ("PILOT_LENGTH_FITTED_MIN", "PILOT_LENGTH_FITTED_MAX", "PILOT_LENGTH_CALLOUT"),
         ),
         "fitted_length_nominal": (PILOT_LENGTH, ("PILOT_LENGTH",)),
         "fitted_length_from": ("seat_face", ((_SELF, "SIDE_KEEP"),)),
@@ -399,11 +413,11 @@ requirement(
         "outward": ([0.0, 0.0, 1.0], ("LENGTH",)),
         "supply_length_min": (
             BODY_BLANK_LENGTH_MIN,
-            ("BODY_BLANK_LENGTH_MIN", "BODY_SUPPLY_NOTE"),
+            ("BODY_BLANK_LENGTH_MIN", (_SELF, "FIT_NOTES")),
         ),
         "fitted_length": (
             [LENGTH_FITTED_MIN, LENGTH_FITTED_MAX],
-            ("LENGTH_FITTED_MIN", "LENGTH_FITTED_MAX", "BODY_SUPPLY_NOTE"),
+            ("LENGTH_FITTED_MIN", "LENGTH_FITTED_MAX", "BODY_LENGTH_CALLOUT"),
         ),
         "fitted_length_nominal": (LENGTH, ("LENGTH",)),
         "fitted_length_from": ("seat_face", ((_SELF, "SIDE_KEEP"),)),

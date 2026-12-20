@@ -151,19 +151,21 @@ def test_pilot_callout_names_its_bonded_mate_and_stands_clear_below_the_pilot() 
     assert anchor[0] - half > drawing.CAPTION_XY[0] + 0.0225 + 0.005
 
 
-def test_supply_sizes_cite_note_1_and_the_note_gives_the_fitted_depth() -> None:
+def test_supply_sizes_cite_note_1_and_the_depth_prints_its_fitted_range() -> None:
     """Rule 19: a size set at assembly prints its supply size and its fitted
-    range with the step that sets it."""
+    range, the range on the size's own dimension ([dwg.spec.notes], #4689),
+    the note the step that sets it."""
     import pd_paper_drive_assembly_steps as steps
 
     for name in ("CupLength", "PilotDepth"):
         assert drawing.SECTION_CALLOUTS[name] == "SEE NOTE 1"
+    assert drawing.SECTION_CALLOUTS_ABOVE == {
+        "PilotDepth": f"FITTED {spec.PILOT_DEPTH_FITTED_TEXT}"
+    }
     note = " ".join(drawing.NOTES.split())
     assert note.startswith("NOTES: 1. LENGTH AND PILOT DEPTH ARE SUPPLY SIZES.")
-    assert (
-        f"FITTED PILOT DEPTH {spec.PILOT_DEPTH_FITTED_TEXT} AT "
-        f"{steps.step_ref('knob-stack-fitted')}. {drawing.FIT_NOTE}. "
-    ) in note
+    assert f"FITTED AT {steps.step_ref('knob-stack-fitted')}. {drawing.FIT_NOTE}. " in note
+    assert spec.PILOT_DEPTH_FITTED_TEXT not in note
     # Rule 7: four note lines at most.
     assert len(drawing.NOTES.splitlines()) - 1 <= 4
     assert spec.PILOT_DEPTH_FITTED_TEXT == ".113-.151"
@@ -210,6 +212,8 @@ def test_depth_rows_stand_above_the_section_clear_of_each_other() -> None:
     half = drawing.DEPTH_TEXT_HALF_WIDTH
     assert drawing.SECTION_CALLOUTS["PilotDepth"] == "SEE NOTE 1"
     assert pilot_x - half > front + 0.002
+    # Its fitted range, the widest row, above the value, too (#4689).
+    assert pilot_x - drawing.FITTED_DEPTH_TEXT_HALF_WIDTH >= front + 0.002 - 1e-9
     assert drawing.PILOT_DEPTH_ON_SHEET < 2.0 * half  # why it cannot sit inside
     # The length a row higher, its NOTE 1 reference clear of the depths.
     assert length_y - pilot_y > 0.012

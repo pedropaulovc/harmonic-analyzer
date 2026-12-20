@@ -68,6 +68,7 @@ from _drawing_dimensions import (
 )
 from _drawing_edges import visible_view_entities
 import _drawing_hidden_sketches as hidden_sketches
+from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import (
     ARROW_TEXT_CLEARANCE,
     set_near_side_diameter,
@@ -105,6 +106,7 @@ from dt_cone_gear_spec import (
     FACE_WIDTH,
     KEYED_BORE_SKETCH,
     KEYED_LAND,
+    KEYED_TEETH,
     SPIGOT_TEETH,
     WEB_REFERENCE_ANGLE_DEG,
     WEB_REFERENCE_TEETH,
@@ -468,6 +470,10 @@ def bonded_fit_note(teeth: int) -> str:
     return f"{BORE_NOTE_NUMBER}. BONDED SLIP FIT: {mate} IS TURNED TO THIS BORE."
 
 
+# The keyed sheets the one land serves, by their configurations.
+KEYED_RANGE = f"T{min(KEYED_TEETH):03d}-T{max(KEYED_TEETH):03d}"
+
+
 def sheet_notes(teeth: int) -> str:
     """The sheet's numbered notes, flagged from the bore and teeth callouts.
 
@@ -476,11 +482,14 @@ def sheet_notes(teeth: int) -> str:
     T024 bores' mate, MHA-DT-04's land (one diameter for all the gears it
     carries), is turned to it last, so the note says it is made to this
     bore and the acceptance prints on the mate's sheet (rule 4, form 2);
-    T012/T018's mate, MHA-DT-37's spigot, prints its own band (D51 as
+    the keyed sheets' note says the one land serves every keyed bore
+    ([dwg.spec.fit-necessity]: one size serves them all; machinist review of
+    #4689).  T012/T018's mate, MHA-DT-37's spigot, prints its own band (D51 as
     amended).  A fixed reamer cannot be made to a land: the
     land is the side made last.  The keyway's acceptance is the bought key
     MHA-DT-VN-71 sliding in (the 1/16 broach cuts its width); its clock on a
-    tooth, KEYWAY_CLOCK_TEXT, is set by the keyed arbor kit's key.
+    tooth, set by the keyed arbor kit's key, prints on the front view's
+    leader to the keyway (``_add_keyway_clock_note``), never only here.
     Note 2 names the mesh and the fit route of the tip, thickness and root
     bands: over pins, then the feel set at assembly (MHA-DT-00 check 4;
     GEAR DATA carries the backlash as REF, #2586); it
@@ -489,10 +498,9 @@ def sheet_notes(teeth: int) -> str:
     """
     if keyed(teeth):
         fit: tuple[str, ...] = (
-            f"{BORE_NOTE_NUMBER}. SLIDING FIT: {SHAFT_NAME} {SHAFT_MATE} {_land_text(teeth)} "
-            "IS TURNED TO THIS BORE;",
-            f"   KEYWAY: 1/16 BROACH; KEY {KEY_MATE} SLIDES IN, NO ROCK; "
-            f"{KEYWAY_CLOCK_TEXT}.",
+            f"{BORE_NOTE_NUMBER}. SLIDING FIT: {SHAFT_NAME} {SHAFT_MATE} {_land_text(teeth)}, "
+            f"ONE SIZE TURNED TO THE {KEYED_RANGE} BORES;",
+            f"   KEYWAY: 1/16 BROACH; KEY {KEY_MATE} SLIDES IN, NO ROCK.",
         )
     else:
         fit = (bonded_fit_note(teeth),)
@@ -600,6 +608,27 @@ def front_bore_dia_xy(teeth: int) -> tuple[float, float]:
     return (
         FRONT_CENTER[0] + reach * math.cos(angle) - FRONT_BORE_DIA_TEXT_HALF_WIDTH,
         FRONT_CENTER[1] + reach * math.sin(angle) + FRONT_BORE_DIA_TEXT_DROP,
+    )
+
+
+# The keyed sheets' keyway clock (KEYWAY_CLOCK_TEXT) takes the round bore's
+# place upper left of the gear, the one front-view diagonal no other line
+# takes: its block's lower-right corner FRONT_BORE_DIA_REACH outside the tip
+# circle at FRONT_BORE_DIA_ANGLE_DEG, its leader down right to the keyway.
+# Three rows at the dimensions' 3.5 mm: the widest, "TOOTH CENTERLINE", is
+# about 16 advances of 0.7 h.
+KEYWAY_CLOCK_TEXT_HEIGHT = 0.0035
+KEYWAY_CLOCK_TEXT_SIZE = (0.040, 3 * 0.005556)
+
+
+def keyway_clock_text_xy(teeth: int) -> tuple[float, float]:
+    """Sheet point of the keyway clock note's top-left corner."""
+    reach = rendered_half_od(teeth) + FRONT_BORE_DIA_REACH
+    angle = math.radians(FRONT_BORE_DIA_ANGLE_DEG)
+    width, height = KEYWAY_CLOCK_TEXT_SIZE
+    return (
+        FRONT_CENTER[0] + reach * math.cos(angle) - width,
+        FRONT_CENTER[1] + reach * math.sin(angle) + height,
     )
 
 
@@ -1115,9 +1144,9 @@ def _check_exported_pdf(phase: str) -> None:
 
 # Front bore centre mark +X arm (swCenterMarkHandle_e Right = 3) carries the
 # shared keyway / phase-0 tooth clock (error_budget.yaml cone_flat_clock; its
-# angle is note 1's KEYWAY_CLOCK_TEXT, undimensioned). Extend it
-# CENTRE_LINE_OVERRUN past the tip while stopping CENTRE_LINE_DIMENSION_AIR
-# short of the thickness line.
+# band is KEYWAY_CLOCK_TEXT on the keyway's leader, _add_keyway_clock_note).
+# Extend it CENTRE_LINE_OVERRUN past the tip while stopping
+# CENTRE_LINE_DIMENSION_AIR short of the thickness line.
 # Note: the template already draws CENTRE_MARK_LINE_BASE_MM past the rim, and
 # ICenterMark.SetExtendedLength adds to that base.
 CENTRE_LINE_OVERRUN = 0.0015
@@ -1251,6 +1280,39 @@ def _mark_front_details(adapter: Any, front: Any, teeth: int, *, label: str) -> 
             f"radius {radius * 1000:.2f} mm; letter at ({letter_x * 1000:.2f}, "
             f"{letter_y * 1000:.2f}) mm"
         )
+
+
+def _add_keyway_clock_note(adapter: Any, front: Any, teeth: int, *, label: str) -> None:
+    """The keyway's clock on a tooth, KEYWAY_CLOCK_TEXT, on a leader the
+    front view owns, its tip on the keyway's upper top corner and its text
+    upper left of the gear (``keyway_clock_text_xy``)."""
+    if not keyed(teeth):
+        raise ValueError(f"T{teeth:03d} has no keyway to clock")
+    tip = model_point_in_view(
+        adapter,
+        front,
+        (
+            keyway_top_offset_mm(teeth) / 1000.0,
+            dt_cone_gear_spec.KEYWAY_HALF_WIDTH_MM / 1000.0,
+            0.0,
+        ),
+        label=f"{label} keyway top corner",
+    )
+    text_xy = keyway_clock_text_xy(teeth)
+    note = add_leader_note(
+        adapter,
+        KEYWAY_CLOCK_TEXT,
+        text_xy=text_xy,
+        attach_xy=tip,
+        view=front,
+        label=f"{label} keyway clock",
+    )
+    cone_sheet.set_note_height(note, KEYWAY_CLOCK_TEXT_HEIGHT, label=f"{label} keyway clock")
+    rebuild_drawing(adapter, label=f"{label} keyway clock")
+    _telemetry.info(
+        f"{label} keyway clock: tip ({tip[0] * 1000:.2f}, {tip[1] * 1000:.2f}) mm, "
+        f"text ({text_xy[0] * 1000:.2f}, {text_xy[1] * 1000:.2f}) mm"
+    )
 
 
 def _curate_repeated_dimensions(
@@ -1500,6 +1562,8 @@ def build(adapter: Any) -> dict[str, str]:
             label=f"{configuration} thickness text",
         )
         _mark_front_details(adapter, front, teeth, label=configuration)
+        if keyed(teeth):
+            _add_keyway_clock_note(adapter, front, teeth, label=configuration)
         # Last, as before: the sheet's notes below land while the bore view
         # (the front view on a round-bore sheet) is active.
         if bore_view is not None:

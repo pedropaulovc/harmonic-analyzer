@@ -749,17 +749,17 @@ def test_the_thread_callout_and_the_short_references_read_at_scale() -> None:
 def test_footer_item_and_operating_data_fit() -> None:
     """r8 LEARN review (FIX): rule 7's four short lines with the PURCHASED
     PART line; the letters the note names are the letters printed; no
-    assembly torque; the O-ring a member of this item; the material only in
-    the title block."""
+    torque at all, the fixture assembly's ([dwg.spec.notes], #4689); the
+    O-ring a member of this item; the material only in the title block."""
     assert check_item(spec.ITEM, label=STEM) == spec.ITEM
     lines = _supplier_data_lines(spec.SUPPLIER_DATA, label=STEM)
     assert lines[0] == "SUPPLIER OPERATING DATA (REFERENCE):"
     assert not str(_config.parts(STEM).get("installation_notes", "")).strip()
     assert 1 + len(spec.SUPPLIER_DATA) <= 4
     text = " ".join(spec.SUPPLIER_DATA)
-    for fact in ("26000", "1.30 FT-LB MAX", f"(26008) OF {NUMBER}"):
+    for fact in ("26000", f"(26008) OF {NUMBER}"):
         assert fact in text
-    for gone in ("FIXTURE", "0.5 FT-LB", "650 LB", "THROW", "PACKAGE"):
+    for gone in ("TORQUE", "FT-LB", "FIXTURE", "650 LB", "THROW", "PACKAGE"):
         assert gone not in text
     assert spec.NUMBER == NUMBER == _config.parts(STEM)["number"]
     printed = sorted(

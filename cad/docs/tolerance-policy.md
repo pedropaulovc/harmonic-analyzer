@@ -454,7 +454,7 @@ current report does not discharge the operating assumptions or waivers below.
   records the common part as a common cam phase (#2361). Each
   keyed cone gear's teeth are indexed from its
   +X keyway on one setup, the keyway and the phase-0 tooth sharing the front
-  view's drawn centreline at the ±1.55° note 1 prints (`cone_flat_clock`;
+  view's drawn centreline at the ±1.55° the sheets print on the keyway's leader (`cone_flat_clock`;
   owner ruling 2026-12-12, Q6, #4354, superseding 2026-11-30's 1.15°: with the
   keyed arbor kit's witness-flat sweep loosened to .0020 over .250, the 6-term
   clock stack reaches 1.503° at T120 and the budget closes at 1.55°):
