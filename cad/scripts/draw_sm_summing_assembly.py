@@ -26,7 +26,7 @@ import textwrap
 from pathlib import Path
 from typing import Any, Callable
 
-from solidworks_mcp.adapters.com_variant import double_array, null_callout
+from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     place_view,
@@ -41,6 +41,7 @@ import sm_summing_explode_spec as explode
 from _check import check
 from _com import _early_bound
 from _component_order import by_name
+from _drawing_scan import select_at_sheet_point
 from _drawing_balloons import (
     BalloonAnchor,
     add_component_bom_balloons,
@@ -663,9 +664,7 @@ def _break_out_dowel_end(adapter: Any, detail: Any) -> None:
         label=f"{label} dowel end",
     )
     _activate_view(adapter, view, label=label)
-    if not draw.Extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError(f"{label}: no visible edge at the dowel's free end {pick!r}")
     kinds = [
         int(selection.GetSelectedObjectType3(index, -1))

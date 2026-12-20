@@ -30,7 +30,6 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     auto_center_marks,
@@ -45,6 +44,7 @@ from _column_clamp_drawing import (
     set_hole_callout_below,
 )
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -511,9 +511,7 @@ def _add_relief_center_mark(adapter: Any, top: Any) -> None:
         adapter, top, _mm_to_m(_RELIEF_ARC_MM), label="relief arc"
     )
     draw.ClearSelection2(True)
-    if not draw.Extension.SelectByID2(
-        "", "EDGE", arc_xy[0], arc_xy[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", arc_xy):
         raise RuntimeError("failed to select the column-relief arc")
     center_mark = drawing_doc.InsertCenterMark3(2, False, False)
     draw.ClearSelection2(True)

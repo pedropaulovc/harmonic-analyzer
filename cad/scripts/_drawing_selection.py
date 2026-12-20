@@ -13,6 +13,7 @@ from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import view_name
 
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 import _seat_forensics
 
 
@@ -49,11 +50,7 @@ def _select_view_entity(
     elif xy is not None:
         # Coordinate hit-testing needs current geometry, not a pending repaint.
         _early_bound(view, "IView").UpdateViewDisplayGeometry()
-        selected = bool(
-            draw.Extension.SelectByID2(
-                "", entity_type, xy[0], xy[1], 0.0, False, 0, null_callout(), 0
-            )
-        )
+        selected = select_at_sheet_point(adapter, entity_type, xy)
     if not selected and xy is not None:
         # A coordinate pick is the seat's interactive hit test: name the
         # window it ran in before raising.
@@ -110,9 +107,7 @@ def _select_annotation_entity(
 
 def _select_edge(adapter: Any, x: float, y: float, *, append: bool) -> Any:
     draw = adapter.currentModel
-    selected = draw.Extension.SelectByID2(
-        "", "EDGE", x, y, 0.0, append, 0, null_callout(), 0
-    )
+    selected = select_at_sheet_point(adapter, "EDGE", (x, y), append=append)
     if not selected:
         raise RuntimeError(f"failed to select hole edge at sheet point ({x}, {y})")
     index = int(draw.SelectionManager.GetSelectedObjectCount2(-1))

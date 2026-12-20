@@ -2578,6 +2578,12 @@ class _Drawing(_Model):
         self.SelectionManager = _SelectionManager(entity)
         self.Extension = type("_Ext", (), {"SelectByID2": lambda self, *a: True})()
 
+    def ViewZoomTo2(self, *_corners) -> None:  # noqa: N802
+        pass
+
+    def ViewZoomtofit2(self) -> None:  # noqa: N802
+        pass
+
     def GetPathName(self) -> str:
         return ""
 
@@ -3126,6 +3132,7 @@ def test_a_retried_pivot_bore_pick_can_succeed_without_an_error_log(
 ):
     import math
 
+    import _drawing_scan
     import _drawing_selection
     import draw_ch_rocker_arm
 
@@ -3148,9 +3155,16 @@ def test_a_retried_pivot_bore_pick_can_succeed_without_an_error_log(
         def ClearSelection2(self, _all):  # noqa: N802
             return True
 
+        def ViewZoomTo2(self, *_corners):  # noqa: N802
+            return None
+
+        def ViewZoomtofit2(self):  # noqa: N802
+            return None
+
         def SelectByID2(self, *args):  # noqa: N802
+            # The first point misses at every zoom of the pick; the second hits.
             self.picks.append(args)
-            return len(self.picks) == 2
+            return len(self.picks) > len(_drawing_scan._PICK_ZOOM_HALVES)
 
         def GetSelectedObjectCount2(self, _mark):  # noqa: N802
             return 1
@@ -3176,6 +3190,7 @@ def test_a_retried_pivot_bore_pick_can_succeed_without_an_error_log(
             _Adapter(sw=_PickSeat(), model=drawing), _SheetView(), bore, centre, projected_bore_radius
         )
     picked_xy = [args[2:4] for args in drawing.picks]
+    picked_xy = list(dict.fromkeys(picked_xy))
     assert [
         math.dist(point, centre) / projected_bore_radius for point in picked_xy
     ] == pytest.approx(draw_ch_rocker_arm.PIVOT_PICK_FRACTIONS)

@@ -16,13 +16,13 @@ from typing import Any, Iterator, Literal, Sequence
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.com_variant import bool_array, bstr_array
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import view_name
 from solidworks_mcp.adapters.sw_type_info import constant
 
 from _com import _early_bound
 from _component_order import by_name
 from _drawing_common import rebuild_drawing
+from _drawing_scan import select_at_sheet_point
 from _drawing_selection import _activate_and_select_view
 from _title_block_units import LENGTH_UNITS
 import _telemetry
@@ -178,9 +178,7 @@ def insert_hole_table(
     elif datum_entity is not None:
         datum = _select_entity(datum_entity, append=False, mark=1)
     else:
-        datum = draw.Extension.SelectByID2(
-            "", "VERTEX", datum_xy[0], datum_xy[1], 0.0, False, 1, null_callout(), 0
-        )
+        datum = select_at_sheet_point(adapter, "VERTEX", datum_xy, mark=1)
     if not datum:
         raise RuntimeError(f"failed to select {label} hole-table datum origin")
     selections = (
@@ -192,8 +190,8 @@ def insert_hole_table(
         if entity is not None:
             selected = _select_entity(entity, append=True, mark=2)
         else:
-            selected = draw.Extension.SelectByID2(
-                "", "EDGE", x, y, 0.0, True, 2, null_callout(), 0
+            selected = select_at_sheet_point(
+                adapter, "EDGE", (x, y), append=True, mark=2
             )
         if not selected:
             raise RuntimeError(

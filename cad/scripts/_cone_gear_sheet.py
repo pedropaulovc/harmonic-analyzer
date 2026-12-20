@@ -316,47 +316,44 @@ def activate_view(adapter: Any, view: Any, *, label: str) -> str:
     return name
 
 
+# A circle authored to the sketch database lands where it was asked, to
+# floating-point noise (view-sketch metres).
+_SKETCH_CIRCLE_TOL_M = 1e-7
+
+
 def sketch_view_circle(
     adapter: Any,
     view: Any,
     center: tuple[float, float],
     radius: float,
     *,
-    add_to_db: bool,
     label: str,
-    rim_angle_deg: float = 0.0,
-    center_tolerance: float = 0.0,
+    select: bool = False,
 ) -> Any:
     """Sketch a circle in the ACTIVE ``view``'s own sketch from sheet points,
     through the view sketch's ModelToSketchTransform (draw_ch_amplitude_bar's
-    ``_sketch_circle``). Without ``add_to_db`` the circle is left selected,
-    which is what Crop2 consumes.
+    ``_sketch_circle``).
 
-    Without ``add_to_db`` screen-space inference can snap the rim point to a
-    model point near it and draw a smaller circle (draw_pd_paper_drive_
-    assembly's DETAIL H): ``rim_angle_deg`` picks the rim point clear of the
-    model, and the drawn circle is read back either way.
-    ``center_tolerance`` (sheet metres) is how far the model point the circle
-    is centred on may stand from ``center``: inference may snap the centre
-    onto it, which draws the circle the caller meant."""
+    The circle is authored straight to the sketch database: with sketch
+    inference on, the centre and rim snap to model points within a
+    screen-pixel aperture, so the circle drawn depended on the seat's window
+    (#2722 row C1; the snapped rim cropped a keyway edge out of DETAIL A).
+    The drawn circle is read back, and with ``select`` it is left selected by
+    entity through ``view``, which is what ``IView.Crop2`` consumes."""
     sketch = _early_bound(_early_bound(view, "IView").GetSketch(), "ISketch")
     transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
     utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    rim_angle = math.radians(rim_angle_deg)
-    rim = (
-        center[0] + radius * math.cos(rim_angle),
-        center[1] + radius * math.sin(rim_angle),
-    )
     points = []
-    for x, y in (center, rim):
+    for x, y in (center, (center[0] + radius, center[1])):
         point = _early_bound(
             utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
         )
         projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
         points.append(tuple(float(value) for value in projected.ArrayData))
-    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
+    draw = adapter.currentModel
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
     previous_add_to_db = bool(manager.AddToDB)
-    manager.AddToDB = add_to_db
+    manager.AddToDB = True
     try:
         circle = manager.CreateCircle(*points[0], *points[1])
     finally:
@@ -365,15 +362,20 @@ def sketch_view_circle(
         raise RuntimeError(f"failed to sketch the {label} circle")
     drawn_centre, drawn_radius = native_circle_geometry(circle, label=label)
     intended = math.dist(points[0][:2], points[1][:2])
-    allowed = (1e-3 + center_tolerance / radius) * intended
     if (
-        math.dist(drawn_centre[:2], points[0][:2]) > allowed
-        or abs(drawn_radius - intended) > allowed
+        math.dist(drawn_centre[:2], points[0][:2]) > _SKETCH_CIRCLE_TOL_M
+        or abs(drawn_radius - intended) > _SKETCH_CIRCLE_TOL_M
     ):
         raise RuntimeError(
             f"{label} circle drew at {drawn_centre!r} r {drawn_radius}, "
-            f"not {points[0]!r} r {intended} within {allowed}"
+            f"not {points[0]!r} r {intended}"
         )
+    if select:
+        selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+        data = _early_bound(selection.CreateSelectData(), "ISelectData")
+        data.View = view
+        if _early_bound(circle, "ISketchSegment").Select4(False, data) is not True:
+            raise RuntimeError(f"cannot select the {label} circle")
     return circle
 
 

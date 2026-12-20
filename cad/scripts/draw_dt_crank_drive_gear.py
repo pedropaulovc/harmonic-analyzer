@@ -31,7 +31,6 @@ from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.com_variant import double_array
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     dimension_name,
@@ -41,6 +40,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -552,10 +552,7 @@ def _add_bore_arc_center_mark(adapter: Any, view: Any) -> None:
     if not drawing_doc.ActivateView(view_name(adapter, view)):
         raise RuntimeError("failed to activate 64T front view for bore centre")
     draw.ClearSelection2(True)
-    if not draw.Extension.SelectByID2(
-        "", "EDGE", FRONT_CENTER[0] - BORE_SHEET_RADIUS, FRONT_CENTER[1], 0.0,
-        False, 0, null_callout(), 0,
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", (FRONT_CENTER[0] - BORE_SHEET_RADIUS, FRONT_CENTER[1])):
         raise RuntimeError("failed to select the round side of the keyed bore")
     center_mark = drawing_doc.InsertCenterMark3(2, False, False)
     draw.ClearSelection2(True)

@@ -1561,16 +1561,23 @@ class _MovingBalloon(_FakeNote):
         return (0.0, 0.0, 0.0, 1.0, 1.0, 0.0)
 
 
+def _balloon_window(**members):
+    """A drawing window a ring can be read on: the zoom onto the ring and
+    the redraw before the read are part of every ring read (#2722)."""
+    return SimpleNamespace(
+        ViewZoomTo2=lambda *_corners: None,
+        ViewZoomtofit2=lambda: None,
+        GraphicsRedraw2=lambda: None,
+        **members,
+    )
+
+
 def test_position_and_layout_follow_rendered_circle_when_balloon_info_is_stale(monkeypatch):
     monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda value, _kind: value)
     note = _MovingBalloon()
-    model = SimpleNamespace(
+    model = _balloon_window(
         GetCurrentSheet=lambda: SimpleNamespace(GetMagneticLinesCount=lambda: 0),
         EditRebuild3=lambda: True,
-        GraphicsRedraw2=lambda: None,
-        ActiveView=SimpleNamespace(Transform=SimpleNamespace(
-            ArrayData=(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, 1000, 0, 0, 0)
-        )),
     )
     adapter = _FakeAdapter(model)
     target = (0.10, 0.18)
@@ -1580,17 +1587,16 @@ def test_position_and_layout_follow_rendered_circle_when_balloon_info_is_stale(m
     assert note.placed == pytest.approx(target)
 
 
-@pytest.mark.parametrize("pixels_per_metre,accepted", ((1000.0, True), (2000.0, False)))
-def test_balloon_placement_acceptance_tracks_current_viewport_resolution(monkeypatch, pixels_per_metre, accepted):
+@pytest.mark.parametrize("ring_error_m,accepted", ((0.00005, True), (0.00075, False)))
+def test_balloon_placement_holds_one_bound_on_every_window(monkeypatch, ring_error_m, accepted):
+    """#2722 B2: the ring is read zoomed, so its bound is a sheet length, not
+    a pixel of whatever window the seat has: three quarters of a millimetre
+    off the target fails everywhere (one fitted-window pixel used to pass it)."""
     monkeypatch.setattr(_drawing_balloons, "_early_bound", lambda value, _kind: value)
-    note = _MovingBalloon(pixel_error_m=0.00075)
-    model = SimpleNamespace(
+    note = _MovingBalloon(pixel_error_m=ring_error_m)
+    model = _balloon_window(
         GetCurrentSheet=lambda: SimpleNamespace(GetMagneticLinesCount=lambda: 0),
         EditRebuild3=lambda: True,
-        GraphicsRedraw2=lambda: None,
-        ActiveView=SimpleNamespace(Transform=SimpleNamespace(
-            ArrayData=(1, 0, 0, 0, -1, 0, 0, 0, 1, 0, 0, 0, pixels_per_metre, 0, 0, 0)
-        )),
     )
     def place():
         _drawing_balloons.position_bom_balloon(
@@ -1599,9 +1605,9 @@ def test_balloon_placement_acceptance_tracks_current_viewport_resolution(monkeyp
         )
     if accepted:
         place()
-        assert note.placed == pytest.approx((0.10075, 0.18075))
+        assert note.placed == pytest.approx((0.10005, 0.18005))
     else:
-        with pytest.raises(RuntimeError):
+        with pytest.raises(RuntimeError, match="off its target"):
             place()
 
 
@@ -1623,7 +1629,7 @@ def test_rendered_balloon_circle_rejects_unusable_ink(geometry):
 
 def _ring_positions(notes):
     view = SimpleNamespace(GetOutline=lambda: (0.10, 0.10, 0.20, 0.20))
-    adapter = _FakeAdapter(SimpleNamespace(EditRebuild3=lambda: None))
+    adapter = _FakeAdapter(_balloon_window(EditRebuild3=lambda: None))
     _drawing_balloons._spread_balloons(adapter, view, list(notes))
     return [note.placed for note in notes]
 
@@ -3047,3 +3053,76 @@ def test_a_zero_length_display_line_is_not_ink():
     box = union_boxes([segment.box() for segment in segments])
     assert (box.xmin, box.ymin) == pytest.approx((0.039, 0.069))
     assert dropped == list(range(2, 17))
+
+
+class _PickWindow(_ZoomWindow):
+    """A drawing window whose coordinate pick hits only when the pick point
+    is within ``aperture_px`` pixels of the entity ``offset`` metres away."""
+
+    PIXELS = 600.0
+    FIT_SPAN = 0.28
+
+    def __init__(self, offset: float, aperture_px: float = 4.0):
+        super().__init__(None)
+        self.offset = offset
+        self.aperture_px = aperture_px
+        self.selected = 0
+        self.picked_at: list[float | None] = []
+        self.Extension = SimpleNamespace(SelectByID2=self._select)
+        self.SelectionManager = SimpleNamespace(
+            GetSelectedObjectCount2=lambda _mark: self.selected
+        )
+
+    def _select(self, _name, _kind, _x, _y, _z, append, _mark, _callout, _option):
+        self.picked_at.append(self.span)
+        span = self.FIT_SPAN if self.span is None else self.span
+        hit = self.offset <= self.aperture_px * span / self.PIXELS
+        if hit:
+            self.selected = self.selected + 1 if append else 1
+        return hit
+
+
+def test_a_coordinate_pick_runs_zoomed_and_widens_only_on_a_miss(monkeypatch):
+    """#2722: SelectByID2 at a sheet point is the window's hit test, a few
+    pixels wide. A point on its entity must select at the tightest zoom,
+    whatever the window; only a point near its entity takes a wider rung,
+    and that is recorded so the caller can be found."""
+    events: list[dict] = []
+    monkeypatch.setattr(
+        _drawing_scan._telemetry, "event", lambda name, **attrs: events.append(attrs)
+    )
+    exact = _PickWindow(offset=0.0)
+    assert _drawing_scan.select_at_sheet_point(
+        SimpleNamespace(currentModel=exact), "EDGE", (0.1, 0.2)
+    )
+    assert exact.picked_at == [pytest.approx(2 * _drawing_scan._HIT_ZOOM_HALF)]
+    assert exact.span is None and events == []  # back at fit, nothing to report
+
+    near = _PickWindow(offset=0.0003)  # 0.3 mm off its edge
+    assert _drawing_scan.select_at_sheet_point(
+        SimpleNamespace(currentModel=near), "EDGE", (0.1, 0.2)
+    )
+    assert near.picked_at == [pytest.approx(0.005), pytest.approx(0.02), pytest.approx(0.08)]
+    assert near.span is None and [event["rung"] for event in events] == [2]
+
+    nothing = _PickWindow(offset=1.0)
+    assert not _drawing_scan.select_at_sheet_point(
+        SimpleNamespace(currentModel=nothing), "EDGE", (0.1, 0.2)
+    )
+    assert nothing.picked_at[-1] is None  # the fitted sheet was the last rung
+
+
+def test_a_nested_zoom_returns_to_the_enclosing_square():
+    """A zoomed pick or ring read inside a caller's own zoomed block must
+    hand the caller's zoom back, not the fitted sheet."""
+    window = _ZoomWindow(None)
+    adapter = SimpleNamespace(currentModel=window)
+    with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.012):
+        with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.0025):
+            assert window.span == pytest.approx(0.005)
+        assert window.span == pytest.approx(0.024)
+        with pytest.raises(RuntimeError, match="inner"):
+            with _drawing_scan._zoomed_on(adapter, (0.1, 0.2), 0.0025):
+                raise RuntimeError("inner")
+        assert window.span == pytest.approx(0.024)
+    assert window.span is None

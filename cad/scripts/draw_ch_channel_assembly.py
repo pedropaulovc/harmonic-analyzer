@@ -56,7 +56,7 @@ from _check import check
 from _com import _early_bound
 from _component_order import by_name
 import _config
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _drawing_balloons import (
     BalloonAnchor,
     BalloonLanding,
@@ -2271,7 +2271,7 @@ def _offset_balloon_from_landing(
     target = (landing.sheet_xy[0] + offset[0], landing.sheet_xy[1] + offset[1])
     note = _early_bound(landing.note, "INote")
     annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
-    circle_x, circle_y, _radius = rendered_balloon_circle(note, label=label)
+    circle_x, circle_y, _radius = zoomed_balloon_circle(adapter, note, label=label)
     anchor = tuple(float(value) for value in annotation.GetPosition())
     moved = (anchor[0] + target[0] - circle_x, anchor[1] + target[1] - circle_y)
     if not annotation.SetPosition(moved[0], moved[1], 0.0):
@@ -2280,7 +2280,7 @@ def _offset_balloon_from_landing(
         raise RuntimeError(f"{label}: rebuild failed")
     adapter.currentModel.GraphicsRedraw2()
     note = _early_bound(annotation.GetSpecificAnnotation(), "INote")
-    circle = rendered_balloon_circle(note, label=label)[:2]
+    circle = zoomed_balloon_circle(adapter, note, label=label)[:2]
     _telemetry.info(f"{label}: circle at {circle!r}, target {target!r}")
     if max(abs(a - b) for a, b in zip(circle, target)) > BALLOON_PLACEMENT_TOL_M:
         raise RuntimeError(f"{label}: circle sits at {circle!r}, not {target!r}")

@@ -27,6 +27,7 @@ import dt_cone_gear_tl_index_plate_spec as part
 from dt_cone_gear_tl_index_plate_spec import GEOMETRIC_TOLERANCES_IN
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -56,7 +57,6 @@ from _native_axis_datum import add_native_axis_datum
 from _paths import CAD_ROOT
 from _printed_limits import drilled_limits, limits
 from _session import run_build
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     dimension_name,
@@ -382,10 +382,7 @@ def _centre_mark_bore(adapter: Any, view: Any) -> None:
         (-part.BORE_DIA / 2000.0, 0.0, part.THICKNESS / 1000.0),
         label="bore rim -X point",
     )
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    if not extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError("failed to select the bore rim")
     mark = ddoc.InsertCenterMark3(CENTER_MARK_SINGLE, False, False)
     draw.ClearSelection2(True)

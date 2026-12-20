@@ -951,49 +951,6 @@ def curate_dimensions(
     return survivors
 
 
-def add_overall_dimension(
-    adapter: Any, view: Any, *, vertical: bool = True, offset: float = 0.012
-) -> Any:
-    """Add an explicit overall linear dimension across a view's extreme edges.
-
-    Selects the view's bottom+top edges (``vertical``) or left+right edges from
-    the view outline and calls ``AddDimension2``, placing text ``offset`` meters
-    outside the view box. Best-effort: returns the new dimension or ``None`` if
-    edge selection fails. Call after views are placed and model dims inserted.
-    """
-    draw = _draw(adapter)
-    box = view_outline(adapter, view)
-    if not box:
-        return None
-    xmin, ymin, xmax, ymax = box
-    midx = (xmin + xmax) / 2.0
-    midy = (ymin + ymax) / 2.0
-    ext = adapter._attempt(lambda: draw.Extension)
-    if ext is None:
-        return None
-    adapter._attempt(lambda: _ddoc(adapter).ActivateView(view_name(adapter, view)))
-    adapter._attempt(lambda: draw.ClearSelection2(True))
-    if vertical:
-        (p0, p1), textpos = ((midx, ymin), (midx, ymax)), (xmin - offset, midy)
-    else:
-        (p0, p1), textpos = ((xmin, midy), (xmax, midy)), (midx, ymin - offset)
-    ok0 = adapter._attempt(
-        lambda: ext.SelectByID2("", "EDGE", p0[0], p0[1], 0.0, False, 0, null_callout(), 0),
-        default=False,
-    )
-    ok1 = adapter._attempt(
-        lambda: ext.SelectByID2("", "EDGE", p1[0], p1[1], 0.0, True, 0, null_callout(), 0),
-        default=False,
-    )
-    if not (ok0 and ok1):
-        logger.warning("overall-dim edge selection failed (bottom=%s top=%s)", ok0, ok1)
-        adapter._attempt(lambda: draw.ClearSelection2(True))
-        return None
-    dim = adapter._attempt(lambda: draw.AddDimension2(textpos[0], textpos[1], 0.0))
-    adapter._attempt(lambda: draw.EditRebuild3())
-    return dim
-
-
 def add_third_angle_symbol(
     adapter: Any, cx: float, cy: float, *, size: float = 0.005, layer: str = "PROJECTION"
 ) -> bool:

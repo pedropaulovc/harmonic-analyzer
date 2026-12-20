@@ -80,6 +80,7 @@ from _check import check
 from _com import _early_bound
 from _component_order import by_name, drawing_components_by_name
 from _component_references import component_identity, component_reference_names
+from _drawing_scan import select_at_sheet_point
 from _drawing_annotation_extent import (
     CLEAR_GAP_M,
     callout_ink,
@@ -88,7 +89,7 @@ from _drawing_annotation_extent import (
     require_inside,
     sheet_region,
 )
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _drawing_balloons import (
     BalloonAnchor,
     BalloonLanding,
@@ -1533,7 +1534,7 @@ def _pick_view_edge(
     it is the bar's bottom edge."""
     draw = adapter.currentModel
     _activate(adapter, view, label=label)
-    if not draw.Extension.SelectByID2("", "EDGE", xy[0], xy[1], 0.0, False, 0, null_callout(), 0):
+    if not select_at_sheet_point(adapter, "EDGE", xy):
         raise RuntimeError(f"{label}: no edge at sheet {xy!r}")
     manager = _early_bound(draw.SelectionManager, "ISelectionMgr")
     count = int(manager.GetSelectedObjectCount2(-1))
@@ -2177,7 +2178,7 @@ def _add_setting_axes(adapter: Any, view: Any) -> None:
     for name, point in setting_axis_picks_m().items():
         xy = model_point_in_view(adapter, view, point, label=f"{name} axis pick")
         add_view_centerline(
-            adapter, view, face_xy=(xy[0], xy[1]), label=f"back view {name} axis"
+            adapter, view, face_xy=xy, label=f"back view {name} axis"
         )
 
 
@@ -2725,7 +2726,7 @@ def _move_wire_balloon(
         raise RuntimeError(
             f"{label}: the wire balloon's leader ends {miss:.2f} mm from its proven landing"
         )
-    circle_x, circle_y, _radius = rendered_balloon_circle(note, label=label)
+    circle_x, circle_y, _radius = zoomed_balloon_circle(adapter, note, label=label)
     anchor = annotation.GetPosition()
     offset = (float(anchor[0]) - circle_x, float(anchor[1]) - circle_y)
     target = wire_balloon_centre(
@@ -2749,7 +2750,7 @@ def _move_wire_balloon(
         f"{label}: wire balloon leader now ends at "
         f"({float(moved[-3]) * 1000.0:.1f}, {float(moved[-2]) * 1000.0:.1f}) mm",
     )
-    moved_x, moved_y, _radius = rendered_balloon_circle(note, label=label)
+    moved_x, moved_y, _radius = zoomed_balloon_circle(adapter, note, label=label)
     if math.dist((moved_x, moved_y), target) > 0.0005:
         raise RuntimeError(
             f"{label}: wire balloon centred at ({moved_x * 1000.0:.1f}, "

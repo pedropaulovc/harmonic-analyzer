@@ -10,11 +10,11 @@ import math
 from typing import Any, Literal
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import view_name
 
 from _com import _early_bound
 from _drawing_attachment import _is_same_attachment
+from _drawing_scan import select_at_sheet_point
 import _telemetry
 
 
@@ -33,13 +33,12 @@ def add_edge_dimension(
 ) -> Any:
     """Dimension across two view entities picked at explicit sheet points.
 
-    The adapter's ``add_overall_dimension`` derives its picks from
-    ``IView.GetOutline``, which pads the geometry with a whitespace margin, so
-    its coordinate picks can miss.  Recipes know their layout exactly: the
-    explicit sheet-meter points make the pick deterministic. Revolved outlines
-    are drawing silhouettes instead of model edges, so callers must request
-    ``SILHOUETTE`` for those flanks. Fails loud on either pick or dimension
-    creation.
+    Recipes know their layout exactly: each pick is the window's hit test at
+    an explicit sheet-meter point, run zoomed onto that point
+    (``select_at_sheet_point``) so the entity it lands on does not depend on
+    the seat's window. Revolved outlines are drawing silhouettes instead of
+    model edges, so callers must request ``SILHOUETTE`` for those flanks.
+    Fails loud on either pick or dimension creation.
 
     ``orientation`` pins the measured direction: ``"smart"`` (default) lets
     SolidWorks infer from the picks and text position, while ``"horizontal"`` /
@@ -67,8 +66,8 @@ def add_edge_dimension(
         selected_type = entity_types[index] if entity_types else entity_type
         requested_entity = entities[index] if entities else None
         if requested_entity is None:
-            selected = draw.Extension.SelectByID2(
-                "", selected_type, x, y, 0.0, index > 0, 0, null_callout(), 0
+            selected = select_at_sheet_point(
+                adapter, selected_type, (x, y), append=index > 0
             )
             location = f"at sheet ({x:g}, {y:g})"
         elif selected_type == "SILHOUETTE":
@@ -173,9 +172,7 @@ def find_edge_near(
         x = xy[0] + (offset if axis == "x" else 0.0)
         y = xy[1] + (offset if axis == "y" else 0.0)
         draw.ClearSelection2(True)
-        if not draw.Extension.SelectByID2(
-            "", entity_type, x, y, 0.0, False, 0, null_callout(), 0
-        ):
+        if not select_at_sheet_point(adapter, entity_type, (x, y)):
             continue
         draw.ClearSelection2(True)
         if offset:

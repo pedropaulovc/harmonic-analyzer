@@ -29,7 +29,7 @@ from _assembly_contract import assembly_contract
 from _check import check
 from _com import _early_bound
 from _component_order import by_name
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _session import run_build
 from _general_table import TABLE_TITLE_DROP, insert_general_table, table_column_widths
 from _drawing_common import (
@@ -546,7 +546,7 @@ def _add_spare_label(
         )
     )
     circles = [
-        rendered_balloon_circle(landing.note, label=landing.label)
+        zoomed_balloon_circle(adapter, landing.note, label=landing.label)
         for landing in landings
     ]
     leaders = [

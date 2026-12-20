@@ -26,7 +26,6 @@ import sys
 from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     auto_center_marks,
@@ -38,6 +37,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 import _config
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -171,9 +171,7 @@ def _add_centerline(
             (mx / 1000.0, my / 1000.0, 0.0),
             label=f"{label} edge {index + 1}",
         )
-        if not draw.Extension.SelectByID2(
-            "", "EDGE", x, y, 0.0, index > 0, 0, null_callout(), 0
-        ):
+        if not select_at_sheet_point(adapter, "EDGE", (x, y), append=index > 0):
             raise RuntimeError(f"failed to select {label} edge {index + 1}")
     centerline = ddoc.InsertCenterLine2()
     draw.ClearSelection2(True)

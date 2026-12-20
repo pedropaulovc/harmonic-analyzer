@@ -22,6 +22,7 @@ import _telemetry
 import dt_cylinder_gear_tl_cam_fixture_spec as part
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -46,7 +47,6 @@ from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _printed_limits import limits
 from _session import run_build
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     dimension_name,
     place_view,
@@ -271,10 +271,7 @@ def _centre_mark(
         tuple(value / 1000.0 for value in rim_mm),
         label=f"{what} rim -X point",
     )
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    if not extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError(f"failed to select the {what} rim")
     mark = ddoc.InsertCenterMark3(CENTER_MARK_SINGLE, False, False)
     draw.ClearSelection2(True)

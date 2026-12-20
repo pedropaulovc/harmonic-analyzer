@@ -11,11 +11,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import dimension_name, view_name
 
 import _telemetry
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 
 
 def set_dimension_prefixes(
@@ -136,9 +136,7 @@ def add_bore_axis_centerline(
     _early_bound(face, "IView").UpdateViewDisplayGeometry()
     draw.ClearSelection2(True)
     for index, (x, y) in enumerate(edges_xy):
-        if not draw.Extension.SelectByID2(
-            "", "EDGE", x, y, 0.0, index > 0, 0, null_callout(), 0
-        ):
+        if not select_at_sheet_point(adapter, "EDGE", (x, y), append=index > 0):
             raise RuntimeError("failed to select a relief edge for the bore axis")
     centerline = ddoc.InsertCenterLine2()
     draw.ClearSelection2(True)
