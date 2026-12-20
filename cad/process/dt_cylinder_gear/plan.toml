@@ -30,7 +30,7 @@
 #   conventions); the
 #   index by hand, 5 holes on plate A's 15-hole circle a space. The first
 #   spaces (1 and 61, opposite) are cut .004 shallow and the depth set from
-#   over two .040 pins; dt-cylinder-gear-02-notch saws the notch through the
+#   over the .040 and .041 pins; dt-cylinder-gear-02-notch saws the notch through the
 #   last space cut with the .014 saw (to order).
 # - Setup 6, bench: the gang taken apart, each gear deburred, its over-pins
 #   and tooth runout to its bore read.
@@ -99,14 +99,20 @@
 #   (CUT_TURNS_GEAR_CLOCKWISE). Test recomputes the torque margin (#3932).
 #
 # The depth (gears.toml first-article rule). The drawing gives the plunge
-# .0440-.0460 from the tips. Over two .040 pins in opposite spaces less the
-# gear's own O.D. moves 2:1 with it and does not depend on the O.D.: .0292 at
-# .0440 and .0252 at .0460 (the drawing's #2 form, stock_form_cutter, the pin
-# on its flanks at r 1.253). The minus set holds one .040 pin, so the pair is
-# the .040 of the minus set (.0000/-.0002) and the .040 of the plus set
-# (+.0002/.0000, to order with it): their mean is .0400 within .0001, which
-# moves over-pins less O.D. .00035 at most. The window is the drawing's,
-# .0252-.0292; the aim is its middle, .0272. The test recomputes all of it.
+# .0440-.0460 from the tips. Over two pins in opposite spaces less the gear's
+# own O.D. moves 2:1 with it and does not depend on the O.D. (the drawing's
+# #2 form, stock_form_cutter, each pin on its flanks at r 1.253-1.256, below
+# the r 1.268 tips). The sets on hand are Class ZZ minus, one pin a size, so
+# the pair is two sizes: the .040 and the .041 pins (owner ruling 2026-12-20,
+# #4688: "Use a pin pair the shop owns"). Each pin stands above its tip by
+# its own amount, and the reading is the sum: at each pin's middle size
+# (.0399, .0409; minus pins are .0000/-.0002) the .040 stands .01442 over at
+# the .0440 plunge and .01242 at .0460, the .041 .01618 and .01418, so
+# .0306 at .0440 and .0266 at .0460. A pin off its middle size by its
+# .0001 moves its term 1.76 x that, so the pair moves the reading .00035 at
+# most: .00018 of plunge, under a tenth of the .0020 band. The window is the
+# drawing's, .0266-.0306; the aim is its middle, .0286. The test recomputes
+# all of it.
 #
 # Minimum wall (the drawing's WALL .071 MIN TO BORE): the cam's least radius
 # .6015 (Ø1.203) less the throw's most .3422 less the bore's largest radius
@@ -354,15 +360,16 @@ stub_nut_max_in = 1.5
 jaw_air_in = 0.05
 tailstock_half_in = 1.0
 tailstock_air_in = 0.25
-# The depth check (header): over the .040 pair (minus and plus) less the O.D.
-pin_dia_in = 0.04
-pins_less_od_min_in = 0.0252
-pins_less_od_max_in = 0.0292
-pins_less_od_aim_in = 0.0272
-pins_less_od_min_mm = 0.64008
-pins_less_od_max_mm = 0.74168
+# The depth check (header): over the .040 and .041 minus pins less the O.D.
+pin_a_in = 0.04
+pin_b_in = 0.041
+pins_less_od_min_in = 0.0266
+pins_less_od_max_in = 0.0306
+pins_less_od_aim_in = 0.0286
+pins_less_od_min_mm = 0.67564
+pins_less_od_max_mm = 0.77724
 pins_spread_stop_in = 0.003
-pins_first_in = 0.0352
+pins_first_in = 0.0366
 depth_gain = 2.0
 opposite_turns = 20
 # The index: 40 turns a revolution over 120 spaces, a third of a turn: 5
@@ -546,13 +553,14 @@ ref = "cylinder-notch-saw"
 
 [[tools]]
 id = "pins"
-name = "Pin gauges: the .040 pair (the minus set's and the plus set's), miked over"
-ref = "pin-gauges"
+name = "Pin gauges: the .040 and .041 minus pins, miked over"
+ref = "pin-gauges-minus"
 
 [[tools]]
 id = "phase-pin"
 name = "Height gauge, with the .013 minus pin gauge"
 short = "height gauge; .013 minus pin"
+description = "Height gauge, with the .013 pin from the minus pin gauge sets"
 ref = "pin-gauges-minus"
 
 [[tools]]
@@ -980,8 +988,8 @@ speed_kind = "other"
 tool = "pins"
 drilling = "none"
 sizing = "other"
-instruction = "The cutter out at Y{{process.y_index_in:.4dot}}; then as the Spindle row. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pair in them over blanks 1–3 (a dab of {{fluid.centre}}), ends past blank 1's back face: mike over them beside blank 1, less its tips (card): P1. Slide the pair along to blanks 8–10, ends past blank 10's rim: mike beside blank 10, less its tips: P10."
-diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: the .040 pair in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
+instruction = "The cutter out at Y{{process.y_index_in:.4dot}}; then as the Spindle row. Unlock; 10 whole crank turns: space 91 at the cutter, spaces 1 and 61 at the top and the bottom; lock. The .040 pin in space 1, the .041 in 61, over blanks 1–3 (a dab of {{fluid.centre}}), ends past blank 1's back face: mike over them beside blank 1, less its tips (card): P1. The pins along to blanks 8–10, ends past blank 10's rim: the same beside blank 10: P10."
+diagram = { file = "diagrams/pins.svg", alt = "To scale, across the gang: the .040 and .041 pins in opposite spaces at the top and the bottom, the micrometer over them; the reading less the blank's tips." }
 inspection = "First run: about {{process.pins_first_in:.4dot}} (.004 shallow; the next op sets the depth). Later, P1 and P10 {{process.pins_less_od_min_in:.4dot}}–{{process.pins_less_od_max_in:.4dot}}: unlock, 30 turns (space 61 at the cutter), lock; on to the op after next. Under {{process.pins_less_od_min_in:.4dot}}: thin teeth; the load is scrap. Over {{process.pins_spread_stop_in:.4dot}} apart: the gang moved; the load is scrap."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.pins_less_od_min_mm}}", "{{process.pins_less_od_max_mm}}"] }]
 

@@ -574,8 +574,8 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow). Dry check, spindle stopped: `G0 Y{{process.y_index_in:.4dot}}`, `G0 X0.0000`, then jog +Y slowly to `Y0.0000` watching clearance; turn cutter by hand, then `G0 Y{{process.y_index_in:.4dot}}`."
-inspection = "At X0 Y0 Z0 (spindle stopped), cutter clears tailstock body/quill in X and by .090+ in +Y, and centre cone by .096+ in +Y (.051 cut + .040 normal). Body/quill tight: Y{{process.y_index_in:.4dot}}, move tailstock back ({{op.set-tailstock}}). Cone tight: check X0, Y0, and {{op.centre-drill-end-a}} seat."
+instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow − {{process.leaf_in:.3dot}} leaf). Dry check, spindle stopped: `G0 Y{{process.y_index_in:.4dot}}`, `G0 X0.0000`, then jog +Y slowly to `Y0.0000` watching clearance; turn cutter by hand, then `G0 Y{{process.y_index_in:.4dot}}`."
+inspection = "At X0 Y0 Z0 (spindle stopped), cutter clears tailstock body/quill in X and by .090+ in +Y, and centre cone by .097+ in +Y (.051 to cut + .046 along Y: .040 normal to the cone). Body/quill tight: Y{{process.y_index_in:.4dot}}, move tailstock back ({{op.set-tailstock}}). Cone tight: check X0, Y0, {{op.centre-drill-end-a}} seat."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -597,7 +597,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-alignment-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the neck at the drum's chuck-side end and fed +X to end A. Between runs: unlock the head's spindle, index one space (the Index line; the crank always the same way), lock, tally the space. After space {{process.span_stop_space:g}}, as the Spindle row: calipers' knife edges over the 3 teeth between the four spaces, rocked for the least reading: W."
+instruction = "Run dt-alignment-pinion-01-teeth (set {{process.cutter_rpm:g}}): one space a run, a rough pass and the finish pass, in by Y over the neck at the drum's chuck-side end and fed +X to end A. Between runs: unlock the head's spindle, index one space (the Index line), lock, tally the space. After space {{process.span_stop_space:g}}, as the Spindle row: calipers' knife edges over the 3 teeth between the four spaces, rocked for the least reading: W."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on round to space 32. Over (the shallow first run): {{op.fix-tooth-depth}}. Under: the teeth are thin; scrap, a new piece from {{setup.lathe-face-end-a}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 5 holes: one full turn of the crank, then the pin moves from the first arm's hole to the second's, 4 hole spaces; then the arms are swung on." }
@@ -819,7 +819,7 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If {{op.check-length-bore}} or that traveler asks for the whole bore: the drum on its tips in the soft jaws' horizontal V-groove, snug; a felt-pen ring round the reamer <{{process.ream_reach_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into end B until the ring meets the mouth, out still turning clockwise; the same from end A."
+instruction = "If {{op.check-length-bore}} or that traveler asks for the whole bore: the drum on its tips in the soft jaws' horizontal V-groove, snug; a felt-pen ring round the reamer <{{process.ream_reach_in:.2dot}} + T> from its nose. A tap wrench on its square: into end B until the ring meets the mouth, then out; the same from end A."
 diagram = { file = "diagrams/ream.svg", alt = "To scale, from above: the drum in the bench vise's prism soft jaws; the adjustable reamer in the T-handle tap wrench entering end B by hand." }
 inspection = "Telescoping gauge in each mouth, two places 90° apart, miked: each at least {{cad.bore_dia_min_in:.4dot}} (or the size MHA-DT-22 asked for), at most {{process.ream_max_in:.4dot}}; the drill's shank passes. Under: grow the reamer .0005; this op again. Over {{process.ream_max_in:.4dot}}: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
@@ -832,7 +832,7 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "If that traveler asks for the marked front end alone: the drum in the soft jaws as {{op.rework-ream-bore}}; a felt-pen ring round the reamer <{{process.front_ream_depth_in:.2dot}} + T> from its nose. A tap wrench on its square: clockwise only into the marked end until the ring meets the mouth, out still turning clockwise."
+instruction = "If that traveler asks for the marked front end alone: the drum in the soft jaws as {{op.rework-ream-bore}}; a felt-pen ring round the reamer <{{process.front_ream_depth_in:.2dot}} + T> from its nose. A tap wrench on its square: into the marked end until the ring meets the mouth, then out."
 inspection = "Telescoping gauge in the marked mouth, two places 90° apart, miked: each at least the size MHA-DT-22 asked for (never under {{cad.bore_dia_min_in:.4dot}}), at most {{process.ream_max_in:.4dot}}. Under: grow the reamer .0005; this op again. Over {{process.ream_max_in:.4dot}}: scrap; a new piece."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = [7.9375, 8.0391] }]
 fluid = "ream"
@@ -840,4 +840,4 @@ feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
 id = "oil-drum"
-instruction = "Wipe the drum with {{fluid.finish}}, into the bore."
+instruction = "Wipe the drum's teeth and ends with {{fluid.finish}}; the bore stays dry for its bond."

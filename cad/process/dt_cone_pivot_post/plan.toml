@@ -36,7 +36,16 @@
 #   then the M drill right through from its floor, its full diameter .04
 #   past the foot (3.53, 11.97 drill diameters; see [parameters]
 #   m_peck_in). Drilling pushes only down the post.
-# - Setup 18, bench: rims, edges, inspection, oil.
+# - Setup 18, bench: rims, edges, inspection; then the drawing's FINISH
+#   (owner ruling 2026-12-20, #4688: "Paint it: add the paint step to the
+#   traveler"): the ODs scuffed (SSPC-SP 3: turned iron has no scale or
+#   rust), the faces and bonded seams taped, two brushed coats of the RAL
+#   6005 alkyd (consumables.ral-6005-alkyd, sm_summing_lever's method), the
+#   2-3 mil DFT read as the body O.D.'s growth on the micrometers
+#   (.004-.006 on the diameter), then the bare faces and bores oiled.
+#   Op 930's NO-GO is the .300 minus pin (.2998-.3000), the first pin past
+#   the drilled band's .299 top: the .299 minus pin (.2988-.2990) would
+#   enter an in-band .2990 hole and scrap a good post (#4688).
 #
 # The crank-to-journal angle (12.0247°, crank bore angularity Ø.004 to A,
 # so ±.0404° at the bore's 2.836 length, half the zone) is the dividing head's index in
@@ -402,7 +411,7 @@ ref = "drill-chuck-jt33-straight-1-2"
 
 [[tools]]
 id = "pin-gauges-minus"
-name = "Minus pin gauges: the mounting holes' .295 GO and .299 NO-GO"
+name = "Minus pin gauges: the mounting holes' .295 GO and .300 NO-GO"
 ref = "pin-gauges-minus"
 
 [[tools]]
@@ -436,9 +445,9 @@ name = "Telescoping gauges, read on the micrometers"
 ref = "telescoping-gauges-starrett-s579gz"
 
 [[tools]]
-id = "degreaser"
-name = "Cleaner-degreaser"
-ref = "cleaner-degreaser-birchwood-casey"
+id = "acetone"
+name = "Acetone"
+ref = "acetone"
 
 [[tools]]
 id = "loctite"
@@ -469,6 +478,21 @@ ref = "surface-plate"
 id = "deburring-set"
 name = "Deburring scraper and countersink set"
 ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .003-.010 BOTH BORE RIMS (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), .001 over MHA-DT-04's collar ROOTS R.002 MAX
+
+[[tools]]
+id = "sanding-roll"
+name = "Sanding roll, 220 grit"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+
+[[tools]]
+id = "enamel"
+name = "RAL 6005 enamel"
+ref = "ral-6005-alkyd"
 
 [[tools]]
 id = "magnet"
@@ -1159,7 +1183,7 @@ id = "bench-bond-sleeve-plugs"
 machine_kind = "other"
 title = "Bench: bond the sleeve and the plugs, 24 h cure"
 diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the bench vise's jaws on the body's foot end only, socket 1 up, plug 1 on its floor; the sleeve down through the cross-bore, its N end just past the head's rim at the top; LOCTITE 638 on the sides only." }
-uses = ["degreaser", "loctite", "magnet"]
+uses = ["acetone", "loctite", "magnet"]
 machine = "Bench"
 holding = "The bench vise over rag, its jaws on the body's sides from the foot face to 1.00 up it only (the sockets start 1.16 from the foot face), the post's axis level and the rest of the post out past the jaws' side edge, clear of the vise. Socket 1 up for plug 1 and the sleeve; then the post turned half a turn in the jaws, socket 2 up, for plug 2 and the cure."
 indexing = "none"
@@ -1180,13 +1204,13 @@ instruction = "If a piece binds: break the socket's or bore's edge and the piece
 
 [[setups.operations]]
 id = "bond-plug-1"
-instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
+instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with acetone on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
 inspection = "The plug's end `<H1 + P1 − Db/2>` past the body's crown, within .005 either way (its floor's Z and its length, less the body's radius): it is on its floor."
 gauge_checks = [{ gauge = "calipers", band_mm = [1.397, 1.651] }]
 
 [[setups.operations]]
 id = "fix-high-plug"
-instruction = "A plug standing high: press it down by hand at once and read again. Still high, before the compound sets: the post out of the vise, the socket down over a clean rag, the magnet on the plug's proud end to draw it out of its blind socket; clean both faces with the degreaser and bond it again. It will not come out: let it cure; the post is scrap ({{op.cure-check-bond}})."
+instruction = "A plug standing high: press it down by hand at once and read again. Still high, before the compound sets: the post out of the vise, the socket down over a clean rag, the magnet on the plug's proud end to draw it out of its blind socket; clean both faces with acetone and bond it again. It will not come out: let it cure; the post is scrap ({{op.cure-check-bond}})."
 
 [[setups.operations]]
 id = "bond-sleeve"
@@ -1607,17 +1631,17 @@ milling_cuts = [
 [[setups.operations]]
 id = "drill-hole-2-check"
 instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in {{op.probe-hole-1}}, Z0 kept; run the file again (Ops {{op.spot-mount-hole:d}}–{{op.drill-mount-hole:d}}). Then, before unclamping, each hole with pin gauges from the top."
-inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the {{cad.mount_east_dia_max_in:.3dot}} NO-GO pin (DRILLED HOLES +.004/0) does not enter. GO pin stops: blow chips out and retry; still stops: re-probe that counterbore and rerun the file. NO-GO enters: post is scrap."
+inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the .300 NO-GO pin, the first past the band's {{cad.mount_east_dia_max_in:.3dot}} top (DRILLED HOLES +.004/0), does not enter. GO pin stops: blow chips out and retry; still stops: re-probe that counterbore and rerun the file. NO-GO enters: post is scrap."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 
 [[setups]]
 id = "bench-rims-edges-inspect"
 machine_kind = "other"
-title = "Bench: rims, edges, inspect, oil"
+title = "Bench: rims, edges, inspect, paint, oil"
 diagram = { file = "diagrams/rims.svg", alt = "From the front, 2.4 px/mm: the post upright in the bench vise over rag, the jaws on the body below the pads; the RD16.5 countersink at the right pad's journal bore rim." }
-uses = ["deburring-set", "loupe", "file", "surface-plate"]
+uses = ["deburring-set", "loupe", "file", "surface-plate", "sanding-roll", "acetone", "tape", "enamel"]
 machine = "Bench"
-holding = "The bench vise over rag for the rims: the post upright, the jaws on the body's sides from the foot face up 1.00 only, the pads above the jaw tops. Then on the surface plate for the readings."
+holding = "The bench vise over rag for the rims: the post upright, the jaws on the body's sides from the foot face up 1.00 only, the pads above the jaw tops. Then on the surface plate for the readings. For the paint, on the bench on a clean rag, standing on its taped foot."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -1649,5 +1673,36 @@ inspection = "Journal bore {{cad.journal_bore_height_min_in:.2dot}}–{{cad.jour
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.journal_bore_height_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.crank_bore_separation_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crank_boss_faces_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "prep-ods"
+speed_kind = "other"
+tool = "sanding-roll"
+drilling = "none"
+sizing = "other"
+instruction = "The ODs (the head, the body, the crank sleeve and both cone bosses) dulled all over with the 220 sanding roll, light strokes, for the paint's grip: SSPC-SP 3 asks that loose rust and scale come off, and turned iron has none. Mike the body O.D. .50 up from the foot, across the crank boss's line and along it: write D1 and D2. Wipe every face with acetone on a clean rag; let it dry; touch the ODs no more."
+
+[[setups.operations]]
+id = "mask"
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+instruction = "Mask with the blue tape, trimmed to each edge with a blade: the top face, the foot, both pad faces and the sleeve's two end faces (that closes every bore, counterbore and hole too); then a 1/4 in strip round each bonded seam: the sleeve where it leaves the head, both sides, and each cone boss where it leaves the body."
+
+[[setups.operations]]
+id = "enamel"
+speed_kind = "other"
+tool = "enamel"
+drilling = "none"
+sizing = "other"
+feed = "by brush"
+instruction = "Brush a thin coat of RAL 6005 enamel on the ODs, along them, no runs at the tape; dry to touch; a second thin coat the same. Leave it 24 h (fully dry)."
+
+[[setups.operations]]
+id = "check-film"
+instruction = "Mike the body O.D. again at D1's and D2's places, the same way across."
+inspection = "Each reading .004–.006 over its D (2–3 mil of dry film a side). Under .004: a third thin coat, 24 h, mike again. Over .006: rub the coat down with the 220 sanding roll, light strokes, and mike again."
+gauge_checks = [{ gauge = "micrometers", band_mm = [0.1016, 0.1524] }]
+
+[[setups.operations]]
 id = "oil-bag"
-instruction = "Every face of this post is machined, so none is painted: wipe it all with {{fluid.finish}}, the bores too. Bag it with its number."
+instruction = "Unmask. Wipe the bare faces and the bores with {{fluid.finish}}, the paint left dry. Bag it with its number."
