@@ -44,11 +44,12 @@ counter spring and lever weights participate in the nonlinear quasistatic
 summing equilibrium. The wire and magnifier then determine wheel rotation and
 pen travel. An ideal Fourier sum is not used to drive the physical output.
 
-The lever wire leaves the brass drum on the CAD's tangent (the drum's upper
-right in the front view) and keeps its guided wrap, so its pull and the pen's
+The lever wire leaves the brass drum on the CAD's tangent (upper right in the
+front view, machine -X) and keeps its guided wrap, so its pull and the pen's
 weight turn the wheel in opposite senses: raising the magnifier hook lifts the
 pen. Positive global +Z wheel rotation winds the lever wire in and pays out the
-left-rim hanging run, so signed pen travel is `-rimPitchRadius * wheelAngle`.
+pen wire, which hangs from the rim on the same -X side (3 o'clock in the front
+view), so signed pen travel is `-rimPitchRadius * wheelAngle`.
 The installed wire length is the CAD's rest; a setting that would wind the
 pen wire past the rim has no solution. This taut, non-slip model is an
 internal mechanical contract, not evidence that the film uses the same
@@ -92,7 +93,7 @@ keep only the dominant layer, image-plane warps render unwarped into their
 rectangle, and tiles that showed a photograph of loose gears are left empty.
 Setup states that are not the operating machine (bars lifted, the measuring
 stick, a gear change, the pen being installed, the output fixture being
-moved) are not modelled; the Operation rows that showed them render the
+moved) are not modelled; the rows that showed them render the
 operating machine and are marked `"review": "unverified"`. A setting past an
 end stop of the current model (magnifying clamp, cone swing, pinion cam, wire
 fixture) clamps to that stop. The output fixture sits at its CAD rest except

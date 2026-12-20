@@ -20,8 +20,8 @@ import { MECHANISM_DATA } from './mechanics-data'
  * Fourier output nor a yoke sine enters this solver.
  *
  * Branch: of the two XY tangents from the hook to the drum, the CAD takes
- * +acos (sh_vn_music_wire_lever_geom.tangent_theta, the drum's upper right in
- * the front view). BRANCH (+1 for +acos, -1 for -acos) is read from the
+ * +acos (sh_vn_music_wire_lever_geom.tangent_theta: the drum's upper right in
+ * the front view, machine -X). BRANCH (+1 for +acos, -1 for -acos) is read from the
  * exported drum contact relative to the hook bearing, so runtime and data
  * cannot pick different tangents.
  *
@@ -36,7 +36,8 @@ import { MECHANISM_DATA } from './mechanics-data'
  *
  * On the +acos branch the free run leaves the drum against the wheel's +Z
  * circumferential velocity, so positive global +Z spin winds the lever run
- * in. The left-rim hanging run leaves along that velocity (global -Y), so the
+ * in. The pen wire hangs from the rim on the same -X side (3 o'clock in the
+ * front view) and leaves along that velocity (global -Y), so the
  * same spin pays it out: the pen descends, penTravel = -rimPitchRadius *
  * wheelAngle. The lever pull and the pen weight therefore turn the wheel in
  * opposite senses, and the wire holds the pen: raising the hook lifts it.
