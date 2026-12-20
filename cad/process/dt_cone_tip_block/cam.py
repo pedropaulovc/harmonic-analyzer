@@ -178,6 +178,9 @@ PARALLEL_LENGTH_MM = 6 * IN
 ARBOR_CLEAR_MM = 1.0
 # The spindle nose stands at least this far over everything in the vise.
 NOSE_CLEAR_MM = 1.0
+# The adjuster's #3 runs its full diameter at least this far past S on the
+# deepest block, so the hole breaks out round with the block at its band's top.
+ADJUSTER_BREAKOUT_MIN_MM = 0.5
 # The saw is touched off with its rim this far in over the top end.
 TOUCH_IN_MM = 3.0
 # The slit's printed ceiling less this is the most the miked blade and its
@@ -713,12 +716,12 @@ def context(
     adj_tip = -(p["drill_past_mm"] + _point(d3))
     _agree(plan, "adjuster_tip_height_mm", adj_tip)
     # dt-cone-tip-block-08-adjuster is touched off on N at the nominal depth (so the countersink is
-    # cut from N): the #3's full diameter still runs past S on the deepest
-    # block, and its point no further below the parallels' top on the thinnest
-    # than the parallel check below allows (it is in the air between them).
-    if -p["drill_past_mm"] > depth - f["south_face"]["depth"][1] - 0.5:
+    # cut from N): the #3's full diameter still runs ADJUSTER_BREAKOUT_MIN_MM
+    # past S on the deepest block.
+    if -p["drill_past_mm"] > depth - f["south_face"]["depth"][1] - ADJUSTER_BREAKOUT_MIN_MM:
         raise ValueError(
-            "process.drill_past_mm: the #3 stops short of S on the deepest block"
+            f"process.drill_past_mm: the #3's full diameter does not run {ADJUSTER_BREAKOUT_MIN_MM} mm "
+            "past S on the deepest block"
         )
 
     # Countersinks: the chamfer mill's point csk_tip_depth_mm below the face,

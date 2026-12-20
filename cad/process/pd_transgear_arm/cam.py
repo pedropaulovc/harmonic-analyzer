@@ -117,6 +117,10 @@ HEAD_10_MM = (0.312 * IN, 0.190 * IN)
 HEAD_4_MM = (0.183 * IN, 0.112 * IN)
 # A plan number the recipe recomputes must agree to this (its rounding).
 PLAN_TOL_MM = 0.01
+# The Fisher tap guide's overall length, 3 1/8 in (its sellers' size,
+# cad/config/shop-equipment/ tools.tap-guide-fisher): the most it stands
+# below the collet face, taken off the tap stack for the tap's own reach.
+TAP_GUIDE_OAL_MM = 3.125 * IN
 # A reamer's stock on the diameter after its drill: .004–.016 in, the
 # chucking-reamer allowance for these sizes.
 REAM_STOCK_MM = (0.004 * IN, 0.016 * IN)
@@ -344,6 +348,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(f"{name} is not left to the assembly")
     return {
         "thickness": thickness,
+        "thickness_band": thickness_band,
         "thickness_max": thickness_band[1],
         "radius": radius,
         "tip": tip,
@@ -361,6 +366,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "latch_depth_min": float(latch["depth"][0]),
         "latch_depth_max": float(latch["depth"][1]),
         "latch_z": float(latch["at"][2]),
+        "latch_height": [float(v) for v in latch["height"]],
     }
 
 
@@ -593,6 +599,20 @@ def context(
     plate_tip_43 = -(plate_t + p["plate_drill_past_mm"] + _point(d43))
     _agree(plan, "plate_drill_21_tip_mm", plate_tip_21)
     _agree(plan, "plate_drill_43_tip_mm", plate_tip_43)
+    import _cam_fixtures
+
+    # pd-transgear-arm-03-tap-pivot taps the bare plate under the spring tap
+    # guide: the stack's ceiling over the vise bed, the parallels and the
+    # plate; the tap's reach in its wrench that less the guide, rounded down
+    # to .01 in.
+    stack_max = _cam_fixtures.tap_stack_max_mm(
+        shop, p["vise_bed_height_mm"] + p["parallel_height_mm"] + plate_t, p["r8_collet_gauge_mm"])
+    _agree(plan, "tap_stack_max_mm", stack_max)
+    _agree(
+        plan,
+        "tap_wrench_reach_max_mm",
+        math.floor((stack_max - TAP_GUIDE_OAL_MM) / 0.254 + 1e-9) * 0.254,
+    )
     plate_gap = plate_w / 2 - p["parallel_thickness_mm"]
     if d21 / 2 >= plate_gap:
         raise ValueError("a plate drill reaches the parallels")
@@ -662,6 +682,16 @@ def context(
         f"G0 Z{_r(clear_outline):.3f}",
     ]
 
+    # Setup 4 dials the square end so the latch hole's centre is the
+    # section's centre, half the stock from face A: the model must put it
+    # there, and half of each thickness the stock's band allows must stay in
+    # the printed height band.
+    if not math.isclose(g["latch_z"], t / 2, abs_tol=PLAN_TOL_MM):
+        raise ValueError(
+            f"latch_pin_hole stands {g['latch_z']:.4f} from face A, not the section's centre {t / 2:.4f}"
+        )
+    if not g["latch_height"][0] <= g["thickness_band"][0] / 2 <= g["thickness_band"][1] / 2 <= g["latch_height"][1]:
+        raise ValueError("half the stock's thickness band leaves latch_pin_hole's height band")
     # Setup 4 (the lathe, no NC): the latch-pin hole's depths from the
     # tailstock, checked against the export.
     latch_ream = p["latch_ream_depth_mm"]
@@ -1155,8 +1185,6 @@ def context(
         [name, "air_feed", {"z_top": t_max}],
         [name, "keep_out", {"radius": em4 / 2, "boxes": keep_plate, "circles": heads}],
     ]
-
-    import _cam_fixtures
 
     _cam_fixtures.append_fixtures(
         expect,
