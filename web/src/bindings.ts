@@ -60,15 +60,16 @@ export const BINDINGS: readonly Binding[] = [
   group('leverWire', magnifier, 'sh-vn-music-wire-1', 'lever-wire', 1),
   group('penWire', pen, 'sh-vn-music-wire-1', 'pen-wire', 1),
   group('pen', pen, '(?:pn-pen-rod|pn-pen-v-block|pn-pen-frame|pn-vn-pen-marker|pn-vn-pen-set-screw)-1', 'pen', 5),
-  // The carriage: platen, rack, paper, clips, guides and their screws.
-  group('platen', paper, '(?:pd-platen|pd-platen-rack|pd-platen-paper)-1|(?:pd-platen-clip|pd-platen-guide)-[12]|pd-guide-lock-[1-4]|sh-vn-brass-fillister-screw-(?:[1-9]|10)|pd-vn-guide-lock-screw-[1-8]|pd-vn-platen-clip-screw-[1-4]', 'platen', 33),
+  // The carriage: platen, feed rack, paper, clips, guides and their screws.
+  group('platen', paper, '(?:pd-platen|pd-feed-rack|pd-platen-paper|pd-platen-guide|pd-platen-bottom-guide)-1|pd-platen-clip-[12]|pd-guide-lock-[1-4]|sh-vn-brass-fillister-screw-(?:[1-9]|10)|pd-vn-guide-lock-screw-[1-8]|pd-vn-platen-clip-screw-[1-4]|pd-vn-feed-rack-screw-[1-4]', 'platen', 37),
   group('alignmentPinionSwing', drive, 'dt-pinion-bracket-[12]|dt-alignment-pinion-1|dt-pinion-arbor-1|dt-vn-pinion-strap-pin-[123]|dt-pinion-handle-1|dt-pinion-arbor-collar-1', 'pinion-swing', 9),
   group('alignmentPinionCam', drive, 'dt-pinion-cam-[12]|dt-vn-pinion-cam-set-screw-[12]|dt-pinion-lift-rod-1|dt-pinion-cam-pin-[12]', 'pinion-cam', 7),
   group('alignmentPinionLever', drive, 'dt-pinion-lever-1|dt-pinion-lever-pin-1', 'pinion-lever', 2),
   // Knob shaft hardware turns about the knob axis; feed hardware about the disc stud.
   // The arm plate and its pressed MHA-PD-28 knob bush stay static (no binding).
   group('paperKnob', paper, '(?:pd-transgear-knob-shaft|pd-transgear-thumbnut|pd-transgear-drive-collar|pd-transgear-knob-cup|pd-vn-transgear-knob-cup-screw|pd-transgear-knob-thrust-ring)-1|sh-vn-sprocket-drive-pin-[12]', 'paper-knob', 8),
-  group('paperFeed', paper, '(?:pd-rack-pinion|pd-transgear-feed-pinion|pd-transgear-disc-hub|pd-vn-transgear-hub-set-screw)-1|pd-vn-transgear-disc-screw-[123]', 'paper-feed', 7),
+  // Hub set screw 1 rides the hub; set screw 2 locks the fixed front nut.
+  group('paperFeed', paper, '(?:pd-rack-pinion|pd-transgear-feed-pinion|pd-transgear-disc-hub|pd-vn-transgear-hub-set-screw)-1|sh-vn-fillister-screw-91794a055-[123]', 'paper-feed', 7),
   group('paperChain', paper, 'sh-vn-chain-link-\\d+|pd-vn-chain-connecting-link-1', 'chain-link', 66),
   group('paperSprockets', paper, 'pd-transgear-removable-[123]', 'paper-sprocket', 3),
 ]

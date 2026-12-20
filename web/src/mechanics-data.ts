@@ -35,9 +35,9 @@ export const MECHANISM_DATA = {
       -60.393602134883444,
       95.25
     ],
-    "camHomeRad": 0.026179938779914945,
+    "camHomeRad": 0.0,
     "eccentricityMm": 8.64,
-    "rodLengthMm": 158.36902482815327,
+    "rodLengthMm": 158.36622566069354,
     "rodPinMm": [
       -133.06740213488345,
       8.456064115939025
@@ -129,7 +129,7 @@ export const MECHANISM_DATA = {
       -173.5192
     ],
     "fixtureOffsetRangeM": [
-      -0.07573087013363022,
+      -0.07533399513363032,
       0.033627395133630215
     ],
     "hubPitchRadiusMm": 9.85,
@@ -171,17 +171,17 @@ export const MECHANISM_DATA = {
     "pinionPivotMm": [
       -13.166205567110893,
       67.53199999999998,
-      -97.06931221957343
+      -96.97311221957344
     ],
     "pinionParkedMm": [
       -17.130102134883444,
       95.25,
-      -75.47931221957344
+      -75.38311221957345
     ],
     "pinionLiftMm": [
       5.333794432889107,
       69.69199999999998,
-      -108.24531221957342
+      -108.14911221957342
     ],
     "pinionEccentricityMm": 2.0,
     "pinionContactRadiiMm": 9.28501,

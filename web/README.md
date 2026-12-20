@@ -21,7 +21,7 @@ npm --prefix web run dev
 
 `fetch-model` downloads only `gltf/ha-harmonic-analyzer.glb` out of the release
 zip named by `MODEL_RELEASE` in `scripts/fetch-model.mjs` (HTTP range requests,
-about 150 MB), deduplicates and Meshopt-compresses it losslessly
+about 100 MB), deduplicates and Meshopt-compresses it losslessly
 (`scripts/optimize-model.mjs`) and writes the gitignored
 `public/models/ha-harmonic-analyzer.glb`. Pass a path to use a local export
 instead: `npm --prefix web run fetch-model -- ../cad/out/gltf/ha-harmonic-analyzer.glb`.
@@ -40,7 +40,7 @@ Routes accept a slug or the YouTube ID; `t` opens at a time in seconds:
 | Rocker arms | `?video=rocker-arms&t=300` |
 
 Checks: `npm --prefix web run build` (strict `tsc`, then Vite) and
-`npm --prefix web test` (deployment, chunked-transport and optimizer tests).
+`npm --prefix web test` (deployment, chunked-transport, optimizer and magnifier tests).
 Look at the result in a browser too: a joint driven on the wrong axis
 typechecks perfectly.
 
@@ -97,7 +97,7 @@ redistribute the footage.
 
 The site deploys to Cloudflare Workers (`https://harmonicanalyzer.com` from
 `main`, plus per-branch PPE previews for PRs touching `web/`). Because the
-optimized GLB (~47 MB) exceeds Workers Assets' 25 MiB per-file limit,
+optimized GLB (~31 MB) exceeds Workers Assets' 25 MiB per-file limit,
 `npm run build:deploy` splits oversized assets into 24 MiB pieces that the
 Worker streams back losslessly.
 

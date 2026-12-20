@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url'
 import { crc32, inflateRawSync } from 'node:zlib'
 import { optimizeModel } from './optimize-model.mjs'
 
-export const MODEL_RELEASE = 'v49'
+export const MODEL_RELEASE = 'v57'
 const ZIP_URL = `https://github.com/pedropaulovc/harmonic-analyzer/releases/download/${MODEL_RELEASE}/harmonic-analyzer-${MODEL_RELEASE}.zip`
 const MEMBER = 'gltf/ha-harmonic-analyzer.glb'
 export const MODEL_PATH = fileURLToPath(new URL('../public/models/ha-harmonic-analyzer.glb', import.meta.url))
