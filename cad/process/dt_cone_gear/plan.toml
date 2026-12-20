@@ -1006,7 +1006,7 @@ diagram = { file = "diagrams/nearend.svg", alt = "To scale, from above: the piec
 settings = "lathe-ar-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.c675_stock_dia_mm}}"
-inspection = "Within .002 of {{op.turn-far-end}}'s Ø, no step where they meet. Over: one more pass. Under: a new piece (table 'Pieces', 'T012, T018 scrapped')."
+inspection = "Ø{{process.bar_min_in:.3dot}}–{{process.bar_max_in:.3dot}}, no step where the cuts meet. Over: one more pass. Under: on; this end is turned away in this setup but for .05 at the neck, which nothing grips."
 gauge_checks = [{ gauge = "calipers", band_mm = [15.748, 16.002] }]
 
 [[setups.operations]]
@@ -1125,7 +1125,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The piece's bar in the dividing head's 3-jaw, the jaw faces {{process.bs0_out_in:.2dot}} from the gear's free face (rule): .30 of bar out beyond the neck's step, 1.25 in the jaws. The outside indicated {{process.bar_tir_in:.4dot}} TIR. No tail centre. Indexing: each gear's own, by the table 'Gears' (T012 the direct plate, T018 plate A). The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the free face."
 zero = { offset = "`G55`", x = "the free face; +X away from the dividing head ({{op.probe-x-bar}})", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside; +Y into the work ({{op.touch-off-y-bar}})", z = "the cutter's central plane on the gear's axis ({{op.touch-off-z-bar}})" }
-datum = "Runs in `G55` (A zero off the vise). Program dt-cone-gear-01-bar-end (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-bar}}). Each pass enters by Y at .5 in/min."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as the cutter after it is not measured either (`G54` Z is left behind, and Measure tool after a `G55` setup alarms). Program dt-cone-gear-01-bar-end (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-bar}}). Each pass enters by Y at .5 in/min."
 diagram = { file = "diagrams/teeth-bar.svg", alt = "dt-cone-gear-01-bar-end, to scale, from above: the piece in the dividing head's 3-jaw, the neck and the gear at its end; the cutter on the operator's side with its centre .010 behind the gear's finished back face, the Y entry and the +X feed to .05 past the free face arrowed; its rim clear of the bar's step and the jaws." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 8.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
@@ -1151,7 +1151,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 and the crest. 3D probe in and `G55` selected, as A zero off the vise. The ball beside the gear's outside, operator's side, at the axis's height, about .15 behind the free face by eye (1.10 off the jaw faces): Zero tab Y, corner BL; then `G10 L20 P2 Y<the DRO Y − D/2>` (the outside at −D/2): Y0 on the axis. Raise; `G0 Y0`; the crest's place on Z (Reading a size, a face's place; Z0 kept): R."
+instruction = "Y0 and the crest. 3D probe in, no Measure tool, in `G55` as A zero off the vise. The ball beside the gear's outside, operator's side, at the axis's height, about .15 behind the free face by eye (1.10 off the jaw faces): Zero tab Y, corner BL; then `G10 L20 P2 Y<the DRO Y − D/2>` (the outside at −D/2): Y0 on the axis. Raise; `G0 Y0`; the crest's place on Z (Reading a size, a face's place; Z0 kept): R."
 
 [[setups.operations]]
 id = "probe-x-bar"
@@ -1400,7 +1400,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 24 }
 holding = "The round arbor MHA-DT-03-TL-07 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.round_standoff_in:.2dot}} or more from the jaw faces. Shoulder and T024 faces wiped clean and dry (the shoulder's friction alone holds T024 against the cut, not the floating collar): T024 on its seat, first face on the shoulder, the collar TL-08 against the parted face, the #8-32 nut at {{process.round_nut_torque_in_lb:g}} in-lb, dry. No tail centre. Cut conventional +X toward the collar under `M3` on the operator's side, dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the arbor's end."
 zero = { offset = "`G55`", x = "the blank's parted face; +X away from the dividing head ({{op.probe-x-round}})", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of the outside ({{op.touch-off-y-t024}})", z = "the cutter's central plane on the arbor's axis ({{op.touch-off-z-t024}})" }
-datum = "Runs in `G55` (A zero off the vise). Program dt-cone-gear-02-round-arbor (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-round}}). Z0 touched on the 1-2-3 block."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as the cutter after it is not measured either (`G54` Z is left behind, and Measure tool after a `G55` setup alarms). Program dt-cone-gear-02-round-arbor (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-round}}). Z0 touched on the 1-2-3 block."
 diagram = { file = "diagrams/teeth-round.svg", alt = "dt-cone-gear-02-round-arbor, to scale, from above: the round arbor in the dividing head's 3-jaw, T024 against its shoulder, the collar and nut; the #5 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry and the +X feed arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", 7.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
@@ -1426,7 +1426,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "The axis's line, the arbor bare. Mike the Ø.220 pilot: P. 3D probe in and `G55` selected, as A zero off the vise. The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye: Zero tab Y, corner BL; then `G10 L20 P2 Y<the DRO Y − P/2>` (the pilot's side at −P/2): Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size, a face's place; Z0 kept): R."
+instruction = "The axis's line, the arbor bare. Mike the Ø.220 pilot: P. 3D probe in, no Measure tool, in `G55` as A zero off the vise. The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height by eye: Zero tab Y, corner BL; then `G10 L20 P2 Y<the DRO Y − P/2>` (the pilot's side at −P/2): Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size, a face's place; Z0 kept): R."
 
 [[setups.operations]]
 id = "probe-x-round"
@@ -1524,7 +1524,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 14–36: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the tailstock."
 zero = { offset = "`G55`", x = "the blank's parted face; +X away from the dividing head ({{op.probe-x-keyed}})", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside ({{op.touch-off-y-keyed}})", z = "the cutter's central plane on the arbor's axis ({{op.touch-off-z-keyed}})" }
-datum = "Runs in `G55` (A zero off the vise). Program dt-cone-gear-03-keyed (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-keyed}}). Z0 touched on the 1-2-3 block at each cutter range."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as the cutter after it is not measured either (`G54` Z is left behind, and Measure tool after a `G55` setup alarms). Program dt-cone-gear-03-keyed (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-keyed}}). Z0 touched on the 1-2-3 block at each cutter range."
 diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the dividing head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"
@@ -1552,7 +1552,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "The axis's line. Calipers from a jaw's face to the arbor's end: J; mike the Ø.275 pilot: P. 3D probe in and `G55` selected, as A zero off the vise. The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − P/2>` (the pilot's side at −P/2): Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size; Z0 kept): R."
+instruction = "The axis's line. Calipers from a jaw's face to the arbor's end: J; mike the Ø.275 pilot: P. 3D probe in, no Measure tool, in `G55` as A zero off the vise. The ball beside the pilot's middle (S + .33 from the jaw faces), operator's side, at the axis's height: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − P/2>` (the pilot's side at −P/2): Y0 on the axis. Raise; `G0 Y0`; the pilot crest's place on Z (Reading a size; Z0 kept): R."
 
 [[setups.operations]]
 id = "probe-x-keyed"

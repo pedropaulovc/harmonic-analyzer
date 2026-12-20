@@ -121,7 +121,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
     },
     "dt_cone_tip_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that end and the crest: `G10 L20 P2 Z<D/2 + {{process.leaf_in:.4dot}} + H − {{process.bit_radius_in:.4dot}}>`": "the Z0 is the fly cutter bit's axis, the form's centreline, inside the fly cutter bar's cross hole: the tool setter cannot measure a fly cutter's bit and its file loads no tool, so the fly cutter bar's own end is touched on the work and the bit's height over that end, read with calipers, is added; this brings the form near the axis for the pinch",
-        "until the form pinches it from below: `G10 L20 P2 Z<(the DRO Z − Zt) ÷ 2>`": "the Z0 is the form's own centre, which neither the probe nor the tool setter can find: the form pinches a feeler blade on the leaves' top and from below, and Z0 is set midway between the two hand touches (#3944)",
+        "until the form pinches it: `G10 L20 P2 Z<(the DRO Z − Zt) ÷ 2>`": "the Z0 is the form's own centre, which neither the probe nor the tool setter can find: the form pinches a feeler blade on the leaves' top and from below, and Z0 is set midway between the two hand touches (#3944)",
     },
     "dt_crank_drive_gear": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P2 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>`": _GEAR_CUTTER,

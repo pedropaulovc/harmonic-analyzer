@@ -9,9 +9,9 @@
 # manufacture"; a taken, below):
 # - Setup 1, saw: a 3 in piece.
 # - Setup 2, lathe, no tailstock. First the piece turned to Ø.625 end for end:
-#   its far end .95 in the jaws, 2.05 out (2.7 diameters of the 3/4), turned
+#   its far end 1.35 in the jaws, 1.65 out (2.6 diameters of the turned 5/8), turned
 #   to .05 from the jaw fronts; then that turned end in the jaws, 1.75 out
-#   (2.8 bar diameters), the sawn end turned onto the first cut over 1.10.
+#   (2.8 bar diameters), the sawn end turned onto the first cut over 1.50.
 #   So every later hold (the head's 3-jaw, the lathe's, the bench vise), the
 #   uncut bar behind each step and cam.py's bar stand on the Ø.625 as with
 #   5/8 stock. The end faced (Z0, the tail end) and centre-drilled;
@@ -71,7 +71,7 @@
 # shop/common.toml: vise_grip_min_mm 6.0, stickout_ld_max 3.0):
 # - No machine vise. Setup 2's 3-jaw grips 1.23 of the 3 in piece, 1.75 out:
 #   1.75 / .625 = 2.8 diameters, no tailstock; for the far end's turn-down
-#   only, .95 in the jaws and 2.05 out: 2.05 / .75 = 2.7. Every turning op carries
+#   only, 1.35 in the jaws and 1.65 out: 1.65 / .625 = 2.6. Every turning op carries
 #   turning_step and turning_cuts, the setup turning_support (chuck_only),
 #   so prechips' deflection screen models each step on the 5/8 bar behind
 #   it. Setup 3's head 3-jaw grips 1.23 of the bar end behind its jaw faces,
@@ -128,8 +128,11 @@
 #   bar-end touch carries the calipers' .001 on H, and .001 of the form off
 #   the axis skews the flanks ±.9°, which the over-pins size cannot see. So
 #   the bar-end Z0 only brings the form near; Op centre-z-cutter then has
-#   the form pinch a .0015 feeler blade on the leaves' top and again from
-#   below, the tip .010 inside their outside (pinch_y_in): the two DRO Z
+#   the form pinch a .0015 feeler blade on the leaves' operator side, under
+#   its tip, and again from below, the tip .030 inside their outside
+#   (pinch_y_in): the form's tip corner meets the side where it slopes 42°
+#   (.0566 off the axis), so each .0001 of Z closes the gap .00007; at .010
+#   inside it would meet the side at 62°. The two DRO Z
 #   readings stand symmetric about the leaves' centre whatever the form's
 #   width, H or the cross hole's tilt, and the blade cancels. Each pinch is
 #   read twice within .0002 (the Z DRO's .005 mm), so Z0 lands within .0002
@@ -207,20 +210,20 @@ blank_y_in = 0.75
 blank_z_in = 3.0
 piece_in = 3.0
 # The bar as bought (Ø.75) and as turned in Setup 2's first two ops (Ø.625):
-# the far end .95 in the jaws, 2.05 out, turned to .05 from the jaw fronts
-# (2.00, Z from that end); then the sawn end 1.75 out, turned over 1.10,
-# .10 onto the far end's cut (which starts 1.00 from the sawn end). AR tool,
+# the far end 1.35 in the jaws, 1.65 out, turned to .05 from the jaw fronts
+# (1.60, Z from that end); then the sawn end 1.75 out, turned over 1.50,
+# .10 onto the far end's cut (which starts 1.40 from the sawn end). AR tool,
 # .020 a side.
 stock_dia_mm = 19.05
 bar_dia_mm = 15.875
 bar_min_in = 0.62
 bar_max_in = 0.63
-far_out_in = 2.05
-far_chuck_z_mm = -52.07
-far_turn_in = 2.0
-far_turn_z_mm = -50.8
-near_turn_in = 1.1
-near_turn_z_mm = -27.94
+far_out_in = 1.65
+far_chuck_z_mm = -41.91
+far_turn_in = 1.6
+far_turn_z_mm = -40.64
+near_turn_in = 1.5
+near_turn_z_mm = -38.1
 ar_feed_mm_rev = 0.1016
 down_doc_mm = 0.508
 # Setup 2: 1.75 out of the jaw fronts, 1.23 in them; Z0 the faced tail end.
@@ -301,11 +304,13 @@ bit_radius_in = 0.0625
 # allowance).
 first_run_shallow_in = 0.004
 # Z0 centred (Op centre-z-cutter): the form pinches a .0015 feeler blade on
-# the leaves' top, then from below, its tip .010 inside their outside (the
-# first run's .004 plus that .010 on Y0); it comes down over them and up
-# under them from Z±.15, the tip .030 outside them at Y-.0300.
+# the leaves' operator side, then from below, its tip .030 inside their
+# outside (the first run's .004 plus that .030 on Y0); the fly cutter bar's
+# side then stands .046 or more short of the leaves (stick-out .080 at the
+# least; at the crest it would stand inside them). It comes down over them
+# and up under them from Z±.15, the tip .030 outside them at Y-.0300.
 pinch_leaf_in = 0.0015
-pinch_y_in = 0.014
+pinch_y_in = 0.034
 pinch_clear_z_in = 0.15
 # The plunge, from the leaves' Ø.1692 to the floor's mid-band .0854: .0419;
 # the rough pass .020 short.
@@ -470,7 +475,7 @@ title = "Lathe: the piece turned to Ø.625, then turned toward the chuck in one 
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece's turned Ø.625, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Only for {{op.turn-far-end}}: its other end .95 in the jaws. Each diameter is cut from the 5/8 bar in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
+holding = "3-jaw on the piece's turned Ø.625, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Only for {{op.turn-far-end}}: its other end 1.35 in the jaws. Each diameter is cut from the 5/8 bar in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
 zero = { offset = "Carriage DRO", z = "the tail end faced in {{op.face-tail-end}}" }
 datum = "The sharp-nose tool is set on the tail end's rim in {{op.touch-off-tool}} and stays in its holder for Ops {{op.turn-tail-stub:d}}–{{op.turn-spigot:d}}."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s2_out_in:.2dot}} out, the AR tool facing its end toward the axis, {{process.face_allowance_in:.2dot}} off; Z0 the faced end." }
@@ -488,8 +493,8 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Either end .95 in the jaws, {{process.far_out_in:.2dot}} out (rule). Turn it to Ø.625 from the end to .05 from the jaw fronts, passes of .020 a side, the last to size; read it with the calipers."
-diagram = { file = "diagrams/farend.svg", alt = "To scale, from above: the 3/4 piece .95 in the 3-jaw, {{process.far_out_in:.2dot}} out; its end turned to Ø.625 for {{process.far_turn_in:.2dot}}, to .05 from the jaw fronts, the AR tool at the end of a pass; the material taken off shaded." }
+instruction = "Either end 1.35 in the jaws, {{process.far_out_in:.2dot}} out (rule). Turn it to Ø.625 from the end to .05 from the jaw fronts, passes of .020 a side, the last to size; read it with the calipers."
+diagram = { file = "diagrams/farend.svg", alt = "To scale, from above: the 3/4 piece 1.35 in the 3-jaw, {{process.far_out_in:.2dot}} out; its end turned to Ø.625 for {{process.far_turn_in:.2dot}}, to .05 from the jaw fronts, the AR tool at the end of a pass; the material taken off shaded." }
 settings = "lathe-ar-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
@@ -511,7 +516,7 @@ diagram = { file = "diagrams/nearend.svg", alt = "To scale, from above: the piec
 settings = "lathe-ar-c675"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.stock_dia_mm}}"
-inspection = "Within .002 of {{op.turn-far-end}}'s Ø, no step where they meet. Over: one more pass. Under: a new piece ({{setup.saw-piece}})."
+inspection = "Ø{{process.bar_min_in:.3dot}}–{{process.bar_max_in:.3dot}}, no step where the cuts meet. Over: one more pass. Under: on; all this length is turned away in Ops {{op.turn-tail-stub:d}}–{{op.turn-spigot:d}}."
 gauge_checks = [{ gauge = "calipers", band_mm = [15.748, 16.002] }]
 
 [[setups.operations]]
@@ -637,7 +642,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.05, positions = 6 }
 holding = "The piece's bar end in the head's 3-jaw, the jaw faces {{process.head_out_in:.2dot}} from the tail end (the bar's face .15 out); the tail end's centre hole on the head tailstock's centre, snug, a dab of {{fluid.centre}} on it. The leaves' outside indicated {{process.leaves_tir_in:.4dot}} TIR. The head's spindle locked for every cut."
 zero = { offset = "`G55`", x = "the tail-side face; +X toward the tail", y = "the bit's tip {{process.first_run_shallow_in:.3dot}} short of the leaves' outside; +Y into the work ({{op.zero-y-cutter}})", z = "the bit's axis on the gear's axis ({{op.centre-z-cutter}})" }
-datum = "Runs in `G55` (A zero off the vise). Program dt-cone-tip-gear-01-leaves (selects `G55`); it loads no tool. X0 and an interim Z0 by the 3D probe ({{op.probe-leaves}}); then the fly cutter's own touch-offs, with no tool length offset (`G49`) and no setter reference: Z0 near ({{op.zero-z-cutter}}), Y0, then Z0 centred by the form's pinch ({{op.centre-z-cutter}})."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as the fly cutter after it is not measured either (`G54` Z is left behind, and Measure tool after a `G55` setup alarms). Program dt-cone-tip-gear-01-leaves (selects `G55`); it loads no tool. X0 and an interim Z0 by the 3D probe ({{op.probe-leaves}}); then the fly cutter's own touch-offs, with no tool length offset (`G49`) and no setter reference: Z0 near ({{op.zero-z-cutter}}), Y0, then Z0 centred by the form's pinch ({{op.centre-z-cutter}})."
 diagram = { file = "diagrams/leaves.svg", alt = "dt-cone-tip-gear-01-leaves, to scale, from above: the piece between the head's 3-jaw and its tailstock centre; the fly cutter's swing (R.288) on the operator's side with its centre .20 before the bar-side face over the spigot, the Y entry and the +X feed to .06 past the tail-side face arrowed." }
 envelope = { x_span_mm = 30.0, y_span_mm = 30.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.work_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.bar_out_mm}}", shortest_tool_mm = "{{process.bar_out_mm}}" }
 vise_hold = "other"
@@ -663,7 +668,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Lock the head's spindle. 3D probe in and `G55` selected, as A zero off the vise. On the leaves' crest: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + D/2>` (the axis, for now), Setter reference with current tool. Over the pivot .10 off the leaves, `G0 Z{{process.probe_over_axis_in:.4dot}}`; Zero tab X, corner BR, on the tail-side corner: `G10 L20 P2 X<the DRO X − {{process.probe_edge_lead_in:.4dot}}>` (the corner meets the ball {{process.probe_edge_drop_in:.4dot}} under its centre: −{{process.probe_edge_lead_in:.4dot}}): X0. `G0 Z.5000`; console `G49`."
+instruction = "Lock the head's spindle. 3D probe in, no Measure tool, in `G55` as A zero off the vise. On the leaves' crest: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + D/2>` (the axis, interim), Setter reference with current tool. Over the pivot .10 off the leaves, `G0 Z{{process.probe_over_axis_in:.4dot}}`; Zero tab X, corner BR, on the tail-side corner: `G10 L20 P2 X<the DRO X − {{process.probe_edge_lead_in:.4dot}}>` (the corner meets the ball {{process.probe_edge_drop_in:.4dot}} low: −{{process.probe_edge_lead_in:.4dot}}): X0. `G0 Z.5000`; console `G49`."
 diagram = { file = "diagrams/probe.svg", alt = "To scale, from the front: the probe's ball on the leaves' tail-side corner, which it meets .0346 under its centre, .0116 short of a face's .0571; its bottom {{process.probe_over_axis_in:.2dot}} over the axis above the pivot; X0 the tail-side face; the 3-jaw 1.20 behind it, out of the picture." }
 
 [[setups.operations]]
@@ -697,7 +702,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0, centred. Spindle stopped, the bit pointing at the work. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 X-.1500 Y{{process.pinch_y_in:.4dot}}` (tip .010 inside the leaves). A {{process.pinch_leaf_in:.4dot}} feeler blade on the crest; jog Z down, .0001 steps near, until the form pinches it: Zt, the DRO Z. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 Y-.0300`, `G0 Z-{{process.pinch_clear_z_in:.4dot}}`, `G0 Y{{process.pinch_y_in:.4dot}}`; the blade held up under the leaves, jog Z up until the form pinches it from below: `G10 L20 P2 Z<(the DRO Z − Zt) ÷ 2>`. `G0 Y-.0300`, `G0 Z0`."
+instruction = "Z0, centred. Spindle stopped, the bit pointing at the work, left so. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 X-.1500 Y{{process.pinch_y_in:.4dot}}`. A {{process.pinch_leaf_in:.4dot}} feeler blade on the leaves' side under the tip; jog Z down, .0001 steps near, until the form pinches it: Zt, the DRO Z. `G0 Z{{process.pinch_clear_z_in:.4dot}}`, `G0 Y-.0300`, `G0 Z-{{process.pinch_clear_z_in:.4dot}}`, `G0 Y{{process.pinch_y_in:.4dot}}`; the blade held up on their underside, jog Z up until the form pinches it: `G10 L20 P2 Z<(the DRO Z − Zt) ÷ 2>`. `G0 Y-.0300`, `G0 Z0`."
 inspection = "Each pinch taken twice (backed off .0020, then in again) before it is used, the two DRO Z readings within .0002: Z0 then stands on the leaves' centre within .0002, the flanks square to it within ±.2°. Apart: wipe the form, the blade and the leaves; this op again."
 gauge_checks = "other"
 

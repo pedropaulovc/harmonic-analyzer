@@ -257,9 +257,13 @@ rim_past_collar_in = 0.52
 # the rim; side_load_lb allows three times it. As a cantilever from the jaw
 # faces (Ø.61 grip .94 out, Ø.50 neck .34, Ø.376 seat to the blank's middle
 # 1.41 out) the arbor bends under it arbor_deflection_in at the blank
-# (test_dt_crank_drive_gear_process recomputes it).
+# (test_dt_crank_drive_gear_process recomputes it). The overhang is accepted
+# on that estimate (machinist_exceptions TV-001) with the file's own light
+# cuts held as the limits (rough rough_plunge_in, then finish_pass_in to the
+# REF plunge, at cutter_feed_in_min) and space 1 checked before indexing on.
 side_load_lb = 15
 arbor_deflection_in = 0.0001
+finish_pass_in = 0.02            # plunge_in − rough_plunge_in
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
 # Envelope (machine_capacity), heights from the table: the BS-0's centre
@@ -586,7 +590,7 @@ machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 64 }
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces. The blank on its seat over the key: parted face on the shoulder, chamfered face against the Ø{{process.collar_dia_in:.2dot}} collar MHA-DT-03-TL-04, the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb, dry: clamped across its whole width, the rim {{process.rim_past_collar_in:.2dot}} past the collar. No tail centre. The head's spindle locked for every cut."
 zero = { offset = "`G55`", x = "the chamfered face at the cutter's height, +X toward the tail", y = "the cutter's tooth tip {{process.first_run_shallow_in:.3dot}} short of the blank's outside, +Y into the blank", z = "the cutter's central plane where it crosses the gear's axis {{cad.tips_crossing_nominal_mm:in.2dot}} from the chamfered face" }
-datum = "Runs in `G55` (A zero off the vise). Program dt-crank-drive-gear-01-teeth (selects `G55`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in {{op.probe-x-face}}, Z0 in {{op.touch-off-z}}, Y0 in {{op.touch-off-y}}."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as the cutter after it is not measured either (`G54` Z is left behind, and Measure tool after a `G55` setup alarms). Program dt-crank-drive-gear-01-teeth (selects `G55`); it loads no tool and runs on the cutter's own touch-offs. X0 is set in {{op.probe-x-face}}, Z0 in {{op.touch-off-z}}, Y0 in {{op.touch-off-y}}."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-crank-drive-gear-01-teeth, to scale. From the front: the head's 3-jaw tilted 12°, the arbor, the blank on it against the collar and nut, the cutter's edge at the axis's height. From above: the cutter on the operator's side at its Y entry behind the parted face, the feed +X arrowed." }
 envelope = { x_span_mm = 60.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}", "{{process.rim_over_plane_mm}}"], deepest_cut_mm = ["{{process.head_centre_height_mm}}", "{{process.nose_rise_mm}}"], longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -622,7 +626,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in and `G55` selected, as A zero off the vise. The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (nearer, its body meets the chuck), level with the axis by eye: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − {{process.grip_r_in:.4dot}}>` (the grip's side at −{{process.grip_r_in:.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; ball over the crest: Z zero + setter reference (Zeroing); then jog X over the crest, `G0 Y0`."
+instruction = "3D probe in, no Measure tool, in `G55` as A zero off the vise. The ball beside the grip's operator side, {{process.probe_station_in:.2dot}} from the jaw faces (nearer, its body meets the chuck), level with the axis by eye: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − {{process.grip_r_in:.4dot}}>` (the grip's side at −{{process.grip_r_in:.4dot}}): Y0 on the axis. Raise clear; `G0 Y0`; ball over the crest: Z zero + setter reference (Zeroing); then jog X over the crest, `G0 Y0`."
 
 [[setups.operations]]
 id = "clamp-blank"
@@ -677,12 +681,29 @@ cut_kind = "other"
 instruction = "Proving dt-crank-drive-gear-01-teeth in air before space 1: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.cutter_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`. The head is not indexed for it."
 
 [[setups.operations]]
+id = "cut-first-space"
+speed_kind = "spindle"
+tool = "cutter"
+drilling = "none"
+sizing = "other"
+instruction = "Light cuts, as the file runs them: rough {{process.rough_plunge_in:.4dot}} deep, then {{process.finish_pass_in:.4dot}} more to the REF {{process.plunge_in:.4dot}}, at {{process.cutter_feed_in_min:g}} in/min ({{process.plunge_feed_in_min:g}} in/min on Y), {{process.cutter_rpm:g}} rpm; never a deeper pass, a faster feed or the rough left out. Lever indicator on its base on the table, on the blank's top at the rim, clear of the cutter's path, preloaded: zero. Run dt-crank-drive-gear-01-teeth once (set {{process.cutter_rpm:g}}): space 1, tally 1; spindle off at its switch, stopped."
+inspection = "Before indexing on: the indicator within .0005 of zero (nothing moved); space 1's flanks smooth, no chatter marks (eye, fingernail). Off or marked: the nut to {{process.nut_torque_in_lb:g}} in-lb again, {{op.indicate-arbor}}'s readings again, space 1 run again. Marked again: scrap; a new blank from {{setup.lathe-face-turn-outside}}. In: indicator off."
+gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0127, 0.0127] }]
+fluid = "mill_hss"
+rpm = 108
+feed = "1.5 in/min; Y entry .5 in/min"
+milling_cuts = [
+  { name = "space rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.blank_station_mm}}" },
+  { name = "space finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 12, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.plunge_mm}}", rpm = 108, feed_mm_min = "{{process.cutter_feed_mm_min}}", stations_mm = "{{process.blank_station_mm}}" },
+]
+
+[[setups.operations]]
 id = "cut-teeth"
 speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-drive-gear-01-teeth (set {{process.cutter_rpm:g}}): a space a run (rough, finish), ending clear at Y{{process.y_index_in:.4dot}}; spindle off at its switch, stopped. Unlock the head's spindle, index one space (the Index line; the crank always one way), lock, tally; spindle on, run it again. After space {{process.span_stop_space:g}}: calipers' knife edges over 7 teeth, square to them (leaning {{process.tilt_deg:g}}° to the faces), rocked to the least: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
+instruction = "Unlock the head's spindle, index one space (the Index line; the crank always one way), lock, tally; spindle on, run dt-crank-drive-gear-01-teeth again, the light cuts of {{op.cut-first-space}}, ending clear at Y{{process.y_index_in:.4dot}}; spindle off at its switch, stopped; again. After space {{process.span_stop_space:g}}: calipers' knife edges over 7 teeth, square to them (leaning {{process.tilt_deg:g}}° to the faces), rocked to the least: W (about .8383: the first run is {{process.first_run_shallow_in:.3dot}} shallow)."
 inspection = "W {{cad.tips_span_min_in:.4dot}}–{{cad.tips_span_max_in:.4dot}}: carry on to space 64. Over: {{op.fix-tooth-depth}}. Under: the teeth are thin; scrap, a new blank from {{setup.lathe-face-turn-outside}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.tips_span_band_mm}}" }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 16-hole circle with the sector arms taking in 11 holes: the pin moves from the first arm's hole to the second's, 10 spaces, then the arms are swung on." }
