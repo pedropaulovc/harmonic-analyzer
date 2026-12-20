@@ -553,7 +553,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Lever indicator's base on the mill's head (it rides Z). Stylus on the body's operator side at the axis's height, .15 from the jaw faces, preloaded: zero. `G91 G1 X{{process.check_dx_in:.4dot}} F5.`, `G90`: along the body; read: S. Stylus up; the base stays on. Stand the 1-2-3 block on end in front of the blank (your side), 3 in tall, its 2 in along X, centred on the blank by eye, its back face 1 in from the blank's outside (rule)."
+instruction = "Lever indicator's base on the mill's head (it rides Z). Stylus on the body's operator side at the axis's height, .15 from the jaw faces, preloaded: zero. `G91 G1 X{{process.check_dx_in:.4dot}} F5.`, `G90`: along the body; read: S. Stylus up; the base stays on. Stand the 1-2-3 block on end on your side of the blank, 3 in tall, its 2 in along X, centred on the blank by eye, its far face 1 in from the blank's outside (rule)."
 inspection = "S within {{process.axis_agree_in:.4dot}} ({{process.axis_agree_mm:.3f}} mm on the indicator) of zero: the head's axis runs along X. Not: tailstock back; slacken the head's bolts, tap it round toward the reading, tighten; {{op.probe-x}} again (X0, then the tailstock up), {{op.check-runout}}, then this op again."
 gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -571,7 +571,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "MDI `G54`, 3D probe in (Measure tool; from {{op.fix-depth-drift}}: none), MDI `G55`. Z0 on the block's top, mid-block: Z zero + setter reference. X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (no lower: its body meets the blank). Y0 midway between the blank's front and back, the front first (Reading a size). To cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`."
+instruction = "MDI `G54`, 3D probe in (Measure tool; from {{op.fix-depth-drift}}: none), MDI `G55`. Z0 on the block's top, mid-block: Z zero + setter reference. Back over the work, the ball 1.6 your side of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (no lower: its body meets the blank). Y0 midway across the outside, your side first (Reading a size). To cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`."
 
 [[setups.operations]]
 id = "probe-rim-height"
@@ -618,7 +618,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one tooth space a run (rough, then finish); each ends at Y{{process.y_index_in:.4dot}}, clear; then as the Spindle row. Unlock head spindle, index one tooth space (4 hole spaces, crank always one way), lock, tally; spindle on, run again. After tooth space {{process.span_stop_space:g}}: calipers' knife edges over 17 teeth, square, rocked for least reading: W."
+instruction = "Run pd-rack-pinion-01-teeth (set {{process.cutter_rpm:g}}): one tooth space a run (rough, then finish); each ends at Y{{process.y_index_in:.4dot}}, clear; then as the Spindle row. Unlock head spindle, index one tooth space (4 hole spaces), lock, tally; spindle on, run again. After tooth space {{process.span_stop_space:g}}: calipers' knife edges over 17 teeth, square, rocked for least reading: W."
 inspection = "Depth {{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} from Ø{{process.od_nominal_in:.4dot}}: each finish pass Y DRO at Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}} (aim Y{{process.plunge_in:.4dot}}); outside: stop, {{op.fix-depth-drift}}. Reference check (span is REF), W after tooth space 18: {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}, continue to tooth space 150; outside: {{op.fix-depth-drift}}."
 gauge_checks = [{ gauge = "mill-y-dro", band_mm = "{{cad.tips_plunge_band_mm}}" }, { gauge = "calipers", band_mm = ["{{process.span_check_min_mm}}", "{{process.span_check_max_mm}}"] }]
 diagram = { file = "diagrams/index.svg", alt = "The index plate's 15-hole circle with the sector arms taking in 5 holes: the pin moves from the first arm's hole to the second's, 4 hole spaces, then the arms are swung on." }
