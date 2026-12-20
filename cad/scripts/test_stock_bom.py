@@ -469,6 +469,20 @@ def test_a_placeholder_plans_tools_appear_unenrolled(tmp_path, monkeypatch) -> N
     assert plans["part-a"].enrolled is False
 
 
+def test_a_part_two_plans_cover_is_refused(tmp_path, monkeypatch) -> None:
+    # A family plan and a leftover placeholder plan of one of its parts.
+    shop, equipment = _plan_dir(tmp_path, monkeypatch, 'revision = "placeholder"\n', "", "")
+    family = tmp_path / "fam"
+    family.mkdir()
+    (family / "plan.toml").write_text(
+        '[[parts]]\nid = "a"\nfile = "../../out/features/part_a/features.toml"\n'
+        '[[parts]]\nid = "b"\nfile = "../../out/features/part_b/features.toml"\n',
+        encoding="utf-8",
+    )
+    with pytest.raises(stock_bom.InventoryError, match="'part-a' is covered by two plans: fam and part_a"):
+        stock_bom.load_plans(("fam", "part_a"), shop, equipment)
+
+
 # Made parts with no process plan, each with the reason it has none. A placeholder
 # lists the tools a source names (cad/process/README.md, "Placeholder plans"), and
 # prechips refuses a plan with no [[tools]]. The reasons are prose no file holds,

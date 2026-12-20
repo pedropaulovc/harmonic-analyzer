@@ -262,6 +262,49 @@ def test_family_plan_adds_a_placeholder_pdf_per_part_pointing_to_the_shared_one(
     assert not any(path.exists() for path in plans.traveler_outputs("smoke_pair", out))
 
 
+def test_a_render_first_removes_every_sheet_a_previous_one_left(process, monkeypatch):
+    # A placeholder of a part the family plan no longer names.
+    out, author = process
+    author("smoke_pair")
+    plans.plan_path("smoke_pair").write_text(_FAMILY, encoding="utf-8")
+    directory = plans.traveler_dir("smoke_pair", out)
+    directory.mkdir(parents=True)
+    dropped = [directory / "smoke-gone-traveler.html", directory / "smoke-gone-traveler.pdf"]
+    for path in dropped:
+        path.write_text("previous success", encoding="utf-8")
+    _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_pair", "--out", str(out)]) == 0
+    assert not any(path.exists() for path in dropped)
+
+
+@pytest.mark.parametrize(
+    "file",
+    [
+        "../../out/features/../features.toml",
+        "../../out/features/smoke_pair/features.toml",
+        "out/features/smoke_right/features.toml",
+        # Read as one path on Windows only: the binding is spelled one way.
+        "..\\\\..\\\\out\\\\features\\\\smoke_right\\\\features.toml",
+    ],
+)
+def test_a_family_binding_the_wrapper_refuses_renders_nothing(process, monkeypatch, file):
+    out, author = process
+    author("smoke_pair")
+    plans.plan_path("smoke_pair").write_text(
+        _FAMILY.replace("../../out/features/smoke_right/features.toml", file), encoding="utf-8"
+    )
+    previous = (*plans.traveler_paths("smoke_pair", out), plans.traveler_pdf_path("smoke_pair", out))
+    previous[0].parent.mkdir(parents=True)
+    for path in previous:
+        path.write_text("previous success", encoding="utf-8")
+    with pytest.raises(ValueError):
+        plans.family_parts("smoke_pair")
+    calls = _uv_stub(monkeypatch)
+    assert wrapper.main(["smoke_pair", "--out", str(out)]) == 2
+    assert calls == []
+    assert not any(path.exists() for path in previous)
+
+
 def test_latest_version_reads_the_probe_output(monkeypatch):
     def run(cmd, **kwargs):
         assert cmd[:7] == [_UV, "tool", "run", "--from", "prechips@latest", "python", "-c"]

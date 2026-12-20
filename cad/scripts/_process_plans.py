@@ -50,21 +50,29 @@ PLACEHOLDER_REVISION = "placeholder"
 ENROLLED_REVISION = "{{cad.revision}}"
 
 
+_SCOPED_MANIFEST = re.compile(r"\.\./\.\./out/features/([a-z0-9_]+)/features\.toml")
+
+
 def _bound_parts_from_doc(plan: dict, stem: str) -> tuple[tuple[str, str], ...]:
     parts: dict[str, str] = {}
     for part in plan.get("parts", ()):
-        manifest = Path(part["file"])
         # The scoped manifest of the output root beside this process root,
-        # as a one-part plan's [cad] names it: its directory is the part.
-        scoped = Path("../../out/features") / manifest.parent.name / "features.toml"
-        if manifest.as_posix() != scoped.as_posix():
+        # as a one-part plan's [cad] names it, spelled exactly so on every
+        # OS: its directory is the part, a plain stem that is not the
+        # family's own (whose sheet's PDF the part's placeholder would
+        # overwrite).
+        bound = _SCOPED_MANIFEST.fullmatch(part["file"])
+        if bound is None:
             raise ValueError(
                 f"{stem}: part {part['id']!r} binds {part['file']!r}, "
                 "not its ../../out/features/<stem>/features.toml manifest"
             )
+        part_stem = bound[1]
+        if part_stem == stem:
+            raise ValueError(f"{stem}: part {part['id']!r} binds the family's own stem {stem!r}")
         if part["id"] in parts:
             raise ValueError(f"{stem}: two [[parts]] share the id {part['id']!r}")
-        parts[part["id"]] = manifest.parent.name
+        parts[part["id"]] = part_stem
     if len(set(parts.values())) != len(parts):
         raise ValueError(f"{stem}: two [[parts]] bind one manifest")
     return tuple(parts.items())
@@ -360,6 +368,41 @@ def shop_files(directory: Path | None = None) -> tuple[Path, ...]:
             for path in directory.glob("*.toml")
             if path.is_file() and not path.name.startswith(".")
         )
+    )
+
+
+# The cad/config files a render reads: picture_clip, drill_entry and
+# gauge_choice refuse a finding their file does not list, or a declaration
+# the plan does not bear out.
+PRECHIPS_CONFIGS = tuple(
+    CAD_ROOT / "config" / name for name in ("picture-clip-baseline.toml", "drill-entry.toml", "gauge-choice.toml")
+)
+
+
+def prechips_inputs(stem: str) -> tuple[Path, ...]:
+    """Every file ``prechips:<stem>`` renders from except the parts' feature
+    manifests and the wrapper's own code: the plan directory (the plan and
+    the ``diagrams/*.svg`` the hobby sheet embeds; not a ``__pycache__``,
+    which importing the part's ``cam.py`` writes at any moment), the plans
+    it cites, the shop, the inventory the shop's ``[sheet] inventory``
+    names (every status the sheet prints), ``PRECHIPS_CONFIGS`` and both
+    turning configs (``turning_config``). The task's file deps and the
+    release's stale-traveler check both read this list."""
+    plan_dir = plan_path(stem).parent
+    return (
+        *sorted(
+            path
+            for path in plan_dir.rglob("*")
+            if path.is_file()
+            and "__pycache__" not in path.relative_to(plan_dir).parts
+            and path.suffix.lower() != ".pyc"
+        ),
+        *cited_plan_paths(stem),
+        *shop_files(),
+        *_shop_equipment.files(),
+        *PRECHIPS_CONFIGS,
+        WOOD_TURNING_CONFIG,
+        GRAY_IRON_TURNING_CONFIG,
     )
 
 
