@@ -944,7 +944,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-bracket-08-apex-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run ch-pivot-bracket-08-apex-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/apex-tap.svg", alt = "From the front: the bracket upright in the vise, arch up; the 4-40 tap, to scale across, in the T-handle wrench in the apex hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the apex, into the bore." }
 
 [[setups.operations]]
