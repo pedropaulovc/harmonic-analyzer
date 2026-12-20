@@ -92,6 +92,7 @@ def test_every_toleranced_nominal_is_the_cad_constant(budget, nom):
                 "cam_phase", "axis_dx", "mesh_lag_spread", "cone_flat_clock",
                 "cone_tip_bond_clock", "cone_key_play",
                 "rocker_tip_land", "stop_face_square", "station_setting",
+                "graduation_position",
             ), key
             continue
         assert key in NOMINAL_FIELD, f"{key}: no Nominal field mapped"
@@ -358,7 +359,9 @@ def test_sparse_pair_is_gated_on_the_jointly_drawn_worst_coefficient(budget, rep
     q = pj["quantiles"]
     assert q["p50"] < q["p90"] < q["p99"]
     assert q["p99"] > pj["expected_worst_coefficient"]
-    assert 0.0 < pj["fraction_over_benchmark_max"] < 0.5
+    # published, not gated: with the honest ordinate terms about half the
+    # machines exceed 2.0 (owner ruling 2026-12-19 on #4614/#4615 accepted it)
+    assert 0.0 < pj["fraction_over_benchmark_max"] < 1.0
     assert pj["benchmark_max_fs_pct"] == report["benchmark"]["max_fs_pct"]
     # the envelope is the RSS of per-source worsts on top of the residual, and
     # it is conservative relative to the joint draw's own p90
@@ -660,14 +663,14 @@ def test_reduced_ordinate_scale_costs_setting_and_knife_proportionally(report, n
                 knife["stall_pct_of_one_channel_fs_per_input"][name]
                 / (s["ordinate_scale"] * float(np.sum(x)))
             )
-    # bars at 0.5 (interior: no one-sided fold at either end of the scale)
+    # bars at 0.5 (interior stations)
     x = np.full(eb.N_ELEMENTS, 0.5)
     sens = eb.gain_sensitivities(nom)
     rng = np.random.default_rng(1)
     dev = {"station_setting": rng.uniform(-0.25, 0.25, size=(400, eb.N_ELEMENTS))}
-    full = eb._channel_model(x, nom, dev, sens, 0.25, 1.0)
+    full = eb._channel_model(x, nom, dev, sens, 1.0)
     f = mag["per_input"]["all_ones"]["ordinate_scale"]
-    capped = eb._channel_model(x, nom, dev, sens, 0.25, f)
+    capped = eb._channel_model(x, nom, dev, sens, f)
     assert np.mean(np.abs(capped)) / np.mean(np.abs(full)) == pytest.approx(
         1.0 / f, rel=0.1
     )
@@ -734,34 +737,55 @@ def test_lift_vector_is_what_the_procedure_subtracts():
     assert np.allclose(lv[2::2], 0.0, atol=1e-12)
 
 
-def test_station_setting_scatter_never_goes_below_the_pivot(nom):
-    """Setting error at a zero ordinate is one-sided (a bar cannot be set below
-    the pivot): the symmetric draw is folded onto [0, +tol], so a draw at -tol
-    reads exactly like one at +tol; at full scale it folds the other way onto
-    [-tol, 0]. Each band's mean (+tol/2 at zero, -tol/2 at full) is the known
-    lift the operator subtracts, so THAT draw reads as error-free."""
+def test_ordinate_terms_move_bars_at_both_ends_of_the_scale_both_ways(nom):
+    """#4615: nothing stops a bar at the pivot or at full scale, so a setting
+    or land deviation moves an idle bar and a full-scale bar either way:
+    -tol and +tol read differently (not folded or clipped onto one side),
+    and to first order oppositely. With no one-sided band there is no mean
+    for the operator to subtract, so a zero deviation reads error-free."""
     x = eb.reference_inputs()["pair_1_20"]
     sens = eb.gain_sensitivities(nom)
     tol = 0.25
-    idle = (x == 0.0)[None, :]
-    full = (x == 1.0)[None, :]
+    for end in (x == 0.0, x == 1.0):
+        for key in ("station_setting", "rocker_tip_land"):
 
-    def read(offset: np.ndarray) -> np.ndarray:
-        dev = {"station_setting": np.broadcast_to(offset, (1, eb.N_ELEMENTS))}
-        return eb._channel_model(x, nom, dev, sens, tol)[0]
+            def read(offset: float) -> np.ndarray:
+                v = np.where(end, offset, 0.0)[None, :]
+                return eb._channel_model(x, nom, {key: v}, sens)[0]
 
-    zero = np.zeros((1, eb.N_ELEMENTS))
-    assert np.allclose(
-        read(np.where(idle, -tol, 0.0)), read(np.where(idle, tol, 0.0)), atol=1e-12
+            plus, minus = read(tol), read(-tol)
+            assert np.max(np.abs(plus)) > 0.05
+            assert minus == pytest.approx(-plus, rel=0.05, abs=2e-3)
+            assert np.max(np.abs(read(0.0))) < 1e-9
+
+
+def test_graduation_error_is_shared_by_every_bar_set_at_it(nom, budget):
+    """#4614: one stick sets all 20 bars, so a deviation of the zero
+    graduation (where every idle bar's stop stands) moves all 18 idle bars of
+    the pair input alike, toward the pivot for a graduation off the datum
+    end; the live bars' graduations are other ticks. The booked half-width is
+    the station table's."""
+    import ms_stick_spec
+
+    x = eb.reference_inputs()["pair_1_20"]
+    sens = eb.gain_sensitivities(nom)
+    zero_tick, frac = eb.stick_tick_bracket(0.0)
+    assert frac == pytest.approx(0.0, abs=1e-9)
+    live_below, _ = eb.stick_tick_bracket(nom.d_max)
+    assert zero_tick not in (live_below, live_below + 1)
+    grad = np.zeros((1, eb.STICK_TICK_COUNT))
+    grad[0, zero_tick] = 0.05
+    land = np.where(x == 0.0, -0.05, 0.0)[None, :]
+    np.testing.assert_allclose(
+        eb._channel_model(x, nom, {"graduation_position": grad}, sens),
+        eb._channel_model(x, nom, {"rocker_tip_land": land}, sens),
+        atol=1e-12,
     )
-    assert np.allclose(
-        read(np.where(full, tol, 0.0)), read(np.where(full, -tol, 0.0)), atol=1e-12
+    feat = budget["critical_features"]["graduation_position"]
+    assert feat["tolerance"] == pytest.approx(
+        ms_stick_spec.GRADUATION_POSITION_TOLERANCE_MM
     )
-    mean = np.where(idle, tol / 2.0, 0.0) - np.where(full, tol / 2.0, 0.0)
-    # each band's mean is the known lift: ordinate AND kappa from that row, so
-    # only the 3rd harmonic and the table interpolation are left (< 0.005 % FS)
-    assert np.max(np.abs(read(mean))) < 5e-3
-    assert np.max(np.abs(read(zero))) > 0.5  # the residual scatter is real, at odd k
+    assert feat["class"] == "stick"
 
 
 def test_registration_terms_shift_stations_per_arm_and_common_to_the_stop(nom):
@@ -1310,7 +1334,7 @@ def test_monte_carlo_perturbs_the_physical_waveform_not_a_cosine(nom):
     delta = 0.0125
     dev = {"spring_rate": np.zeros((2, eb.N_ELEMENTS))}
     dev["spring_rate"][0, 0] = 100.0 * delta
-    e = eb._channel_model(x, nom, dev, sens, 0.25, f)
+    e = eb._channel_model(x, nom, dev, sens, f)
     assert np.max(np.abs(e[1])) < 1e-9  # the zero-deviation row
     e = e[0]
     th = eb.THETA_K
@@ -1357,7 +1381,7 @@ def test_kinematic_deviations_reshape_the_waveform_not_just_its_gain(nom):
     sens = eb.gain_sensitivities(nom)
     dev = {"cam_eccentricity": np.zeros((1, eb.N_ELEMENTS))}
     dev["cam_eccentricity"][0, 0] = tol
-    e = eb._channel_model(x, nom, dev, sens, 0.25, f)[0]
+    e = eb._channel_model(x, nom, dev, sens, f)[0]
     gain_only = {"spring_rate": np.zeros((1, eb.N_ELEMENTS))}
     gain_only["spring_rate"][0, 0] = 100.0 * (
         eb.hook_displacement(
@@ -1367,7 +1391,7 @@ def test_kinematic_deviations_reshape_the_waveform_not_just_its_gain(nom):
         / (eb.hook_displacement(grid, f * nom.d_max, nom) @ np.cos(grid))
         - 1.0
     )
-    e_gain = eb._channel_model(x, nom, gain_only, sens, 0.25, f)[0]
+    e_gain = eb._channel_model(x, nom, gain_only, sens, f)[0]
     assert np.max(np.abs(e)) > 0.01  # ~0.29 % gain on one of 20 channels
     assert np.max(np.abs(e - e_gain)) > 1e-4  # the shape term is there
     assert np.max(np.abs(e - e_gain)) < 0.1 * np.max(np.abs(e))  # and second order
@@ -1415,7 +1439,7 @@ def test_position_zones_draw_both_axes_through_the_kinematics(budget, nom):
     both = np.zeros((2, eb.N_ELEMENTS, 2))
     both[0, 0, 0] = 0.1  # radial on channel 1, draw 0
     both[1, 0, 1] = 0.1  # tangential on channel 1, draw 1
-    e = eb._channel_model(x, nom, {"rocker_rod_pin_radius": both}, sens, 0.25, f)
+    e = eb._channel_model(x, nom, {"rocker_rod_pin_radius": both}, sens, f)
     assert np.max(np.abs(e[1])) > 1e-5
     assert np.max(np.abs(e[1])) < np.max(np.abs(e[0]))
     mc = eb.monte_carlo(
@@ -1430,27 +1454,41 @@ def test_position_zones_draw_both_axes_through_the_kinematics(budget, nom):
 
 
 def test_cycle_table_always_ends_at_the_travel_stop(nom):
-    """A full scale off the 0.25 mm grid gets the stop APPENDED (a short last
+    """A full scale off the 0.25 mm grid gets the stop APPENDED (a short
     interval), never overwritten onto the last grid row, and the lookup
     brackets stations from the array, so a bar at the stop reads the exact
-    full-scale cycle and one inside the short interval interpolates it."""
+    full-scale cycle and one inside the short interval interpolates it. The
+    table carries on STATION_MARGIN_MM past the stop and below the pivot zero,
+    where a drawn bar may stand (#4615); the read ordinate is still 1 at the
+    stop."""
     odd = dataclasses.replace(nom, d_max=88.1)
     t = eb.cycle_table(odd)
-    assert t.stations[-3:] == pytest.approx([87.75, 88.0, 88.1])
+
+    def travel(table, d_max):
+        return table.stations[(table.stations >= 0.0) & (table.stations <= d_max)]
+
+    assert travel(t, 88.1)[-3:] == pytest.approx([87.75, 88.0, 88.1])
+    assert t.stations[0] == pytest.approx(-eb.STATION_MARGIN_MM)
+    assert t.stations[-1] == pytest.approx(88.1 + eb.STATION_MARGIN_MM)
     # and a stop just short of the next grid line never gets that line
-    # (88.25) generated past it: the grid stops at 88.0, then 88.2
+    # (88.25) generated before it: the grid stops at 88.0, then 88.2
     over = eb.cycle_table(dataclasses.replace(nom, d_max=88.2))
-    assert over.stations[-3:] == pytest.approx([87.75, 88.0, 88.2])
+    assert travel(over, 88.2)[-3:] == pytest.approx([87.75, 88.0, 88.2])
     assert np.all(np.diff(over.stations) > 0)
-    assert eb.cycle_table(nom).stations[-1] == nom.d_max  # on-grid: no duplicate row
-    assert np.all(np.diff(eb.cycle_table(nom).stations) > 0)
+    on_grid = eb.cycle_table(nom).stations
+    assert np.count_nonzero(on_grid == nom.d_max) == 1  # no duplicate row
+    assert np.all(np.diff(on_grid) > 0)
     grid = eb._READ_GRID
     assert np.allclose(
         t.sample(88.1, grid), eb.hook_displacement(grid, 88.1, odd), atol=1e-12
     )
+    stop = int(np.flatnonzero(t.stations == 88.1)[0])
     mid = t.sample(88.05, grid)
-    assert np.allclose(mid, 0.5 * (t.cycles[-2] + t.cycles[-1]), atol=1e-12)
-    assert t.read[-1] == pytest.approx(1.0)
+    assert np.allclose(mid, 0.5 * (t.cycles[stop - 1] + t.cycles[stop]), atol=1e-12)
+    assert t.read[stop] == pytest.approx(1.0)
+    assert np.allclose(
+        t.sample(-0.5, grid), eb.hook_displacement(grid, -0.5, odd), atol=1e-12
+    )
     # the cache is keyed on the STEP too: a coarse diagnostic grid must not be
     # handed back to a caller that asked for the budget's resolution
     coarse = eb.cycle_table(odd, 1.0)
@@ -1980,9 +2018,9 @@ def test_setup_class_deviations_are_redrawn_per_trial(budget, nom, monkeypatch):
 
     real = eb._channel_model
 
-    def spy(x, nom_, dev, sens, tol, scale):
+    def spy(x, nom_, dev, sens, scale):
         seen.setdefault(len(seen), {k: v.copy() for k, v in dev.items()})
-        return real(x, nom_, dev, sens, tol, scale)
+        return real(x, nom_, dev, sens, scale)
 
     monkeypatch.setattr(eb, "_channel_model", spy)
     eb.monte_carlo(small, nom, setups)

@@ -33,6 +33,7 @@ CLI::
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import math
 import sys
@@ -62,6 +63,7 @@ import mg_magnifying_lever_geom
 import mg_magnifying_wheel_geom
 import mg_output_fixture_geom
 import ms_stick_geom
+import ms_stick_spec
 import ms_stick_registration as registration
 import paper_drive_geom
 import _rocker_interface as rocker_interface
@@ -715,28 +717,6 @@ def second_harmonic(u: np.ndarray, grid: np.ndarray) -> float:
 _READ_GRID = np.arange(1440) * 2.0 * math.pi / 1440
 
 
-def read_ordinate(d: float, nom: Nominal, f_full: float | None = None) -> float:
-    """The ordinate a bar at station ``d`` (mm) actually contributes: its
-    fundamental as a fraction of a full-scale bar's -- the station table's
-    ``read ordinate`` column, what the operator records after setting the bar
-    to the modelled station x*d_max."""
-    if f_full is None:
-        f_full = 2.0 * float(
-            np.mean(hook_displacement(_READ_GRID, nom.d_max, nom) * np.cos(_READ_GRID))
-        )
-    return (
-        2.0
-        * float(np.mean(hook_displacement(_READ_GRID, d, nom) * np.cos(_READ_GRID)))
-        / f_full
-    )
-
-
-def read_ordinates(x: np.ndarray, nom: Nominal) -> np.ndarray:
-    """``read_ordinate`` for every channel of ordinate vector ``x``."""
-    f_full = read_ordinate(nom.d_max, nom, f_full=1.0)
-    return np.array([read_ordinate(float(xi) * nom.d_max, nom, f_full) for xi in x])
-
-
 _READ_TABLES: dict[tuple, tuple[np.ndarray, np.ndarray]] = {}
 _CYCLE_TABLES: dict[tuple, "CycleTable"] = {}
 _CYCLE_DERIVATIVES: dict[tuple, dict[str, "CycleTable"]] = {}
@@ -792,8 +772,10 @@ COMMON_WAVEFORM_FEATURES = frozenset({"axis_dx"})
 
 @dataclass(frozen=True)
 class CycleTable:
-    """One channel's PHYSICAL hook cycle at every reachable station (0.25 mm
-    grid, the travel stop appended when it is not on the grid), for
+    """One channel's PHYSICAL hook cycle at every station a drawn machine can
+    put a bar on (0.25 mm grid from the pivot zero, the travel stop appended
+    when it is not on the grid, and ``STATION_MARGIN_MM`` of whole steps below
+    the zero and past the stop), for
     vectorised lookup: ``cycles[s, a]`` is the hook displacement (mm) at
     station ``stations[s]`` and crank angle ``_READ_GRID[a]``; ``mean`` its
     per-period mean line; ``read`` the read ordinate (fundamental / full-scale
@@ -857,6 +839,28 @@ def _station_grid(nom: Nominal, step_mm: float) -> np.ndarray:
     return stations
 
 
+# How far a drawn machine's bar can stand off its set station: the ordinate
+# terms (rocker_tip_land, stop_face_square, station_setting,
+# graduation_position) add up to 0.61 mm. Nothing stops a bar at the pivot
+# zero or at full scale -- the rocker's top edge runs on past both, and the
+# stick sets a bar at zero like any other station (#4615) -- so the tables
+# reach this far beyond both ends, and _channel_model refuses a draw past them.
+STATION_MARGIN_MM = 1.0
+
+
+def _table_grid(nom: Nominal, step_mm: float) -> np.ndarray:
+    """``_station_grid`` with whole steps covering ``STATION_MARGIN_MM`` added
+    below the pivot zero and past the stop."""
+    n = math.ceil(STATION_MARGIN_MM / step_mm - 1e-9)
+    return np.concatenate(
+        [
+            -step_mm * np.arange(n, 0, -1),
+            _station_grid(nom, step_mm),
+            nom.d_max + step_mm * np.arange(1, n + 1),
+        ]
+    )
+
+
 def _cycles_at(stations: np.ndarray, nom: Nominal) -> np.ndarray:
     # Rocker motion depends only on crank angles and nominal, not bar station.
     # Vectorise rest-contact bisections across stations (bit-identical to single-
@@ -881,12 +885,14 @@ def cycle_table(nom: Nominal, step_mm: float = 0.25) -> CycleTable:
     diagnostic asking for step 1.0 must not prime the budget's 0.25 grid."""
     key = (astuple(nom), step_mm)
     if key not in _CYCLE_TABLES:
-        stations = _station_grid(nom, step_mm)
+        stations = _table_grid(nom, step_mm)
         cycles = _cycles_at(stations, nom)
         c1 = 2.0 * (cycles * np.cos(_READ_GRID)).mean(axis=1)
         c2 = 2.0 * (cycles * np.cos(2.0 * _READ_GRID)).mean(axis=1)
+        # the stop's row (a grid row within isclose of d_max stands for it)
+        full = int(np.argmin(np.abs(stations - nom.d_max)))
         _CYCLE_TABLES[key] = CycleTable(
-            stations, cycles, cycles.mean(axis=1), c1 / c1[-1], c2 / c1
+            stations, cycles, cycles.mean(axis=1), c1 / c1[full], c2 / c1
         )
     return _CYCLE_TABLES[key]
 
@@ -900,7 +906,7 @@ def cycle_derivatives(nom: Nominal, step_mm: float = 0.25) -> dict[str, CycleTab
     ``cycle_table``."""
     key = (astuple(nom), step_mm)
     if key not in _CYCLE_DERIVATIVES:
-        stations = _station_grid(nom, step_mm)
+        stations = _table_grid(nom, step_mm)
         out = {}
         for field in DERIVATIVE_FIELDS:
             h = 0.05 / nom.hook_arm if field == "hook_skew" else 0.05
@@ -914,7 +920,7 @@ def cycle_derivatives(nom: Nominal, step_mm: float = 0.25) -> dict[str, CycleTab
 
 
 def read_table(nom: Nominal, step_mm: float = 0.25) -> tuple[np.ndarray, np.ndarray]:
-    """(station, read ordinate) samples from the pivot zero to full scale, for
+    """(station, read ordinate) samples over ``cycle_table``'s stations, for
     vectorised lookup (``np.interp``) of the ordinate a bar at ANY reachable
     station contributes -- the Monte Carlo's physical baseline. Cached per
     nominal AND step, like ``cycle_table``: ~350 exact-kinematics solves once,
@@ -924,21 +930,6 @@ def read_table(nom: Nominal, step_mm: float = 0.25) -> tuple[np.ndarray, np.ndar
         t = cycle_table(nom, step_mm)
         _READ_TABLES[key] = (t.stations, t.read)
     return _READ_TABLES[key]
-
-
-def setting_bias_station(
-    x: np.ndarray, setting_tol: float, scale: float = 1.0
-) -> np.ndarray:
-    """The mean station offset (mm) a one-sided setting band leaves on each
-    bar: a bar set at zero cannot go below the pivot, so its setting
-    error is uniform on [0, +tol] with mean +tol/2 -- it stands at station
-    tol/2, not 0 -- and a bar at the stop is uniform on [-tol, 0], mean -tol/2.
-    Bars in between are two-sided (mean 0). The procedure tells the operator
-    to read the station table at THIS station (ordinate and kappa alike)."""
-    at_stop = (x == 1.0) & (scale == 1.0)
-    return np.where(x == 0.0, setting_tol / 2.0, 0.0) - np.where(
-        at_stop, setting_tol / 2.0, 0.0
-    )
 
 
 @dataclass(frozen=True)
@@ -1345,6 +1336,42 @@ def draw_feature(
     return rng.uniform(-tolerance, tolerance, size=size)
 
 
+# The stick's ruled edge: one graduation per tenth of a division, 0 to 10.
+STICK_TICK_COUNT = ms_stick_spec.RULED_EDGE_TICK_COUNT
+
+
+def draw_budget_feature(
+    rng: np.random.Generator,
+    key: str,
+    tolerance: float,
+    draws: int,
+    axes: dict[str, tuple[tuple[str, float], ...]],
+) -> np.ndarray:
+    """``draw_feature`` for budget feature ``key``: draws x 20 (x axes for a
+    position zone), except ``graduation_position``, whose one stick carries a
+    deviation per graduation (draws x ``STICK_TICK_COUNT``) that every bar set
+    against that graduation shares."""
+    if key == "graduation_position":
+        return rng.uniform(-tolerance, tolerance, size=(draws, STICK_TICK_COUNT))
+    return draw_feature(rng, tolerance, draws, len(axes.get(key, ((key, 1.0),))))
+
+
+@functools.lru_cache(maxsize=None)
+def stick_tick_bracket(station_mm: float) -> tuple[int, float]:
+    """(graduation index below, fraction toward the next) of the stick reading
+    that sets ``station_mm``: the stop interpolated between two graduations,
+    or, for a bar at zero, standing on the zero graduation itself (READOUT.md
+    step 1). Index 0 is the 0 tick, one per tenth of a division."""
+    reading = (
+        registration.ZERO_TICK_READING
+        if station_mm == 0.0
+        else registration.stick_reading(station_mm)
+    )
+    tenths = reading * ms_stick_geom.MINOR_PER_DIVISION
+    below = min(int(math.floor(tenths + 1e-9)), STICK_TICK_COUNT - 2)
+    return below, tenths - below
+
+
 def load_budget(path: Path = BUDGET_YAML) -> dict[str, Any]:
     """The allocation config (cad/config/error_budget.yaml)."""
     return yaml.safe_load(path.read_text(encoding="utf-8"))
@@ -1355,7 +1382,6 @@ def _channel_model(
     nom: Nominal,
     dev: dict[str, np.ndarray],
     sens: dict[str, float],
-    setting_tol: float = 0.0,
     scale: float = 1.0,
 ) -> np.ndarray:
     """A_k read from a machine whose channel i has gain g_i and phase phi_i
@@ -1369,19 +1395,20 @@ def _channel_model(
     correction -- s = r0/(S + C2), the nominal kappa table at the set
     stations, the read-vs-set vector -- exactly as ``NominalTrial.readout``,
     so whatever the fixed nominal correction cannot remove (delta * kappa,
-    the rotated second harmonic) lands in the scatter. ``setting_tol`` is the
-    station-setting half-width the ``station_setting`` draws were taken from
-    (needed for the one-sided mean, below); ``scale`` is the trial's ordinate
-    scale (``MagnifierSetup``): the bars stand at scale * x * d_max, so a fixed
-    setting error and a fixed idle lift are 1/scale larger in the trial's own
-    units. Returns e_k in % FS, shape (draws, K_MAX+1)."""
+    the rotated second harmonic) lands in the scatter. ``scale`` is the
+    trial's ordinate scale (``MagnifierSetup``): the bars stand at
+    scale * x * d_max, so a fixed setting error and a fixed idle lift are
+    1/scale larger in the trial's own units. Every ordinate term moves a bar
+    either way, at zero and at full scale too: nothing stops a bar at either
+    end (#4615), so none leaves a mean for the operator to subtract and the
+    table row is the set station's. Returns e_k in % FS, shape (draws, K_MAX+1)."""
     draws = next(iter(dev.values())).shape[0]
     log_g = np.zeros((draws, N_ELEMENTS))
     phi = np.zeros((draws, N_ELEMENTS))
     shape: dict[str, np.ndarray] = {}  # Nominal field -> draws x 20 deviation
     axes = feature_axes(nom)
-    d = np.broadcast_to(scale * x * nom.d_max, (draws, N_ELEMENTS)).copy()
-    bias = np.zeros(N_ELEMENTS)
+    set_stations = scale * x * nom.d_max
+    d = np.broadcast_to(set_stations, (draws, N_ELEMENTS)).copy()
     phases = phase_profiles()
     columns = phase_draw_columns()
     for key, v in dev.items():
@@ -1406,31 +1433,34 @@ def _channel_model(
             # #2434: the stop bears on the arm's outer tip land, so each
             # arm's land deviation along the stick moves its bar's every
             # station by the same amount; the table row is nominal.
-            d = np.clip(d + v, 0.0, nom.d_max)
+            d = d + v
         elif key == "stop_face_square":
             # One stop sets every bar: a machine's draw, common to all 20.
-            d = np.clip(d + v[..., :1], 0.0, nom.d_max)
+            d = d + v[..., :1]
         elif key == "station_setting":
-            # Bars cannot be set below 0 or past amplitude.max_travel_mm, so
-            # setting error is one-sided [0, +tol] at zero and [-tol, 0] at full
-            # scale. Fold uniform [-tol, +tol] draws onto the reachable half
-            # (mean +/-tol/2); subtract each bound's coherent mean via
-            # setting_bias_station (READOUT.md) so only scatter remains.
-            at_zero = (x == 0.0)[None, :]
-            at_full = ((x == 1.0) & (scale == 1.0))[None, :]
-            v = np.where(at_zero, np.abs(v), np.where(at_full, -np.abs(v), v))
-            d = np.clip(d + v, 0.0, nom.d_max)
-            bias = setting_bias_station(x, setting_tol, scale)
+            d = d + v
+        elif key == "graduation_position":
+            # #4614: one stick sets every bar. A graduation deviating by v
+            # away from the datum end (the 10 end, on the bar) stands the stop
+            # v farther from the bar, so the bar sits v nearer the pivot; the
+            # stop between two graduations carries their interpolated error,
+            # and bars set at the same reading share it.
+            brackets = [stick_tick_bracket(float(s)) for s in set_stations]
+            below = np.array([b for b, _ in brackets])
+            frac = np.array([w for _, w in brackets])
+            d = d - ((1.0 - frac) * v[:, below] + frac * v[:, below + 1])
         else:
             raise KeyError(f"no model for feature {key}")
     g = np.exp(log_g)
     t = cycle_table(nom)
-    set_stations = scale * x * nom.d_max
-    # the operator's table row: at the mean biased station when a bar sits at
-    # an end of the scale (READOUT.md step 1), else the set station
-    recorded = set_stations + bias
-    x_read = np.interp(recorded, t.stations, t.read) / scale
-    kappa = np.interp(recorded, t.stations, t.kappa)
+    if np.any(d < t.stations[0]) or np.any(d > t.stations[-1]):
+        raise ValueError(
+            f"a drawn station leaves the cycle table ({t.stations[0]:g} to "
+            f"{t.stations[-1]:g} mm): widen STATION_MARGIN_MM"
+        )
+    # the operator's table row is the set station's (READOUT.md step 1)
+    x_read = np.interp(set_stations, t.stations, t.read) / scale
+    kappa = np.interp(set_stations, t.stations, t.kappa)
     tables = cycle_derivatives(nom)
     measured = _read_draws(
         x, t, g, phi, d, x_read, kappa, {f: (tables[f], v) for f, v in shape.items()}
@@ -1443,8 +1473,8 @@ def _channel_model(
         np.ones((1, N_ELEMENTS)),
         np.zeros((1, N_ELEMENTS)),
         set_stations[None, :],
-        np.interp(set_stations, t.stations, t.read) / scale,
-        np.interp(set_stations, t.stations, t.kappa),
+        x_read,
+        kappa,
     )
     fs = np.max(np.abs(ideal_coefficients(x)))
     return 100.0 * (measured - base) / fs
@@ -1517,23 +1547,24 @@ def monte_carlo(
         )
 
     # `class: channel`: one part-deviation draw per machine shared across trials.
+    # `class: stick`: likewise one draw per machine (its one measuring stick),
+    # shared by every bar the stick sets (``draw_budget_feature``).
     # `class: setup`: re-drawn per trial (bars reset between trials) so pooled
     # worst coefficients see independent settings.
     for key, f in feats.items():
-        if f["class"] not in ("channel", "setup"):
+        if f["class"] not in ("channel", "stick", "setup"):
             raise ValueError(
-                f"{key}: class must be channel or setup, got {f['class']!r}"
+                f"{key}: class must be channel, stick or setup, got {f['class']!r}"
             )
 
     axes = feature_axes(nom)
 
     def draw(key: str, f: dict[str, Any]) -> np.ndarray:
-        n_axes = len(axes.get(key, ((key, 1.0),)))
-        return draw_feature(rng, f["tolerance"], draws, n_axes)
+        return draw_budget_feature(rng, key, f["tolerance"], draws, axes)
 
     all_dev = {
         key: draw(key, f)
-        if f["class"] == "channel"
+        if f["class"] != "setup"
         else {n: draw(key, f) for n in names}
         for key, f in feats.items()
     }
@@ -1547,7 +1578,6 @@ def monte_carlo(
                 nom,
                 {k: v[name] if isinstance(v, dict) else v for k, v in dev.items()},
                 sens,
-                feats["station_setting"]["tolerance"],
                 setups[name].ordinate_scale,
             )
             per_input[name] = {
@@ -1976,14 +2006,12 @@ def pair_joint_worst(
     scale = setups[pair].ordinate_scale
     dev = {}
     for key, f in feats.items():
-        n_axes = len(axes.get(key, ((key, 1.0),)))
-        dev[key] = draw_feature(rng, f["tolerance"], draws, n_axes)
+        dev[key] = draw_budget_feature(rng, key, f["tolerance"], draws, axes)
     scatter = _channel_model(
         x,
         nom,
         dev,
         gain_sensitivities(nom),
-        feats["station_setting"]["tolerance"],
         scale,
     )
     residual = coefficient_errors_pct(
@@ -2451,8 +2479,6 @@ def readout_procedure(r: dict[str, Any]) -> str:
     )
     tol = r["station_setting_tolerance_mm"]
     hold = r["station_hold"]
-    at_zero = read_ordinate(tol / 2.0, nom)
-    at_stop = read_ordinate(nom.d_max - tol / 2.0, nom)
     # The stop reading that sets each station, Michelson's way with the stick
     # as drawn (#2434, delegated ruling 2026-11-17, no precedent, option 2,
     # owner review on #2144): it carries the 0 tick's offset from the pivot.
@@ -2517,7 +2543,8 @@ the function had to be scaled down to fit the pen) and record the quotient as
 the **read ordinate** $x^{{read}}_i$. Everything downstream -- $S$, $C_2$, the
 corrections of step 4 -- uses $x^{{read}}_i$ in the function's OWN units, so
 $f$ never appears again. The ordinate is NOT linear in station (the null lies
-at {r["null_station_mm"]:+.2f} mm, unreachable, and the slope of ordinate per
+at {r["null_station_mm"]:+.2f} mm, below the pivot zero where no trial sets a
+bar, and the slope of ordinate per
 mm changes by
 {100.0 * ((rows[-1][1] - rows[-2][1]) / (rows[1][1] - rows[0][1]) - 1.0):+.1f} %
 from the pivot to full scale), so $x^{{read}}_i \\ne x_i$; the difference is
@@ -2540,23 +2567,20 @@ on the bar, no light between. A gap means the bar crept
 rocker arm's top edge and every bar's foot notch (clean steel holds about 0.8)
 and repeat the check.
 
-**Bars at the ends of the scale are biased, not centred.** A bar set at
-zero cannot sit below the pivot, so its setting error is one-sided,
-$[0, +{tol:.2f}]$ mm, and on average it stands at $+{tol / 2:.3f}$ mm, not 0;
-a bar at the travel stop is the mirror, $[-{tol:.2f}, 0]$, on average at
-${nom.d_max - tol / 2:.3f}$ mm. Record those mean stations' table rows -- ordinate (divided by $f$ like
-every other) AND $\\kappa$, both from the row at the mean station -- **{at_zero:+.4f}$/f$ for a bar at zero**
-(not {rows[0][1]:+.4f}) and, at $f = 1$ only (a scaled trial never reaches the
-stop), **{at_stop:+.4f} for a bar at the stop** (not {rows[-1][1]:+.4f}) -- so
-the read-vs-set vector of step 4 removes the bias; only the scatter about it
-is left, which is what the budget's `station_setting` term scores.
+**Bars at the ends of the scale are set like any other.** Nothing stops a
+bar at the pivot or at {nom.d_max:.0f} mm: the rocker arm's top edge runs on
+past both, and the stick sets a bar at zero (the stop on the
+{registration.ZERO_TICK_TEXT} tick) exactly as it sets any other station. Its
+setting error is therefore +/-{tol:.2f} mm either way, centred on the set
+station, so record the table row of the set station itself:
+**{rows[0][1]:+.4f}$/f$ for a bar at zero** and {rows[-1][1]:+.4f} for one at
+{nom.d_max:.0f} mm. The budget's `station_setting` term scores that scatter.
 
 | station (mm) | stick reading (div) | read ordinate $x^{{read}}$ | $\\kappa$ = c2/c1 |
 |---:|---:|---:|---:|
 {table}
 
-A bar parked at 0 reads {rows[0][1]:+.4f} ({at_zero:+.4f} at its mean set
-station): idle channels are NOT zero. Sum the
+A bar parked at 0 reads {rows[0][1]:+.4f}: idle channels are NOT zero. Sum the
 read ordinates of all 20 bars; that sum is what the machine reports at $k=0$.
 The sign is a convention of the machine-hand drive (a +X bar reads negative at
 the top of stroke); the coefficients' signs follow it uniformly.
@@ -2675,13 +2699,12 @@ Subtract from every $O'_k$, in ordinate units:
   (the connecting-rod distortion, 1.4-5 % of each channel's amplitude; at
   $k=0$ it equals $C_2$, so $O'_0 - C_2 = S$ exactly);
 - the read-vs-set deviation vector $\\sum_i (x^{{read}}_i - x^{{set}}_i)\\cos(i\\theta_k)$
-  with the recorded (bias-corrected, $f$-divided) read ordinates of step 1 --
-  for an idle bar $x^{{read}} = {at_zero:+.4f}/f$ against $x^{{set}} = 0$
-  ({at_zero:+.4f} at $f = 1$, {at_zero / scale_all:+.4f} at the all-ones
-  $f = {scale_all:.3f}$), so this is the null lift ($20\\ell$ at $k=0$,
-  $-\\ell$ at odd $k$, $\\ell = {lift:.4f}$ at $f = 1$) plus the one-sided
-  setting bias, all over $f$, plus the same for any lift constant $c$ from
-  step 1.
+  with the recorded ($f$-divided) read ordinates of step 1 -- for an idle bar
+  $x^{{read}} = {rows[0][1]:+.4f}/f$ against $x^{{set}} = 0$
+  ({rows[0][1] / scale_all:+.4f} at the all-ones $f = {scale_all:.3f}$), so
+  this is the null lift ($20\\ell$ at $k=0$, $-\\ell$ at odd $k$,
+  $\\ell = {lift:.4f}$ at $f = 1$), all over $f$, plus the same for any lift
+  constant $c$ from step 1.
 
 The result is $O_k$. This is the arithmetic `check:budget` credits: the model's
 `read_coefficients` computes exactly $r_k/s$ minus the second-harmonic term.
