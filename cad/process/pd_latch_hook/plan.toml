@@ -590,8 +590,12 @@ tool = "glue"
 drilling = "none"
 sizing = "other"
 instruction = "Thick CA on the plate's tape (1/16 zigzag bead, 3/4 in spacing, 1/4 in inside edges; none on bare metal). Mist accelerator on blank's tape; within ~10 s seat blank (back edge on jaw strip, left end on square blade at plate's left end). Press with a flat block ~30 s, wait ~1 min. Push hard along and across with heel of hand; try each corner with a thumbnail."
-inspection = "No movement, no creak, no lifted corner. If it moves: jog Z clear, plate stays in the vise, free blank with a blade (as {{op.free-hook-strip}}), peel all tape off blank, plate and jaw, then repeat Ops {{op.tape-blank:d}}–{{op.bond-blank:d}}."
+inspection = "No movement, no creak, no lifted corner. Any movement: {{op.rebond-blank}}."
 gauge_checks = "other"
+
+[[setups.operations]]
+id = "rebond-blank"
+instruction = "If the blank moved in {{op.bond-blank}}: jog Z clear, the plate stays in the vise; free the blank with a blade (as {{op.free-hook-strip}}), peel all tape off blank, plate and jaw, then Ops {{op.tape-blank:d}}–{{op.bond-blank:d}} again."
 
 [[setups.operations]]
 id = "probe-z-check-stack"
@@ -608,8 +612,12 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the plate's left end, centred between the jaws (clear of the blank, which lies against the fixed jaw). It stays on the table while the plate is out, until {{op.reload-plate-die}} has pushed the plate back against it."
-inspection = "Rod's top {{process.stop_rod_top_under_plate_min_mm:in.3dot}}–{{process.stop_rod_top_under_plate_max_mm:in.3dot}} under the plate top (depth rod beside it): the former file's run-outs pass over it."
+inspection = "Rod's top {{process.stop_rod_top_under_plate_min_mm:in.3dot}}–{{process.stop_rod_top_under_plate_max_mm:in.3dot}} under the plate top (depth rod beside it): the former file's run-outs pass over it. Out: {{op.reset-stop-height}}."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_under_plate_min_mm}}", "{{process.stop_rod_top_under_plate_max_mm}}"] }]
+
+[[setups.operations]]
+id = "reset-stop-height"
+instruction = "If the rod's top is out of {{op.set-stop-plate}}'s band: loosen the rod, set its height again with its tip still on the plate's left end, lock it, read again, then {{op.mill-hook-strip}}."
 
 [[setups.operations]]
 id = "mill-hook-strip"
@@ -665,7 +673,7 @@ uses = ["file", "deburr"]
 [[setups.operations]]
 id = "measure-flat-hook"
 steps = [
-  { kind = "action", text = "Measure the flat hook with calipers: the setup's inspection line. Write the top bar's width down as w, to .001: {{op.probe-hook-base}} sets Y0 by it. Mike the arm's thickness (the sheet's, about .032) halfway along and write it down as t, to .001: {{op.check-hook}} takes it off its readings." },
+  { kind = "action", text = "Measure the flat hook with calipers: the setup's inspection line. Write the top bar's width down as w, to .001: {{op.probe-hook-base}} sets Y0 by it." },
   { kind = "check", text = "Every width in its band, and both parts lie flat on the plate." },
   { kind = "stop", text = "If a width is out: scrap the hook. Find the cause (cutter, `G54`, the blank's seat), then saw a new sheet blank (Ops {{op.saw-sheet-blank:d}} and {{op.file-saw-burrs:d}}) and repeat Setups {{setup.cnc-mill-bond-blank:d}} and {{setup.bench-free-hook-trial:d}}." },
 ]
@@ -750,7 +758,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "free-die-halves"
-instruction = "Plate out of the vise; take the work stop off the table (its work is done: {{setup.cnc-mill-bond-hooks}} takes X0 on the ear). Free each die half with the blade under the plate's tape as {{op.free-hook-strip}} does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
+instruction = "Plate and the 1 in parallels out of the vise; take the work stop off the table (its work is done: {{setup.cnc-mill-bond-hooks}} takes X0 on the ear). Free each die half with the blade under the plate's tape as {{op.free-hook-strip}} does; peel the tape; acetone off any CA. Mark the halves OUT (the one cut nearer the fixed jaw) and IN on their top faces. File the burr off every cut edge except the faces; stone the faces' edges lightly, one stroke."
 
 [[setups.operations]]
 id = "press-trial-strip"
@@ -804,7 +812,7 @@ speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
 sizing = "other"
-instruction = "Remove dies (keep for {{setup.vise-spindle-off-press}}). Mark top bar {{process.ear_mark_from_end_mm:in.3dot}} from ear end (arm's side). Clamp hook in vise, ear/arm down, base up, mark at jaw tops (arm left from moving jaw). Place 3/32 shank against moving jaw, top {{process.shank_top_over_jaw_mm:in.3dot}} over jaw tops (depth rod); tighten on hook and shank. Push base over shank with a flat block to {{process.ear_press_deg:.0f}}°; unclamp."
+instruction = "Remove the dies and their flat parallels (keep for {{setup.vise-spindle-off-press}}): the vise bare. Mark top bar {{process.ear_mark_from_end_mm:in.3dot}} from ear end (arm's side). Clamp hook in vise, ear/arm down, base up, mark at jaw tops (arm left from moving jaw). Place 3/32 shank against moving jaw, top {{process.shank_top_over_jaw_mm:in.3dot}} over jaw tops (depth rod); tighten on hook and shank. Push base over shank with a flat block to {{process.ear_press_deg:.0f}}°; unclamp."
 
 [[setups.operations]]
 id = "check-ear"
@@ -845,7 +853,7 @@ speed_kind = "other"
 tool = "glue"
 drilling = "none"
 sizing = "other"
-instruction = "Seat spoil plate ({{op.load-spoil-plate}}); degrease plate top and base underside; tape plate (one strip) and base underside (flush). Mark lines on plate's tape: ear's outer face {{process.holes_ear_x_on_plate_mm:in.2dot}} from plate's left end, base's edge {{process.holes_base_from_jaw_mm:in.2dot}} off fixed jaw. Dot of thick CA on plate's tape; mist accelerator on base's tape; within ~10 s set base on lines (ear up, arm toward moving jaw). Press base ~30 s (not arm); wait ~1 min."
+instruction = "The 1 in parallels back against the jaws, the spoil plate on them ({{op.load-spoil-plate}}); degrease plate top and base underside; tape plate (one strip) and base underside (flush). Mark lines on plate's tape: ear's outer face {{process.holes_ear_x_on_plate_mm:in.2dot}} from plate's left end, base's edge {{process.holes_base_from_jaw_mm:in.2dot}} off fixed jaw. Dot of thick CA on plate's tape; mist accelerator on base's tape; within ~10 s set base on lines (ear up, arm toward moving jaw). Press base ~30 s (not arm); wait ~1 min."
 
 [[setups.operations]]
 id = "probe-hook-base"
@@ -889,13 +897,14 @@ envelope = "other"
 vise_hold = "other"
 beam = "other"
 diagram = { file = "diagrams/form.svg", alt = "From above, to scale: the two die halves on their flat parallels as in {{setup.bench-vise-free-die}}, the hook's arm on edge between the faces, the ear's lower edge on the square's blade across the halves' top ends and the base standing off past them. Below, the formed hook, its ear's outer face on the surface plate, the far point's height read with the height gauge." }
-# Final acceptance of the formed hook pressed in the dies proved in Setup 5:
+# The press check of the formed hook pressed in the dies proved in Setup 5:
 # the ear's outer face flat on the surface plate, height gauge on the tab's
-# far point and calipers from the ear's top edge to the tip verify the hook
-# seated in the dies and sprang back inside the drawing's formed bands
-# (RollStart, R3.13, 32.6°, R.38, 35°).
+# far point and calipers from the ear's top edge to the tip show the hook
+# seated in the dies and sprang back as the trial strip did; the readings'
+# bands are the dies' yield window carried to them, not the drawing's REF
+# (1.13) and (3.80) (machinist review 2026-12-19).
 inspection = [
-  "The hook, its ear's outer face flat on the surface plate: height gauge on the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; calipers from the ear's top edge to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}. R3.13, 32.6°, R.38, 35° and the roll start are held by the dies, proved by the trial strip in {{setup.bench-vise-free-die}}.",
+  "Press check, the hook's ear's outer face flat on the surface plate: height gauge on the tab's far point {{process.check_tip_x_min_mm:in.3dot}}–{{process.check_tip_x_max_mm:in.3dot}}; calipers from the ear's top edge to the tip {{process.check_overall_min_mm:in.3dot}}–{{process.check_overall_max_mm:in.3dot}}: the hook took the dies' form. The dies hold R3.13, 32.6°, R.38, 35° and the roll start, proved by the trial strip in {{setup.bench-vise-free-die}}; the drawing's (1.13) and (3.80) are reference sizes, not read here.",
 ]
 gauge_checks = [
   { gauge = "height-gauge", band_mm = ["{{process.check_tip_x_min_mm}}", "{{process.check_tip_x_max_mm}}"] },
@@ -908,13 +917,15 @@ speed_kind = "other"
 tool = "former"
 drilling = "none"
 sizing = "other"
-instruction = "Remove plate and 1 in parallels. Set OUT and IN on flat parallels ({{op.press-trial-strip}}), top ends flush on square's blade (base passes under IN's top end over bed). Stand hook's arm on edge between faces, ear's outer face on OUT's side, arm's rear edge flush with die tops, outer corner of ear's lower edge on blade. Close vise firmly by hand to full contact; open and lift out."
+instruction = "Remove plate and 1 in parallels. Flat parallels two-high against each jaw and OUT and IN on them as {{op.press-trial-strip}}, top ends flush on square's blade (base passes under IN's top end over bed). Stand hook's arm on edge between faces, ear's outer face on OUT's side, arm's rear edge flush with die tops, outer corner of ear's lower edge on blade. Close vise firmly by hand to full contact; open and lift out."
 
 [[setups.operations]]
 id = "check-hook"
-instruction = "Lay the hook on the surface plate with the ear's outer face flat down, a finger on the ear; read the tab's far point (highest point) with the height gauge. Read overall height from the ear's top edge to the tip with the calipers' beam along the ear's outer face."
-inspection = "Both readings in setup's inspection line. If out: press again as firmly as trial strip, ear's corner on blade, and re-read. Still out: scrap; new blank ({{op.measure-flat-hook}}), repeat Setups {{setup.cnc-mill-bond-blank:d}}, {{setup.bench-free-hook-trial:d}} and {{setup.vise-spindle-off-bend:d}}–{{setup.vise-spindle-off-press:d}}."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Lay the hook on the surface plate with the ear's outer face flat down, a finger on the ear; read the tab's far point (highest point) with the height gauge. Read overall height from the ear's top edge to the tip with the calipers' beam along the ear's outer face." },
+  { kind = "check", text = "Both readings in the setup's press check." },
+  { kind = "stop", text = "If out: press again as firmly as the trial strip, ear's corner on blade, and read again. Still out: scrap; new blank ({{op.measure-flat-hook}}), repeat Setups {{setup.cnc-mill-bond-blank:d}}, {{setup.bench-free-hook-trial:d}} and {{setup.vise-spindle-off-bend:d}}–{{setup.vise-spindle-off-press:d}}." },
+]
 
 [[setups.operations]]
 id = "bag-hook"

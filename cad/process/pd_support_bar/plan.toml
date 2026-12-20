@@ -31,7 +31,9 @@
 # limit. The pickup is END A itself: Setup 3 mills it to X0; Setups 4 and 5
 # set X0 on that milled end again with the 3D probe (it stands 5.75 in
 # out past the jaws, in the air), so every station counts from the one
-# milled end; the probe's repeat (.0002, the usual figure) is a twenty-fifth of the
+# milled end; the probe's repeat (.0002, measured: the owner's 2026-12-07
+# WP-500 two-face calibration triplets, cad/config/shop-equipment/cnc.toml
+# [cnc.touch-probe] comment, each spread .006 mm) is a twenty-fifth of the
 # stations' ±.005. Setups 2, 4 and 5 hold the bar at one station along the
 # jaws (END A 5.75 in out), so the top skim's own travel, proved in air,
 # covers every later pickup. cam.py checks every hold's overhangs and

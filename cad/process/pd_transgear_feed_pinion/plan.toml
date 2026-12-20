@@ -651,7 +651,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "fix-tooth-depth"
-instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again. Index to the next space, uncut, as {{op.cut-teeth}}. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the tips on the {{process.leaf_in:.3dot}} leaf and set Y0 with {{op.touch-off-cutter-y}}'s `G10` from that D, the MagXact too. Then {{op.cut-teeth}} on round to space 12 and past space 1, the shallow spaces cut again at the right depth. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from {{setup.lathe-face-nose-turn}}."
+instruction = "If the Y DRO at a finish pass is outside Y{{cad.tips_plunge_min_in:.4dot}}–{{cad.tips_plunge_max_in:.4dot}}, or W after space 3 is outside {{process.span_check_min_in:.3dot}}–{{process.span_check_max_in:.3dot}}: stop before cutting on. Mike D again. Index to the next space, uncut, as {{op.cut-teeth}}. From `G0 Y{{process.y_index_in:.4dot}}` at `X{{process.x_touch_y_in:.4dot}}`, touch a tooth's tip on the tips on the {{process.leaf_in:.3dot}} leaf and set Y0 with {{op.touch-off-cutter-y}}'s `G10` from that D, the MagXact too; `G0 Y{{process.y_index_in:.4dot}}`. Then {{op.cut-teeth}} on round to space 12 and past space 1, the shallow spaces cut again at the right depth. Any space cut past {{cad.tips_plunge_max_in:.4dot}} deep: scrap, a new piece from {{setup.lathe-face-nose-turn}}."
 
 [[setups.operations]]
 id = "check-flat-wall"

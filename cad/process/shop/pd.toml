@@ -267,6 +267,13 @@ sfm = 50
 feed = "cross slide by hand, one firm plunge, then the carriage along by hand"
 fluid = "knurl"
 
+# --- MHA-PD-18 transgear arm (cad/process/pd_transgear_arm) ------------------
+# Setup 3's two fixture screws hold the arm on its sub-plate; a plan [[tools]]
+# ref so the readiness BOM sees them while they are to buy.
+[tools.pd-arm-sub-plate-screws]  # inventory fixtures.pd-arm-sub-plate-screws
+description = "Socket head cap screws, #10-32 x 5/8 and #4-40 x 5/8, one each, for the MHA-PD-18 arm's sub-plate"
+short = "sub-plate screws"
+
 # --- MHA-PD-19 transgear arm plate (cad/process/pd_transgear_arm_plate) -----
 # The two screw-head seats for the MHA-PD-VN-56 82° oval heads: a 90° sink
 # under an 82° head bears on a line at its rim, so the angle is the screw's.

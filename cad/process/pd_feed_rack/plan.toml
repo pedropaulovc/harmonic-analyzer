@@ -45,9 +45,9 @@
 #
 # The tooth-centre error budget (Main's requirement; the drawing's ±.005 on
 # each tap's tooth centre), per hole, in inches:
-#   3D probe, the rod's middle (two touches, one Z)  .0002  usual figure
-#   3D probe, the end touched in Setup 2             .0002  usual figure
-#   3D probe, the end touched in Setup 3             .0002  usual figure
+#   3D probe, the rod's middle (two touches, one Z)  .0002  measured
+#   3D probe, the end touched in Setup 2             .0002  measured
+#   3D probe, the end touched in Setup 3             .0002  measured
 #   rod roll-over in the space (allowance)            .0002  author's
 #   repeatability ±.0008 (0.02 mm) at 4 positions     .0032  cnc.pm-30mv (owner)
 #   on record, worst                                  .0040
@@ -58,8 +58,12 @@
 #   root sum of squares                               about .0018
 #   unknown, unpublished: the commercial strip's local tooth form (p. 1-193
 #     lists no accuracy for A 1B12-) and the 3/64 drill's walk off the spot.
-# The probe's .0002 is the usual figure, never measured in this shop
-# (as the dt_pinion_cam and pd_support_bar plans cite it). Measuring each
+# The probe's .0002 is measured in this shop: the owner's 2026-12-07 WP-500
+# two-face calibration at F30 (cad/config/shop-equipment/cnc.toml,
+# [cnc.touch-probe] comment), slow triggers left -268.969/-268.975/-268.975
+# and right -241.938/-241.938/-241.944 mm, each triplet spread .006 mm
+# (.0002 in); the dt_pinion_cam and pd_support_bar plans cite it too (#3773).
+# Measuring each
 # tooth removes the strip's accumulated pitch error and its lead from the
 # chain. Three checks with no extra setup back it: each t read twice from a
 # fresh end touch (agree within .004, else a third); each d - d1 inside its
