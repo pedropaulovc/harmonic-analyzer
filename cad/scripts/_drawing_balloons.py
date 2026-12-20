@@ -1346,30 +1346,55 @@ def _spread_order(keys: Iterable[_PointKey], limit: int) -> list[_PointKey]:
     return chosen
 
 
+_SOLID_BODY = 0  # swBodyType_e.swSolidBody
+
+
 def _walk_points(
     adapter: Any, leaf: _ComponentLeaf
-) -> tuple[tuple[float, float, float], ...]:
-    """``leaf``'s body's extreme points along :data:`_WALK_DIRECTIONS`, ranked.
+) -> tuple[int, tuple[tuple[float, float, float], ...]]:
+    """``leaf``'s solid-body count and its extreme points along
+    :data:`_WALK_DIRECTIONS`, ranked.
 
     ``IBody2::GetExtremePoint`` answers from geometry alone, one point per
     direction even on a tie, so which points exist and the order
     :func:`_spread_order` tries them in owe nothing to a face or edge
     enumeration order (which nothing promises), and no face or edge proxy is
     materialised (a gear's toothed face held ~400). Part metres.
+
+    Every solid body is asked, and each direction keeps the point farthest
+    along it: the part's own extreme. ``IComponent2::GetBody`` hands back ONE
+    body of a multibody part, and which one changed between builds of the
+    same model (#1985: a chain link's two plates, the keeper chain's 27
+    beads), so the walk probed another body's points and the balloon moved.
     """
     component = _early_bound(leaf.component, "IComponent2")
-    body = adapter._attempt(lambda: component.GetBody(), default=None)
-    if body is None:
-        return ()
-    bound = _early_bound(body, "IBody2")
+    result = adapter._attempt(lambda: component.GetBodies3(_SOLID_BODY), default=None)
+    bodies = (
+        tuple(result[0] or ())
+        if isinstance(result, tuple) and len(result) == 2
+        else ()
+    )
     found: dict[_PointKey, tuple[float, float, float]] = {}
+    bound = [_early_bound(body, "IBody2") for body in bodies]
     for direction in _WALK_DIRECTIONS:
-        # The wrapper returns the [out] coordinates after the found flag.
-        result = tuple(bound.GetExtremePoint(*direction) or ())
-        if len(result) == 4 and result[0]:
-            point = (float(result[1]), float(result[2]), float(result[3]))
-            found.setdefault(_point_key(point), point)
-    return tuple(found[key] for key in _spread_order(found, _WALK_POINTS_PER_INSTANCE))
+        farthest: tuple[float, _PointKey, tuple[float, float, float]] | None = None
+        for body in bound:
+            # The wrapper returns the [out] coordinates after the found flag.
+            extreme = tuple(body.GetExtremePoint(*direction) or ())
+            if len(extreme) != 4 or not extreme[0]:
+                continue
+            point = (float(extreme[1]), float(extreme[2]), float(extreme[3]))
+            key = _point_key(point)
+            # Whole micrometres along the direction, then the smaller key:
+            # two bodies reaching equally far rank the same in any order.
+            reach = -round(sum(d * p for d, p in zip(direction, point)) * 1e6)
+            if farthest is None or (reach, key) < farthest[:2]:
+                farthest = (reach, key, point)
+        if farthest is not None:
+            found.setdefault(farthest[1], farthest[2])
+    return len(bound), tuple(
+        found[key] for key in _spread_order(found, _WALK_POINTS_PER_INSTANCE)
+    )
 
 
 def _entity_owner(adapter: Any, entity: Any) -> str:
@@ -1432,6 +1457,18 @@ def _first_visible(picks: Sequence[RayPick]) -> int | None:
     return next((index for index, pick in enumerate(picks) if pick.visible), None)
 
 
+def _verdict_text(picks: Sequence[RayPick]) -> str:
+    """Each probed point's visibility verdict, in probe order (telemetry)."""
+    return "; ".join(
+        "drawn"
+        if pick.visible
+        else "covered by " + ",".join(pick.covered_by)
+        if pick.covered_by
+        else "not on an edge"
+        for pick in picks
+    )
+
+
 def _covered_text(picks: Sequence[RayPick]) -> str:
     """Why each probed point is not the part's drawn ink, in probe order."""
     return "; ".join(
@@ -1473,8 +1510,9 @@ def _select_balloon_anchor(
         )
         what = "frozen"
     else:
-        points = _walk_points(adapter, first)
+        bodies, points = _walk_points(adapter, first)
         scan_attrs["extremes"] = len(points)
+        scan_attrs["walk_bodies"] = bodies
         what = "walk"
     model_points = _anchor_model_points(
         adapter, first, points, offsets, stem=stem, label=label
@@ -1529,7 +1567,13 @@ def _select_balloon_anchor(
     point_mm = tuple(value * 1000.0 for value in point)
     # The span carries what profiling queries group by; the event is what a
     # run-to-run anchor diff compares (App Insights traces, this name).
-    _span_scan_attrs(instance=instance, method=method, tried=tried, **scan_attrs)
+    # ``chosen`` is the index of the probed point taken (``tried`` counts
+    # every point probed) and ``candidates`` the points themselves, so two
+    # runs that anchor differently show whether their candidates or their
+    # visibility verdicts differed (#1985).
+    _span_scan_attrs(
+        instance=instance, method=method, tried=tried, chosen=chosen, **scan_attrs
+    )
     _telemetry.event(
         "drawing.balloon_anchor",
         stem=stem,
@@ -1538,6 +1582,9 @@ def _select_balloon_anchor(
         point_mm=_mm_text(point_mm),
         sheet_mm=_mm_text(sheet_xy, 1000.0),
         tried=tried,
+        chosen=chosen,
+        candidates_mm=";".join(_mm_text(p, 1000.0) for p in points),
+        verdicts=_verdict_text(picks),
         **scan_attrs,
     )
     return _AnchorChoice(instance=instance, edge=edge, method=method, sheet_xy=sheet_xy)
