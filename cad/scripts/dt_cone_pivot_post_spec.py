@@ -6,7 +6,7 @@ second ch30 eight-view
 (``references/albert-michelsons-harmonic-analyzer/ch30_images/page003_img01.png``).
 The normal-24DP crossed crank uses the raised common journal station law,
 with the same head height and bore spacing above the unrelieved platform.
-The casting proportions came from the two sharp ch11 details
+The original casting's proportions came from the two sharp ch11 details
 (``ch11_images/page002_img05.jpeg`` and ``page002_img06.jpeg``); the retained
 diameters and journal stations are the exact harvested feature dimensions.
 
@@ -54,7 +54,7 @@ def _printed_limits(model: float, places: int) -> tuple[float, float]:
     return model + lower, model + upper
 
 
-# Main casting: the upper 1.05 in is a very slightly larger head around the
+# Body (item 1): the upper 1.05 in is a very slightly larger head around the
 # main body; both cylinders share the vertical body/swing axis.  HEAD_DIA is
 # v36's harvested 42.7506 (user ruling 2026-09-28: MHA-DT-05's v36 post
 # geometry is restored, and with it the Ø44 as-cast collar reading is
@@ -154,14 +154,15 @@ JOURNAL_RIM_BREAK_NOTE = (
 # cone shaft's stations and the gear stack close on.  It is its own value, not
 # the body's Ø.
 CONE_BOSS_LENGTH = 42.011
-# The cast body below the head.  #2756 (machinist reviews of #2725 and of the
+# The turned body below the head.  #2756 (machinist reviews of #2725 and of the
 # R5 rolling-main build): on the Ø1.65 envelope the boss ends stood .002 proud
 # of the body and lay flush or inside it at the printed limits, so no route
 # could make the pads drawn.  Delegated ruling 2026-11-17 (MainBuild), no owner
 # precedent (#2144; Main's 2026-11-13 interim on the same feature was itself
-# pending the owner on #2756): the body is cast Ø1.60 at the title
-# block's .XX band, so both cone bosses stand clear of it as real cast pads,
-# as on the original casting and like the integral crank boss.  It stays
+# pending the owner on #2756): the body is Ø1.60 at the title block's .XX
+# band, so both cone bosses stand clear of it as real pads, as on the
+# original casting and like the crank boss.  Owner ruling 2026-12-20 (#4696
+# Q-B) keeps it on the turned body of the bonded build.  It stays
 # inside the Ø1.65 envelope the swing platform, the base and the drive-train
 # foot containment are laid out on (dt_cone_post_envelope.BLOCK_DIA), so
 # nothing outside the post moves; the bearing length and the collar face's
@@ -178,7 +179,7 @@ if _printed_limits(BODY_DIA, 2)[1] > post_envelope.BLOCK_DIA:
 # counterbore floor, BLOCK_HEIGHT - ATTACHMENT_CBORE_DEPTH.  The unchanged
 # dia .453 x .24 counterbore takes its ASME B18.6.3 fillister head; the
 # purchased-stock spec owns the actual head envelope, stock-length,
-# cut-to-fit and engagement guards.  Raising the casting also raises that
+# cut-to-fit and engagement guards.  Raising the post also raises that
 # floor, so the former 3-1/2-inch stock is no longer long enough.
 # #2697: letter M (.295), .045 over the 1/4 screw; the sheet prints the drill's
 # own decimal, so the owned drill meets DRILLED HOLES +.004/0 (19/64 prints
@@ -332,7 +333,7 @@ HARVESTED_MASS_KG = HARVESTED_VOLUME_MM3 * 7.20e-6
 #   journal: bore .4385 +.0005/.0000, shaft .4375 (cone shaft MHA-DT-04)
 #
 # Apart from these two, the spacing between them and the cone-axis height (both
-# below), nothing else on this casting is an accuracy feature: the title
+# below), nothing else on this post is an accuracy feature: the title
 # block's general grades govern, the body's diameter included (#2756).
 RUNNING_BORE_BAND = REAM_H7  # the crank bore
 JOURNAL_BORE_BAND = REAM_H7  # the cone journal bore
@@ -449,9 +450,9 @@ CRANK_BOSS_NEAR_Z = abs(CRANK_BOSS_START_Z)
 # callout), as pd_transgear_knob_bush names its thrust faces' mates.
 FOOT_SEAT_FINISH_TARGET = "SEATS ON MHA-DT-20"
 SURFACE_FINISHES = (
-    # The post is a casting that may be left as-cast everywhere else; the
+    # Every other face of the post may stay as the bar came or as turned; the
     # faces that MUST be cut say so on the face (the title block's surface row
-    # is the process statement "CAST/MACHINED", not a grade).
+    # is a process statement, not a grade).
     SurfaceFinishControl(
         "foot_seat",
         SEAT_UM,

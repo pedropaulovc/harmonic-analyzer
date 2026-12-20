@@ -369,7 +369,7 @@ _STEP_TEXT: dict[str, tuple[str, ...]] = {
         f"{_n('nib-set')}A-{_n('nib-on-paper')}E.",
     ),
     "stick-parked": (
-        "MEASURING STICK: PARK MHA-MS-00 ON THE MHA-FR-01 AS-CAST TOP BETWEEN "
+        "MEASURING STICK: PARK MHA-MS-00 ON THE MHA-FR-01 TOP BETWEEN "
         f"THE RIGHT EDGE OF THE RAISED DECK AND THE RIGHT-HAND {_COLUMN} COLUMNS (FRONT "
         "VIEW), AS SHEET 2 SHOWS IT: STICK FRONT TO REAR AND CENTRED, "
         "THUMBSCREW ON TOP.",

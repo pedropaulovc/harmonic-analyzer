@@ -1,9 +1,11 @@
 dt-arbor-pedestal:
   number: MHA-DT-02
-  material_family: ferrous_noncritical
+  # Owner ruling 2026-12-20 (#4696 Q-D): "1018 otherwise as default".
+  material: LOW-CARBON STEEL, E.G. 1018 CF
+  material_specification: LOW-CARBON STEEL, E.G. 1018 CF
   finish: BLACK JAPAN/ENAMEL; MASK BORE AND FOOT SEAT; OIL BARE MACHINED SURFACES
   quantity: 2
   tolerance_class: machined_block
   fit_class: shaft_in_bushing
-  process: "machined from solid stock or casting"
+  process: "machined from 1018 cold-finished flat bar"
   drawing_unit: in

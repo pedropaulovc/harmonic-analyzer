@@ -8,7 +8,7 @@ status: stub
 What the original was made of, what to make yours from, and the full shopping list.
 
 ::: {.callout-note appearance="simple"}
-**TODO:** stub. Nothing here has been written yet.
+**TODO:** stub. Only the iron and welded steel section is written.
 :::
 
 ## Brass: gears, bushings, platen, and alloy choice
@@ -19,9 +19,33 @@ TODO
 
 TODO
 
-## Cast iron: the three cast parts, and the cast-or-fabricate decision
+## Iron and welded steel: what replaced the castings
 
-TODO
+Michelson's frame, rocker-arm support, cone pivot post, magnifying wheel and
+summing lever were iron castings. You will not need a foundry for any of
+them. Each one is cut from bar, and the two frames are welded:
+
+- The base, MHA-FR-01, is a welded box of seven pieces of 1018 cold-finished
+  bar and plate. The top frame, MHA-FR-02, is nine pieces of 1018
+  cold-finished bar. Both are welded with ER70S-6 filler and need no
+  preheat. 1018 is a low-carbon steel, and that is why it welds easily
+  (owner rulings 2026-12-02, #3891 Q18 A and Q19 A; 2026-12-20, #4696).
+- The rocker-arm support, MHA-FR-05, is machined from a 3 x 8 in 1018
+  cold-finished bar (owner ruling 2026-11-20, #635). The magnifying wheel,
+  MHA-MG-05, is a slice of the 4 in 1018 round (owner ruling 2026-12-01).
+- The cone pivot post, MHA-DT-05, is made from gray-iron bar, ASTM A48
+  class 40: a turned body, a crank sleeve and two pad plugs, bonded together
+  with LOCTITE 638 (owner ruling 2026-12-02, Q32 C). It stays iron because
+  its two letter-M mounting holes are drilled right through in one pass,
+  nearly 12 drill diameters deep. Gray iron's short, breaking chip clears a
+  hole that deep. Steel's long chip would pack it (#4696).
+- The summing lever, MHA-SM-03, is milled from a continuous-cast gray-iron
+  rectangle (Dura-Bar G2, A48 class 40C), with two 4140 HT knife inserts
+  bonded in with LOCTITE 638.
+- Every other block, bracket, clamp and pedestal that the original cast is
+  1018: "1018 otherwise as default" (owner, 2026-12-20, #4696).
+
+TODO(cut it first): stock sizes, saw allowances and the welding sequence.
 
 ## The harder yellow metal in the original's tip gears
 
@@ -40,6 +64,6 @@ TODO
 **Sources for this chapter**
 
 - `cad/config/parts/*.yaml` (material per part)
-- `cad/docs/machining-dfm.md` (casting substitutions)
+- `cad/docs/machining-dfm.md` (frame weldments and substitutions)
 - `research/1-research-documentation/029-material-selection-for-components.md`
 

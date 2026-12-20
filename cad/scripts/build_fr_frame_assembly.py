@@ -1,9 +1,9 @@
 r"""Reproduction script: frame subassembly (book ch. 6 / eight-views).
 
-Static structure of the machine: stepped cast base, four polished tube columns
-seated 22.4 into blind base sockets, rocker-arm support, and top-frame casting.
-Eight stock 90280A837 cross screws enter from front and rear, clear both tube
-walls, and engage the far casting wall.
+Static structure of the machine: stepped welded base, four polished tube
+columns seated 22.4 into blind base sockets, rocker-arm support, and the
+welded top frame. Eight stock 90280A837 cross screws enter from front and rear,
+clear both tube walls, and engage the far boss wall.
 
 Layout (ch. 6 dimension photo and ch. 30 eight views; assembly axes follow
 harmonic-base: X = 46 cm length, Y = up, Z = 28.7 cm flange depth; the 27.45 cm
@@ -14,16 +14,16 @@ pad is set by the column stations per ``fr_harmonic_base_spec.TOP_WIDTH``):
 * tube-frame x4 at Y=25.4 near the top-plate corners (x +/-197, z +/-112).
 * rocker-arm-support x1 (windowed trapezoidal north upright,
   ``build_fr_rocker_arm_support.py``) at (X, Z) = (+72.9, 0), foot on base top.
-  Cast plate 192.0 (7.56 in, #1038) long x 177.8 tall x 63.5 thick (tapering to
+  Plate 192.0 (7.56 in, #1038) long x 177.8 tall x 63.5 thick (tapering to
   16.76 at apex), rotated +90 deg about Y (``ROT_Y_POS90``) so local Z (window
   normal) faces machine +X (ch. 30 p008 view), local X maps to machine Z, and
   local Y maps to machine Y. Spans Y 50.8..228.6 and Z -88.9..88.9; origin at
-  casting centre gives seat Y = 50.8 + 88.9 = 139.7. Pivot x = 72.9 (ch30 GT
+  the plate's centre gives seat Y = 50.8 + 88.9 = 139.7. Pivot x = 72.9 (ch30 GT
   arm-end midpoint +72.5; rod-pin hole 125.890 out reaches cam centre -52.990).
   The north pivot ball mount (``ch-channel.SLDASM``) is at z +84.588 so its Ø13
   footprint sits inside the wall's rear edge without cantilevering. Fixed
   (``ground=True``).
-* top-frame x1: one-piece green casting at mid-plane Y = 1017.9431 (side rails
+* top-frame x1: one-piece green weldment at mid-plane Y = 1017.9431 (side rails
   34.2 wide, front/rear rails 38 wide, 1.437 tall, band y 999.6932..1036.193 =
   39.358..40.795; corner bosses Ø45 rise to 1040.765). East rail (-X) carries
   the gooseneck hub; west rail top seats the fulcrum-keeper feet
@@ -213,7 +213,7 @@ FRONT_COLUMN_Z = FRAME_FRONT_COLUMN_Z
 REAR_COLUMN_Z = FRAME_REAR_COLUMN_Z
 SUPPORT_X = SUPPORT_WORLD_X  # seesaw mid-span (ch30 GT midpoint +72.5; M6.8 mirror)
 SUPPORT_Z = SUPPORT_WORLD_Z
-SUPPORT_SEAT_Y = SUPPORT_WORLD_SEAT_Y  # origin at casting centre (bbox Y +/-88.9)
+SUPPORT_SEAT_Y = SUPPORT_WORLD_SEAT_Y  # origin at the support's centre (bbox Y +/-88.9)
 # Rotate +90 deg about Y so windowed faces (local Z) point along machine +/-X
 # (ch. 30 p008 view) and local X (177.8 width) maps to machine Z.
 SUPPORT_EULER = [0.0, 90.0, 0.0]
@@ -260,9 +260,9 @@ LAG_BASE_THREAD_FITS = tuple(
 # --- Frame cross-screw stack -------------------------------------------------
 # The stock screw origin is its under-head seat and its shank runs along local
 # -Y. Front placements rotate it toward +Z; rear placements toward -Z. Each
-# 1.750-in shank crosses both Ø.197 tube walls and the near casting's #10
-# close clearance (owner ruling 2026-11-05, both castings) and reaches at
-# least one major diameter into the far casting while retaining .060 of full
+# 1.750-in shank crosses both Ø.197 tube walls and the near boss's #10
+# close clearance (owner ruling 2026-11-05, both frames) and reaches at
+# least one major diameter into the far boss wall while retaining .060 of full
 # thread beyond the tip in the 1.81-deep far-wall tap.
 COLUMN_RADIUS = COLUMN_OUTER_DIA / 2.0
 SOCKET_RADIUS = COLUMN_SOCKET_DIAMETER / 2.0
@@ -511,7 +511,7 @@ def build(adapter) -> dict[str, str]:
     _part("fr-tube-frame")  # column seed; placed via place_component below
     _part("fr-rocker-arm-support")  # placed via place_component below; assert it exists
     _part("fr-vn-lag-screw")  # support hold-down; placed via place_component below
-    _part("fr-vn-frame-cross-screw")  # eight casting/column retainers
+    _part("fr-vn-frame-cross-screw")  # eight frame/column retainers
     _part("fr-vn-gooseneck-set-screw")  # west-hub set screw; placed via place_component
     _part("sh-vn-brass-fillister-screw")  # nameplate corner screws; placed via place_component
     _part("fr-vn-tube-frame-cap")  # four intact stock push-on caps
@@ -608,7 +608,7 @@ def build(adapter) -> dict[str, str]:
         "lag-screw hold-down grid",
     )
 
-    # Top-frame casting clamped around the four columns, at its insert plane.
+    # Welded top frame clamped around the four columns, at its insert plane.
     place_component(
         adapter,
         "fr-top-frame",
@@ -669,7 +669,7 @@ def build(adapter) -> dict[str, str]:
     # top-frame bosses. Each under-head plane seats on its Ø9 floor: a spotface
     # on the base, a flush counterbore on the top frame. Front
     # screws point +Z; rear screws point -Z, traversing both Ø5 tube walls and
-    # reaching the far casting wall.
+    # reaching the far boss wall.
     for joint, screw_y, seat_z in (
         ("lower", BASE_SCREW_Y, BASE_SCREW_SEAT_Z),
         ("upper", TOP_SCREW_Y, TOP_SCREW_SEAT_Z),

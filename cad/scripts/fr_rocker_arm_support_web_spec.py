@@ -1,4 +1,4 @@
-"""Central-web half-thickness of the rocker-arm support casting (MHA-FR-05).
+"""Central-web half-thickness of the rocker-arm support (MHA-FR-05).
 
 PURE DATA, no imports: shared by ``rocker_bracket_seat_layout`` (the bracket
 hold-down seat stack) and ``fr_frame_assembly_sheet`` (the bench X locate from

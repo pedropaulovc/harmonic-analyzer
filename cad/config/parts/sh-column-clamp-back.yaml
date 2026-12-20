@@ -1,8 +1,10 @@
 sh-column-clamp-back:
   number: MHA-SH-02
-  material_family: ferrous_noncritical
+  # Owner ruling 2026-12-20 (#4696 Q-D): "1018 otherwise as default".
+  material: LOW-CARBON STEEL, E.G. 1018 CF
+  material_specification: LOW-CARBON STEEL, E.G. 1018 CF
   finish: black enamel; bore + tapped ear holes masked, bare surfaces oiled
   quantity: 3
   tolerance_class: machined_block
   drawing_unit: in
-  process: "machined from solid stock or casting"
+  process: "machined from 1018 cold-finished square bar"
