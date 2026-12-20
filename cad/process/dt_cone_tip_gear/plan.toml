@@ -1,13 +1,20 @@
 # Cone tip gear MHA-DT-37 (T006), one off: six leaves Ø.1696 x .2934 on an
-# integral Ø.0615 spigot (.76, the bar side) and pivot (.25, the tail side), from the 5/8
-# C67500 round (stock.c675-round-5-8, to order). The leaves are cut with the
+# integral Ø.0615 spigot (.76, the bar side) and pivot (.25, the tail side), from the 3/4
+# C67500 round (stock.c675-round-3-4, to order) turned to Ø.625 first (owner
+# ruling 2026-12-19, #4639: "prefer buying larger and turning down over
+# changing alloy"). The leaves are cut with the
 # DT6-FORM1 fly cutter, the bit MHA-DT-37-TL-01 in the bar MHA-DT-37-TL-02,
 # fitted by sheet MHA-DT-37-TL-00 (machining-dfm.md "T006 special cutter").
 # Route (owner ruling 2026-12-02, Q25: "a or b, whatever is easiest to
 # manufacture"; a taken, below):
 # - Setup 1, saw: a 3 in piece.
-# - Setup 2, lathe, one chucking, no tailstock: 3-jaw on the piece, 1.75 out
-#   (2.8 bar diameters). The end faced (Z0, the tail end) and centre-drilled;
+# - Setup 2, lathe, no tailstock. First the piece turned to Ø.625 end for end:
+#   its far end .95 in the jaws, 2.05 out (2.7 diameters of the 3/4), turned
+#   to .05 from the jaw fronts; then that turned end in the jaws, 1.75 out
+#   (2.8 bar diameters), the sawn end turned onto the first cut over 1.10.
+#   So every later hold (the head's 3-jaw, the lathe's, the bench vise), the
+#   uncut bar behind each step and cam.py's bar stand on the Ø.625 as with
+#   5/8 stock. The end faced (Z0, the tail end) and centre-drilled;
 #   then every diameter is cut from the 5/8 bar with the sharp-nose tool in
 #   steps toward the chuck, each step finished before the next (prechips
 #   turning_step), so the uncut bar always stands between the cut and the
@@ -63,7 +70,8 @@
 # Self-check (holding, torque paths, plunges, paths, walls; limits from
 # shop/common.toml: vise_grip_min_mm 6.0, stickout_ld_max 3.0):
 # - No machine vise. Setup 2's 3-jaw grips 1.23 of the 3 in piece, 1.75 out:
-#   1.75 / .625 = 2.8 diameters, no tailstock. Every turning op carries
+#   1.75 / .625 = 2.8 diameters, no tailstock; for the far end's turn-down
+#   only, .95 in the jaws and 2.05 out: 2.05 / .75 = 2.7. Every turning op carries
 #   turning_step and turning_cuts, the setup turning_support (chuck_only),
 #   so prechips' deflection screen models each step on the 5/8 bar behind
 #   it. Setup 3's head 3-jaw grips 1.23 of the bar end behind its jaw faces,
@@ -89,7 +97,7 @@
 #   Ø.030 3.1x. The core and the tail stub
 #   are sawn at the bench (Setup 5) with the bar or the stub in the vise, so
 #   the saw's push goes to the vise without passing through a stem; the gear
-#   is only steadied by a fingertip. Filing an end (Op 210), the gear is
+#   is only steadied by a fingertip. Filing an end (Op 240), the gear is
 #   held by that stem close behind it: a light needle-file stroke, about
 #   .5 lbf, .10 from the fingers bends it .05 in·lbf, 19x. Setup 3: the fly
 #   cutter's swing is level at Z0 and its form symmetric about the gear's
@@ -138,24 +146,24 @@
 #   at X.06 reaches X.14 at the tail stub's radius (Ø.110), .11 short of the
 #   stub's face (X.25); cam.py checks it at the leaves' larger radius, which
 #   reaches X.21. The head's tailstock centre is past X.55. The probe
-#   (Op 110) touches only the leaves, from X-.29 to X.05, so its body (R .83;
+#   (Op 130) touches only the leaves, from X-.29 to X.05, so its body (R .83;
 #   the WP-500's reach taken as .80, #4213) stays 1.24 or more off the jaw
 #   faces at X-1.20, the 3-jaw's body (not on record) taken as Ø5.0 with its
 #   face flush with them: the crest, between the leaves' faces; then their
 #   tail-side edge, from over the pivot, the ball's bottom at Z.0600.
-# - Tool length offsets: Op 110 loads the probe by console `M6 T99` and ends
-#   with console `G49`, so Op 130's hand Z0 is stored with no offset active;
+# - Tool length offsets: Op 130 loads the probe by console `M6 T99` and ends
+#   with console `G49`, so Ops 150 and 170's hand Z0 is stored with no offset active;
 #   the file loads no tool. A Reset after a Feed Hold keeps G54 and clears
 #   only an offset, and none is active; after homing again the stored G54 is
 #   back too (standing page: the file again from its start).
 # - Walls at the drawing's limits: the floor's Ø.0840-.0867 against the
 #   stems' Ø.0602-.0612 leaves .011 a side at the worst; W .2023-.2048 is the
 #   drawing's over-pins band, the leaves' least width at W min.
-# - Pictures, one moment each, titled by their own op: face (Op 20, Setup 2),
-#   centre (Op 30), stub (Op 50), pivot (Op 60), turn (Op 70), spigot
-#   (Op 80), leaves (Setup 3), probe (Op 110), zero (Op 130), pins (Op 150),
-#   index (Op 170), part (Setup 4, Op 180), saw-core (Op 190), saw-stub
-#   (Op 200), finish (Setup 5).
+# - Pictures, one moment each, titled by their own op: farend (Op 20),
+#   nearend (Op 30), face (Setup 2, Op 40), centre (Op 50), stub (Op 70), pivot
+#   (Op 80), turn (Op 90), spigot (Op 100), leaves (Setup 3), probe (Op 130),
+#   zero (Op 150), pins (Op 180), index (Op 200), part (Setup 4, Op 210),
+#   saw-core (Op 220), saw-stub (Op 230), finish (Setup 5).
 #
 # Setup 4 runs on the MT3 live centre. Tail-end clearance comes from the Z
 # Tools ZLC L03002-MT3's published sizes in fixtures.live-centre-mt3
@@ -165,10 +173,10 @@
 title = "Cone Tip Gear"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "C67500 manganese bronze, 5/8 in round, a high-strength brass"
-stock = "Qty {{process.quantity:g}}. 5/8 in C67500 round: one {{process.piece_in:g}} in piece."
+material = "C67500 manganese bronze, 3/4 in round turned to 5/8, a high-strength brass"
+stock = "Qty {{process.quantity:g}}. 3/4 in C67500 round: one {{process.piece_in:g}} in piece."
 shop = "../shop"
-stock_refs = ["c675-round-5-8"]
+stock_refs = ["c675-round-3-4"]
 material_key = "lathe-c675"
 turning_material = "bronze"
 milling_material = "bronze"
@@ -190,11 +198,27 @@ part = "dt-cone-tip-gear"
 [parameters]
 quantity = 1
 # The piece (stock_fit: envelope X, Y across, Z the axis).
-blank_x_in = 0.625
-blank_y_in = 0.625
+blank_x_in = 0.75
+blank_y_in = 0.75
 blank_z_in = 3.0
 piece_in = 3.0
+# The bar as bought (Ø.75) and as turned in Setup 2's first two ops (Ø.625):
+# the far end .95 in the jaws, 2.05 out, turned to .05 from the jaw fronts
+# (2.00, Z from that end); then the sawn end 1.75 out, turned over 1.10,
+# .10 onto the far end's cut (which starts 1.00 from the sawn end). AR tool,
+# .020 a side.
+stock_dia_mm = 19.05
 bar_dia_mm = 15.875
+bar_min_in = 0.62
+bar_max_in = 0.63
+far_out_in = 2.05
+far_chuck_z_mm = -52.07
+far_turn_in = 2.0
+far_turn_z_mm = -50.8
+near_turn_in = 1.1
+near_turn_z_mm = -27.94
+ar_feed_mm_rev = 0.1016
+down_doc_mm = 0.508
 # Setup 2: 1.75 out of the jaw fronts, 1.23 in them; Z0 the faced tail end.
 # The bar past the spigot's end stays Ø.625 (the spigot's end is its face,
 # .15 out of the jaws). A step-turned hold (prechips turning_step): every
@@ -216,7 +240,7 @@ z_spigot_end_in = 1.6034
 # vise by the .25 of it below the saw.
 tail_stub_dia_in = 0.11
 tail_stub_dia_mm = 2.794
-# The No. 1 centre hole's mouth (Op 30), the live centre's seat in Setup 4.
+# The No. 1 centre hole's mouth (Op 50), the live centre's seat in Setup 4.
 centre_mouth_in = 0.07
 # The leaves' aim, mid-band; roughed to .1732 first.
 leaves_aim_in = 0.1692
@@ -300,7 +324,7 @@ pins_mid_in = 0.20355
 pins_gain = 0.5
 cutter_rpm = 431
 cutter_feed_in_min = 0.44
-# Setup 4: the blade's width (tools.cutoff-blade-p1), miked in Op 180.
+# Setup 4: the blade's width (tools.cutoff-blade-p1), miked in Op 210.
 blade_width_in = 0.0625
 # Setup 4: the blade cuts only into the bar at the spigot's end, down to a
 # core, its torque straight from the jaws; the live centre in the tail end
@@ -419,12 +443,12 @@ id = "saw-piece"
 machine_kind = "other"
 title = "Saw: the piece"
 machine = "Metal-cutting saw"
-holding = "The 5/8 bar in the saw's vise."
+holding = "The 3/4 bar in the saw's vise."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/saw.svg", alt = "From the front: the 5/8 bar in the saw's vise, the blade coming down through it {{process.piece_in:g}} in from its end." }
+diagram = { file = "diagrams/saw.svg", alt = "From the front: the 3/4 bar in the saw's vise, the blade coming down through it {{process.piece_in:g}} in from its end." }
 
 [[setups.operations]]
 id = "saw-blank"
@@ -438,16 +462,53 @@ feed = "saw arm lowered by hand"
 [[setups]]
 id = "lathe-chucking-turned-toward"
 machine_kind = "lathe"
-title = "Lathe, one chucking, turned toward the chuck: the tail stub, the pivot, the leaves, the spigot"
+title = "Lathe: the piece turned to Ø.625, then turned toward the chuck in one chucking: the tail stub, the pivot, the leaves, the spigot"
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "3-jaw on the piece, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Each diameter is cut from the 5/8 bar in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
+holding = "3-jaw on the piece's turned Ø.625, {{process.s2_out_in:.2dot}} in out of the jaw fronts (rule), the rest in the jaws; no tailstock. Only for {{op.turn-far-end}}: its other end .95 in the jaws. Each diameter is cut from the 5/8 bar in steps toward the chuck, each step finished before the next, so the uncut bar is always between the cut and the jaws. Never a pass back over a finished step."
 zero = { offset = "Carriage DRO", z = "the tail end faced in {{op.face-tail-end}}" }
 datum = "The sharp-nose tool is set on the tail end's rim in {{op.touch-off-tool}} and stays in its holder for Ops {{op.turn-tail-stub:d}}–{{op.turn-spigot:d}}."
 diagram = { file = "diagrams/face.svg", alt = "To scale, from above: the 3 in piece in the 3-jaw {{process.s2_out_in:.2dot}} out, the AR tool facing its end toward the axis, {{process.face_allowance_in:.2dot}} off; Z0 the faced end." }
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.bar_dia_mm}}", stock_diameter_mm = "{{process.bar_dia_mm}}", stickout_mm = "{{process.s2_out_mm}}", minimum_diameter_mm = "{{process.stem_aim_mm}}", support = "none", load_diameter_mm = "{{process.bar_dia_mm}}" }
 turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.chuck_z_mm}}" }
+
+[[setups.operations]]
+id = "turn-far-end"
+cut_kind = "longitudinal_turning"
+turning_support = { kind = "chuck_only", chuck_z_mm = "{{process.far_chuck_z_mm}}" }
+turning_cuts = [
+  { name = "Far end to Ø.625", phase = "rough", start_z_mm = 0.0, end_z_mm = "{{process.far_turn_z_mm}}", kept_start_z_mm = 0.0, kept_end_z_mm = "{{process.far_turn_z_mm}}", start_diameter_mm = "{{process.stock_dia_mm}}", end_diameter_mm = "{{process.bar_dia_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", max_radial_doc_mm = "{{process.down_doc_mm}}", feed_mm_rev = "{{process.ar_feed_mm_rev}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "Either end .95 in the jaws, {{process.far_out_in:.2dot}} out (rule). Turn it to Ø.625 from the end to .05 from the jaw fronts, passes of .020 a side, the last to size; read it with the calipers."
+diagram = { file = "diagrams/farend.svg", alt = "To scale, from above: the 3/4 piece .95 in the 3-jaw, {{process.far_out_in:.2dot}} out; its end turned to Ø.625 for {{process.far_turn_in:.2dot}}, to .05 from the jaw fronts, the AR tool at the end of a pass; the material taken off shaded." }
+settings = "lathe-ar-c675"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.stock_dia_mm}}"
+inspection = "Ø{{process.bar_min_in:.3dot}}–{{process.bar_max_in:.3dot}}. Over: one more pass. Under: a new piece ({{setup.saw-piece}})."
+gauge_checks = [{ gauge = "calipers", band_mm = [15.748, 16.002] }]
+
+[[setups.operations]]
+id = "turn-near-end"
+cut_kind = "longitudinal_turning"
+turning_cuts = [
+  { name = "Sawn end to Ø.625", phase = "rough", start_z_mm = 0.0, end_z_mm = "{{process.near_turn_z_mm}}", kept_start_z_mm = 0.0, kept_end_z_mm = "{{process.near_turn_z_mm}}", start_diameter_mm = "{{process.stock_dia_mm}}", end_diameter_mm = "{{process.bar_dia_mm}}", minimum_diameter_mm = "{{process.bar_dia_mm}}", max_radial_doc_mm = "{{process.down_doc_mm}}", feed_mm_rev = "{{process.ar_feed_mm_rev}}" },
+]
+speed_kind = "spindle"
+tool = "ar"
+drilling = "none"
+sizing = "other"
+instruction = "End for end: the turned end in the jaws, the sawn end {{process.s2_out_in:.2dot}} out (rule), tightened. Turn it to the first cut's Ø from the end over {{process.near_turn_in:.2dot}}, onto that cut, passes of .020 a side; read it with the calipers."
+diagram = { file = "diagrams/nearend.svg", alt = "To scale, from above: the piece end for end, its turned Ø.625 in the 3-jaw, {{process.s2_out_in:.2dot}} out; the sawn end turned to Ø.625 over {{process.near_turn_in:.2dot}}, onto {{op.turn-far-end}}'s cut, the AR tool at the end of a pass; the material taken off shaded." }
+settings = "lathe-ar-c675"
+power_feed = "longitudinal"
+cut_diameter_mm = "{{process.stock_dia_mm}}"
+inspection = "Within .002 of {{op.turn-far-end}}'s Ø, no step where they meet. Over: one more pass. Under: a new piece ({{setup.saw-piece}})."
+gauge_checks = [{ gauge = "calipers", band_mm = [15.748, 16.002] }]
 
 [[setups.operations]]
 id = "face-tail-end"
