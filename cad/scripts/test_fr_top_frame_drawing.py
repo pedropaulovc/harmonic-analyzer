@@ -5043,8 +5043,9 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
     """Farm run 20261106T212431241Z: "2X ... SAME AT OPPOSITE END, 4X
     TOTAL" read as a private phrase (rule 26).  The native count becomes
     one 4X, the thread variables stay, and the mate line follows the thread
-    row.  Owner ruling 2026-12-07 (Q64 A): the drill depth becomes the
-    two-piece hole's extent, through the boss and .50 into the side rail;
+    row.  The drill depth is the two-piece hole (owner ruling 2026-12-07,
+    Q64 A) on the welded part: its print-worst length from the counterbore
+    floor as a MIN (#4660: the rail's .50 started at a buried face);
     each depth row carries its own origin, so the callout keeps one row of
     words (rule 7; review of farm run 20261207T200133130Z)."""
     native = {
@@ -5057,7 +5058,7 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
     assert updated == {
         5: "<hw-thread> <HOLE-DEPTH><hw-threaddepth> FROM COUNTERBORE FLOOR",
         6: "",
-        7: "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS, <HOLE-DEPTH>.50 INTO SIDE RAIL, BEFORE WELDING",
+        7: "4X <MOD-DIAM><hw-tapdrldia> <HOLE-DEPTH>2.01 MIN FROM COUNTERBORE FLOOR",
         8: "FOR MHA-FR-VN-53, FAR WALL ONLY",
     }
     assert drawing.cross_tap_definitions({**native, 8: "X"})[8] == (
