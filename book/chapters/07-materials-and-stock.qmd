@@ -36,7 +36,7 @@ them. Each one is cut from bar, and the two frames are welded:
 - The cone pivot post, MHA-DT-05, is made from gray-iron bar, ASTM A48
   class 40: a turned body, a crank sleeve and two pad plugs, bonded together
   with LOCTITE 638 (owner ruling 2026-12-02, Q32 C). It stays iron because
-  its two letter-M mounting holes are drilled right through in one pass,
+  its two letter-M mounting holes are drilled right through from one end, pecked,
   nearly 12 drill diameters deep. Gray iron's short, breaking chip clears a
   hole that deep. Steel's long chip would pack it (#4696).
 - The summing lever, MHA-SM-03, is milled from a continuous-cast gray-iron

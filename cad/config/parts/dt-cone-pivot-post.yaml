@@ -1,10 +1,12 @@
 dt-cone-pivot-post:
   number: MHA-DT-05
   # Material (#4696 Q-D, owner ruling 2026-12-20: "1018 otherwise as
-  # default"; delegated ruling (Main) 2026-12-20, #2144): the post stays the
-  # gray-iron bar its traveler buys. Its 2X M mounting holes are drilled
-  # through in one pass at 11.97 D, which only gray iron's short, breaking
-  # chips allow (gray-iron-turning.toml, Q78), and it is bonded, not welded.
+  # default"; delegated ruling (Main) 2026-12-20, #2144, precedent owner
+  # ruling 2026-12-02 Q42 a, the two gray-iron rounds below): the post stays
+  # the gray-iron bar its traveler buys. Its 2X M mounting holes are drilled
+  # right through from one end, pecked, at 11.97 D, which only gray iron's
+  # short, breaking chips allow (gray-iron-turning.toml, Q78), and it is
+  # bonded, not welded.
   material: GRAY IRON BAR, ASTM A48 CL 40
   material_specification: GRAY IRON BAR, ASTM A48 CL 40
   finish: "RAL 6005 ALKYD ODs; SSPC-SP 3; 2-3 MIL DFT; MASK BORES/FACES/JOINTS; OIL VG 32"
