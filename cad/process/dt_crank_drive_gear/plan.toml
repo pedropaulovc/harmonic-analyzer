@@ -687,7 +687,7 @@ tool = "cutter"
 drilling = "none"
 sizing = "other"
 instruction = "Light cuts, as the file runs them: rough {{process.rough_plunge_in:.4dot}} deep, then {{process.finish_pass_in:.4dot}} more to the REF {{process.plunge_in:.4dot}}, at {{process.cutter_feed_in_min:g}} in/min ({{process.plunge_feed_in_min:g}} on Y), {{process.cutter_rpm:g}} rpm; never deeper or faster. Spindle off at its switch, stopped: lever indicator on its base on the table, on the blank's top at the rim, clear of the cutter's path, preloaded: zero. Spindle on; run dt-crank-drive-gear-01-teeth once: space 1, tally 1; spindle off at its switch, stopped."
-inspection = "Before indexing on: the indicator within .0005 of zero (nothing moved); space 1's flanks smooth, no chatter marks. Marked only: the nut to {{process.nut_torque_in_lb:g}} in-lb again, spindle on, space 1 run again, the head not moved. Off, or marked again: scrap; Ops {{op.indicate-arbor:d}}–{{op.touch-off-y:d}} again, a new blank from {{setup.lathe-face-turn-outside}}."
+inspection = "Before indexing on: the indicator within .0005 of zero; space 1's flanks free of chatter marks. Marked only: nut to {{process.nut_torque_in_lb:g}} in-lb; spindle on, space 1 again (head not moved), spindle off at its switch, stopped. Off, or marked again: scrap; Ops {{op.indicate-arbor:d}}–{{op.touch-off-y:d}} again on a new blank."
 gauge_checks = [{ gauge = "dti", offset_band_mm = [-0.0127, 0.0127] }]
 fluid = "mill_hss"
 rpm = 108
