@@ -283,7 +283,7 @@ x_end_in = 0.05
 x_touch_in = -0.116             # the cutter's centre for the touches: the teeth's middle
 y_touch_z_in = -0.85            # the cutter's centre for the Z touch: its rim .025 past the axis
 y_touch_clear_in = -1.2         # the cutter's centre for the Y touch's start: its rim .148 clear of the tips
-y_touch_z_seated_in = 0.2017   # the same rim .025 past the axis in Setup 9's Y from the tips (Op 440): .025 + half of .3533
+y_touch_z_seated_in = 0.2017   # the same rim .025 past the axis in Setup 9's Y from the tips (Op 450): .025 + half of .3533
 plunge_in = 0.0461
 rough_plunge_in = 0.0264
 y_clear_in = -0.05
@@ -432,12 +432,12 @@ journal_first_over_p_in = 0.0005
 # held snug on the .002 wrap (kept: the owner is buying a thin shim
 # assortment) with nothing behind it, so it takes the light hand-fed route.
 # The spot is the pilot and the #50 steps it up by hand, lightly. Ze, the
-# faced end's DRO Z, is read with the AR after the spot (Op 340), so a push
+# faced end's DRO Z, is read with the AR after the spot (Op 350), so a push
 # by the spot is already in the quill's zero and not counted twice. The
 # compound is not moved again until the re-read, because the two-axis DRO
-# does not see it (Op 330 feeds it for the chamfer). After the drill the AR
+# does not see it (Op 340 feeds it for the chamfer). After the drill the AR
 # reads the end again: a push moves the hole's floor with the piece, so the
-# quill's .420 is short of the end by the push, and Op 350 drills on by that
+# quill's .420 is short of the end by the push, and Op 360 drills on by that
 # much before the tap. The tap's mark is read at the end face, so it stands
 # whatever the piece did. No seat
 # exists: R faces the tailstock, the teeth and stud lie in the chuck's
@@ -760,8 +760,8 @@ machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, level, its 
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 15 }
 holding = "The piece's rear .375 in the head's 3-jaw: F {{process.s4_out_in:.2dot}} in from the jaw faces (rule), .73 in the jaws. The tailstock's centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked. The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "F, +X toward the tailstock", y = "first the axis (3D probe on the tips, {{op.probe-y-x}}), for the moves of Ops {{op.probe-y-x:d}}–{{op.touch-off-z:d}} and {{op.touch-off-y}}'s approach; then the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.4dot}} ({{op.touch-off-y}}), +Y into the piece", z = "the cutter's central plane at the axis" }
-datum = "Program pd-transgear-knob-shaft-01-teeth; it loads no tool and runs on the cutter's own touch-offs."
+zero = { offset = "`G55`", x = "F, +X toward the tailstock", y = "first the axis (3D probe on the tips, {{op.probe-y-x}}), for the moves of Ops {{op.probe-y-x:d}}–{{op.touch-off-z:d}} and {{op.touch-off-y}}'s approach; then the cutter's tooth tip on the tips' nominal Ø{{process.od_nominal_in:.4dot}} ({{op.touch-off-y}}), +Y into the piece", z = "the cutter's central plane at the axis" }
+datum = "Runs in `G55` (A zero off the vise). Program pd-transgear-knob-shaft-01-teeth (selects `G55`); it loads no tool and runs on the cutter's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "pd-transgear-knob-shaft-01-teeth, to scale, from above: the head's 3-jaw on the rear .375, the tailstock's centre in the front stub; the cutter on the operator's side at its Y entry just behind R over the run-out; the feed +X arrowed out through F." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -797,7 +797,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Y0, X0. 3D probe in (console `M6 T99`). The ball level with the axis by eye, beside the tips' operator side {{process.probe_tip_behind_in:.2dot}} behind F: Zero tab Y, corner BL; `G10 L20 P1 Y<the DRO Y − half of D>`. Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis, clear of the stud. Zero tab X, corner BR, on F's edge; `G10 L20 P1 X<the DRO X − {{process.x_probe_short_in:.4dot}}>` (the ball meets the edge off its equator). Raise; probe out."
+instruction = "Y0, X0. 3D probe in (Measure tool), `G55`. The ball at axis height by eye, beside the tips' operator side {{process.probe_tip_behind_in:.2dot}} behind F: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − half of D>`. Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower to axis height, clear of the stud. Zero tab X, corner BR, on F's edge; `G10 L20 P2 X<the DRO X − {{process.x_probe_short_in:.4dot}}>` (met off the ball's equator: {{process.x_probe_short_in:.4dot}} short of the probe radius). Raise; probe out."
 
 [[setups.operations]]
 id = "mount-cutter"
@@ -815,7 +815,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}`: the cutter's rim just past the axis, the stub arbor's nut beside the piece. Turn a tooth over the tips' crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`."
+instruction = "Z0. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}`: the cutter's rim just past the axis, the stub arbor's nut beside the piece. Turn a tooth over the tips' crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`."
 
 [[setups.operations]]
 id = "touch-off-y"
@@ -823,7 +823,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. Jog Z up .05; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, then .0001 steps, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. Jog Z up .05; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a tooth to point at the piece. Jog +Y, .001 steps near, then .0001 steps, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P2 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`. `G0 Y{{process.y_index_in:.4dot}}`."
+
+[[setups.operations]]
+id = "prove-teeth-in-air"
+cut_kind = "other"
+instruction = "Prove pd-transgear-knob-shaft-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-teeth"
@@ -845,7 +850,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "recut-teeth"
-instruction = "If W is over its band: check the D {{setup.lathe-drawn-out-centres}} wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; set Y0 again as {{op.touch-off-y}} (never shift Y0 by W); index on, the same way, round to space 1, run spaces 1 to 3 again, read W again: in band, or over with D, the cutter and Y0 right, on with space 4 (the {{op.check-mesh-fit}} trial decides). If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: set it again as {{op.touch-off-y}}; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from {{setup.lathe-rear-end-faced}}; not past: on with space 4. If Y0 was right: on with space 4."
+instruction = "If W is over its band: check the D {{setup.lathe-drawn-out-centres}} wrote, the cutter is the #7, and the Z0 and Y0 arithmetic; MDI `G55` (the file's `M2` left `G54`), set Y0 again as {{op.touch-off-y}} (never shift Y0 by W); index on, the same way, round to space 1, run spaces 1 to 3 again, read W again: in band, or over with D, the cutter and Y0 right, on with space 4 (the {{op.check-mesh-fit}} trial decides). If W is under: check D and the Y0 arithmetic. If Y0 was set wrong: MDI `G55`, set it again as {{op.touch-off-y}}; spaces past {{cad.tips_plunge_max_mm:in.4dot}} deep: scrap, a new piece from {{setup.lathe-rear-end-faced}}; not past: on with space 4. If Y0 was right: on with space 4."
 
 [[setups.operations]]
 id = "unload-teeth"
@@ -1125,8 +1130,8 @@ machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, level, its 
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 15 }
 holding = "The journal in the head's 3-jaw over one wrap of .002 brass shim: {{process.s9_grip_in:.2dot}} in the jaws, F {{process.s9_out_in:.2dot}} from the jaw faces (rule). The tailstock's centre, a dab of {{fluid.centre}}, in the front stub's centre, snug, locked. The jaws snug only until the space is re-picked; the head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "F, +X toward the tailstock", y = "first the axis (3D probe on the tips, {{op.reprobe-y-x}}), for the moves of Ops {{op.reprobe-y-x:d}}–{{op.retouch-z:d}} and {{op.retouch-y}}'s approach; then the cutter's tooth tip from the tips ({{op.retouch-y}}, for the moves); then exact from the tooth seated in the re-picked space at the last depth written ({{op.seat-tooth-y}}); then shifted so the file's Y{{process.first_pass_in:.4dot}} lands at the new depth ({{op.rework-deepen-teeth}}); +Y into the piece", z = "the cutter's central plane at the axis, touched again once the jaws are tight" }
-datum = "Program pd-transgear-knob-shaft-01-teeth again."
+zero = { offset = "`G55`", x = "F, +X toward the tailstock", y = "first the axis (3D probe on the tips, {{op.reprobe-y-x}}), for the moves of Ops {{op.reprobe-y-x:d}}–{{op.retouch-z:d}} and {{op.retouch-y}}'s approach; then the cutter's tooth tip from the tips ({{op.retouch-y}}, for the moves); then exact from the tooth seated in the re-picked space at the last depth written ({{op.seat-tooth-y}}); then shifted so the file's Y{{process.first_pass_in:.4dot}} lands at the new depth ({{op.rework-deepen-teeth}}); +Y into the piece", z = "the cutter's central plane at the axis, touched again once the jaws are tight" }
+datum = "Runs in `G55` (A zero off the vise). Program pd-transgear-knob-shaft-01-teeth again (selects `G55`)."
 diagram = { file = "diagrams/deepen.svg", alt = "To scale, from above: the journal in the head's 3-jaw over the shim, the tailstock's centre in the front stub; the cutter on the operator's side at its Y entry behind R; the feed +X out through F over the neck and the knurl's plain band." }
 envelope = { x_span_mm = 60.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -1152,7 +1157,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Y0, X0. A tooth's tip level with the axis at −Y; head locked. 3D probe in (console `M6 T99`). The ball level with the axis, beside that tip {{process.probe_tip_behind_in:.2dot}} behind F: Zero tab Y, corner BL; `G10 L20 P1 Y<the DRO Y − half of D>`. Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower it level with the axis. Zero tab X, corner BR, on F's edge; `G10 L20 P1 X<the DRO X − {{process.x_probe_short_in:.4dot}}>` (the ball meets the edge off its equator). Raise; probe out."
+instruction = "Y0, X0. A tooth's tip level with the axis at −Y; head locked. 3D probe in (Measure tool), `G55`. The ball at axis height, beside that tip {{process.probe_tip_behind_in:.2dot}} behind F: Zero tab Y, corner BL; `G10 L20 P2 Y<the DRO Y − half of D>`. Raise; over the stud {{process.probe_x_start_in:.2dot}} past F; `G0 Y{{process.probe_y_off_in:.4dot}}`; lower to axis height. Zero tab X, corner BR, on F's edge; `G10 L20 P2 X<the DRO X − {{process.x_probe_short_in:.4dot}}>` (met off the ball's equator: {{process.x_probe_short_in:.4dot}} short of the probe radius). Raise; probe out."
 
 [[setups.operations]]
 id = "remount-cutter"
@@ -1170,7 +1175,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 for the moves. Unlock the head's spindle; crank 10 holes, the index way; if a space, not a tip, then centres at the top, crank 20 holes more, the same way: a tip, the crest, at the top; lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}` as {{setup.cnc-mill-dividing-head}}. Turn a cutter tooth over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`."
+instruction = "Z0 for the moves. Unlock the head's spindle; crank 10 holes, the index way; if a space, not a tip, then centres at the top, crank 20 holes more, the same way: a tip, the crest, at the top; lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_in:.4dot}}` as {{setup.cnc-mill-dividing-head}}. Turn a cutter tooth over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`."
 
 [[setups.operations]]
 id = "retouch-y"
@@ -1178,7 +1183,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past {{op.reprobe-y-x}}'s hole (one tooth on): a tip again at −Y; lock. `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as {{setup.lathe-drawn-out-centres}} wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the moves. Jog Z up .05; unlock the head's spindle, crank on, the same way, to 40 holes past {{op.reprobe-y-x}}'s hole (one tooth on): a tip again at −Y; lock. `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_clear_in:.4dot}}`, `G0 Z0`. Turn a cutter tooth to point at the piece. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P2 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`, D as {{setup.lathe-drawn-out-centres}} wrote it. `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 id = "repick-space"
@@ -1203,11 +1208,11 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as {{op.retouch-z}} (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in {{op.retouch-y}}'s Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
+instruction = "Z0 again, on the tightened piece. Unlock the head's spindle; crank to a crest at the top as {{op.retouch-z}} (10 holes, or 30, the same way); lock. Z up clear; `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_touch_z_seated_in:.4dot}}` (in {{op.retouch-y}}'s Y). A cutter tooth over the crest; jog Z down, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P2 Z<half of D + .0020 + half of w>`. Z up; unlock; crank on to 40 holes past the re-picked hole: a space at −Y; lock."
 
 [[setups.operations]]
 id = "seat-tooth-y"
-instruction = "Y from the seated tooth. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y from the seated tooth. Spindle off at its switch, stopped, the arbor turned by hand: `G0 X{{process.x_touch_in:.4dot}} Y{{process.y_clear_in:.4dot}}`, `G0 Z0`, a cutter tooth pointing at the piece. Jog +Y to Y{{process.phase_y_in:.4dot}}, then in .0001 steps, rocking, until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P2 Y<the depth written last>`; `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At the last depth it drags both flanks together. If it drags one flank first: back to {{op.repick-space}}, the space re-picked."
 gauge_checks = "other"
 
@@ -1217,7 +1222,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Here only after a tight spot in {{op.check-mesh-fit}} (room .0005: {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}} MAX). New depth = last + s (s {{process.deepen_first_in:.4dot}} first, {{process.deepen_in:.4dot}} after). At Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as {{setup.cnc-mill-dividing-head}}; write new depth. Spindle off at its switch, stopped, cutter clear: piece out; {{setup.bench-mha-pd-00s}} next."
+instruction = "Here only after a tight spot in {{op.check-mesh-fit}} (room .0005: {{cad.tips_plunge_fit_min_mm:in.4dot}}–{{cad.tips_plunge_max_mm:in.4dot}} MAX). New depth = last + s (s {{process.deepen_first_in:.4dot}} first, {{process.deepen_in:.4dot}} after). At Y{{process.y_index_in:.4dot}}: `G10 L20 P2 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`. Run pd-transgear-knob-shaft-01-teeth on all 15 spaces as {{setup.cnc-mill-dividing-head}}; write new depth. Spindle off at its switch, stopped, cutter clear: piece out; {{setup.bench-mha-pd-00s}} next."
 inspection = "Depth {{cad.tips_plunge_max_mm:in.4dot}} MAX below the nominal tips: the depth written never past it; the last s only reaches it."
 gauge_checks = "other"
 fluid = "mill_hss"

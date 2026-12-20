@@ -2,13 +2,13 @@
 # long, the 5/16 bore drilled from both ends (owner ruling 2026-11-24, fit
 # audit question 13); C360 brass. It slides over the pinion arbor MHA-DT-22's
 # journals and bond lands; that traveler measures the drum's bore and, when
-# its numbers ask for it, sends the drum back here for Ops 310-330 (owner
+# its numbers ask for it, sends the drum back here for Ops 320-340 (owner
 # ruling 2026-11-30, Q5: the arbor only measures, the mates' travelers ream).
 # The drawing's finish agrees (owner ruling 2026-12-02, Q50 b; the note
 # shortened for the title block): "bore drilled; may be reamed to fit
 # MHA-DT-22 within .3125-.3165, front end toward its head; teeth as cut".
 # The front end is the end MHA-DT-22's traveler marks (its larger bore
-# reading, first on, toward the head). Ops 310-330 ream only when that
+# reading, first on, toward the head). Ops 320-340 ream only when that
 # traveler's numbers ask for it, never past the drilled band's .3165.
 #
 # Route (gear conventions: cad/process/shop/gears.toml):
@@ -84,7 +84,7 @@
 #   turning on the spindle's axis, each end's tips set true in the steady
 #   rest (.001 TIR, .0005 off); the tips were turned on end A's seat. The
 #   drawing's bore at its .3125 low limit is a cylinder that passes end to
-#   end: Op 300 runs the 5/16 drill's shank through from end B (the meet's
+#   end: Op 310 runs the 5/16 drill's shank through from end B (the meet's
 #   step is under the bore's excess over the shank). MHA-DT-22's bond lands
 #   (.3085) clear .3125 by .002 a side and its journals sit .0004 under D at
 #   the mouths.
@@ -254,7 +254,7 @@ s5_grip_in = 0.5
 s5_out_mm = 141.224
 steady_from_end_in = 0.75
 length_aim_in = 6.06
-# Ops 310-330: MHA-DT-22's numbers (cad/process/dt_pinion_arbor/plan.toml
+# Ops 320-340: MHA-DT-22's numbers (cad/process/dt_pinion_arbor/plan.toml
 # drum_tight_ream_in, drilled_bore_max_in, drum_ream_reach_in,
 # drum_front_ream_depth_in).
 tight_ream_in = 0.313
@@ -499,8 +499,8 @@ machine = "PM-30MV CNC / BS-0 dividing head at the table's left end, level, its 
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.02, positions = 32 }
 holding = "The piece's stub in the head's 3-jaw, {{process.grip_in:.2dot}} in the jaws, end A out {{process.s2_out_in:.2dot}} in from the jaw faces (rule). From {{op.set-tailstock}}: the head's tailstock centre in end A's seat, snug and locked. From {{op.set-v-block}}: behind the drum's middle, on the side away from the cutter, a V-block on its side on a 1-2-3 block, a 1/8 parallel and feeler leaves, its V on the tips, strapped to the table. The head's spindle locked for every cut."
-zero = { offset = "`G54`", x = "end A, +X away from the head ({{op.probe-x-end-a}})", y = "the cutter's tooth tip .004 short of the drum's outside, +Y into the drum ({{op.touch-off-y}})", z = "the cutter's central plane at the drum's axis ({{op.touch-off-z}})" }
-datum = "Program dt-alignment-pinion-01-teeth; it loads no tool and runs on the cutter's own touch-offs."
+zero = { offset = "`G55`", x = "end A, +X away from the head ({{op.probe-x-end-a}})", y = "the cutter's tooth tip .004 short of the drum's outside, +Y into the drum ({{op.touch-off-y}})", z = "the cutter's central plane at the drum's axis ({{op.touch-off-z}})" }
+datum = "Runs in `G55` (A zero off the vise). Program dt-alignment-pinion-01-teeth (selects `G55`); it loads no tool and runs on the cutter's own touch-offs."
 diagram = { file = "diagrams/teeth.svg", alt = "dt-alignment-pinion-01-teeth, to scale. From the front: the head's 3-jaw on the stub, neck and drum, the tailstock centre in end A, the cutter edge on at the axis's height. From above: the cutter on the operator's side at its Y entry over the neck, the V-block and its step clamp behind the drum's middle, the tailstock centre at end A; the feed +X arrowed." }
 envelope = { x_span_mm = 220.0, y_span_mm = 60.0, work_top_mm = ["{{process.head_centre_height_mm}}", "{{process.tips_over_axis_mm}}"], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}", shortest_tool_mm = "{{process.arbor_nose_to_cutter_mm}}" }
 vise_hold = "other"
@@ -526,7 +526,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "3D probe in (console `M6 T99`). Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye. Zero tab Y, corner BL: on the drum's side; then `G10 L20 P1 Y<the DRO Y + {{process.probe_radius_mm:in.4dot}}>` (drum face at +probe radius {{process.probe_radius_mm:in.4dot}}): Y0 at the ball's centre. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
+instruction = "3D probe in (Measure tool), `G55`. Its ball beside the drum's operator side, .50 from its chuck-side end, level with the axis by eye. Zero tab Y, corner BL: on the drum's side; then `G10 L20 P2 Y<the DRO Y + {{process.probe_radius_mm:in.4dot}}>` (drum face at +probe radius): Y0 at the ball's centre. `G91 G0 Y-.1000`, `G0 X{{process.check_dx_in:.4dot}}`, `G90`: along the drum. Toward +Y again, its place (Reading a size, a face's place; Y0 kept). Raise the probe clear."
 inspection = "That place within {{process.axis_agree_in:.4dot}} of {{process.probe_radius_mm:in.4dot}} (the face stands a probe radius past Y0): the head's axis runs along X. Not: slacken the head's bolts, tap its tail round, toward −Y when the place reads under {{process.probe_radius_mm:in.4dot}} and toward +Y when over, tighten; this op again."
 gauge_checks = [{ gauge = "mill-y-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -536,7 +536,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator. Zero tab X, corner BR: on end A, from the right (at the trigger the ball's centre stands a probe radius, {{process.x_probe_set_in:.4dot}}, past it). Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest); at `X-.5000` and `X-5.5000`, read the crest's Z place (Reading a size, a face's place each). Raise; probe out."
+instruction = "X0 and vertical level. Ball past end A, level with axis by eye, about .25 toward operator. Zero tab X, corner BR: on end A, from the right. Raise clear; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` (over crest); at `X-.5000` and `X-5.5000`, read the crest's Z place (Reading a size, a face's place each). Raise; probe out."
 inspection = "The two Z places agree within {{process.axis_agree_in:.4dot}}: the head's swivel is level in the vertical plane. Not: loosen the BS-0's swivel lock, tilt its spindle level, lock it, and repeat Ops {{op.probe-y-drum:d}} and {{op.probe-x-end-a:d}}."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0254, 0.0254] }]
 
@@ -556,7 +556,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Z0, before the tailstock goes on. Z up clear; `G0 X{{process.x_touch_z_in:.4dot}}`, past end A; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` ({{op.probe-y-drum}}'s probe Y0): the cutter's centre over the axis. A tooth turned to point −X stands over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`. Z up .50; `G91 G0 Y-2.0000`, `G90`."
+instruction = "Z0, before the tailstock goes on. Z up clear; `G0 X{{process.x_touch_z_in:.4dot}}`, past end A; `G0 Y<{{process.probe_radius_mm:in.4dot}} + half of D>` ({{op.probe-y-drum}}'s probe Y0): the cutter's centre over the axis. A tooth turned to point −X stands over the crest. Jog Z down, .001 steps near, until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`. Z up .50; `G91 G0 Y-2.0000`, `G90`."
 
 [[setups.operations]]
 id = "set-tailstock"
@@ -574,7 +574,7 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow). Dry check, spindle stopped: `G0 Y{{process.y_index_in:.4dot}}`, `G0 X0.0000`, then jog +Y slowly to `Y0.0000` watching clearance; turn cutter by hand, then `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0. `G0 X-3.0000`, then `G0 Z0`: cutter clear beside drum, operator's side. Turn a tooth toward the drum; jog +Y (.001 steps near) until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` ({{process.first_run_shallow_in:.3dot}} shallow). Dry check, spindle stopped: `G0 Y{{process.y_index_in:.4dot}}`, `G0 X0.0000`, then jog +Y slowly to `Y0.0000` watching clearance; turn cutter by hand, then `G0 Y{{process.y_index_in:.4dot}}`."
 inspection = "At X0 Y0 Z0 (spindle stopped), cutter clears tailstock body/quill in X and by .090+ in +Y, and centre cone by .096+ in +Y (.051 cut + .040 normal). Body/quill tight: Y{{process.y_index_in:.4dot}}, move tailstock back ({{op.set-tailstock}}). Cone tight: check X0, Y0, and {{op.centre-drill-end-a}} seat."
 gauge_checks = "other"
 
@@ -585,6 +585,11 @@ tool = "v-blocks"
 drilling = "none"
 sizing = "other"
 instruction = "V-block on its side behind the drum (away from the cutter) on a 1-2-3 block standing 3 in tall, a 1/8 parallel and feeler leaves making up <{{process.head_centre_height_mm:in.3dot}} (the head's centre height) − 3.000 (the block) − v (half the V-block's width, miked)>. Its 2 in along X from X{{process.vblock_near_x_in:.4dot}} to X-2.0400 on the DRO; slide the stack −Y until a .002 leaf drags between each flank and the tips; step-clamp it; leaves out. A drop of {{fluid.finish}} where it bears."
+
+[[setups.operations]]
+id = "prove-teeth-in-air"
+cut_kind = "other"
+instruction = "Prove dt-alignment-pinion-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-teeth"
@@ -606,7 +611,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "fix-tooth-depth"
-instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: `G10 L20 P1 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as {{op.cut-teeth}} for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
+instruction = "If W is over {{cad.tips_span_max_in:.4dot}}: MDI `G55` (the file's `M2` left `G54`), `G10 L20 P2 Y<the DRO Y − {{process.span_gain:.2dot}} × (W − {{process.span_mid_in:.4dot}})>`, which deepens every cut by that much. Carry on as {{op.cut-teeth}} for {{process.span_stop_space:g}} more spaces and read W over 3 of the new teeth: in band, carry on round past space 32 and again through every space cut before this correction (the tally shows them; the plate comes back to the same holes). Still over: this op again."
 
 [[setups.operations]]
 id = "unload-head"

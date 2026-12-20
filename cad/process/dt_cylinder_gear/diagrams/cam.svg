@@ -28,7 +28,7 @@
   <text class="label" x="20" y="346">fixture's Ø3.25 body</text>
   <line class="leader" x1="120" y1="320" x2="180" y2="182.78"/>
   <circle class="leader-dot" cx="180" cy="182.78" r="2"/>
-  <text class="label" x="520" y="320">washer and screw, snug,</text>
+  <text class="label" x="520" y="320">washer and screw, 12 in-lb dry,</text>
   <text class="label" x="520" y="336">over the bore</text>
   <line class="leader" x1="516" y1="316" x2="344" y2="193"/>
   <circle class="leader-dot" cx="344" cy="193" r="2"/>

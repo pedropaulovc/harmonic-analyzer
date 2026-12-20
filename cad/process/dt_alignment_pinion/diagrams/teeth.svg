@@ -14,6 +14,7 @@
   <text class="datum-label" x="614" y="66">X0 end A</text>
   <text class="datum-label" x="728" y="134">Z0</text>
   <text class="label" x="20" y="250">3-jaw of the head, level; end A {{process.s2_out_in:.2dot}} from the jaw faces</text>
+  <text class="label" x="20" y="268">the V-block, parallel and 1-2-3 block stand behind the drum: drawn From above only</text>
   <text class="label" x="250" y="208">cutter, edge on, in front</text>
   <line class="leader" x1="247" y1="201" x2="215.2" y2="144.2"/>
   <circle class="leader-dot" cx="215.2" cy="144.2" r="2"/>

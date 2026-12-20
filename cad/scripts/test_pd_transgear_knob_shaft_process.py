@@ -77,6 +77,14 @@ def test_the_posted_space_passes_its_checks(context, tmp_path) -> None:
     assert context["teeth"] == spec.TEETH == TEETH_SETUP["indexing"]["positions"]
 
 
+def test_the_file_cuts_in_g55_selected_before_its_first_move(context) -> None:
+    # Setups 4 and 9 zero off the vise: the file's first body line selects
+    # G55 (the preamble stays in G54), and no other line changes the offset.
+    lines = context["lines"]
+    assert lines[0] == "G55"
+    assert not {"G54", "G55", "G56", "G57", "G58", "G59"} & {w for line in lines[1:] for w in line.split()}
+
+
 def test_the_program_runs_on_the_cutter_already_touched_off() -> None:
     assert RECIPE.LOAD_FIRST_TOOL == ()
     assert [name for name, _keys in RECIPE.PROGRAMS] == ["pd-transgear-knob-shaft-01-teeth"]
