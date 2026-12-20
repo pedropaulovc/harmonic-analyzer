@@ -542,6 +542,23 @@ def _pin_precise_curve_quality(adapter: Any) -> None:
     )
 
 
+def _note_drawing_window(draw: Any) -> None:
+    """Record the fitted drawing window on the span (#2722).
+
+    Every read of laid-out ink (note extents, display data) is quantised to
+    this window's pixels, so two seats agree on those reads only while they
+    present the same window; the farm sizes it at seat start (#2738). The
+    size and the fitted scale ride on every drawing build so a seat that
+    drifts shows up next to the sheets it drew.
+    """
+    view = _early_bound(draw.ActiveView, "IModelView")
+    left, top, right, bottom = (int(value) for value in view.GetVisibleBox())
+    _telemetry.annotate(
+        view_window_px=f"{abs(right - left)}x{abs(bottom - top)}",
+        view_fit_scale=float(view.Scale2),
+    )
+
+
 @_telemetry.traced("drawing.new_from_template")
 def new_project_drawing(
     adapter: Any,
@@ -607,6 +624,7 @@ def new_project_drawing(
     # Fit viewport so pixel-tolerance coordinate picks behave deterministically
     # regardless of the zoom saved in the template binary.
     draw.ViewZoomtofit2()
+    _note_drawing_window(draw)
     draw.ForceRebuild3(False)
     rebuild_drawing(adapter, label="new_project_drawing")
     return draw, sheet
