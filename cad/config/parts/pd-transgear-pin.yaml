@@ -2,8 +2,10 @@ pd-transgear-pin:
   title: Transgear Pin
   number: MHA-PD-23
   material: Plain Carbon Steel
-  # Owner stock ruling 2026-11-19 (plan.toml): the owned 1018 bar; delegated
-  # ruling on #4664 admits it alongside the free-machining grades.
+  # Delegated ruling 2026-12-20 (#4664, owner review #2144): admit the owned
+  # 1018 bar the traveler turns (owner stock ruling 2026-11-19, plan.toml)
+  # beside 12L14/1215. Precedent: the MHA-PD-30 thrust washer row lists the
+  # same low-carbon grades (Rule 2: no property here needs one grade).
   material_specification: 1018, 12L14 or 1215 cold-finished steel bar, 1/4 in
   material_title: 1018, 12L14 or 1215 CF steel bar
   finish: oiled
