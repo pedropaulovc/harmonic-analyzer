@@ -3,12 +3,13 @@ r"""Create the manufacturing drawing for MHA-DT-03-TL-03, the keyed cutting arbo
 Shop tooling (issue #2465). The side view draws the arbor as it lies on the
 lathe (rule 11): every diameter on its own step, every length a baseline
 from the grip's end face with the overall tying the thread's end (rule 10),
-the tail centre hole in symbol form. The end view from the thread
+the tail centre hole in symbol form, on a broken-out window at the thread
+end that cuts the hole on its axis plane. The end view from the thread
 end, projected left of it, prints the keyseat's width and S on the seat's
 outline. One note states the seat's matched fit and the keyseat's key; the
 kit's fitting steps (MHA-DT-03-TL-05) say how the key is set. Detail A
 (``_arbor_root_detail``) enlarges the shoulder's relief groove and the
-seat's end root.
+seat's end root, and says the keyseat's end may run into the groove.
 """
 
 from __future__ import annotations
@@ -18,7 +19,12 @@ import math
 import sys
 from typing import Any
 
-from solidworks_mcp.adapters.solidworks.drawing import dimension_name, place_view
+from solidworks_mcp.adapters.com_variant import double_array
+from solidworks_mcp.adapters.solidworks.drawing import (
+    dimension_name,
+    place_view,
+    view_name,
+)
 
 import _telemetry
 import dt_cone_gear_tl_keyed_arbor_spec as spec
@@ -45,8 +51,9 @@ from _drawing_dimensions import (
     set_dimension_text,
 )
 from _drawing_hidden_sketches import curate_view_dimensions
+from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
-from _drawing_projection import model_points_in_view
+from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
@@ -59,6 +66,7 @@ from _part_properties import part_drawing_unit
 from _paths import CAD_ROOT
 from _printed_limits import limits
 from _session import run_build
+from _transgear_zone_line import sheet_to_sketch
 
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
 
@@ -521,6 +529,41 @@ END_ACROSS_RISE = 0.014
 # of the end view's outer circle and left of the tail centre's line.
 END_CORNER_RUN = 0.026
 END_CORNER_DROP = 0.012
+# The tail centre hole lies inside the thread's end, so the side view drew
+# its Ø.070 X 60° on two witness ticks off the end face and nothing between
+# them (machinist review r1/r3, [dwg.views.sections], #4689). A broken-out
+# window at the thread end opens the hole: the closed spline below, (inches
+# from the tail face toward the head, inches up), stays inside the thread's
+# Ø.25 and reaches .015 past the face so the hole's mouth reads open. The
+# view looks at the keyseat (+X), and the part's nearest point there is the
+# grip's full Ø.61, so a cut GRIP_DIA / 2 deep from it ends on the axis
+# plane, the centre sketch's plane, where TailCentreDia's witnesses start.
+CENTRE_WINDOW_IN = (
+    (-0.100, 0.0),
+    (-0.085, 0.060),
+    (-0.040, 0.085),
+    (0.015, 0.075),
+    (0.025, 0.0),
+    (0.015, -0.075),
+    (-0.040, -0.085),
+    (-0.085, -0.060),
+)
+CENTRE_WINDOW_DEPTH = spec.GRIP_DIA / 2.0
+if spec.GRIP_DIA <= max(spec.STANDOFF_DIA, spec.SEAT_DIA, spec.PILOT_DIA, spec.THREAD_MAJOR):
+    raise AssertionError("the grip is no longer the arbor's largest diameter")
+if max(abs(y) for _z, y in CENTRE_WINDOW_IN) * spec.INCH >= spec.THREAD_MAJOR_MIN / 2.0:
+    raise AssertionError("the centre-hole window reaches the thread's outline")
+if -min(z for z, _y in CENTRE_WINDOW_IN) * spec.INCH <= spec.centre_depth_mm(
+    spec.TAIL_CENTRE_DIA
+):
+    raise AssertionError("the centre-hole window stops short of the hole's point")
+# Owner ruling 2026-12-20 on #4689 (option B, "accept and print the note"):
+# the keyseat's round end may break into the shoulder's relief groove or
+# leave a thin web before it, both harmless; detail A says so on a leader to
+# the end's apex. The note stands upper left of the detail's crop, under
+# the border and left of the groove's Ø.34 text.
+KEYSEAT_RUNOUT_NOTE = "KEYSEAT END MAY\nRUN INTO GROOVE"
+KEYSEAT_RUNOUT_NOTE_XY = (0.296, 0.262)
 
 
 def _sheet_points(
@@ -653,6 +696,78 @@ def _set_affixes(adapter: Any, annotations: list[Any]) -> None:
     rebuild_drawing(adapter, label="keyed arbor centre-hole affixes")
 
 
+def _break_out_centre_hole(adapter: Any, side: Any) -> None:
+    """Cut CENTRE_WINDOW_IN out of the side view to the axis plane, read back."""
+    draw = adapter.currentModel
+    ddoc = _early_bound(draw, "IDrawingDoc")
+    native = _early_bound(side, "IView")
+    sheet = model_points_in_view(
+        adapter,
+        side,
+        [
+            (0.0, y * spec.INCH / 1000.0, (spec.ARBOR_END_Z - z * spec.INCH) / 1000.0)
+            for z, y in CENTRE_WINDOW_IN
+        ],
+        label="centre-hole window",
+    )
+    if not ddoc.ActivateView(view_name(adapter, side)):
+        raise RuntimeError("failed to activate the side view for the centre-hole window")
+    draw.ClearSelection2(True)
+    points = sheet_to_sketch(adapter, side, [*sheet, sheet[0]])
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    previous = bool(manager.AddToDB)
+    manager.AddToDB = True
+    try:
+        spline = manager.CreateSpline(
+            double_array([value for point in points for value in point[:3]])
+        )
+    finally:
+        manager.AddToDB = previous
+    if spline is None:
+        raise RuntimeError("failed to sketch the centre-hole window")
+    selection = _early_bound(draw.SelectionManager, "ISelectionMgr")
+    data = selection.CreateSelectData()
+    data.View = native
+    if not _early_bound(spline, "ISketchSegment").Select4(False, data):
+        raise RuntimeError("failed to select the centre-hole window")
+    if ddoc.CreateBreakOutSection(CENTRE_WINDOW_DEPTH / 1000.0) is not True:
+        raise RuntimeError("the centre-hole broken-out section was refused")
+    draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="centre-hole broken-out window")
+    count = int(native.GetBreakOutSectionCount())
+    if count != 1:
+        raise RuntimeError(f"side view holds {count} broken-out sections, not 1")
+    _telemetry.info(
+        f"centre-hole window cut {CENTRE_WINDOW_DEPTH:.3f} mm deep from the grip's top"
+    )
+
+
+def _add_keyseat_runout_note(adapter: Any, detail: Any) -> None:
+    """KEYSEAT_RUNOUT_NOTE on a leader detail A owns, its tip on the apex of
+    the keyseat's round end, toward the shoulder."""
+    tip = model_point_in_view(
+        adapter,
+        detail,
+        (
+            spec.SEAT_DIA / 2.0 / 1000.0,
+            0.0,
+            (spec.KEY_END_Z - spec.KEYSEAT_WIDTH / 2.0) / 1000.0,
+        ),
+        label="detail A keyseat end",
+    )
+    add_leader_note(
+        adapter,
+        KEYSEAT_RUNOUT_NOTE,
+        text_xy=KEYSEAT_RUNOUT_NOTE_XY,
+        attach_xy=tip,
+        view=detail,
+        label="keyseat run-out note",
+    )
+    _telemetry.info(
+        f"keyseat run-out note: tip ({tip[0] * 1000:.2f}, {tip[1] * 1000:.2f}) mm"
+    )
+
+
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -719,7 +834,9 @@ def build(adapter: Any) -> dict[str, str]:
     )
     _set_affixes(adapter, annotations)
     set_dimension_text(adapter, annotations, dict(spec.DIMENSION_TEXT))
+    _break_out_centre_hole(adapter, side)
     mark_and_label(adapter, DETAIL, detail, side, SHEET_SCALE)
+    _add_keyseat_runout_note(adapter, detail)
     add_property_linked_note(adapter, "Manufacturing Notes", *NOTES_XY)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_NOTE_XY)
     return finalize_drawing(
