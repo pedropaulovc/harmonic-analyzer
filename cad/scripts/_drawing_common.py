@@ -63,6 +63,16 @@ def _record_center_marks(counts: dict[str, Any]) -> None:
 _sw_drawing.CENTER_MARK_OBSERVER = _record_center_marks
 
 
+def _place_view_span(name: str, attributes: dict[str, Any]) -> Any:
+    """A span per ``place_view`` phase: its hint rides as the label (#438:
+    view placement sat in the third of a drive-train build no span covered)."""
+    operation, _, hint = name.partition(" [")
+    return _telemetry.span(operation, label=hint.removesuffix("]"), **attributes)
+
+
+_sw_drawing.set_place_view_context(_place_view_span)
+
+
 # These ints are READ OFF the installed swconst.tlb, not the published docs: the
 # API reference prints "See System Options and Document Properties" instead of a
 # value for every swUserPreferenceIntegerValue_e / swUserPreferenceOption_e
