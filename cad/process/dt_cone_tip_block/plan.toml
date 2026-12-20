@@ -1102,7 +1102,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Swap out {{setup.tap-pinch-hole-e}}'s 1-1/4 in parallels for two 1-1/2 in parallels of the 6 in set, each hard against its jaw. The block lying N up, S down on them, gripped on E and W: E against the FIXED jaw; SEAT to the LEFT, centred. Tap it down onto both parallels while closing the vise. The adjuster, drilled and tapped through, exits S in the gap between the two {{process.parallel_thickness_mm:in.3dot}} thick parallels, {{process.adjuster_stack_clear_min_mm:in.3dot}} or more clear of each."
-zero = { offset = "`G54`", x = "SEAT (left) shifted by H − 1.500 (below)", y = "the fixed jaw's face (E)", z = ".4400 below N" }
+zero = { offset = "`G54`", x = "SEAT (left) shifted by H − 1.500 (below)", y = "the fixed jaw's face (E)", z = "{{process.depth_target_mm:in.4dot}} below N" }
 datum = "Programs dt-cone-tip-block-08-adjuster and dt-cone-tip-block-09-adjuster-tap. Y0 stands from {{setup.top-skim}} (the fixed jaw). Z0 is touched off on N: the countersink is cut from N whatever the block's depth. The adjuster at X 1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
 diagram = { file = "diagrams/adjuster.svg", alt = "Across the jaws from the right end, 5 px/mm: the block lying N up on the 1-1/2 in parallels, gripped on E and W, E at the fixed jaw; the #3 through the adjuster, its full diameter {{process.drill_past_mm:in.3dot}} past S, between the parallels." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.width_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.adjuster_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.tap_stack_max_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
@@ -1117,8 +1117,8 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "probe-adjuster"
-instruction = "`G54` X0 SEAT (left) less shift D, Z0 .4400 below N: 3D probe. Y0 stands."
-instruction_detailed = "3D probe. Zero tab X, corner BL: on SEAT; then `G10 L20 P1 X<the DRO X − D>` (SEAT at −D; for D +.0030, SEAT at −.0030). Raise Z clear; MDI `G0 X1.0350 Y-.3350`; ball over N: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + .4400>` (N at .4400, the nominal depth), then Setter reference with current tool."
+instruction = "`G54` X0 SEAT (left) less shift D, Z0 {{process.depth_target_mm:in.4dot}} below N: 3D probe. Y0 stands."
+instruction_detailed = "3D probe. Zero tab X, corner BL: on SEAT; then `G10 L20 P1 X<the DRO X − D>` (SEAT at −D; for D +.0030, SEAT at −.0030). Raise Z clear; MDI `G0 X1.0350 Y-.3350`; ball over N: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + {{process.depth_target_mm:in.4dot}}>` (N at {{process.depth_target_mm:in.4dot}}, the nominal depth), then Setter reference with current tool."
 
 [[setups.operations]]
 id = "spot-adjuster"
@@ -1200,7 +1200,7 @@ machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same parallels. The block turned end over end: lying S up, N down on them, gripped on E and W: E still against the FIXED jaw; SEAT now to the RIGHT, centred. Tap it down onto both parallels while closing the vise."
-zero = { offset = "`G54`", x = "SEAT (right, the block to −X) shifted by H − 1.500", y = "the fixed jaw's face (E)", z = ".4400 below S" }
+zero = { offset = "`G54`", x = "SEAT (right, the block to −X) shifted by H − 1.500", y = "the fixed jaw's face (E)", z = "{{process.depth_target_mm:in.4dot}} below S" }
 datum = "Program dt-cone-tip-block-10-south-csk. Y0 stands from {{setup.top-skim}} (the fixed jaw). Z0 is touched off on S: the countersink is cut from S whatever the block's depth. The adjuster at X −1.5000 (that is, H from SEAT), Y −{{cad.adjuster_lateral_in:.3f}} in."
 diagram = { file = "diagrams/south.svg", alt = "Across the jaws from the right end (SEAT), 5 px/mm: the block lying S up on the parallels, gripped on E and W; the chamfer mill in the adjuster's mouth at S, its point {{process.csk_tip_depth_mm:in.3dot}} down, on its one circle; N's countersink below." }
 envelope = { x_span_mm = ["{{process.length_target_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.width_target_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.depth_target_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{process.csk_tip_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.chamfer_projection_min_mm}}"] }
@@ -1209,8 +1209,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.length_targ
 
 [[setups.operations]]
 id = "probe-adjuster-s"
-instruction = "Clamp per Holding. `G54` X0 SEAT (right) plus {{setup.adjuster-drill-countersink-n}}'s shift D, Z0 .4400 below S: 3D probe. Y0 stands."
-instruction_detailed = "Clamp per Holding. 3D probe. Zero tab X, corner BR: on SEAT, from the right; then `G10 L20 P1 X<the DRO X + D>` (SEAT at +D; for D +.0030, SEAT at +.0030). Raise Z clear; MDI `G0 X-1.0350 Y-.3350`; ball over S: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + .4400>` (S at .4400, the nominal depth), then Setter reference with current tool."
+instruction = "Clamp per Holding. `G54` X0 SEAT (right) plus {{setup.adjuster-drill-countersink-n}}'s shift D, Z0 {{process.depth_target_mm:in.4dot}} below S: 3D probe. Y0 stands."
+instruction_detailed = "Clamp per Holding. 3D probe. Zero tab X, corner BR: on SEAT, from the right; then `G10 L20 P1 X<the DRO X + D>` (SEAT at +D; for D +.0030, SEAT at +.0030). Raise Z clear; MDI `G0 X-1.0350 Y-.3350`; ball over S: Z zero + setter reference; then `G10 L20 P1 Z<the DRO Z + {{process.depth_target_mm:in.4dot}}>` (S at {{process.depth_target_mm:in.4dot}}, the nominal depth), then Setter reference with current tool."
 
 [[setups.operations]]
 id = "countersink-adjuster-s"

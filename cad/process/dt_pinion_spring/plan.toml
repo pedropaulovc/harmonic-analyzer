@@ -428,7 +428,7 @@ uses = ["feelers", "cover"]
 machine = "Bench vise"
 indexing = "none"
 holding = "The piece on edge between two scrap wood blocks in the bench vise, the line being sawn or the edge being filed just above the blocks."
-datum = "The hole: each edge is filed to a calipers reading from it to the far side of the #30 drill's shank pushed through the hole; the strip's edges and the tip from the pad's end."
+datum = "The hole: each edge is filed to a calipers reading from it to the far side of the #30 drill's shank pushed through the hole; the strip's edges and the tip from the pad's end. The shank (.1285) is loose in a hole up to .133: read each edge twice, the shank pushed toward that edge and then away from it; both readings must lie in the window."
 diagram = { file = "diagrams/outline.svg", alt = "To scale: the piece from above after {{setup.cnc-mill-bond-piece}}, the #30 hole, the spring's outline in it and the marker lines 1/32 outside it. Below, from the front, the piece aft edge up between two wood blocks in the bench vise, the junior hacksaw on the aft edge's line." }
 envelope = "other"
 vise_hold = "other"

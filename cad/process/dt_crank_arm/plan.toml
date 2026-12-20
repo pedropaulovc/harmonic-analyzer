@@ -583,7 +583,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_ba
 
 [[setups.operations]]
 id = "check-anchor-position"
-instruction = "Anchor hole position: #50 shank in anchor hole; calipers from T edge to shank's far side minus shank/2 (edge offset), and from hub end's tip to shank's far side minus .500 and shank/2 (station from seat axis)."
+instruction = "Anchor hole position, #50 shank in the anchor hole. Edge offset e: calipers from the T edge to the shank's far side, minus shank/2. Station: outside jaws from the hub end's R.50 tip to the shank's far side, rocked about the tip to the largest reading (the shank sits .39 off the tip's line); minus .500 and shank/2 that is s, the slant from the seat's axis: station = √(s² − (.500 − e)²)."
 inspection = "Edge offset {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from T edge; station {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} from seat axis. Out: scrap and restart from {{setup.saw-blank-spacer}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" },
