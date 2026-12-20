@@ -5057,7 +5057,7 @@ def test_cross_tap_callout_counts_all_four_taps_then_names_its_mate() -> None:
     assert updated == {
         5: "<hw-thread> <HOLE-DEPTH><hw-threaddepth> FROM COUNTERBORE FLOOR",
         6: "",
-        7: "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS, <HOLE-DEPTH>.50 INTO SIDE RAIL",
+        7: "4X <MOD-DIAM><hw-tapdrldia> THRU BOSS, <HOLE-DEPTH>.50 INTO SIDE RAIL, BEFORE WELDING",
         8: "FOR MHA-FR-VN-53, FAR WALL ONLY",
     }
     assert drawing.cross_tap_definitions({**native, 8: "X"})[8] == (

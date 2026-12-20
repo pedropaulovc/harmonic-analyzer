@@ -1169,7 +1169,7 @@ def test_the_locating_holes_name_their_dowel_press_and_match_drill() -> None:
         "THRU",
         dowel.PART_NUMBER,
         "DOES NOT ENTER BY HAND",
-        plate,
+        f"THIS ARM (THE PILOT) AND ON INTO ARM PLATE {plate}",
         knob_setting_ref(),
     ):
         assert fact in flat, fact

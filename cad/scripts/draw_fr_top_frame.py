@@ -601,12 +601,15 @@ _BLIND_DEPTH_TOKENS = re.compile(r"<HOLE-DEPTH>\s*<hw-depth>")
 # size, depth and thread rows plus two lines of words: the review of farm
 # run 20261207T200133130Z read the five-row form (the origin and the mate
 # on two rows of words under the extent's two) as too long, so each depth
-# row carries its origin and one row names the mate.
+# row carries its origin and one row names the mate.  The drill row ends
+# BEFORE WELDING (#4660): the rail's .50 is drilled into the loose rail's
+# cope face, which the weld then buries, so read on the finished weldment
+# the depth had no face the shop could touch.
 CROSS_TAP_COUNT = "4X"
 CROSS_TAP_DRILL_EXTENT_TEXT = (
     "THRU BOSS, <HOLE-DEPTH>"
     f"{render_number(SIDE_RAIL_COPE_HOLE_DEPTH / IN, UNIT, SIDE_RAIL_COPE_HOLE_PLACES)}"
-    " INTO SIDE RAIL"
+    " INTO SIDE RAIL, BEFORE WELDING"
 )
 CROSS_TAP_THREAD_ORIGIN = " FROM COUNTERBORE FLOOR"
 CROSS_TAP_MATE_LINE = "FOR MHA-FR-VN-53, FAR WALL ONLY"
