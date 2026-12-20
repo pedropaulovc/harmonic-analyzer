@@ -777,7 +777,10 @@ def _plan_projection(
     elif math.isclose(dia, 9.525, abs_tol=0.1):
         candidates += ["em_projection_mm", "em_projection_min_mm", "mill_projection_min_mm"]
     elif math.isclose(dia, 12.7, abs_tol=0.1):
-        candidates += ["hss_half_projection_mm", "slot_mill_projection_mm", "half_mill_projection_mm"]
+        candidates += [
+            "hss_half_projection_mm", "slot_mill_projection_mm", "half_mill_projection_mm",
+            "em_half_projection_mm", "half_mill_projection_min_mm",
+        ]
     candidates += ["em_projection_mm", "em_projection_min_mm", "tool_projection_min_mm"]
     for key in candidates:
         if key in params:

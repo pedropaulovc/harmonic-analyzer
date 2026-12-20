@@ -2821,6 +2821,21 @@ def test_plan_projection_does_not_leak_setup_specific_keys():
     assert d27["reach"] != pytest.approx(107.95)
 
 
+def test_a_collet_half_inch_end_mill_stands_out_the_plans_least_projection():
+    """A 1/2 in end mill in the R8 collet takes the plan's half_mill_projection_min_mm
+    (the brass plans pin 27.94, #4079), not the tool record's flute length."""
+    import _cam_fixtures
+    import _process_plans
+
+    shop = _process_plans.load_shop()
+    plan = {
+        "parameters": {"half_mill_projection_min_mm": 27.94},
+        "tools": [{"id": "em-half", "ref": "endmill-carbide-3fl-1-2"}],
+    }
+    em = _cam_fixtures.infer_tool_stack(plan, shop, "em-half", 12.7, top=0.0, z_min=-5.0)
+    assert em["reach"] == pytest.approx(27.94)
+
+
 @pytest.mark.parametrize("stem", _cam_programs.CAM_STEMS)
 def test_every_cam_recipe_declares_fixtures(stem):
     """Every CAM-enrolled recipe (#4211) emits ``fixtures`` expectations
