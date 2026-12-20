@@ -532,9 +532,10 @@ END_CORNER_DROP = 0.012
 # The tail centre hole lies inside the thread's end, so the side view drew
 # its Ø.070 X 60° on two witness ticks off the end face and nothing between
 # them (machinist review r1/r3, [dwg.views.sections], #4689). A broken-out
-# window at the thread end opens the hole: the closed spline below, (inches
-# from the tail face toward the head, inches up), stays inside the thread's
-# Ø.25 and reaches .015 past the face so the hole's mouth reads open. The
+# window at the thread end opens the hole: the closed spline below (inches
+# along the axis from the tail face, negative toward the head; inches up)
+# stays inside the thread's Ø.25 and reaches .015 past the face so the
+# hole's mouth reads open. The
 # view looks at the keyseat (+X), and the part's nearest point there is the
 # grip's full Ø.61, so a cut GRIP_DIA / 2 deep from it ends on the axis
 # plane, the centre sketch's plane, where TailCentreDia's witnesses start.
@@ -705,7 +706,7 @@ def _break_out_centre_hole(adapter: Any, side: Any) -> None:
         adapter,
         side,
         [
-            (0.0, y * spec.INCH / 1000.0, (spec.ARBOR_END_Z - z * spec.INCH) / 1000.0)
+            (0.0, y * spec.INCH / 1000.0, (spec.ARBOR_END_Z + z * spec.INCH) / 1000.0)
             for z, y in CENTRE_WINDOW_IN
         ],
         label="centre-hole window",
