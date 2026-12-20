@@ -12,7 +12,7 @@
   <circle class="cutter" cx="212.24" cy="197.12" r="44.45"/>
   <line class="datum" x1="70" y1="98" x2="70" y2="122"/>
   <line class="datum" x1="46" y1="110" x2="94" y2="110"/>
-  <text class="datum-label" x="20" y="90">X0 (P) Y0 (BACK)</text>
+  <text class="datum-label" x="20" y="90">X0 (P) Y0 ({{cad.body_back_depth_in:.3dot}} from FRONT)</text>
   <line class="arrow" x1="130" y1="302.91" x2="265" y2="302.91"/>
   <text class="title" x="50" y="72">Plan (7 px/mm), the fixed jaw at the top</text>
   <text class="label" x="40" y="330">Gripped flat on machined FRONT and BACK from the steps</text>

@@ -401,7 +401,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-02-rod-tap: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run mg-magnifying-clamp-02-rod-tap: `M6 T5`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/bottom-tap.svg", alt = "The clamp upright in the vise, bottom end up; the 4-40 tap in the T-handle wrench in the rod hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]
@@ -415,7 +415,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Tap by hand under the tap guide, spindle off, reading depth with the guide's point pushed fully home: stop at the noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}). Jog Z up clear, back tap out by hand and blow hole out."
+instruction = "Tap by hand under the tap guide, reading depth with the guide's point pushed fully home: stop at the noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}). Jog Z up clear, back tap out by hand and blow hole out."
 instruction_detailed = "Tap's point in hole; jog Z down until guide's point is fully home (spring holds tap square). Turn wrench, 1/2 turn back each turn; push point home to read and stop at noted Z less {{cad.rod_tap_reach_min_in:.3dot}}–{{cad.rod_tap_reach_max_in:.3dot}} (aim {{cad.rod_tap_reach_in:.3dot}}, thread {{cad.rod_thread_depth_min_in:.3dot}}–{{cad.rod_thread_depth_max_in:.3dot}} full). Jog Z up clear, back tap out and blow hole out."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -557,7 +557,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-05-thumb-tap: `M6 T5`, the tap guide, spindle off; the file ends Idle at the machine top over the hole. {{setup.bottom-end-face-drill}}'s stop check covers this setup: the clamp is shorter now."
+instruction = "Run mg-magnifying-clamp-05-thumb-tap: `M6 T5`, the tap guide; the file ends Idle at the machine top over the hole. {{setup.bottom-end-face-drill}}'s stop check covers this setup: the clamp is shorter now."
 diagram = { file = "diagrams/top-tap.svg", alt = "The clamp upright in the vise, top end up; the 4-40 tap in the T-handle wrench in the thumb hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{cad.thumb_tap_reach_min_in:.3dot}}–{{cad.thumb_tap_reach_max_in:.3dot}} below the end." }
 
 [[setups.operations]]

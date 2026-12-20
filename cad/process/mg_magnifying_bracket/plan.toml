@@ -927,7 +927,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-tap-hole"
 instruction = "Still clamped: the largest pin gauge that enters the hole, held standing up through it. Mic from the nose's tip over the pin and from L over it (L stands clear past the jaws at the hole), each just above the face; calipers from the seat over it."
-inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip and {{cad.lever_tap_lateral_min_in:.3dot}}–{{cad.lever_tap_lateral_max_in:.3dot}} from L: each mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R: the program's, one zero. Any reading outside its band: the hole is out of position; do not tap: the part is scrap."
+inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip and {{cad.lever_tap_lateral_min_in:.3dot}}–{{cad.lever_tap_lateral_max_in:.3dot}} from L: each mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R: cut by mg-magnifying-bracket-06-nose from this setup's zero; the tip and L readings confirm it. Any reading outside its band: the hole is out of position; do not tap: the part is scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lever_tap_from_tip_band_mm}}" },
   { gauge = "micrometers", band_mm = "{{cad.lever_tap_lateral_band_mm}}" },

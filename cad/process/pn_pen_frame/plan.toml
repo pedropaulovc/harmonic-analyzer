@@ -95,8 +95,8 @@
 # Setups 3-5, its centre 9/16 above them (the middle third of the 1.2695 and
 # 1.0195 grips), and 3/8 in taller in Setup 6, 7/16 above them (the middle
 # third of .7695). cam_nc's T-grip report (grip.json) lists Setups 2 and 7 as
-# "no owned parallel"; it has no per-setup waiver, so cam.py leaves
-# ENFORCE_GRIP off.
+# "no owned parallel"; cam.py enforces the grip (ENFORCE_GRIP) and
+# GRIP_WAIVERS waives Setups 2 and 7.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -627,7 +627,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run pn-pen-frame-06-window (`M6 T1`; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the `M6 T2` stop, spindle off at its switch, stopped, still clamped: check the depth (depth rod to fixed-jaw parallel, both edges)."
+instruction = "Run pn-pen-frame-06-window (`M6 T1`; set 2800): face the front face down to Z {{cad.back_face_depth_mm:in.4dot}} in one level. At the `M6 T2` stop, still clamped: check the depth (depth rod to fixed-jaw parallel, both edges)."
 settings = "pn-em-half-c360"
 inspection = "Depth {{cad.back_face_depth_min_in:.3dot}}–{{cad.back_face_depth_max_in:.3dot}} at `M6 T2` stop.\nStop: Over: abort, `G10 L20 P1 Z<the DRO Z + (the reading − {{cad.back_face_depth_mm:in.4dot}})>`, Setter reference with current tool; re-run pn-pen-frame-06-window from its start. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.back_face_depth_band_mm}}" }]
@@ -729,7 +729,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-frame-08-tap: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run pn-pen-frame-08-tap: `M6 T5`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/tap.svg", alt = "The frame upright in the vise, B up, BK at the fixed jaw; the 4-40 tap in the T-handle wrench in the hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below B, into the window. The frame and the tap's diameter to scale; the wrench and the guide schematic." }
 
 [[setups.operations]]
@@ -744,7 +744,7 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap by hand under the tap guide, spindle off; every two turns jog Z down until the guide's point is home again (the DRO Z does not follow the tap by itself): stop when DRO Z (point home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), full thread through the rail into the window. Jog Z up clear, back the tap out and blow out."
+instruction = "Tap by hand under the tap guide; every two turns jog Z down until the guide's point is home again (the DRO Z does not follow the tap by itself): stop when DRO Z (point home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), full thread through the rail into the window. Jog Z up clear, back the tap out and blow out."
 instruction_detailed = "Tap's point in the hole, a drop of {{fluid.tap}}; jog Z down until the guide's point is pushed home. Turn the wrench, a half turn back each turn; every two turns jog Z down until the point is home again and read the DRO Z. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}), point showing in window. Jog Z up clear, back tap out and blow out."
 feed = "by hand, T-handle tap wrench"
 

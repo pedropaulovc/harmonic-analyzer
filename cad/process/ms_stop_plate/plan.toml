@@ -403,13 +403,13 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 .010 back up (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand; 3D probe in, measured."
-instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. Console `M6 T99` (3D probe, Measure tool: Z0 stands)."
+instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 .010 back up (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
+instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
 
 [[setups.operations]]
 id = "probe-x-plate"
-instruction = "`G54` X0 the plate's locating edge (now on the left): 3D probe, its ball's centre in the plate's thickness."
-instruction_detailed = "Raise Z clear; MDI `G0 Y-.4200` (the plate's middle); jog the ball .20–.25 left of the plate's locating edge; MDI `G0 Z-.0770`: the ball's centre at Z −.0178, on the edge's straight land between its R.010 breaks, above the block's side. Zero tab X, corner BL: on the locating edge. Raise Z clear; the file's `M6 T3` swaps the probe for the #41."
+instruction = "3D probe in (console `M6 T99`, Measure tool). `G54` X0 the plate's locating edge (now on the left): its ball's centre in the plate's thickness."
+instruction_detailed = "Console `M6 T99` (3D probe, Measure tool: Z0 stands). Raise Z clear; MDI `G0 Y-.4200` (the plate's middle); jog the ball .20–.25 left of the plate's locating edge; MDI `G0 Z-.0770`: the ball's centre at Z −.0178, on the edge's straight land between its R.010 breaks, above the block's side. Zero tab X, corner BL: on the locating edge. Raise Z clear; the file's `M6 T3` swaps the probe for the #41."
 
 [[setups.operations]]
 id = "drill-open-holes"

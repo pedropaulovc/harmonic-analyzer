@@ -278,9 +278,9 @@ name = "Cotton swabs"
 ref = "cotton-swabs"
 
 [[tools]]
-id = "cleaner-degreaser"
-name = "Birchwood Casey Cleaner-Degreaser"
-ref = "cleaner-degreaser-birchwood-casey"
+id = "acetone"
+name = "Acetone"
+ref = "acetone"
 
 [[tools]]
 id = "pen-rod"
@@ -332,7 +332,7 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) off the 1/8 x 1-1/2 in 1018 flat, and a 3.55 x .60 in strip off the .063 in C260 brass sheet (for the one-piece U-guide, developed length {{process.u_developed_length_in:.3f}} x .480 in): each flat on the saw bed, its long end in the saw's vise. File the burrs off the strap blank's two sawn ends (it seats on the spoil plate and its left end is probed in {{setup.strap-2x-29-screw}})."
+instruction = "Saw the strap's blank at least {{process.blank_length_in:.2f}} long (aim 7.05) off the 1/8 x 1-1/2 in 1018 flat, and a 3.55 x .60 in strip off the .063 in C260 brass sheet (for the one-piece U-guide, developed length {{process.u_developed_length_in:.3f}} x .480 in): each flat on the saw bed, its long end in the saw's vise. File the burrs off the strap blank's two sawn ends (its left end is probed for X0 in {{setup.strap-2x-29-screw}})."
 feed = "saw arm lowered by hand"
 inspection = "Strap blank at least {{process.blank_length_in:.2f}} long; brass strip at least 3.50 x .55 in. Short: saw another from the bar or sheet."
 gauge_checks = [
@@ -356,7 +356,7 @@ speed_kind = "other"
 tool = "cutoff-saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw a 7.25 in length off the end of the 1/2 x 1-3/8 in 6061 flat (the spoil plate): the flat on the saw bed, a 1-3/8 face down, its long end in the saw's vise. File the burrs off its sawn ends: it goes on the parallels in {{setup.strap-2x-29-screw}}."
+instruction = "Saw a 7.25 in length off the end of the 1/2 x 1-3/8 in 6061 flat (the spoil plate): the flat on the saw bed, a 1-3/8 face down, its long end in the saw's vise."
 diagram = { file = "diagrams/saw-spoil.svg", alt = "{{op.saw-spoil-plate}}, to scale: plan of the saw bed, the 1/2 x 1-3/8 in 6061 flat against the fence, its long end in the saw vise, the blade 7.25 from its end." }
 feed = "saw arm lowered by hand"
 inspection = "At least 7.20 long (rule): the plate then runs past the blank's right end. Short: saw another."
@@ -450,7 +450,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T4` (1/8 in carbide end mill, >= .55 in out of collet, set 2800): strap outline anticlockwise in four levels to {{process.outline_through_mm:in.3dot}} into spoil plate over 14 tabs ({{process.tab_width_mm:in.3dot}} x {{process.tab_thickness_mm:in.3dot}}, seven/edge; plunges {{process.plunge_feed_per_min_mm:in.1f}} in/min). File ended, spindle off at its switch, stopped: unclamp, lift spoil plate and parallels, peel parallels and tape off all three."
+instruction = "Same file, `M6 T4` (1/8 in carbide end mill, >= .55 in out of collet, set 2800): strap outline anticlockwise in four levels to {{process.outline_through_mm:in.3dot}} into spoil plate over 14 tabs ({{process.tab_width_mm:in.3dot}} x {{process.tab_thickness_mm:in.3dot}}, seven/edge; plunges {{process.plunge_feed_per_min_mm:in.1f}} in/min). File ended: unclamp, lift spoil plate and parallels, peel parallels and tape off all three."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "strap outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.strap_start_mm}}", "{{process.strap_end_mm}}"] },
@@ -535,7 +535,7 @@ gauge_checks = [
 id = "bond-u-guide-web"
 machine_kind = "other"
 title = "Bond U-guide web to strap front (Loctite 638), 24 h cure"
-uses = ["feelers", "cleaner-degreaser", "square", "screw-jacks"]
+uses = ["feelers", "acetone", "square", "screw-jacks"]
 machine = "PM-30MV vise, swivel off (no spindle)"
 indexing = "none"
 # Screw jack: HHIP 3901-0076.
@@ -548,7 +548,7 @@ beam = "other"
 
 [[setups.operations]]
 id = "dry-fit-bond"
-instruction = "Degrease the strap front (lower 1.75 in) and U-guide outer flat web with Birchwood Casey Cleaner-Degreaser; let dry. Dry-fit the support block, screw jack, four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop."
+instruction = "Dry-fit the support block, screw jack, four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop. Then lift the U-guide off and degrease its outer flat web and the strap front (lower 1.75 in) with acetone, just before the 638 goes on; let dry."
 inspection = "Lower flange flush with foot end and centred squarely over both foot corners; both packing blocks clear above the strap front (~.125 gap); U-guide sides flat against both packing blocks; flat web seated tight against strap front."
 gauge_checks = "other"
 
@@ -611,7 +611,7 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 fluid = "copper_alloys.mill"
-instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= {{process.slot_projection_min_mm:in.2dot}} in out of collet, set 2800, air blast on chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep ({{process.slot_width_mm:in.4dot}} wide). File ended, spindle off at its switch, stopped: unclamp, lift hanger out by the strap, clear vise."
+instruction = "Run pn-pen-hanger-02-slots (`M6 T4`, 1/8 in carbide end mill, >= {{process.slot_projection_min_mm:in.2dot}} in out of collet, set 2800, air blast on chips): cut both slots in line through the .063 brass flanges, {{process.slot_levels:d}} levels of {{process.slot_level_mm:in.4dot}} to {{cad.slots_depth_in:.3dot}} deep ({{process.slot_width_mm:in.4dot}} wide). File ended: unclamp, lift hanger out by the strap, clear vise."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.slot_cutter_dia_mm}}", axial_doc_mm = "{{process.slot_level_mm}}", radial_woc_mm = "{{process.slot_cutter_dia_mm}}", stations_mm = "{{cad.guide_plates_reach_mm}}" },

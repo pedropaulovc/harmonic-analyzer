@@ -400,7 +400,7 @@ uses = ["spoil-board", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. The 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, its long edges along X, its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge: the spindle reaches no further back and the column's bellows bracket stands just above the table behind it, so nothing may stand behind the board's back edge. Plate A on it, its A face up, its back edge toward the column and flush with the board's back edge, {{process.spoil_margin_mm:in.2f}} in in from each end of the board (the board's other {{process.spoil_front_mm:in.2f}} in in front of the plate), under three step clamps bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. Between its two files two 1/4 x 1 in hex lag screws, each with a 1 in O.D. washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end; every stud and step block in front of the back edge (none in the T-slot under it)." # LMS 1268 step clamps
+holding = "Vise off. The 3/4 in MDF spoil board (9.5 x 6.5 in) on the table, its long edges along X, its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge, about .54 in in front of the spindle's farthest-back reach (Y's soft limit, 7.52 in behind that edge: before clamping, jog Y fully back, Z clear, and see the spindle about .5 in behind the board); the column's bellows bracket stands just above the table behind it, so nothing may stand behind the board's back edge. Plate A on it, its A face up, its back edge toward the column and flush with the board's back edge, {{process.spoil_margin_mm:in.2f}} in in from each end of the board (the board's other {{process.spoil_front_mm:in.2f}} in in front of the plate), under three step clamps bearing through to it: left {{process.clamp_left_from_end_mm:in.2f}} in from the left end and {{process.clamp_left_from_back_mm:in.2f}} in from the back edge; middle {{process.clamp_mid_from_end_mm:in.2f}} and {{process.clamp_mid_from_back_mm:in.2f}}; waste {{process.clamp_waste_from_end_mm:in.2f}} and {{process.clamp_waste_from_back_mm:in.3f}}. The arc's last level cuts about .04 into the board. Between its two files two 1/4 x 1 in hex lag screws, each with a 1 in O.D. washer, go through the stud holes into the board. The left and middle straps from studs beyond the left end, the waste strap from a stud beyond the right end; every stud and step block in front of the back edge (none in the T-slot under it)." # LMS 1268 step clamps
 zero = { offset = "`G54`", x = "the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the left end", y = "the arc's centre, {{process.form_back_y_mm:in.3f}} in in front of the back edge; +Y toward the column", z = "the plate top" }
 datum = "Programs sm-gooseneck-01-form-a-holes and sm-gooseneck-02-form-a."
 diagram = { file = "diagrams/form_a.svg", alt = "Plan of plate A on the spoil board, to scale (2.1 px/mm): three step clamps, two on the form from the left, one on the waste corner from the right; the left end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
@@ -440,7 +440,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-01-form-a-holes (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250): the two stud holes through, {{process.hole_peck_mm:in.3dot}} a peck. It ends with the end mill raised 2 in: spindle off at its switch, stopped."
+instruction = "Run sm-gooseneck-01-form-a-holes (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250): the two stud holes through, {{process.hole_peck_mm:in.3dot}} a peck. It ends with the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -510,7 +510,7 @@ uses = ["spoil-board", "probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As plate A, mirrored: the spoil board where plate A's was (its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge); plate B, its B face up and its back edge toward the column, flush with the board's back edge and {{process.spoil_margin_mm:in.2f}} in in from each end, under three step clamps: the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end; every stud and step block in front of the back edge. Distances from the back edge, and the lag screws between its two files, as plate A's." # LMS 1268 step clamps
+holding = "As plate A, mirrored: the spoil board where plate A's was (its back edge {{process.form_back_table_mm:in.2f}} in behind the table's front edge, the spindle about .5 in behind it at Y fully back); plate B, its B face up and its back edge toward the column, flush with the board's back edge and {{process.spoil_margin_mm:in.2f}} in in from each end, under three step clamps: the form's clamps {{process.clamp_left_from_end_mm:in.2f}} and {{process.clamp_mid_from_end_mm:in.2f}} in from the right end, from studs beyond the right end; the waste's {{process.clamp_waste_from_end_mm:in.2f}} in from the right end, from a stud beyond the left end; every stud and step block in front of the back edge. Distances from the back edge, and the lag screws between its two files, as plate A's." # LMS 1268 step clamps
 zero = { offset = "`G54`", x = "the arc's centre, {{process.arc_from_end_mm:in.3f}} in from the right end", y = "the arc's centre, {{process.form_back_y_mm:in.3f}} in in front of the back edge; +Y toward the column", z = "the plate top" }
 datum = "Programs sm-gooseneck-03-form-b-holes and sm-gooseneck-04-form-b."
 diagram = { file = "diagrams/form_b.svg", alt = "Plan of plate B on the spoil board, to scale (2.1 px/mm), plate A mirrored: the form's two clamps from the right, the waste corner's from the left; the right end and back edge touched off. The 1/2 in end mill pecking the first stud hole; the arc and the groove have their own pictures." }
@@ -548,7 +548,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run sm-gooseneck-03-form-b-holes (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250): the two stud holes through, {{process.hole_peck_mm:in.3dot}} a peck. It ends with the end mill raised 2 in: spindle off at its switch, stopped."
+instruction = "Run sm-gooseneck-03-form-b-holes (`M6 T1`, 1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out of the collet; set 1250): the two stud holes through, {{process.hole_peck_mm:in.3dot}} a peck. It ends with the end mill raised 2 in."
 rpm = 1250
 feed = "{{process.stud_plunge_feed_per_min_mm:in.1f}} in/min plunge"
 milling_cuts = [
@@ -626,7 +626,7 @@ beam = "other"
 
 [[setups.operations]]
 id = "load-plate-a"
-instruction = "Spindle off, Z raised to the top. Two T-nuts in the front T-slot under plate A's stud holes, a 3/8-16 stud in each up through A (groove face up, closed end toward column, arc toward you). Lay the trial piece ({{setup.check-tube-saw-blank}}'s rest) in A's channel against its closed end, the rest out over the front of the table."
+instruction = "Z raised to the top. Two T-nuts in the front T-slot under plate A's stud holes, a 3/8-16 stud in each up through A (groove face up, closed end toward column, arc toward you). Lay the trial piece ({{setup.check-tube-saw-blank}}'s rest) in A's channel against its closed end, the rest out over the front of the table."
 
 [[setups.operations]]
 id = "align-plate-b"
