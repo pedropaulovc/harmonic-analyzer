@@ -876,7 +876,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "rework-step"
 instruction = "Only if {{op.mill-step}} read over (excess = reading − nominal). X shift e: foot over, its excess; else 0. Z drop d: lug over, its excess; only the length over, its excess, but at most lug − {{cad.lug_outer_face_thickness_min_in:.4dot}} − .001 and not under 0; else 0. d = 0 if length − d < {{cad.foot_tip_length_min_in:.3dot}}. If e > 0 or d > 0: write e and d on the sheet; T1 in, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; reclamp against the work stop, `G10 L20 P1 X<the DRO X + e>`, rerun ch-fulcrum-keeper-06-step, remeasure."
-inspection = "All three in band: {{op.reset-step}}. Still over (d = 0 or capped): rub O or foot tip flat on stone's 320 face until in band (foot tip square to I). Under: scrap, then {{op.reset-step}}."
+inspection = "All three in band: kept. Still over (d = 0 or capped): rub O or foot tip flat on stone's 320 face until in band (foot tip square to I). Under: scrap. Every branch: {{op.reset-step}}."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lug_outer_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.foot_tip_length_band_mm}}" },
@@ -885,7 +885,7 @@ gauge_checks = [
 
 [[setups.operations]]
 id = "reset-step"
-instruction = "Every part that took {{op.rework-step}}, kept or scrap, before the next goes in, T1 still in from the file: `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>` (the written e and d), then Setter reference with current tool: X0 is the work stop's rod and Z0 the parallels' top again."
+instruction = "Every part that took {{op.rework-step}}, kept or scrap, before the next goes in or {{setup.crown-hole-tap-1}} starts, T1 still in from the file: `G10 L20 P1 X<the DRO X − e>` and `G10 L20 P1 Z<the DRO Z − d>` (the written e and d), then Setter reference with current tool: X0 is the work stop's rod and Z0 the parallels' top again."
 
 [[setups]]
 id = "crown-hole-tap-1"
