@@ -1009,7 +1009,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-01-plate (`M6 T1`, the 3/8 end mill {{process.em_projection_mm:in.2f}} out of its collet; set 2800): the back edge's {{process.plate_rip_mm:in.3dot}} rip, then both ends to X ±{{process.plate_half_length_mm:in.3f}} from {{process.plate_end_split_mm:in.2f}} to {{process.plate_band_mm:in.2f}} in front of the back edge, levels of {{process.plate_level_mm:in.3dot}} to {{process.block_clear_mm:in.3dot}} under the plate, steps of {{process.rough_stepover_mm:in.3dot}}, a full-depth pass of {{process.finish_wall_mm:in.3dot}}. Spindle off at its switch, stopped; clamps to the front T-slot, toes over the front blocks; fr-harmonic-base-02-plate-ends (`M6 T1`): the ends from the back edge to {{process.plate_end_split_mm:in.2f}}."
+instruction = "Run fr-harmonic-base-01-plate (`M6 T1`, the 3/8 end mill {{process.em_projection_mm:in.2f}} out of its collet; set 2800): the back edge's {{process.plate_rip_mm:in.3dot}} rip, then both ends to X ±{{process.plate_half_length_mm:in.3f}} from {{process.plate_end_split_mm:in.2f}} to {{process.plate_band_mm:in.2f}} in front of the back edge, levels of {{process.plate_level_mm:in.3dot}} to {{process.block_clear_mm:in.3dot}} under the plate, steps of {{process.rough_stepover_mm:in.3dot}}, a full-depth pass of {{process.finish_wall_mm:in.3dot}}. Clamps to the front T-slot, toes over the front blocks; fr-harmonic-base-02-plate-ends (`M6 T1`): the ends from the back edge to {{process.plate_end_split_mm:in.2f}}."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "plate rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.plate_level_mm}}", radial_woc_mm = "{{process.rough_stepover_mm}}", traverse_mm = [-179.4, 179.4] },
@@ -1303,7 +1303,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-07-under-rough-far (`M6 T1`; set 2800): levels of {{process.under_level_mm:in.3dot}} from {{process.under_start_mm:in.3dot}} down to {{process.finish_stock_mm:in.3dot}} above Z0 over the far wall and the end bars' far halves, zigzag along X, the span from {{process.span_split_mm:in.2f}} behind the middle. Then, spindle off at its switch, stopped: both clamps to the middle T-slot, toes over the jacks on the cut span; fr-harmonic-base-08-under-rough-near (`M6 T1`; set 2800): the rest, to {{process.rough_overlap_mm:in.3dot}} in front of the middle, not the pocket."
+instruction = "Run fr-harmonic-base-07-under-rough-far (`M6 T1`; set 2800): levels of {{process.under_level_mm:in.3dot}} from {{process.under_start_mm:in.3dot}} down to {{process.finish_stock_mm:in.3dot}} above Z0 over the far wall and the end bars' far halves, zigzag along X, the span from {{process.span_split_mm:in.2f}} behind the middle. Then both clamps to the middle T-slot, toes over the jacks on the cut span; fr-harmonic-base-08-under-rough-near (`M6 T1`; set 2800): the rest, to {{process.rough_overlap_mm:in.3dot}} in front of the middle, not the pocket."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "under rough", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.under_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
@@ -1311,11 +1311,11 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "restore-under-z0"
-instruction = "If this clamping's check raised Z0 by e, after its files, spindle off at its switch, stopped, T1 in: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back down e), then Setter reference with current tool; e over {{process.under_span_mm:in.3dot}} (the files' span): down {{process.under_span_mm:in.3dot}} per run. Clamps back to the front T-slot, file 07 (`M6 T1`; set 2800); then, spindle off at its switch, stopped: clamps to the middle T-slot, file 08: the last level leaves {{process.finish_stock_mm:in.3dot}} above Z0."
+instruction = "If this clamping's check raised Z0 by e, after its files, T1 in: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back down e), then Setter reference with current tool; e over {{process.under_span_mm:in.3dot}} (the files' span): down {{process.under_span_mm:in.3dot}} per run. Clamps back to the front T-slot, file 07 (`M6 T1`; set 2800); then clamps to the middle T-slot, file 08: the last level leaves {{process.finish_stock_mm:in.3dot}} above Z0."
 
 [[setups.operations]]
 id = "rough-under-near"
-instruction = "Spindle off at its switch, stopped. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in {{op.probe-underside}}; run files 07 and 08 again, the clamps moved between them, and {{op.restore-under-z0}} if Z0 was raised. Then look along the whole underside ring."
+instruction = "Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in {{op.probe-underside}}; run files 07 and 08 again, the clamps moved between them, and {{op.restore-under-z0}} if Z0 was raised. Then look along the whole underside ring."
 inspection = "Every face cut, no as-welded skin left, the two runs' cuts meeting across the middle. If a patch of skin is left (the welded underside low there): mark it with the marker and go on; {{setup.finish-underside-chamfer}}'s finish pass takes {{process.finish_stock_mm:in.3dot}} more and its check looks at the patch again."
 gauge_checks = "other"
 diagram = { file = "diagrams/under-rough-2.svg", alt = "To scale, plan: the frame turned end for end, the faced band now in front over the table's front edge; the clamps' toes on the end bars just behind the middle; the new far band to face." }
@@ -1368,7 +1368,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-10-top-rough-far (`M6 T1`, {{process.em_projection_mm:in.2f}} out; set 2800; {{process.top_rough_minutes:d}} min for both): far band to {{process.rough_overlap_mm:in.3dot}} in front of middle, {{process.finish_stock_mm:in.3dot}} left (lands {{process.land_rough_mm:in.3dot}}, deck {{process.deck_rough_mm:in.3dot}} and outline; pad sides {{process.flange_rough_mm:in.3dot}}, flange {{process.outline_past_mm:in.3dot}} below Z0, {{process.rough_level_max_mm:in.3dot}} levels; span from {{process.span_split_mm:in.2f}} behind middle). Spindle off at its switch, stopped: clamps to middle T-slot on cut span. fr-harmonic-base-11-top-rough-near (`M6 T1`): the rest."
+instruction = "Run fr-harmonic-base-10-top-rough-far (`M6 T1`, {{process.em_projection_mm:in.2f}} out; set 2800; {{process.top_rough_minutes:d}} min for both): far band to {{process.rough_overlap_mm:in.3dot}} in front of middle, {{process.finish_stock_mm:in.3dot}} left (lands {{process.land_rough_mm:in.3dot}}, deck {{process.deck_rough_mm:in.3dot}} and outline; pad sides {{process.flange_rough_mm:in.3dot}}, flange {{process.outline_past_mm:in.3dot}} below Z0, {{process.rough_level_max_mm:in.3dot}} levels; span from {{process.span_split_mm:in.2f}} behind middle). Clamps to middle T-slot on cut span. fr-harmonic-base-11-top-rough-near (`M6 T1`): the rest."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "top faces", kind = "end", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.top_level_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", traverse_mm = [-228.6, 228.6] },
@@ -1464,7 +1464,7 @@ tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of its collet; set 2800): the flange's and the pad's top edges {{cad.top_rim_chamfer_leg_in:.2dot}} × 45°, the deck's top edge {{cad.deck_chamfer_leg_in:.2dot}} × 45°, round that span. It ends 1.50 up: spindle off at its switch, stopped; both clamps to the middle T-slot, toes over folded tape on the finished span. Run fr-harmonic-base-13-top-finish-near (`M6 T1`, then `M6 T5`; set 2800): the rest of the band's faces and outlines, then its chamfers."
+instruction = "Same file, `M6 T5` (1/4 in 90° chamfer mill, {{process.chamfer_projection_mm:in.2f}} out of its collet; set 2800): the flange's and the pad's top edges {{cad.top_rim_chamfer_leg_in:.2dot}} × 45°, the deck's top edge {{cad.deck_chamfer_leg_in:.2dot}} × 45°, round that span. It ends 1.50 up: both clamps to the middle T-slot, toes over folded tape on the finished span. Run fr-harmonic-base-13-top-finish-near (`M6 T1`, then `M6 T5`; set 2800): the rest of the band's faces and outlines, then its chamfers."
 rpm = 2800
 feed = "{{process.chamfer_feed_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1715,7 +1715,7 @@ tool = "chamfer"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Same file, `M6 T5` (chamfer mill; set 2800): the underside's rim {{cad.underside_chamfer_leg_in:.2dot}} × 45° round that span. It ends 1.50 up: spindle off at its switch, stopped; both clamps to the middle T-slot, toes over the jacks and folded tape on the span just finished. Run fr-harmonic-base-19-under-finish-near (`M6 T1`, then `M6 T5`; set 2800): the rest of the band, to {{process.rough_overlap_mm:in.3dot}} in front of the middle, then its rim."
+instruction = "Same file, `M6 T5` (chamfer mill; set 2800): the underside's rim {{cad.underside_chamfer_leg_in:.2dot}} × 45° round that span. It ends 1.50 up: both clamps to the middle T-slot, toes over the jacks and folded tape on the span just finished. Run fr-harmonic-base-19-under-finish-near (`M6 T1`, then `M6 T5`; set 2800): the rest of the band, to {{process.rough_overlap_mm:in.3dot}} in front of the middle, then its rim."
 rpm = 2800
 feed = "{{process.chamfer_feed_mm:in.1f}} in/min"
 milling_cuts = [
@@ -1889,7 +1889,7 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-harmonic-base-21-socket-a2 (`M6 T1`, Measure tool; set 2800; `G56`): helixes Ø{{process.socket_helix_dia_mm:in.3dot}} then Ø{{process.socket_rough_dia_mm:in.3dot}}, {{cad.socket_a1_depth_in:.3dot}} deep, Ø{{process.socket_first_dia_mm:in.3dot}} finish circle; lifts 1.50, parks 14.00 inboard in X (clear of tube and head), stops: spindle off at its switch, stopped, try MHA-FR-03's tube. Tight: spindle on, Cycle Start (+{{process.socket_step_mm:in.4dot}} steps to Ø{{process.socket_last_dia_mm:in.3dot}}). Fits with no rock, or tight at Ø{{process.socket_last_dia_mm:in.3dot}}: CNCjs Reset. Then fr-harmonic-base-22-socket-a4 (`G58`) the same."
+instruction = "Run fr-harmonic-base-21-socket-a2 (`M6 T1`, Measure tool; set 2800; `G56`): helixes Ø{{process.socket_helix_dia_mm:in.3dot}} then Ø{{process.socket_rough_dia_mm:in.3dot}}, {{cad.socket_a1_depth_in:.3dot}} deep, Ø{{process.socket_first_dia_mm:in.3dot}} finish circle; lifts 1.50, parks 14.00 inboard in X (clear of tube and head), stops: try MHA-FR-03's tube. Tight: spindle on, Cycle Start (+{{process.socket_step_mm:in.4dot}} steps to Ø{{process.socket_last_dia_mm:in.3dot}}). Fits with no rock, or tight at Ø{{process.socket_last_dia_mm:in.3dot}}: CNCjs Reset. Then fr-harmonic-base-22-socket-a4 (`G58`) the same."
 inspection = "At the stop MHA-FR-03's tube slides in by hand without rock. Rocks at the first circle: stop and note the tube's Ø and this socket's in the logbook. Still tight at Ø{{process.socket_last_dia_mm:in.3dot}}: the same."
 gauge_checks = "other"
 settings = "endmill-carbide-3fl-3-8-1018-cf"

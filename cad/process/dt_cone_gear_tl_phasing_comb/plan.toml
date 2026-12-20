@@ -334,7 +334,7 @@ instruction = "3D probe, ball over the bare plate top right of the tape: Z zero 
 [[setups.operations]]
 id = "check-z-and-bond"
 steps = [
-  { kind = "action", text = "Spindle off at its switch, stopped: verify Z0 over bare plate (.002 feeler just drags at `Z.0020`), jog Z up 1 in. Push blank hard along/across with hand heel; try lifting corners." },
+  { kind = "action", text = "Verify Z0 over bare plate (.002 feeler just drags at `Z.0020`), jog Z up 1 in. Push blank hard along/across with hand heel; try lifting corners." },
   { kind = "check", text = "Feeler drags at .002; no movement, creak, or lifted corner." },
   { kind = "stop", text = "Feeler misses/binds: console `M6 T99`, repeat {{op.probe-z-plate}} and re-check. Movement: keep plate (`G54` stands), free blank (ops {{op.lift-comb:d}}–{{op.peel-comb-tape:d}}), peel plate tape, repeat ops {{op.tape-plate:d}}–{{op.bond-blank:d}} and {{op.check-z-and-bond}} (cut by {{op.mill-outline}}: scrap, ops {{op.snip-blank:d}}–{{op.file-blank-edges:d}})." },
 ]
@@ -352,7 +352,7 @@ drilling = "none"
 sizing = "other"
 steps = [
   { kind = "action", text = "Run dt-cone-gear-tl-phasing-comb-01-outline (`M6 T1`, set 2800; ~6 min): round the U in {{process.level_count:g}} levels of {{process.level_depth_mm:in.4dot}}, last {{process.outline_tip_into_plate_mm:in.3dot}} into plate. Air blast (nozzle clear of spindle); no coolant." },
-  { kind = "stop", text = "Smoke or hot smell (CA softens): Feed Hold, spindle off at its switch, stopped, Reset, Z up; cool, repeat {{op.check-z-and-bond}}, restart file." },
+  { kind = "stop", text = "Smoke or hot smell (CA softens): the Feed Hold row's stop, Z up; cool, repeat {{op.check-z-and-bond}}, restart file." },
 ]
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-16-downcut-c260"

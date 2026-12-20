@@ -326,7 +326,7 @@ fluid = "drill"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.cross_hole_dia_band_mm}}", depth_mm = "{{process.bar_dia_mm}}" }
-instruction = "Same file, `M6 T2`: #30 drill (≥ {{process.drill_projection_min_mm:in.2dot}} in out of chuck; set {{process.drill_rpm:g}}) pecks through into air, {{process.drill_peck_mm:in.3dot}} in pecks, full retract. Program ends with T2 clear; spindle off at its switch, stopped; raise Z clear, blow chips, unclamp."
+instruction = "Same file, `M6 T2`: #30 drill (≥ {{process.drill_projection_min_mm:in.2dot}} in out of chuck; set {{process.drill_rpm:g}}) pecks through into air, {{process.drill_peck_mm:in.3dot}} in pecks, full retract. Program ends with T2 clear; raise Z clear, blow chips, unclamp."
 rpm = 1800
 feed = "{{process.drill_feed_per_min_mm:in.1f}} in/min"
 peck = { step_mm = "{{process.drill_peck_mm}}", retract = "full" }

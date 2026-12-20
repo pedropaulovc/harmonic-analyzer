@@ -1,7 +1,7 @@
 ---
 # Bump major_version when an edit should change traveler machinist-review
 # verdicts; other edits do not re-run cached reviews.
-major_version: 9
+major_version: 10
 ---
 # Traveler guidelines
 
@@ -116,7 +116,8 @@ against a band, or posted depths and retract heights. A traveler sheet is not
 proof that the gates ran for it, and a gate does not read the sheet: still
 report any step the sheet prints that contradicts itself, the drawing or a
 safe stop (for example a hands-in step at an `M0` the sheet does not say is
-retracted with the spindle off), and show arithmetic from printed numbers
+retracted; the spindle off at its switch before any hands-in step is the
+standing page's Spindle row, not the step's: owner ruling 2026-12-20), and show arithmetic from printed numbers
 whenever claiming two printed values collide or fail to clean up. Adhesive
 and tape bond strength is not gated; judge it under `[trv.spec.fixtures]`.
 Rigidity is not gated either: `vise_holding`, `lathe_holding`,
@@ -243,7 +244,10 @@ homing and when to home again, what follows
 a homing again (owner 2026-12-02: no setup prints its own branch), Feed Hold / Reset, tool changes at an `M6`,
 proving a file in air, burrs off before a face seats, the work stop and its rod
 before a touch-off, what to do on a failed check, the finishing chemicals'
-hazards (owner 2026-11-29: once per product, not in every op), the picture colours
+hazards (owner 2026-11-29: once per product, not in every op), the mill's
+spindle, which only its switch stops, off and stopped before any hands-in step
+(owner ruling 2026-12-20, #2144: "should be covered by general safety note in
+shop rules"; a step that says it again is a repeat), the picture colours
 and the disclaimer that a traveler is not approval to machine. On the rendered
 sheet:
 

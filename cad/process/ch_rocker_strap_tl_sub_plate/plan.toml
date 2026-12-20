@@ -408,7 +408,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, same speed: the back edge, cutter moving −X (conventional), the same two levels: roughing passes {{process.back_rough_woc_mm:in.3dot}} wide, then the finish {{process.edge_finish_mm:in.3dot}}. The file has ended, the cutter raised clear: spindle off at its switch, stopped. Before unclamping, caliper the width; then mark the front edge FRONT and the left end LEFT."
+instruction = "Same file, same speed: the back edge, cutter moving −X (conventional), the same two levels: roughing passes {{process.back_rough_woc_mm:in.3dot}} wide, then the finish {{process.edge_finish_mm:in.3dot}}. The file has ended, the cutter raised clear. Before unclamping, caliper the width; then mark the front edge FRONT and the left end LEFT."
 settings = "em-half-hss-6061-v11-wide"
 inspection = "Width {{cad.width_min_in:.3dot}}–{{cad.width_max_in:.3dot}} (calipers) at both ends and the middle, else stop."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.width_band_mm}}" }]
@@ -651,7 +651,7 @@ fluid = "tap"
 [[setups.operations]]
 id = "probe-xy-walls"
 instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping. Spindle off, stopped: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
+instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
 
 [[setups.operations]]
 id = "probe-pocket-walls"

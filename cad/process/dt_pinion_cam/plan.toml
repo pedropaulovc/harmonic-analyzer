@@ -454,7 +454,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "rework-ream-bore"
-instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded with {{fluid.ream}}, the same reamer once more: MDI `G0 Z.1969` first (the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} above Z0), then `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0`, `G0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; spindle off at its switch, stopped; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
+instruction = "The rod refused: T3 still in, spindle at 400, the reamer flooded with {{fluid.ream}}, the same reamer once more: MDI `G0 Z.1969` first (the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} above Z0), then `G0 X{{cad.bore_eccentricity_mm:in.4dot}} Y0`, `G0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z{{process.bore_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z.0394`, `G0 Z.1969`, `M5`; blow out and try the rod again. Still refused (a reamer cannot be made to cut larger): reject the cam."
 
 [[setups.operations]]
 id = "repeat-bore-second"
