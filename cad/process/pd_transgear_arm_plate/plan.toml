@@ -94,7 +94,7 @@
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the places in the tools list among the mill's tools: T1
 # 3/8 in end mill, T2 #1 centre drill, T3 #1 drill, T4 27/64 drill, T5 .4385
-# reamer, T6 82° countersink, T7 chamfer mill.
+# reamer, T6 82° countersink.
 title = "Transgear arm plate"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -177,6 +177,8 @@ bond_area_mm2 = 1628.71
 # from its front edge) where the 3D probe sets Z0 on the raw top. cam.py
 # checks them.
 end_round_mm = 12.446
+# The blank's R end from K: end_round_mm + round_waste_mm (Op 70's X shift).
+r_end_from_k_mm = 14.986
 c_edge_y_mm = 19.05
 z_touch_x_mm = -16.129
 z_touch_y_mm = -6.35
@@ -468,7 +470,7 @@ beam = { axis = "x", hold = "plate", extent_mm = [-48.514, 14.986], seat = "6061
 
 [[setups.operations]]
 id = "tape-block-and-blank"
-instruction = "Degrease spoil block top and face A with alcohol. Tape block top (two 3 in strips of ScotchBlue 2090 along X from 1/4 in inside right end; first knifed flush with fixed-jaw edge, second butted, no overlap) and mark R line {{process.spoil_end_margin_mm:in.2dot}} from right end. Tape face A (two butted strips, first on C edge, knifed flush; seams offset). Burnish both hard with a screwdriver handle."
+instruction = "Degrease spoil block top and face A with alcohol. Tape block top (two 3 in strips of ScotchBlue 2090 along X from 1/4 in inside right end; first laid 1/2 in over the fixed-jaw edge and knifed flush, second butted, no overlap: the tape ends about 2.3 in from that edge) and mark R line {{process.spoil_end_margin_mm:in.2dot}} from right end. Tape face A (two butted strips, first on C edge, knifed flush; seams offset). Burnish both hard with a screwdriver handle."
 
 [[setups.operations]]
 id = "bond-blank"
@@ -476,7 +478,7 @@ instruction = "Set 1-2-3 block on fixed jaw against spoil block edge. Zigzag 1/1
 
 [[setups.operations]]
 id = "check-tape-stack"
-instruction = "Console `M6 T1` (3/8 in end mill, {{process.em_projection_min_mm:in.2f}} in out at least). Spindle stopped, its end just dragging a .002 leaf: note the MPos Z on the blank's top 1/2 in in from the R end and the front edge, then on the bare block 1 in in front, same X; the same at the far end."
+instruction = "Console `M6 T1` (3/8 in end mill, {{process.em_projection_min_mm:in.2f}} in out at least). Spindle stopped, its end just dragging a .002 leaf: note the MPos Z on the blank's top 1/2 in in from the R end and the front edge, then on the bare block 1-5/8 in in front of that, same X (past the tape's edge); the same at the far end."
 inspection = "Each end's tape stack (blank reading less block reading less that end's written thickness) {{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}}, the two within .002. Outside, or the ends differ more: peel the blank off as {{setup.free-plate}} frees the plate, clean both faces, and tape and bond again from this setup's first op."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = ["{{process.tape_stack_min_mm}}", "{{process.tape_stack_max_mm}}"] }]
 
@@ -491,7 +493,7 @@ steps = [
 [[setups.operations]]
 id = "probe-xy-k"
 instruction = "`G54` X0 and Y0 at K with the 3D probe: toward −X on the R end, toward −Y on the C edge."
-instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). Zero tab X, corner TR: on the R end from the right, at mid-width; then `G10 L20 P1 X<the DRO X + ({{process.end_round_mm:in.4dot}} + {{process.round_waste_mm:in.4dot}})>` (the R end at end round {{process.end_round_mm:in.4dot}} + waste {{process.round_waste_mm:in.4dot}}). Zero tab Y, corner TR: on the C edge, 1/2 in in from the R end; then `G10 L20 P1 Y<the DRO Y + {{process.c_edge_y_mm:in.4dot}}>` (C edge at {{process.c_edge_y_mm:in.4dot}})."
+instruction_detailed = "3D probe in, its ball's centre about .12 above the block's top (between the blank's top and face A, clear of the block). Zero tab X, corner TR: on the R end from the right, at mid-width; then `G10 L20 P1 X<the DRO X + {{process.r_end_from_k_mm:in.4dot}}>` (the R end at end round {{process.end_round_mm:in.4dot}} + waste {{process.round_waste_mm:in.4dot}}). Zero tab Y, corner TR: on the C edge, 1/2 in in from the R end; then `G10 L20 P1 Y<the DRO Y + {{process.c_edge_y_mm:in.4dot}}>` (C edge at {{process.c_edge_y_mm:in.4dot}})."
 
 [[setups.operations]]
 id = "check-c-edge"
@@ -588,7 +590,7 @@ speed_kind = "spindle"
 tool = "sink"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-transgear-arm-plate-02-sink (`M6 T6`, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.4dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face. Spindle off at its switch, stopped, still bonded: the .250 pin standing in each countersink, the calipers' depth rod from the rear face beside it to the pin's top, less the pin's miked length, is where the pin's end sits."
+instruction = "Run pd-transgear-arm-plate-02-sink (`M6 T6`, 3/8 in 82° countersink in the drill chuck; set 420): its point {{process.sink_tip_mm:in.4dot}} above face A on each screw hole's axis: countersinks Ø{{process.sink_dia_mm:in.3dot}} on the rear face. Spindle off at its switch, stopped, still bonded: the .250 pin in each countersink; the calipers' end on its top, the depth rod down to the rear face: the pin's miked length less that reading is its end's depth."
 diagram = { file = "diagrams/bond-sink.svg", alt = "To scale, a section across the jaws at the screw holes: the 82° countersink, its point {{process.sink_tip_mm:in.4dot}} above face A, on screw hole 1; rim Ø{{process.sink_dia_mm:in.3dot}} on the rear face." }
 rpm = 420
 feed = "{{process.sink_feed_per_min_mm:in.2f}} in/min"
@@ -664,7 +666,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Chamfer K's face-A mouth by hand: the plate face A up on two 1 in parallels on the bench, K over the gap between them, the RD16.5 RotoDrive countersink (deburring set) square in K, a few light turns clockwise with even pressure; blow out, stand the .450 pin in K and check. Repeat in light turns until in band."
 diagram = { file = "diagrams/chamfer-k.svg", alt = "A section through K, the plate face A up on two 1 in parallels on the bench, K over the gap: the RD16.5 RotoDrive 90° countersink square in K's face-A mouth, turned clockwise by hand, its point below the plate." }
-instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .02 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' depth rod from face A beside it to the pin's top, less the pin's length read with the calipers, is where its end sits."
+instruction_detailed = "The plate face A up on two 1 in parallels on the bench, K over the gap between them, held flat by the other hand. Turn the RD16.5 RotoDrive 90° countersink in K's face-A mouth, aiming at .02 x 45°. Then the .450 pin standing in K, its end on the chamfer: the calipers' end on the pin's top and the depth rod down to face A beside it; the pin's length (read with the calipers) less that reading is how far its end sits below face A."
 inspection = "The pin's end {{process.chamfer_pin_depth_min_mm:in.4dot}}–{{process.chamfer_pin_depth_max_mm:in.4dot}} below face A (chamfer {{cad.press_hole_chamfer_leg_min_in:.3dot}}–{{cad.press_hole_chamfer_leg_max_in:.3dot}} x 45°). Higher: more light turns, then the pin check again. Lower: the chamfer is oversize; scrap it and make another from {{setup.saw-blank-spoil-block}}."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.chamfer_pin_depth_min_mm}}", "{{process.chamfer_pin_depth_max_mm}}"] }]
 

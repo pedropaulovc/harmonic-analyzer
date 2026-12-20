@@ -198,7 +198,7 @@ z_touch_inset_in = 0.5
 z_touch_x_mm = 134.874
 z_touch_y_mm = -130.937
 # pd-platen-01-bar-skim, pd-platen-02-bar-relief: the bar's top skimmed .010 under its high point over the blank's
-# place and bar_skim_margin_mm (3/8 in) round it, so the bar's 11 3/4 in
+# place and bar_skim_margin_mm (3/8 in) round it, so the bar's 11 11/16 in
 # tape strips lie wholly on the skim, never across its step (cam.py checks
 # it) (bar_skim_left_mm to
 # bar_skim_right_mm from the bar's left end; seat_left_mm to seat_right_mm
@@ -250,10 +250,12 @@ bond_accepted_tensile_mpa = 0.6
 # Five 1.41 in strips (consumables.tape-scotchblue-2090 width_mm) on each
 # face, along X, edges butted, never overlapped, no gap over 1/32
 # (tape_seam_gap_max_mm). On the bar the first is flush with its front edge,
-# the fifth trimmed at its back edge, each tape_bar_strip_length_mm (11 3/4
-# in) from tape_end_overhang_mm (1/4 in) left of the scribed line: at least
-# 1/4 in past the right end of the longest gated blank (11.10) placed 1/16
-# in long, and clear of the step clamps' zones.
+# the fifth trimmed at its back edge, each tape_bar_strip_length_mm (11 11/16
+# in) from tape_end_overhang_mm (1/4 in) left of the scribed line. Laid within
+# 1/16 in of their mark, the strips run at least 3/16 in past the right end
+# of the longest gated blank (11.10) placed 1/16 in long (5.40 mm, .212) and
+# end 2.53 mm short of the skimmed seat's right end, clear of the step
+# clamps' zones (#3476: 11 3/4 in could cross onto the unskimmed bar).
 # On the blank each strip is tape_blank_strip_length_mm (11 1/4 in), longer
 # than the longest gated blank, knife-trimmed flush with its ends; the first
 # is centred on its FRONT edge (its front half
@@ -267,7 +269,7 @@ tape_strip_count = 5
 tape_seam_offset_mm = 17.907
 tape_seam_gap_max_mm = 0.79375
 tape_end_overhang_mm = 6.35
-tape_bar_strip_length_mm = 298.45
+tape_bar_strip_length_mm = 296.8625
 tape_blank_strip_length_mm = 285.75
 bond_patch_area_mm2 = 17441.77
 # Edges: the 1/2 in end mill's side, one level from P to
@@ -337,9 +339,12 @@ r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 # stand no longer than the tap stack the envelopes allow for.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 drill_projection_max_mm = 112.8  # Archive 13/32 jobber, bounds the drills.
-# 1/2 in end mill at least 1 in out of its collet; 1/4 in end mill at least
-# 7/8 in out.
-half_mill_projection_min_mm = 25.4
+# 1/2 in end mill at least 1.10 in out of its collet: owner ruling 2026-12-19
+# on #4079 (the brass 1/2 in work moves to the Haas 03-0086, 3 flutes, LOC
+# 1.0 in, in the 1/2 in R8 collet; flute 1.0 in + 10 % = 1.10 in, the flute +
+# 10 % rule; the cutter and its setting are not re-pointed until its shop
+# record lands). 1/4 in end mill at least 7/8 in out.
+half_mill_projection_min_mm = 27.94
 quarter_mill_projection_min_mm = 22.225
 # Tapping under the spring tap guide (tools.tap-guide-fisher, 3 1/8 in
 # overall): the guide and the tap in its wrench reach tap_stack_max_mm below
@@ -507,7 +512,7 @@ instruction_detailed = "3D probe in (console `M6 T99`), Z clear of the work. Zer
 [[setups.operations]]
 id = "probe-z-bar"
 instruction = "`G54` Z0: the bar top's high point less the {{process.bar_skim_mm:in.3dot}} skim. Then the jog check: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}."
-instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.bar_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the high point then reads the skim), and Setter reference with current tool. Probe out. Jog check (every file's reach), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}, there the bar and clamps about .65 in in front of the column's bellows bracket. Short of either: slide the bar along Y by the shortfall (toward you if short at the +Y), clamp, set `G54` X and Y again; short at both: stop."
+instruction_detailed = "3D probe, ball over the bar top at mid-length and 5 in either side: Z zero + setter reference at each, writing the Reference panel's Work Z0 (`G54` Z, mm). Then `G10 L20 P1 Z<the DRO Z + d>`, d = {{process.bar_skim_mm:in.4dot}} − (the highest written − the last written) ÷ 25.4 (the high point then reads the skim), and Setter reference with current tool. Probe out. Jog check (every file's reach), Z clear: `G54` Y{{process.platen_jog_hi_mm:in.4dot}} and Y-{{process.platen_jog_lo_mm:in.4dot}}: the bar and clamps about .65 in short of the column's bellows bracket. Short of either: slide the bar along Y by the shortfall (toward you if short at the +Y), clamp, then {{op.probe-xy-bar}} and this op again (Z0 retaken); short at both: stop."
 
 [[setups.operations]]
 id = "skim-bar"
@@ -516,7 +521,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-01-bar-skim (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): skim the bar top at Z0 where the blank goes, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
+instruction = "Run pd-platen-01-bar-skim (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): skim the bar top at Z0 where the blank goes, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}."
 rpm = 2800
 feed = "{{process.bar_skim_feed_per_min_mm:in.1f}} in/min"
 inspection = "The whole patch is freshly cut. A dull island left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run pd-platen-01-bar-skim again."
@@ -566,7 +571,7 @@ tool = "tape"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Mic blank 3/8 in from FRONT at 1, 7 and 10 in from scribed end; record all three. Degrease patch and face P with alcohol. Tape bar: five 11 3/4 in strips of the 1.41 in tape from 1/4 in left of scribed line (first flush front, rest butted, no overlap, fifth trimmed back). Tape face P: five 11 1/4 in strips along the blank's length (first centred on FRONT, seams offset ~.70, flush). Burnish hard."
+instruction = "Mic blank 3/8 in from FRONT at 1, 7 and 10 in from scribed end; record all three. Degrease patch and face P with alcohol. Tape bar: five {{process.tape_bar_strip_length_mm:infraction}} in strips of the 1.41 in tape from 1/4 in left of scribed line (first flush front, rest butted, no overlap, fifth trimmed back). Tape face P: five {{process.tape_blank_strip_length_mm:infraction}} in strips along the blank's length (first centred on FRONT, seams offset ~.70, flush). Burnish hard."
 
 [[setups.operations]]
 id = "bond-b-up"
@@ -595,7 +600,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pd-platen-03-face (`M6 T1`, 1/2 in end mill at least 1.00 in out; set 2800): one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold (the Feed Hold row); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
+instruction = "Run pd-platen-03-face (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out; set 2800): one level at Z0 over the whole blank, passes along X no wider than {{process.face_stepover_max_mm:in.3dot}}. The blank shifts or lifts: Feed Hold (the Feed Hold row); jog Z up 1 in clear of the blank. Then free it as below, bond it again and set Z0 again as above."
 fluid = "mill"
 settings = "platen-em-half-c360"
 milling_cuts = [
@@ -628,7 +633,7 @@ tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Bond P up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes P's top): degrease bar and face B; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face B, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower P up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
+instruction = "Bond P up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes P's top): degrease bar and face B; five fresh {{process.tape_bar_strip_length_mm:infraction}} in strips on the bar and five {{process.tape_blank_strip_length_mm:infraction}} in on face B, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower P up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
 inspection = "No movement, no creak, no corner lifts. Fails: free the blank as {{op.free-blank-first}}, then tape and bond it again."
 gauge_checks = "other"
 
@@ -676,7 +681,7 @@ tool = "ca-glue"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Bond B up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes B's top): degrease bar and face P; five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face P, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower B up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
+instruction = "Bond B up as {{setup.bond-b-up-first}} (no stack mic needed — Z0 probes B's top): degrease bar and face P; five fresh {{process.tape_bar_strip_length_mm:infraction}} in strips on the bar and five {{process.tape_blank_strip_length_mm:infraction}} in on face P, trimmed flush, first centred on FRONT; burnish; CA + accelerator; lower B up within ~10 s; press ~30 s, wait ~1 min. Push-test hard along X and across; try corners with thumbnail."
 inspection = "No movement, no creak, no corner lifts. Fails: free the blank as {{op.free-blank-first}}, then tape and bond it again."
 gauge_checks = "other"
 
@@ -730,7 +735,7 @@ tool = "tape"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Mic the blank at the three stations; degrease the bar and face B; apply five fresh 11 3/4 in strips on the bar and five 11 1/4 in on face B, trimmed flush, first centred on FRONT; burnish both. Knife-cut the bar's tape away over the four relief pockets and lift out the discs so the #50 and tap exit into air."
+instruction = "Mic the blank at the three stations; degrease the bar and face B; apply five fresh {{process.tape_bar_strip_length_mm:infraction}} in strips on the bar and five {{process.tape_blank_strip_length_mm:infraction}} in on face B, trimmed flush, first centred on FRONT; burnish both. Knife-cut the bar's tape away over the four relief pockets and lift out the discs so the #50 and tap exit into air."
 
 [[setups.operations]]
 id = "bond-p-up-final"

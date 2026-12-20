@@ -58,7 +58,7 @@ SHIFT_EFFECT = re.compile(r"\b(lowers|raises) Z0\b|\b[XY]0 (?:\S+ )?toward ([+âˆ
 # without the ``in`` prefix. A ``*_count_mm`` key is a count and a
 # ``*_deg_mm`` key an angle (the feature flattener suffixes every feature
 # value _mm), not a length.
-MM_BINDING = re.compile(r"\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?[a-z0-9_]*(?<!_count)(?<!_deg)_mm(?:_min)?(?::(?!in\b|in\.)[^}]*)?\}\}")
+MM_BINDING = re.compile(r"\{\{(?:cad|process|view)\.(?:[a-z0-9_]+\.)?[a-z0-9_]*(?<!_count)(?<!_deg)_mm(?:_min)?(?::(?!in\b|in\.|infraction\b)[^}]*)?\}\}")
 # An axis or feed word whose value is a binding: it must print inches, from a
 # ``*_in`` key or through the ``in`` prefix (a key named without its unit,
 # ``cad.bore_from_a``, holds millimetres).

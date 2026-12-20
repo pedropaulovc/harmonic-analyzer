@@ -139,7 +139,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "and the block's top: `G10 L20 P1 Z<.0020 + half of w − C>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height under the arbor's axis the lever indicator read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
     "pd_transgear_feed_pinion": {
-        "between that tooth's flat side and the block's top: `G10 L20 P1 Z<K + .0020 + half of w>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
+        "between that tooth's flat side and the block's top: `G10 L20 P2 Z<K + .0020 + half of w>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
     "pd_transgear_knob_shaft": {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
@@ -190,7 +190,7 @@ KEEP_SET_XY: dict[str, dict[str, str]] = {
         "until all four read within .001. Then `G10 L20 P1 X0 Y0`": "no touch: the spindle's axis is indicated onto the pilot's with the DTI, a centre the probe widget's Zero tab has no corner for",
     },
     "pd_transgear_feed_pinion": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P2 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
     },
     "pd_transgear_knob_shaft": {
         "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,

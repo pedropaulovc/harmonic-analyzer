@@ -535,7 +535,9 @@ VIEWS: dict[str, View] = {
             *_RB_JAWS,
             *_rb_span("the turned kerf", "part-rest", -_RB_RUN, -_RB_PART_OFF),
             *_rb_span("the bushing", "part-kept", -_RB_PART_OFF, 0.0),
-            *_rb_span("the #31 hole", "holes", -_RB_RUN, 0.0),
+            # Its full diameter .012 short of the quill reading (lips zeroed on the
+            # spot's Ø.08 rim, as bar-drill.svg).
+            *_rb_span("the #31 hole", "holes", -(_RB_RUN - 0.012 * MM_PER_IN), 0.0),
         ),
     ),
     "pd_transgear_rear_bushing bar-part": View(

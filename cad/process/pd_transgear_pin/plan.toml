@@ -299,6 +299,10 @@ turn_start_z_mm = 2.54
 seat_rough_z_mm = -46.863
 # The head is turned from the seat back past the part-off kerf.
 head_turn_end_z_mm = -52.324
+# The head runs on the power feed toward the chuck: thrown out .10 short of
+# head_turn_end_z_mm, the last .10 on the carriage handwheel; the jaw fronts
+# stand at Z-2.18, .12 past the end (as dt_alignment_pinion's neck).
+head_feed_out_z_mm = -49.784
 
 [[tools]]
 id = "pins"
@@ -462,7 +466,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the head from the seat back to Z{{process.head_turn_end_z_mm:in.3dot}}, past the part-off kerf, in the same passes to Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}} (aim at .200)."
+instruction = "Turn the head from the seat back to Z{{process.head_turn_end_z_mm:in.3dot}}, past the part-off kerf, in the same passes to Ø{{cad.step_head_dia_min_in:.3dot}}–{{cad.step_head_dia_max_in:.3dot}} (aim at .200). Each pass: throw out the power feed at Z{{process.head_feed_out_z_mm:in.3dot}}, the last .10 on the carriage handwheel (the jaw fronts are .12 beyond)."
 settings = "lathe-ar-light-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.step_head_dia_mm}}"
@@ -783,7 +787,7 @@ tool = "file"
 uses = ["radius"]
 drilling = "none"
 sizing = "other"
-instruction = "File steps off the head dome with the smooth file (apex out to rim, blending Ø{{cad.dome_datum_step_3_dia_in:.2dot}} apex face). Spindle stopped: screen across axis with the radius gauges' {{process.dome_datum_leaf_radius_min_in:fraction}} and {{process.dome_datum_leaf_radius_max_in:fraction}} concave leaves."
+instruction = "File steps off the head dome with the smooth file (apex out to rim, blending Ø{{cad.dome_datum_step_3_dia_in:.2dot}} apex face). The 3-jaw turns just behind the head: the file in its handle, the handle in the left hand and the right hand on the tip, so no arm reaches across the chuck; sleeves rolled up. Spindle stopped: screen across axis with the radius gauges' {{process.dome_datum_leaf_radius_min_in:fraction}} and {{process.dome_datum_leaf_radius_max_in:fraction}} concave leaves."
 rpm = 200
 inspection = "Dome R{{cad.dome_datum_radius_min_in:.2dot}}–{{cad.dome_datum_radius_max_in:.2dot}}: {{process.dome_datum_leaf_radius_min_in:fraction}} rests on rim, {{process.dome_datum_leaf_radius_max_in:fraction}} touches apex, no flat/step. Over: file rim inward. Under: stroke apex lightly, re-check head ≥{{process.head_face_min_in:.3dot}} (under: scrap)."
 gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.dome_datum_radius_band_mm}}" }]

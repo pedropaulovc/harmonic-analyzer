@@ -87,6 +87,15 @@ def test_the_posted_programs_pass_their_checks(context, tmp_path) -> None:
     assert context["teeth"] == spec.TEETH == PLAN["setups"][MILL_SETUP]["indexing"]["positions"]
 
 
+def test_both_files_cut_in_g55_selected_before_their_first_move(context) -> None:
+    # Setup 2's zeros are off the vise: each file's first body line selects
+    # G55 (the preamble and the flat's tool change stay in G54), and no other
+    # line changes the work offset.
+    for lines in (context["flat_lines"], context["teeth_lines"]):
+        assert lines[0] == "G55"
+        assert not {"G54", "G55", "G56", "G57", "G58", "G59"} & {w for line in lines[1:] for w in line.split()}
+
+
 def test_only_the_flat_loads_its_tool() -> None:
     assert RECIPE.LOAD_FIRST_TOOL == (FLAT,)
     assert [name for name, _keys in RECIPE.PROGRAMS] == ["pd-transgear-feed-pinion-01-flat", "pd-transgear-feed-pinion-02-teeth"]

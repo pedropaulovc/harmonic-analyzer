@@ -10,7 +10,7 @@
   <path class="part-kept" d="M240 277.47L760 277.47L763 281.48L760 285.49L763 289.51L760 293.52L763 297.53L760 301.55L763 305.56L760 309.57L763 313.59L760 317.6L240 317.6Z"/>
   <!-- The left end's 3900-0070 jack, 3/4 in body (schematic), 14 mm (.55 in) in from the end, under F; its 1-2-3 block below the break. -->
   <path class="fixture-support" d="M258 317.6L334 317.6L334 452L330.6 456L334 460L258 460L261.4 456L258 452Z"/>
-  <text class="label" x="20" y="404">3900-0070 jack under F,</text>
+  <text class="label" x="20" y="404">3–4 in machinist's jack under F,</text>
   <text class="label" x="20" y="420">.55 in in from the end, on</text>
   <text class="label" x="20" y="436">a 1-2-3 block (below the</text>
   <text class="label" x="20" y="452">break); clear of the end cut</text>

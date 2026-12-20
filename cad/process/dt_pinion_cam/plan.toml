@@ -194,8 +194,10 @@ tap_tip_below_jaw_top_mm = 16.057
 # in the bore may sit at most 2.0 × tan 1° = 0.0349 mm off Y0. cam.py
 # computes it from the export. The shank rests on the bore's bottom under
 # gravity, so its .001–.0015 in clearance goes into Z, not Y; what is left
-# is the 3D probe's touch, its ball trued to .0002 in (0.005 mm; the shop's
-# standing Zeroing row), well inside the band.
+# is the 3D probe's touch, its repeat .0002 in (measured: the owner's
+# 2026-12-07 WP-500 two-face calibration triplets each spread .006 mm,
+# cad/config/shop-equipment/cnc.toml [cnc.touch-probe] comment), well
+# inside the band.
 orient_band_mm = 0.0349
 # Speeds and feeds, authored in the operations: LittleMachineShop "Cutting
 # Speeds", Drilling & Reaming, Plain carbon steels 1006-1026 (read

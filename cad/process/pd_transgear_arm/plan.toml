@@ -102,9 +102,9 @@ blank_end_margin_min_mm = 1.4
 # 1/8 in thick, 6 in long) in the 6 in PM vise (shop vise-pm-6).
 parallel_height_mm = 25.4
 parallel_thickness_mm = 3.175
-vise_bed_height_mm = 73.3044
-vise_jaw_height_mm = 44.9453
-vise_jaw_width_mm = 158.6738
+vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
+vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
+vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
 # The jaws' top above the parallels' top (Setup 2's Z0): 44.9453 − 25.4.
 holes_jaw_top_mm = 19.5453
 # Holes: the #1 centre drill's spot Ø, the drills' full diameter past face A,
@@ -188,6 +188,11 @@ plate_overhang_mm = -3.137
 drill_chuck_gauge_mm = 95.0
 r8_collet_gauge_mm = 6.3
 reamer_oal_mm = 88.9
+# The #21 jobber's 3-1/4 in overall (shop tools.drill-21's note): in the
+# drill chuck it is the longest tool Setup 3 loads at an M6, longer than the
+# spot, the #43, the 1/4 in end mill and the tap guide in its collet
+# (r8_collet_gauge_mm + 79.375).
+drill_21_oal_mm = 82.55
 # Tapping the bare sub-plate under the spring tap guide
 # (tools.tap-guide-fisher; owner ruling 2026-11-21): the guide and the tap in
 # its wrench together reach at most tap_stack_max_mm below the collet face,
@@ -298,7 +303,7 @@ name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore"
+name = "Pin gauges: .196 and .200 for the pivot bore and the pins beside them; .126 and .127 for the pin bore; .123 and .124 to read the latch-pin hole's height"
 ref = "pin-gauges"
 [[tools]]
 id = "loupe"
@@ -314,6 +319,11 @@ ref = "feeler-gauges"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+
+[[tools]]
+id = "sub-plate-screws"
+name = "Socket head cap screws, #10-32 x 5/8 and #4-40 x 5/8, one each (the sub-plate's)"
+ref = "pd-arm-sub-plate-screws"
 
 # --- Setup 1 ------------------------------------------------------------------
 [[setups]]
@@ -473,7 +483,7 @@ speed_kind = "spindle"
 tool = "reamer-1260"
 drilling = "none"
 sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
-instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200."
+instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200. The bore's ⊥ Ø.001 to A is held by this one seating: drilled and reamed with face A tapped down on the parallels."
 fluid = "ream"
 diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at the pin bore C: the .1260 reamer through, its end {{process.ream_past_mm:in.3dot}} past face A; its lead chamfer drawn schematic." }
 rpm = 1200
@@ -523,15 +533,18 @@ gauge_checks = [
 id = "outline-screwed-down-sub"
 machine_kind = "other"
 title = "Outline on the screwed-down sub-plate"
-uses = ["stone", "tap-10-32", "tap-4-40", "pin-gauges", "probe"]
+uses = ["stone", "tap-10-32", "tap-4-40", "pin-gauges", "probe", "sub-plate-screws"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The same two 1 in parallels; the sub-plate on them, 6 in along X, LEFT edge to the left, gripped across its 3 in. pd-transgear-arm-02-plate to pd-transgear-arm-04-tap-pin drill and tap it with the arm off; then the arm lies face A down on it, held by two socket head cap screws, no washers: a #10-32 x 5/8 (head Ø.312 x .190) through the pivot bore, its head on the spot face's floor, and a #4-40 x 5/8 (head Ø.183 x .112) through the pin bore, its head on the rear face; both into the plate. The plate stays clamped from pd-transgear-arm-02-plate to the end of pd-transgear-arm-05-outline."
-zero = { offset = "`G54`", x = "the plate's left end", y = "the fixed jaw's face", z = "the plate's top (face A, once the arm is on)" }
+zero = { offset = "`G54`", x = "the plate's left end; for pd-transgear-arm-05-outline, the arm's left end at X {{process.pivot_on_plate_x_mm:in.4dot}} less {{process.pivot_from_end_mm:in.4dot}} ({{op.zero-arm}})", y = "the fixed jaw's face; for pd-transgear-arm-05-outline, the arm's ground edge nearer the fixed jaw at Y −{{process.arm_edge_y_mm:in.4dot}} ({{op.zero-arm}})", z = "the plate's top (face A, once the arm is on)" }
 datum = "Y0 stands from {{setup.holes-pivot-bore-spot}} (the fixed jaw). pd-transgear-arm-02-plate (T1, T8, T9), pd-transgear-arm-03-tap-pivot and pd-transgear-arm-04-tap-pin (T10, spindle off): the pivot at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000 (the plate's centre line). pd-transgear-arm-05-outline (T11): X and Y picked up again on the arm itself (its left end and ground edge), so the pivot bore, not the tapped hole, is at X {{process.pivot_on_plate_x_mm:in.3dot}}, Y −1.5000; Z0 unchanged."
 diagram = { file = "diagrams/plate-drill-pivot.svg", alt = "To scale, a section across the jaws at the pivot station, the arm off: the #21 drill through the sub-plate into the gap between the parallels." }
-envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
+# Longest tool: what Setup 3 loads at an M6, the drill chuck and the #21
+# (#3422). The hand tap stack is assembled under the guide in place, never
+# loaded at an M6; its fit is tap_stack_max_mm's and the reach check's.
+envelope = { x_span_mm = ["{{process.plate_length_mm}}"], y_span_mm = ["{{process.plate_width_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{cad.rear_face_thickness_stock_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_thickness_mm}}", "{{process.plate_drill_21_tip_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_21_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_thickness_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.arm_start_on_plate_mm}}", "{{process.arm_end_on_plate_mm}}"], seat = "the sub-plate, gripped by the jaws; the arm screwed down on it at the pivot and the pin bore", seat_mm = [0, "{{process.plate_length_mm}}"], clamps_mm = ["{{process.pivot_on_plate_x_mm}}", "{{process.pin_on_plate_x_mm}}"], section_mm = { y = "{{cad.end_face_width_mm}}", z = "{{cad.rear_face_thickness_stock_mm}}" } }
 
@@ -551,7 +564,7 @@ instruction = "Run pd-transgear-arm-02-plate (`M6 T1`; set 2800): spot the plate
 rpm = 2800
 feed = "1.4 in/min"
 milling_cuts = [
-  { name = "plate spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = "{{process.pivot_on_plate_x_mm}}" },
+  { name = "plate spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = 35.56, stations_mm = ["{{process.pivot_on_plate_x_mm}}", "{{process.pin_on_plate_x_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -584,7 +597,7 @@ feed = "5.6 in/min"
 hole_depth_mm = "{{process.plate_thickness_mm}}"
 peck = { step_mm = 2.032, retract = "full" }
 milling_cuts = [
-  { name = "plate drill 4", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = 142.24, stations_mm = "{{process.pivot_on_plate_x_mm}}" },
+  { name = "plate drill 4", kind = "drill", phase = "rough", cutter_dia_mm = 2.2606, flutes = 2, rpm = 2800, feed_mm_min = 142.24, stations_mm = "{{process.pin_on_plate_x_mm}}" },
 ]
 
 [[setups.operations]]
@@ -775,8 +788,8 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "inspect-pivot-round"
-instruction = "Inspect the pivot round and the latch hole's height."
-inspection = "Pivot round R{{cad.pivot_end_radius_min_in:.2f}}–{{cad.pivot_end_radius_max_in:.2f}} (the calipers from the pivot bore's wall to the round's far point, plus half the bore); latch-pin hole {{cad.latch_pin_hole_height_min_in:.2dot}}–{{cad.latch_pin_hole_height_max_in:.2dot}} from face A to its centre (the calipers to the hole's edge plus half the hole). Round over: file it down by the excess, strokes along the arc, never across the faces, and check again. Round under, or the hole's height outside (the hole is off position): scrap it and make another from {{setup.saw-blank-sub-plate}}."
+instruction = "Inspect the pivot round and the latch hole's height, each over a pin gauge: the largest pin of the set that enters the pivot bore, then the largest that enters the latch-pin hole, each left in while it is read."
+inspection = "Pivot round R{{cad.pivot_end_radius_min_in:.2f}}–{{cad.pivot_end_radius_max_in:.2f}}: the calipers from the round's far point to the bore pin's far side, less half the pin. Latch-pin hole {{cad.latch_pin_hole_height_min_in:.2dot}}–{{cad.latch_pin_hole_height_max_in:.2dot}} from face A to its centre: the calipers from face A to its pin's far side, less half the pin. Round over: file off the excess along the arc, never across the faces; check again. Round under, or the hole's height out: scrap it; another from {{setup.saw-blank-sub-plate}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_end_radius_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.latch_pin_hole_height_band_mm}}" },

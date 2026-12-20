@@ -65,6 +65,13 @@ part_kerf_in = 0.075
 blade_width_in = 0.0625
 # Left on the length at the part-off for the bench to file to the ±.001 band.
 length_allowance_in = 0.004
+# The reamer's quill reading (zeroed with its lead chamfer on the hole's
+# mouth): its full diameter then reaches about .247 from Z0, past the
+# part-off face (cad.part_off_in .219 + length_allowance_in), and its
+# Ø.103 front face about .258, short of the #31's full diameter at .282
+# (bar-drill.svg). At the drill's own .29 reading it would bottom in the
+# drill's point (Codjiflo on #4653).
+ream_quill_mm = 6.35
 parts_per_pull = 1
 # The parting blade's clearance to the jaw fronts.
 jaw_clearance_in = 0.1
@@ -179,7 +186,7 @@ tool = "drill-31"
 drilling = "twist_drill"
 sizing = "other"
 instruction = "Feed the #31 drill in until its lips just touch the spot's rim and zero the tailstock quill scale there. Drill in one steady feed until the scale reads {{cad.run_in:.2dot}} (the hole is under three diameters deep, so it needs no peck): the hole runs through the bushing and past the parting line. It leaves the reamer .003 a side."
-diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #31 drill from the tailstock, its full diameter at the quill reading {{cad.run_in:.2dot}}, through the bushing and past the parting line." }
+diagram = { file = "diagrams/bar-drill.svg", alt = "To scale: the #31 drill from the tailstock, fed to the quill reading {{cad.run_in:.2dot}} (its full diameter .012 short of it), through the bushing and past the parting line." }
 settings = "lathe-drill-31-c360"
 cut_diameter_mm = 3.048
 hole_depth_mm = "{{cad.run_mm}}"
@@ -191,9 +198,9 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{cad.run_mm}}" }
-instruction = "Ream .1260 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{cad.run_in:.2dot}} (past the parting line), and withdraw with the spindle still running."
-diagram = { file = "diagrams/bar-ream.svg", alt = "To scale: the .1260 reamer from the tailstock in the #31 hole, to the quill reading {{cad.run_in:.2dot}}; its lead chamfer drawn schematic." }
+sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.ream_quill_mm}}" }
+instruction = "Ream .1260 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.ream_quill_mm:in.2dot}} (past the parting line, short of the drill's point), and withdraw with the spindle still running."
+diagram = { file = "diagrams/bar-ream.svg", alt = "To scale: the .1260 reamer from the tailstock in the #31 hole, to the quill reading {{process.ream_quill_mm:in.2dot}}, its front short of the drill's point; its lead chamfer drawn schematic." }
 settings = "lathe-ream-1260-c360"
 cut_diameter_mm = "{{cad.bore_dia_mm}}"
 
