@@ -30,6 +30,7 @@ import ch_channel_lever_spec as lever  # noqa: E402
 import ch_connecting_rod_spec as rod  # noqa: E402
 import ch_vn_channel_spring_installed_spec as spring_part  # noqa: E402
 import ch_vn_channel_spring_stock_geom as stock  # noqa: E402
+import ch_vn_spring_hook_spec as spring_hook  # noqa: E402
 import channel_frame_geom as frame  # noqa: E402
 import channel_kinematics as ck  # noqa: E402
 import cone_line  # noqa: E402
@@ -39,6 +40,7 @@ import dt_pinion_cam_geometry as cam  # noqa: E402
 import dt_pinion_cam_pin_geometry as cam_pin  # noqa: E402
 import dt_swing_stop_screw_spec as stop_screw  # noqa: E402
 import dt_vn_cone_lock_knob_spec as lock_knob  # noqa: E402
+import error_budget  # noqa: E402
 import magnifying_bracket_joint_layout as mg_bracket  # noqa: E402
 import mg_magnifying_clamp_geom as mg_clamp  # noqa: E402
 import mg_magnifying_lever_geom as mg_lever  # noqa: E402
@@ -194,6 +196,12 @@ def build() -> tuple[dict, list]:
             "leverBarArmMm": lever.BAR_PIN_X,
             "leverSpringArmMm": lever.LEVER_SPRING_X,
             "maximumStationMm": config.machine("amplitude", "max_travel_mm"),
+            # The CAD builds stations 0..max; a negative station is the
+            # website's signed mode, which stops where a channel spring with
+            # its anchor backed out a full calibration turn would go slack (#4668).
+            "minimumStationMm": error_budget.channel_spring_station_floor(
+                error_budget.nominal(), spring_hook.ADJUSTMENT_TRAVEL_MM
+            ),
             "stationZ0Mm": z0,
             "stationPitchMm": pitch,
             "midplaneOffsetMm": mid_dz,

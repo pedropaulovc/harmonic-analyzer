@@ -43,10 +43,12 @@ from typing import Any, Callable
 import numpy as np
 import yaml
 
+import _channel_spring_seats as channel_seats
 import _config
 import ch_amplitude_bar_spec
 import ch_channel_lever_spec
 import ch_vn_channel_spring_installed_spec
+import ch_vn_channel_spring_stock_geom as channel_stock
 import ch_connecting_rod_spec
 import sm_vn_counter_spring_spec
 import dt_cylinder_gear_spec
@@ -453,14 +455,87 @@ def _hook_displacement_at_rocker(
 def _hook_from_contacts(tr: np.ndarray, k0x, k0y, nom: Nominal) -> np.ndarray:
     """Hook motion for the rest contact ``(k0x, k0y)`` riding the rocker
     cycle ``tr``."""
+    return nom.hook_arm * np.sin(_lever_phi(tr, k0x, k0y, nom) + nom.hook_skew)
+
+
+def _lever_phi(tr: np.ndarray, k0x, k0y, nom: Nominal) -> np.ndarray:
+    """Lever tilt for the rest contact ``(k0x, k0y)`` riding the rocker cycle
+    ``tr`` (``channel_kinematics.solve_state``'s ``lever_tilt``, in radians)."""
     kx = k0x * np.cos(tr) - k0y * np.sin(tr)
     ky = k0x * np.sin(tr) + k0y * np.cos(tr)
     beta = _lever_tilt(kx, ky, nom)
     s, c = np.sin(beta), np.cos(beta)
     tx = kx - (nom.contact_dx * c - nom.contact_dy * s) + nom.bar_len * s
     ty = ky - (nom.contact_dx * s + nom.contact_dy * c) + nom.bar_len * c
-    phi = np.arctan2(ty - nom.fulcrum_dy, nom.fulcrum_dx - tx)  # lever tilt
-    return nom.hook_arm * np.sin(phi + nom.hook_skew)
+    return np.arctan2(ty - nom.fulcrum_dy, nom.fulcrum_dx - tx)
+
+
+# A channel spring's catalogue length is its anchor-to-hole span less the seat
+# take-up: both seats sit fixed distances along the spring's line from the
+# anchor eye and the hole (_channel_spring_seats.channel_pose), and the length
+# is measured inside hook to inside hook.
+_CHANNEL_SEAT_TAKEUP_MM = (
+    channel_seats._CHANNEL_LOWER_OFFSET
+    + channel_seats._CHANNEL_UPPER_DROP
+    - channel_stock.COIL_ID_MM
+)
+
+
+def _channel_spring_span(phi: np.ndarray, nom: Nominal) -> np.ndarray:
+    """Anchor eye to lever spring hole (mm) at lever tilt ``phi``, the anchor
+    seated on the summing lever at rest."""
+    ax = spring_mount_geom.KNIFE[0] + nom.sum_hole_x - ROCKER_PIVOT_XY[0]
+    ay = channel_seats.CHANNEL_ANCHOR_XY[1] - ROCKER_PIVOT_XY[1]
+    hx = nom.fulcrum_dx - nom.hook_arm * np.cos(phi + nom.hook_skew)
+    hy = nom.fulcrum_dy + nom.hook_arm * np.sin(phi + nom.hook_skew)
+    return np.hypot(hx - ax, hy - ay)
+
+
+def _channel_spring_lengths_at_rocker(tr: np.ndarray, d: float, nom: Nominal) -> np.ndarray:
+    k0x, k0y = rest_contact(d, nom)
+    return _channel_spring_span(_lever_phi(tr, k0x, k0y, nom), nom) - _CHANNEL_SEAT_TAKEUP_MM
+
+
+def channel_spring_lengths(theta: np.ndarray, d: float, nom: Nominal) -> np.ndarray:
+    """Catalogue length (inside hook to inside hook, mm) of the channel spring
+    over the cam cycle ``theta`` for an amplitude bar at station ``d`` (#4668).
+
+    The hole rides the lever as ``hook_displacement`` has it; the anchor stays
+    seated (not backed out) on the summing lever at rest."""
+    return _channel_spring_lengths_at_rocker(rocker_angle(theta, nom), d, nom)
+
+
+def channel_spring_station_floor(
+    nom: Nominal, back_out_mm: float = 0.0, samples: int = 720
+) -> float:
+    """The most negative station (mm) at which a channel spring stays at or
+    above its catalogue free length over a whole crank turn, its anchor backed
+    out ``back_out_mm`` (#4668).
+
+    The CAD's stations run 0..d_max, where the spring never nears its free
+    length; a negative station drops the hole as the cam turns, and past this
+    floor the spring would go slack at the bottom of the stroke. Backing the
+    anchor out lifts its eye along the tap's axis, which shortens the spring by
+    at most the back-out; it is charged in full."""
+    theta = np.linspace(0.0, 2.0 * math.pi, samples, endpoint=False)
+    tr = rocker_angle(theta, nom)
+    free = ch_vn_channel_spring_installed_spec.FREE_LENGTH_MM
+
+    def slack(d: float) -> bool:
+        return float(_channel_spring_lengths_at_rocker(tr, d, nom).min()) - back_out_mm < free
+
+    lo, hi = -nom.d_max, 0.0
+    if slack(hi):
+        raise ValueError("the channel spring goes slack at station 0; there is no floor")
+    if not slack(lo):
+        return lo
+    for _ in range(50):
+        mid = 0.5 * (lo + hi)
+        if slack(mid):
+            lo = mid
+        else:
+            hi = mid
+    return hi
 
 
 # #2434 F13: an amplitude bar holds its station on the rocker's top edge by

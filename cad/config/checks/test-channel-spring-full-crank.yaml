@@ -1,0 +1,15 @@
+# What fails past each numeric check test_channel_spring_full_crank asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "test_channel_spring_stays_above_its_free_length_over_a_crank_turn"
+    kind: trace
+    reason: "spring goes slack; the channel's output clips"
+    source: "delegated ruling 2026-12-20 (Main), no precedent, #4668 option C (machine one-sided, 0..+88 mm); owner review on #2144 (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144); McMaster 9432K31 free length 1.948 in (ch_vn_channel_spring_stock_geom.FREE_LENGTH_MM); one counted turn of anchor back-out (ch_vn_spring_hook_spec.ADJUSTMENT_TRAVEL_MM, 0.794 mm) charged in full; the module computes it: shortest over a crank turn 64.319 mm at station 0, margin 14.05 mm"
+    basis: after_setting
+  - id: C-02
+    check: "test_channel_spring_stays_under_its_maximum_extension_and_load"
+    kind: joint
+    reason: "spring overstretched past its catalogue rating takes a set"
+    source: "McMaster 9432K31 extended length at maximum load 5.45 in (ch_vn_channel_spring_stock_geom.MAX_LENGTH_MM) and maximum load 3.99 lbf (ch_vn_channel_spring_installed_spec.MAXIMUM_LOAD_N); the module computes it: longest 81.96 mm at station 88, cam 180 deg, anchor seated, 7.47 N; margins 56.42 mm and 10.28 N"
+    basis: after_setting

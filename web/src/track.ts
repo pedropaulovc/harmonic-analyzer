@@ -12,7 +12,7 @@
  */
 import * as THREE from 'three'
 import cameras from '../content/cameras.json'
-import { createMechanismInput, MAGNIFIER_RATIO_BUILT, MAGNIFIER_RATIO_MAX, MAGNIFIER_RATIO_MIN, MECHANISM_DATA, type MechanismInput } from './mechanics'
+import { AMPLITUDE_MIN, createMechanismInput, MAGNIFIER_RATIO_BUILT, MAGNIFIER_RATIO_MAX, MAGNIFIER_RATIO_MIN, MECHANISM_DATA, type MechanismInput } from './mechanics'
 import type { Gearing } from './kinematics'
 
 export type Vec3 = [number, number, number]
@@ -196,7 +196,7 @@ function evaluateTile(tile: Tile, f: number, out: TrackView) {
   const end = tile.presetEnd
   for (let i = 0; i < input.amplitudes.length; i++) {
     const amplitude = tile.preset.amplitudes[i]!, phase = tile.preset.phases[i]!
-    input.amplitudes[i] = end ? amplitude + (end.amplitudes[i]! - amplitude) * f : amplitude
+    input.amplitudes[i] = clamp(end ? amplitude + (end.amplitudes[i]! - amplitude) * f : amplitude, AMPLITUDE_MIN, 1)
     input.phases[i] = end ? phase + phaseDelta(phase, end.phases[i]!) * f : phase
   }
   const setup = tile.setup
