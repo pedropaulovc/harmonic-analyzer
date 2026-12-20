@@ -139,10 +139,6 @@ CLAMP_TORQUE_IN_LB = CLAMP_TORQUE_FT_LB * 12.0
 # N-01 (cad/config/necessity/ch-rocker-strap-tl-fixture-assembly.yaml).
 PLATE_TOP_READING_IN = 0.001
 FENCE_READING_IN = 0.001
-# The hub-hole seat check: the strap plan's clamp-blank-hub leaf (the feeler
-# set's thinnest), slid at the fence beside each clamp and at the end stop
-# after a faced blank is clamped again (#4596, #4607).
-HUB_SEAT_LEAF_IN = 0.0015
 
 SCREW_TABLE_TITLE = "SCREW SCHEDULE"
 SCREW_TABLE_HEADER = ("ITEM", "NUMBER", "DESCRIPTION", "QTY", "THREAD", "TORQUE")
@@ -275,28 +271,21 @@ _CLAMPED += (
     f"TIGHTEN EVERY ITEM {_C} SCREW TO {CLAMP_TORQUE_IN_LB:g} IN-LB, BLANK HELD FLAT.",
     "CHECK: THE BLANK DOES NOT MOVE BY HAND.",
 )
-_TIGHTEN_STEP = _FIRST + len(_CLAMPED) - 2
 _CLAMP_CHECK = _FIRST + len(_CLAMPED) - 1
+_CLAMP_REMEDY = _CLAMP_CHECK + 1
 _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
     f"FACE IT (MHA-CH-13 TRAVELER); NEXT BLANK FROM STEP {_FIRST}.",
 )
 # Every blank faced, each is clamped again face 2 up against the fence and
-# the end stop for its hub hole; a chip or burr at either moves the hub, so
-# the leaf finds one before the hole is drilled (plan clamp-blank-hub).
+# the end stop for its hub hole by the same steps; the traveler's
+# clamp-blank-hub carries the seat's leaf check before it drills.
 _HUB_FIRST = _FIRST + len(_CLAMPED)
-_HUB_LEAF = f"{HUB_SEAT_LEAF_IN:.4f}".removeprefix("0")
 _CLAMPED += (
-    "EVERY BLANK FACED, EACH AGAIN, FACE 2 UP: WIPE PLATE, FENCE, STOP AND "
-    f"BLANK EDGES; SEAT AS STEP {_FIRST}; TIGHTEN AS STEP {_TIGHTEN_STEP}.",
-    f"CHECK: A {_HUB_LEAF} FEELER LEAF ENTERS NEITHER AT THE FENCE BESIDE ANY "
-    f"ITEM {_C} NOR AT THE END STOP.",
-)
-_HUB_CHECK = _FIRST + len(_CLAMPED) - 1
-_CLAMPED += (
-    f"IF STEP {_HUB_CHECK} FAILS, CLEAR THE CHIP OR BURR; REPEAT FROM STEP "
+    f"EVERY BLANK FACED, CLAMP EACH AGAIN, FACE 2 UP, BY STEPS {_FIRST}-"
+    f"{_CLAMP_REMEDY}.",
+    f"MAKE ITS HUB HOLE (MHA-CH-13 TRAVELER); NEXT FACED BLANK FROM STEP "
     f"{_HUB_FIRST}.",
-    f"MAKE ITS HUB HOLE, THEN THE NEXT FACED BLANK FROM STEP {_HUB_FIRST}.",
 )
 # Measurable assembly settings and acceptances (rule 22): printed in the
 # setting table on sheet 1 and marked S1-S3 on sheet 1's top view.
@@ -384,8 +373,9 @@ _AFTER: tuple[str, ...] = (
     f"AFTER THE OUTLINE, TAKE ITEM {_S} AND ITEM {_W} OUT.",
     "LIFT WASTE AND PART OFF BY WORKING UNDER THE PLATE'S TAPE.",
     f"PEEL THE PLATE'S TAPE AND CLEAN CA AND ADHESIVE OFF ITEM {_P}.",
-    f"NEXT BLANK FROM STEP {_TAPE_FIRST + 1}; AFTER THE LAST STRAP, SET EACH "
-    f"ITEM {_C} BACK: STEPS {_CLAMP_SET} AND {_CLAMP_SET + 1}.",
+    f"NEXT BLANK FROM STEP {_TAPE_FIRST + 1}.",
+    f"AFTER THE LAST STRAP, SET EACH ITEM {_C} BACK: STEPS {_CLAMP_SET} AND "
+    f"{_CLAMP_SET + 1}.",
 )
 BLANK_STEPS = "\n".join(
     (
