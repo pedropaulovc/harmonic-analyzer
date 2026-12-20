@@ -19,7 +19,7 @@ Route (plan text in ``plan.toml``): two blanks sawn from the .032 strip
 are bonded to the spoil plate on blue painter's tape on both faces with CA
 glue between (owner 2026-11-23; ``fixtures.sheet-spoil-
 plate``) gripped in the vise on parallels: blank A's back edge on the fixed
-jaw, blank B's against blank A's front edge, both left ends flush with the
+jaw's tape strip (.005 off its face), blank B's against blank A's front edge, both left ends flush with the
 plate's left end. One file, pd-platen-clip-01-sheet, with the 1/16 in carbide downcut end
 mill: the four Ø.116 holes, each plunged near its centre and opened by one
 circle; the two clips' flat outlines (rail, slits, finger) at their
@@ -796,7 +796,8 @@ def context(
     entry_r = HOLE_ENTRY_FRACTION * ring
     lead_j = (entry_r**2 - ring**2) / (2 * ring)
 
-    # Layout. Blank A's back edge on the fixed jaw (Y0), blank B's against
+    # Layout. Blank A's back edge on the fixed jaw's tape strip (about .005
+    # off Y0, the jaw's bare face), blank B's against
     # blank A's front edge, both left ends at X0. Parts run down from the
     # back edge: clip 1, clip 2 and lamination 1 on A; laminations 2-4 on B.
     blank_l, blank_w = p["blank_length_in"] * IN, p["blank_width_in"] * IN
