@@ -9,7 +9,7 @@
     "fetch-model": "node scripts/fetch-model.mjs",
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "test": "node --test scripts/cloudflare-deployments.test.mjs scripts/deployment-transport.test.mjs scripts/optimize-model.test.mjs",
+    "test": "node --test scripts/cloudflare-deployments.test.mjs scripts/deployment-transport.test.mjs scripts/optimize-model.test.mjs scripts/magnifier.test.mjs",
     "test:deployments": "node --test scripts/cloudflare-deployments.test.mjs",
     "prebuild:deploy": "npm run test:deployments",
     "build:deploy": "node scripts/deployment.mjs build",

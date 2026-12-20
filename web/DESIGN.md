@@ -44,10 +44,15 @@ counter spring and lever weights participate in the nonlinear quasistatic
 summing equilibrium. The wire and magnifier then determine wheel rotation and
 pen travel. An ideal Fourier sum is not used to drive the physical output.
 
-The hub wire keeps its rest contact and guided wrap. Positive global +Z wheel
-rotation pays out the left-rim hanging run, so signed pen travel is
-`-rimPitchRadius * wheelAngle`. This taut, non-slip model is an internal
-mechanical contract, not evidence that the film uses the same routing.
+The lever wire leaves the brass drum on the CAD's tangent (the drum's upper
+right in the front view) and keeps its guided wrap, so its pull and the pen's
+weight turn the wheel in opposite senses: raising the magnifier hook lifts the
+pen. Positive global +Z wheel rotation winds the lever wire in and pays out the
+left-rim hanging run, so signed pen travel is `-rimPitchRadius * wheelAngle`.
+The installed wire length is the CAD's rest; a setting that would wind the
+pen wire past the rim has no solution. This taut, non-slip model is an
+internal mechanical contract, not evidence that the film uses the same
+routing.
 
 Springs are the GLB's own swept-wire meshes, deformed in the vertex shader:
 hooks and transitions move rigidly and the coil pitch follows the solved
@@ -86,12 +91,15 @@ source pixels. Three simplifications were made in that conversion: crossfades
 keep only the dominant layer, image-plane warps render unwarped into their
 rectangle, and tiles that showed a photograph of loose gears are left empty.
 Setup states that are not the operating machine (bars lifted, the measuring
-stick, a gear change, the pen being installed) are not modelled; the Operation
-rows that showed them render the operating machine and are marked
-`"review": "unverified"`. A setting past a v49 end stop (magnifying clamp,
-cone swing, pinion cam, wire fixture) clamps to that stop. The cameras were fitted on the v39
-model; v49 moved some parts (notably the magnifier and pen), so a camera aimed
-at them may need re-framing in the editor.
+stick, a gear change, the pen being installed, the output fixture being
+moved) are not modelled; the Operation rows that showed them render the
+operating machine and are marked `"review": "unverified"`. A setting past an
+end stop of the current model (magnifying clamp, cone swing, pinion cam, wire
+fixture) clamps to that stop. The output fixture sits at its CAD rest except
+where a row lowers it to keep the pen on its hanging run, as an operator
+re-zeroes the pen. The cameras were fitted on the v39 model; later releases
+moved some parts (notably the magnifier and pen), so a camera aimed at them may
+need re-framing in the editor.
 
 Spans where the footage shows the machine running but the fitted tracks held a
 static pose were roughed in afterwards from the engineerguy contact sheets
