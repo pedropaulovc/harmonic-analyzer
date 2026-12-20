@@ -553,7 +553,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-pivot-block-03-top-holds (`M6 T1`; set 2800): face the top down to Z {{cad.top_face_height_mm:in.4dot}} in levels ≤ {{process.face_step_max_mm:in.3dot}} from {{process.edge_top_max_mm:in.3dot}}. At the `M6 T2` stop, still clamped: check the height at both ends (depth rod to parallel)."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
-inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, no patch. Over (d = reading − {{cad.top_face_height_mm:in.4dot}}): stop, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; rerun. Patch (> {{cad.top_face_height_min_in:.3dot}}+.001; d = low − {{cad.top_face_height_min_in:.3dot}} − .001): the same with that d. Write each d down. Else scrap."
+inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}}, no patch. Over (d = reading − {{cad.top_face_height_mm:in.4dot}}): stop, `G10 L20 P1 Z<the DRO Z + d>`, then Setter reference with current tool; rerun. Patch left: d = the lower end's reading − {{cad.top_face_height_min_in:.3dot}} − .001; if over 0, the same with that d. Write each d down. Else scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "height", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", stations_mm = "{{process.edge_top_max_mm}}" },
@@ -776,6 +776,18 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "ream-lift-bore"
+speed_kind = "other"
+tool = "reamer-adj"
+drilling = "none"
+sizing = "other"
+instruction = "Each block in the bench vise between two scrap wood blocks, gripped on W and E: set the adjustable reamer's piece that spans it to {{process.lift_bore_ream_in:.3dot}} (micrometer over its blades) and turn it through the lift bore in the tap wrench and out the same way: the drilled wall to Ra 63. Blow the chips out."
+inspection = "Lift bore bright and smooth, no drill marks or tears, by eye; the .257 pin enters."
+gauge_checks = "other"
+fluid = "ream"
+feed = "by hand, T-handle tap wrench"
+
+[[setups.operations]]
 id = "deburr"
 speed_kind = "other"
 tool = "air-chamfer"
@@ -785,7 +797,7 @@ instruction = "Deburr every edge and both ends of each hole, R{{cad.edge_break_i
 
 [[setups.operations]]
 id = "inspect-bores"
-instruction = "Inspect bore positions over .250 (pivot) and .257 (lift) pins, calipers from W/B to pin far side − P/2, and the hold-downs from the front face (calipers over #9 shank). Both blocks: pivot from W & B, hold-downs from front (block 2's X0 was not probed). Block 1 only: lift from W for spacing, and lift-bore rise on surface plate (height gauge over pins)."
+instruction = "Inspect bore positions over .250 (pivot) and .257 (lift) pins, calipers from W or B to the pin's far side less half the pin's Ø, and the hold-downs from the front face (calipers over #9 shank). Both blocks: pivot from W & B, hold-downs from front (block 2's X0 was not probed). Block 1 only: lift from W for spacing, and lift-bore rise on surface plate (height gauge over pins)."
 inspection = "Pivot from W {{cad.pivot_bore_x_from_west_min_in:.3dot}}–{{cad.pivot_bore_x_from_west_max_in:.3dot}}, from B {{cad.pivot_bore_height_min_in:.3dot}}–{{cad.pivot_bore_height_max_in:.3dot}}; hold-downs {{cad.west_hold_down_z_from_front_min_in:.3dot}}–{{cad.west_hold_down_z_from_front_max_in:.3dot}} from front; bores bright, no tears. Block 1: spacing {{cad.lift_bore_spacing_min_in:.3dot}}–{{cad.lift_bore_spacing_max_in:.3dot}}, rise {{cad.lift_bore_rise_min_in:.3dot}}–{{cad.lift_bore_rise_max_in:.3dot}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.pivot_bore_x_from_west_band_mm}}" },
@@ -798,7 +810,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "check-lift-rod"
 instruction = "Try the MHA-DT-17 pinion lift rod in the lift bore."
-inspection = "MHA-DT-17 slides and turns freely. Tight: deburr mouths and retry; still tight and .257 pin refused, hand-ream with adjustable reamer set to {{process.lift_bore_ream_in:.3dot}} (band {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}) and retry."
+inspection = "MHA-DT-17 slides and turns freely. Tight: deburr mouths and retry; still tight: ream again with the adjustable reamer .001 larger, to {{cad.lift_bore_dia_max_in:.3dot}} at most (band {{cad.lift_bore_dia_min_in:.3dot}}–{{cad.lift_bore_dia_max_in:.3dot}}) and retry."
 gauge_checks = "other"
 
 [[setups]]

@@ -10,6 +10,8 @@
   <path class="stop-rod" d="M56 145.25L93 145.25A7 28.575 0 0 1 93 202.4L56 202.4L51 192.88L61 183.35L51 173.83L61 164.3L51 154.78Z"/>
   <text class="label" x="4" y="222">work stop</text>
   <text class="label" x="4" y="238">rod on B</text>
+  <line class="leader" x1="34" y1="212" x2="72" y2="196"/>
+  <circle class="leader-dot" cx="72" cy="196" r="2"/>
   <rect class="part-kept" x="100" y="90" width="150.9" height="239.3"/>
   <rect class="hidden" x="100" y="90" width="150.9" height="19.1"/>
   <rect class="hidden" x="100" y="310.2" width="150.9" height="19.1"/>

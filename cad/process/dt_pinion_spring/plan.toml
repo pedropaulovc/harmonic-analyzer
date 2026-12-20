@@ -355,8 +355,8 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.piece_x_mm}}", "{{p
 
 [[setups.operations]]
 id = "load-spoil-plate"
-instruction = "Load spoil plate on 1 in parallels per Holding; tap down onto parallels. `G54` X0 plate left end, Y0 fixed jaw: 3D probe."
-instruction_detailed = "Load spoil plate on 1 in parallels per Holding; close vise and tap down onto parallels. 3D probe. Zero tab Y, corner BL: ball .10 below jaw top, on the fixed jaw. Zero tab X, corner BL: ball .10 below plate top, on the plate's left end. Probe out."
+instruction = "Load spoil plate on 1 in parallels per Holding; tap down onto parallels. `G54` X0 plate left end: 3D probe. Y0 stands (the fixed jaw)."
+instruction_detailed = "Load spoil plate on 1 in parallels per Holding; close vise and tap down onto parallels. 3D probe. Zero tab X, corner BL: ball .10 below plate top, on the plate's left end. Probe out."
 
 [[setups.operations]]
 id = "check-cover-height"
@@ -401,7 +401,7 @@ speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): set 600, then Cycle Start (about 2 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 600 (the file runs about 2 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
 fluid = "drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
@@ -473,7 +473,7 @@ tool = "file"
 drilling = "none"
 sizing = "other"
 instruction = "File the wing face square (over #30 shank), the strip forward edge from wing to tip (sharp inside corner with file edge), and the tip square to the developed length from the pad end."
-inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}}); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; corner R{{cad.pad_relief_radius_max_in:.3dot}} max (holds HOLE WEB {{process.hole_web_min_in:.3dot}} MIN, ≥ {{process.web_least_in:.4dot}}); tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}}."
+inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}}); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; corner sharp, R{{cad.pad_relief_radius_max_in:.3dot}} max under the loupe (the wing and strip windows hold HOLE WEB {{process.hole_web_min_in:.3dot}} MIN); tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.07, 52.5526] }]
 
 [[setups.operations]]
