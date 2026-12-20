@@ -377,7 +377,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-pilot-depth"
-instruction = "Unclamp, keep the pair together on the bench, and blow the chips out of both pilots. Check pilot depth in the block: drop the #50 drill shank-end first into each pilot; read the calipers' depth rod from the block face to the drill's end and subtract from the drill's overall length."
+instruction = "Unclamp, lift the plate off its block (keep the two together on the bench), and blow the chips out of both pilots. Check pilot depth in the block: drop the #50 drill shank-end first into each pilot; read the calipers' depth rod from the block's mating face beside it to the drill's end and subtract from the drill's overall length."
 inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.070 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its {{setup.block.deburr-pair}} and run {{setup.pair-pilot-mha-ms}} again with this plate on it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
@@ -493,4 +493,4 @@ instruction = "Only if still tight: try each screw alone in its block tap; it bi
 
 [[setups.operations]]
 id = "remake-plate"
-instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #50 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, the centre drill still in, then Setter reference with current tool; run the file again from its start: the spot cuts air and the #50's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."
+instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #50 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop, Reset: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, Setter reference with current tool; run the file again: the spot cuts air, the #50's full diameter stops at the block face. Then `G10 L20 P1 Z<the DRO Z + .3000>` (Z0 back), Setter reference with current tool. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."

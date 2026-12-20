@@ -548,13 +548,13 @@ beam = "other"
 
 [[setups.operations]]
 id = "dry-fit-bond"
-instruction = "Dry-fit the support block, screw jack, four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop. Then lift the U-guide off and degrease its outer flat web and the strap front (lower 1.75 in) with acetone, just before the 638 goes on; let dry."
+instruction = "Dry-fit the support block, screw jack, four 1-1/4 in parallels, twin packing blocks, strap, U-guide, and parchment-wrapped foot end-stop. Then lift the U-guide off; degrease its outer flat web and the strap front (lower 1.75 in)."
 inspection = "Lower flange flush with foot end and centred squarely over both foot corners; both packing blocks clear above the strap front (~.125 gap); U-guide sides flat against both packing blocks; flat web seated tight against strap front."
 gauge_checks = "other"
 
 [[setups.operations]]
 id = "bond-u-guide"
-instruction = "Apply a thin even film of Loctite 638 to the U-guide's flat web (stop .03 short of edges). Reseat it flush against the foot end-stop, press the web flat onto the strap front and hold it there while you snug the vise on the packing blocks. While the 638 is wet, slide the strap across under the held U-guide until both foot corners are flush (a fingernail drawn across each: no step); wipe squeeze-out."
+instruction = "Apply a thin even film of Loctite 638 to the U-guide's flat web (stop .03 short of edges). Reseat it flush against the foot end-stop, press the web flat onto the strap front and hold it there while you snug the vise on the packing blocks. While the 638 is wet, slide the strap across under the held U-guide until both foot corners are flush (a fingernail drawn across each: no step)."
 
 [[setups.operations]]
 id = "cure-bond"

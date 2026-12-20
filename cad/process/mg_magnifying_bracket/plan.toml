@@ -674,7 +674,7 @@ instruction = "Load the blank: hold the vise rod along the moving jaw at the bla
 [[setups.operations]]
 id = "probe-notch-zero"
 instruction = "Back on the vise: MDI `G54`; Y0 stands from {{setup.free-end-f-foots}}. Z0: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from that setup's vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe: `G54` X0 O."
-instruction_detailed = "Back on the vise: MDI `G54`. {{setup.free-end-f-foots}}'s Y0 (the fixed jaw) and Z0 (the vise bed) stand: {{setup.seat-two-mounting-holes}} ran in `G55`, and its Measure tools shifted `G54` Z with each tool. Z0, the #37 drill from {{setup.seat-two-mounting-holes}} still in: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from the vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on O (LEFT side)."
+instruction_detailed = "Back on the vise: MDI `G54`. {{setup.free-end-f-foots}}'s Y0 (the fixed jaw) and Z0 (the vise bed) stand. Z0, the #37 drill from {{setup.seat-two-mounting-holes}} still in: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from the vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on O (LEFT side)."
 
 # Chart slotting rule, NOT measured (#4076): the notch's stepovers at the
 # foot and the waste line run full width, so the whole program (H's face

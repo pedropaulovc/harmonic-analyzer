@@ -376,8 +376,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-x-top"
-instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball .10 below the jaw tops' level (the bar stands above them; never lower): Zero tab X, corner BL, on the blank's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim)."
+instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 (the fixed jaw's face) stands; clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
+instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. `G54` Y0 (the fixed jaw's face) stands. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. 3D probe, its ball .10 below the jaw tops' level (the bar stands above them; never lower): Zero tab X, corner BL, on the blank's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim)."
 
 [[setups.operations]]
 id = "probe-z-top"
@@ -424,7 +424,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 id = "probe-left-end"
 instruction = "Caliper F to back face at middle and write it down (for {{op.check-pickup}}). T1 still in: raise `G54` Z0 by {{process.lying_z_step_mm:in.4dot}} to the 1-1/2 in parallels' top, then Setter reference with current tool (`G54` Y0 stands from {{setup.top-face-edge}}). Clamp (Holding), tapped down; 3D probe `G54` X0 {{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end."
-instruction_detailed = "Caliper F to back face at middle; write it down ({{op.check-pickup}} stands the end mill over the back face by it). `G54` Y0 stands from {{setup.top-face-edge}}. Before the probe goes in, with T1 (the end mill {{setup.top-face-edge}}'s file measured) still in: `G10 L20 P1 Z<the DRO Z − {{process.lying_z_step_mm:in.4dot}}>` (Z0 up from the 1-1/8 in parallels' top to the 1-1/2 in parallels'), then Setter reference with current tool. Clamp (Holding), tapped down. 3D probe: Zero tab X, corner BL, on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the sawn left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear."
+instruction_detailed = "Caliper F to back face at middle; write it down ({{op.check-pickup}} stands the end mill over the back face by it). `G54` Y0 stands from {{setup.top-face-edge}}. Before the probe goes in, with T1 (the end mill {{setup.top-face-edge}}'s file measured) still in: `G10 L20 P1 Z<the DRO Z − {{process.lying_z_step_mm:in.4dot}}>` (parallel 1.5000 − parallel 1.1250), then Setter reference with current tool. Clamp (Holding), tapped down. 3D probe: Zero tab X, corner BL, on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the sawn left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear."
 
 # Not measured: the end's side cut runs at the Haas chart setting (#4075
 # replaces it). Owner, Pedro, 2026-11-22: "log new dechatter issues to try

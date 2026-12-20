@@ -794,7 +794,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T2` (1/4 in 90° chamfer mill; set 2800): runs continuously with no stop. Plunge-chamfers bore top edge {{cad.pivot_bore_top_chamfer_min_in:.3dot}}–{{cad.pivot_bore_top_chamfer_max_in:.3dot}} × 45°, then breaks both neck top edges {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} × 45° to {{process.break_full_to_mm:in.2dot}} from P in three {{process.break_level_mm:in.4dot}} levels. Unclamp and check on surface plate."
 settings = "pn-chamfer-1-4-c360"
-inspection = "Even 45° ring round bore (Ø ~.155; uneven: check bore station in {{setup.clean-bore-deburr-inspect}} before {{setup.set-screw-hole-drill}}). Both neck break legs {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} (height gauge at P on B).\nStop: Either break leg outside: scrap ({{setup.saw-blank}})."
+inspection = "Even 45° ring round bore (Ø ~.155). Both neck break legs {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} (height gauge at P on B).\nStop: Either break leg outside: scrap ({{setup.saw-blank}}). Ring uneven: gauge the bore's stations now as {{op.inspect}}; outside: scrap too."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.neck_edge_breaks_leg_band_mm}}" }]
 milling_cuts = [
   { name = "bore chamfer", kind = "plunge", phase = "finish", cutter_dia_mm = 3.9116, flutes = 2, stations_mm = "{{cad.pivot_bore_x_mm}}" },

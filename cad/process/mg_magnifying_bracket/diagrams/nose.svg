@@ -33,7 +33,12 @@
   <line class="leader" x1="235" y1="165" x2="300" y2="200"/>
   <circle class="leader-dot" cx="235" cy="165" r="2"/>
   <text class="label" x="300" y="204">the sawn stub, cut away by the profile</text>
-  <text class="datum-label" x="20" y="290">Y0 the fixed jaw (L); X0 the seat, off to the left; Z0 the parallels' top (O).</text>
+  <!-- Y0 on the fixed jaw's face (L), the part's upper edge here; Z0 the parallels' top, O on it (their outlines); X0 the seat, off this view to the left, marked in the inset. -->
+  <line class="datum" x1="20" y1="120" x2="143.5" y2="120"/>
+  <line class="leader" x1="40" y1="58" x2="40" y2="120"/>
+  <circle class="leader-dot" cx="40" cy="120" r="2"/>
+  <text class="datum-label" x="20" y="52">Y0 (fixed jaw's face, L)</text>
+  <text class="label" x="20" y="290">X0, the seat, is off this view to the left: see the inset.</text>
   <text class="label" x="20" y="320">The parallels' right ends at the jaws' right side: nothing under the nose.</text>
   <text class="label" x="20" y="336">The foot stands inside the jaws at the left; the offcut on the parallels at their left ends (top right).</text>
   <!-- Inset: the whole jaws from above, schematic at about 1.5 px/mm: the
@@ -46,8 +51,10 @@
   <rect class="clamp" x="470" y="79" width="238" height="12"/>
   <rect class="part-kept" x="581" y="60" width="149" height="19"/>
   <rect class="fixture-support" x="479.4" y="60" width="19" height="19"/>
+  <line class="datum" x1="581" y1="54" x2="581" y2="96"/>
+  <text class="datum-label" x="512" y="75">X0 (seat)</text>
   <line class="leader" x1="488" y1="70" x2="466" y2="70"/>
   <text class="label" x="462" y="74" text-anchor="end">the offcut, on the parallels</text>
   <line class="leader" x1="60" y1="128" x2="40" y2="262"/>
-  <text class="label" x="20" y="276">1 in parallels under the part (outlines)</text>
+  <text class="datum-label" x="20" y="276">Z0 the 1 in parallels' top (outlines), O on it</text>
 </svg>

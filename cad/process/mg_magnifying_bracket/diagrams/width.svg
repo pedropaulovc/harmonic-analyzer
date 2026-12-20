@@ -27,7 +27,14 @@
   <text class="label" x="300" y="221.3">F: Z {{cad.outer_face_length_mm:in.4dot}} above the bed, in {{process.width_level_mm:in.3dot}} levels</text>
   <line class="hidden" x1="40" y1="245.2" x2="290" y2="245.2"/>
   <text class="label" x="300" y="249.2">jaw tops: {{process.vise_jaw_height_mm:in.3dot}} gripped</text>
-  <text class="datum-label" x="300" y="290">Y0 the fixed jaw; X0 the blank's left end (far side)</text>
+  <!-- Y0 on the fixed jaw's face (the part's right side in this view); X0 the blank's left end, the far end, which this end view looks along: its leader goes to the section. -->
+  <line class="datum" x1="168.1" y1="275" x2="168.1" y2="376"/>
+  <line class="leader" x1="170" y1="300" x2="300" y2="286"/>
+  <circle class="leader-dot" cx="170" cy="300" r="2"/>
+  <text class="datum-label" x="300" y="290">Y0 (the fixed jaw's face)</text>
+  <line class="leader" x1="149" y1="330" x2="300" y2="316"/>
+  <circle class="leader-dot" cx="149" cy="330" r="2"/>
+  <text class="datum-label" x="300" y="320">X0 the blank's left end (the far end, behind this view)</text>
   <line class="leader" x1="166" y1="378" x2="300" y2="350"/>
   <circle class="leader-dot" cx="166" cy="378" r="2"/>
   <text class="datum-label" x="300" y="354">Z0 (O, as bought, on the vise bed)</text>
