@@ -1338,7 +1338,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "rework-slit-deeper"
-instruction = "If the slit stops short of the thread: still clamped, `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper), then run dt-cone-tip-block-11-slit again from its start (its first passes cut air) and check again as the op before."
+instruction = "If the slit stops short of the thread: still clamped, `G10 L20 P1 X<the DRO X + .0100>` (the slit .010 deeper). Spindle on at its switch, set 100; run dt-cone-tip-block-11-slit again from its start (its first passes cut air): at its `M0` the marker lines as before, then Cycle Start. At its end spindle off at its switch, stopped; check again as the op before."
 
 [[setups.operations]]
 id = "unload-saw-arbor"
