@@ -164,8 +164,8 @@ def test_each_flat_covers_its_cams_feeler_set_range() -> None:
             for end in pinion_rig_layout.BACK_COLLAR_GAP
         )
     )
-    assert spec.SCREW_HALF_RANGE["front"] == pytest.approx(0.08444 * _IN, abs=1e-3)
-    assert spec.SCREW_HALF_RANGE["back"] == pytest.approx(0.04944 * _IN, abs=1e-3)
+    assert spec.SCREW_HALF_RANGE["front"] == pytest.approx(0.0855 * _IN, abs=1e-3)
+    assert spec.SCREW_HALF_RANGE["back"] == pytest.approx(0.0505 * _IN, abs=1e-3)
     for key, length in (("front", spec.FRONT_FLAT_LEN), ("back", spec.BACK_FLAT_LEN)):
         need = 2.0 * spec.SCREW_HALF_RANGE[key] + spec.CAM_SET_SCREW_MAJOR_MAX
         assert need <= spec.FLAT_LEN_NEEDED[key] < need + 0.01 * _IN
@@ -202,22 +202,22 @@ def test_the_screw_point_lands_on_its_flat_at_the_worst_case() -> None:
     )
     # .0028 in spare on the shortest .01 step before the inch leaves'
     # tolerance was booked, under .0001 in after (#3042); the owner's .30
-    # flats (C7) leave .0228 in on the ranges.
+    # flats (C7) leave .0218 in on the ranges (the rig flush at ±.005, R23).
     assert spec.SCREW_POINT_ON_FLAT_MARGIN_MM > 0.0
-    assert spec.SCREW_POINT_ON_FLAT_MARGIN_MM == pytest.approx(0.5801, abs=0.0005)
+    assert spec.SCREW_POINT_ON_FLAT_MARGIN_MM == pytest.approx(0.5531, abs=0.0005)
     assert spec.FLAT_CHORD_MIN > spec.SET_SCREW_POINT_DIA
     # For the record (owner sketch: the front flat can show past its hub;
     # owner ruling C7 accepts more showing): with the flats' own .XX bands the
-    # front shows .085 and reaches .065 under the front block's bore mouth;
-    # the back flat shows .050 and stays clear of its block.
+    # front shows .0865 and reaches .066 under the front block's bore mouth;
+    # the back flat shows .051 and stays clear of its block.
     assert spec.FLAT_HUB_COVER_MM["front"] == pytest.approx(
-        -0.0854 * _IN, abs=0.0002 * _IN
+        -0.0865 * _IN, abs=0.0002 * _IN
     )
     assert spec.FLAT_HUB_COVER_MM["back"] == pytest.approx(
-        -0.0501 * _IN, abs=0.0002 * _IN
+        -0.0512 * _IN, abs=0.0002 * _IN
     )
     assert spec.FLAT_TO_BLOCK_MM["front"] == pytest.approx(
-        -0.0649 * _IN, abs=0.0002 * _IN
+        -0.0660 * _IN, abs=0.0002 * _IN
     )
     assert spec.FLAT_TO_BLOCK_MM["back"] > 0.0
 

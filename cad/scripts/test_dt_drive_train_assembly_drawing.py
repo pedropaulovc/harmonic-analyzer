@@ -794,12 +794,12 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
         + cone_set_stack.PIVOT_THREAD_CENTRING_MM
         + cone_set_stack.PIVOT_BORE_FLOAT_MM
     )
-    # Row 3's own window (D42) books against the tripwire, .0007 in to spare.
+    # Row 3's window (the title block's ±.005, R23) books against the tripwire, .0002 in to spare.
     assert follow + drawing.BANK_X_LOCATE_BAND < 0.015 * 25.4
     assert (0.015 * 25.4 - follow - drawing.BANK_X_LOCATE_BAND) / 25.4 == pytest.approx(
-        0.0007, abs=5e-5
+        0.0002, abs=5e-5
     )
-    assert drawing.BANK_X_LIMITS == "6.618-6.626"
+    assert drawing.BANK_X_LIMITS == "6.618-6.627"
     # The bank steps clamp; no seat is cut and nothing is recorded there.
     assert "8V. CLAMP THE FRONT MHA-DT-02 TO MHA-FR-01 THERE." in drawing.BANK_STEPS
     assert "9F. CLAMP IT TO MHA-FR-01." in drawing.BANK_STEPS

@@ -93,8 +93,9 @@ if DRUM_END_GAP[0] < DRUM_MIN_END_PLAY:
     raise AssertionError("the drum end range's least gap binds the drum")
 # The shaft is set for that drill with its rear end flush with MHA-DT-18's rear
 # face.  The SR crown keeps a straightedge off the crown root, so the setting
-# carries its own error, printed on that step.
-FLUSH_SET_ERROR = 0.10
+# carries its own error, printed on that step: the title block's ±.005 (owner
+# direction 2026-12-20, #2144 R23; was ±.003).
+FLUSH_SET_ERROR = 0.127
 
 
 # MHA-DT-01 drum (pinned to dt_alignment_pinion_spec.FACE_WIDTH by contract test).
