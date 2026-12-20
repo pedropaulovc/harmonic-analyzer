@@ -744,12 +744,14 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-pivot-bracket-05-arch-bore (`M6 T1`, 1/2 in end mill; set 2800): profile the arch R{{cad.arch_radius_in:.2dot}} round the left end, climb, plunging beside a side: two levels {{process.arch_finish_stock_mm:in.3dot}} off the radius, then one full-depth finish pass on it, {{process.arch_depth_mm:in.3dot}} deep from I ({{process.arch_past_mm:in.3dot}} into the waste under the ear). At the `M6 T2` stop look: the arch blends into both sides with no step."
+instruction = "Run ch-pivot-bracket-05-arch-bore (`M6 T1`, 1/2 in end mill; set 2800): profile the arch R{{cad.arch_radius_in:.2dot}} round the left end, climb, plunging beside a side: two levels {{process.arch_finish_stock_mm:in.3dot}} off the radius, then one full-depth finish pass on it, {{process.arch_depth_mm:in.3dot}} deep from I ({{process.arch_past_mm:in.3dot}} into the waste under the ear)."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "arch rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_rough_level_mm}}", radial_woc_mm = "{{process.arch_rough_woc_mm}}", traverse_mm = ["{{cad.arch_y_mm}}", "{{process.blank_length_max_mm}}"] },
   { name = "arch finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.arch_depth_mm}}", radial_woc_mm = "{{process.arch_finish_stock_mm}}", traverse_mm = ["{{cad.arch_y_mm}}", "{{cad.arch_overall_height_mm}}"] },
 ]
+inspection = "At the `M6 T2` stop, before the bore is drilled: the arch blends into both sides with no step. A step: abort the file; the part is scrap. Before the next blank, look for a chip under it or at the fixed jaw."
+gauge_checks = "other"
 
 [[setups.operations]]
 id = "spot-bore"

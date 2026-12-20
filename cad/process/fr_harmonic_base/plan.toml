@@ -550,6 +550,10 @@ plate_top_max_mm = 57.658
 band_mm = 160.02
 under_level_mm = 0.889
 under_start_mm = 2.54
+# The underside files' span, under_start_mm less finish_stock_mm: the most
+# a restore of a raised Z0 (Op restore-under-z0) lowers it per run, so the
+# files' first level never cuts deeper than under_level_mm.
+under_span_mm = 2.032
 top_level_mm = 2.794
 deck_rough_mm = 51.308
 land_rough_mm = 48.26
@@ -1289,7 +1293,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-230.124, 230.124], supports
 id = "probe-underside"
 instruction = "`G54` X0 midway between the end bars' outer ends, Y0 the frame's middle, Z0 the finished underside (3D probe)."
 instruction_detailed = "3D probe, ball 1/4 in below the underside, 1 in in front of the far face: X0 midway between the ends as Reading a size says, the left end first (log L); raise. At X0, ball behind the far wall: Zero tab Y, corner TL, on its outer face, then `G10 L20 P1 Y<the DRO Y + {{process.welded_wall_face_mm:in.4dot}}>` (the wall's face). Into the pocket 3 in left of the middle and 2 in behind it, ball on the ceiling: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{cad.pocket_depth_mm:in.4dot}}>` (the pocket's depth) and Setter reference with current tool. Jog to `G54` Y-{{process.under_jog_lo_mm:in.4dot}} and Y{{process.under_jog_hi_mm:in.4dot}} (this clamping's reach): short of either, slide the frame along Y by the shortfall and set `G54` again."
-inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The far wall's and end bars' bottoms (outer ends), Reading a size on Z: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat, reset the jacks, read again. Still low: run the files ({{op.rough-under-near}} checks clean-up). Still high by e: `G10 L20 P1 Z<the DRO Z − e>` (Z0 raised e), then Setter reference with current tool; run the files ({{op.rough-under-near}}'s re-probe sets Z0 back)."
+inspection = "L {{process.welded_probe_x_min_mm:in.3dot}}–{{process.welded_probe_x_max_mm:in.3dot}}. The far wall's and end bars' bottoms (outer ends), Reading a size on Z: each {{process.under_high_min_mm:in.3dot}}–{{process.under_high_max_mm:in.3dot}} above Z0. Out: clean under the ball, re-seat, reset the jacks, read again. Still low: run the files ({{op.rough-under-near}} checks clean-up). Still high by e: `G10 L20 P1 Z<the DRO Z − e>` (Z0 raised e), then Setter reference with current tool; run the files, then {{op.restore-under-z0}}."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = ["{{process.welded_probe_x_min_mm}}", "{{process.welded_probe_x_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1306,8 +1310,12 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
+id = "restore-under-z0"
+instruction = "If this clamping's check raised Z0 by e, after its files, spindle off at its switch, stopped, T1 in: `G10 L20 P1 Z<the DRO Z + e>` (Z0 back down e), then Setter reference with current tool; e over {{process.under_span_mm:in.3dot}} (the files' span): down {{process.under_span_mm:in.3dot}} per run. Clamps back to the front T-slot, file 07 (`M6 T1`; set 2800); clamps to the middle T-slot, file 08: the last level leaves {{process.finish_stock_mm:in.3dot}} above Z0."
+
+[[setups.operations]]
 id = "rough-under-near"
-instruction = "Spindle off at its switch, stopped. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in {{op.probe-underside}}; run files 07 and 08 again, the clamps moved between them. Then look along the whole underside ring."
+instruction = "Spindle off at its switch, stopped. Unclamp; turn the frame end for end about the vertical, deck still down (the pocket's painted R now at the back, its W on your left), its other long face now toward the column; clamp (the clamps back in the front T-slot), `G54`, the jog check and the checks as in {{op.probe-underside}}; run files 07 and 08 again, the clamps moved between them, and {{op.restore-under-z0}} if Z0 was raised. Then look along the whole underside ring."
 inspection = "Every face cut, no as-welded skin left, the two runs' cuts meeting across the middle. If a patch of skin is left (the welded underside low there): mark it with the marker and go on; {{setup.finish-underside-chamfer}}'s finish pass takes {{process.finish_stock_mm:in.3dot}} more and its check looks at the patch again."
 gauge_checks = "other"
 diagram = { file = "diagrams/under-rough-2.svg", alt = "To scale, plan: the frame turned end for end, the faced band now in front over the table's front edge; the clamps' toes on the end bars just behind the middle; the new far band to face." }

@@ -859,7 +859,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-fulcrum-keeper-06-step (`M6 T1`; set 2800): face foot tip to Z {{cad.foot_tip_length_mm:in.4dot}}, mill step to Z {{cad.lug_outer_face_thickness_mm:in.4dot}} in {{process.step_level_mm:in.4dot}} levels, then climb-finish foot-top wall ({{process.wall_finish_woc_mm:in.3dot}} scallops). Unclamp; mic lug, caliper length and foot."
+instruction = "Run ch-fulcrum-keeper-06-step (`M6 T1`; set 2800): face foot tip to Z {{cad.foot_tip_length_mm:in.4dot}}, mill step to Z {{cad.lug_outer_face_thickness_mm:in.4dot}} (the lug's outer face, called O) in {{process.step_level_mm:in.4dot}} levels, then climb-finish foot-top wall ({{process.wall_finish_woc_mm:in.3dot}} scallops). Unclamp; mic lug, caliper length and foot."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "foot end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.foot_level_mm}}", radial_woc_mm = "{{process.step_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },

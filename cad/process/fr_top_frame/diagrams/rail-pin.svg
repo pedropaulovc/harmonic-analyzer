@@ -16,7 +16,9 @@
   <rect class="fixture-support" x="228.4" y="287.7" width="162.6" height="162.6" fill-opacity="0.45"/>
   <circle class="clamp" cx="309.7" cy="399.5" r="11.4"/>
   <circle class="clamp" cx="309.7" cy="318.2" r="11.4"/>
-  <rect class="clamp" x="238.0" y="431.1" width="38.4" height="19.2"/>
+  <rect class="fixture-support" x="228.4" y="424.9" width="162.6" height="25.4" fill-opacity="0.45"/>
+  <rect class="clamp" x="258.5" y="405.7" width="38.4" height="19.2"/>
+  <rect class="clamp" x="322.5" y="405.7" width="38.4" height="19.2"/>
   <polygon class="holes" points="354.2,149.4 354.2,170.3 357.4,172.3 360.7,170.3 360.7,149.4" fill="#fff"/>
   <polygon class="cutter" points="357.4,172.3 354.2,170.3 354.2,80.8 360.7,80.8 360.7,170.3"/>
   <polygon class="cutter" points="335.0,80.8 379.8,80.8 379.8,52.0 335.0,52.0"/>
@@ -44,15 +46,15 @@
   <line class="leader" x1="20.0" y1="90.0" x2="310.8" y2="213.8"/>
   <circle class="leader-dot" cx="310.8" cy="213.8" r="2.0"/>
   <text class="label" x="20.0" y="71.0">7.00 rail upright on edge,<tspan x="20.0" y="86.0">inner side Y0 on its face</tspan></text>
-  <line class="leader" x1="20.0" y1="250.0" x2="234.8" y2="306.3"/>
+  <line class="leader" x1="20.0" y1="265.0" x2="234.8" y2="306.3"/>
   <circle class="leader-dot" cx="234.8" cy="306.3" r="2.0"/>
-  <text class="label" x="20.0" y="231.0">4 in angle plate left of<tspan x="20.0" y="246.0">the upright, drilled leg up</tspan></text>
+  <text class="label" x="20.0" y="231.0">4 in angle plate, drilled leg<tspan x="20.0" y="246.0">up, nearer you than the upright</tspan><tspan x="20.0" y="261.0">(see-through; its face toward +X)</tspan></text>
   <line class="leader" x1="20.0" y1="330.0" x2="298.3" y2="318.2"/>
   <circle class="leader-dot" cx="298.3" cy="318.2" r="2.0"/>
-  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws clamp<tspan x="20.0" y="357.0">it from the left, 1.25 and 3.25 up</tspan></text>
-  <line class="leader" x1="20.0" y1="500.0" x2="257.2" y2="431.1"/>
-  <circle class="leader-dot" cx="257.2" cy="431.1" r="2.0"/>
-  <text class="label" x="20.0" y="512.0">step clamps (two) on the<tspan x="20.0" y="527.0">plate's foot, to your left</tspan></text>
+  <text class="label" x="20.0" y="342.0">two 3/8-16 cap screws through it<tspan x="20.0" y="357.0">from your side, 1.25 and 3.25 up</tspan></text>
+  <line class="leader" x1="20.0" y1="500.0" x2="277.7" y2="415.3"/>
+  <circle class="leader-dot" cx="277.7" cy="415.3" r="2.0"/>
+  <text class="label" x="20.0" y="512.0">step clamps (two) on its foot,<tspan x="20.0" y="527.0">nearer you, one each side of the T-slot</tspan></text>
   <rect class="fixture-table" x="600.2" y="450.3" width="323.8" height="16.0"/>
   <rect class="fixture-support" x="778.7" y="165.8" width="81.3" height="284.5"/>
   <rect class="fixture-support" x="753.3" y="287.7" width="25.4" height="162.6"/>
@@ -75,5 +77,6 @@
   <line class="leader" x1="760.0" y1="480.0" x2="781.9" y2="258.3"/>
   <circle class="leader-dot" cx="781.9" cy="258.3" r="2.0"/>
   <text class="label" x="760.0" y="492.0">the upright, its<tspan x="760.0" y="507.0">end flush with</tspan><tspan x="760.0" y="522.0">the top face</tspan></text>
+  <text class="label" x="20.0" y="565.0">From your left you look along +X: the angle plate, its foot and its clamps stand nearer you than the upright.</text>
   <text class="label" x="20.0" y="585.0">Second cope: turned about Y, underside on the upright's end; X0 1.5600 past the top face</text>
 </svg>
