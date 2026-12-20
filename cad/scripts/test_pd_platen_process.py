@@ -15,7 +15,6 @@ from __future__ import annotations
 import copy
 import re
 import tomllib
-from fractions import Fraction
 from pathlib import Path
 
 import pytest
@@ -167,38 +166,29 @@ def test_the_fixture_bar_and_blank_are_the_shop_equipment_records() -> None:
     ]
 
 
-def _inch_fraction(mm: float) -> str:
-    """``mm`` as the sheet prints a strip length: whole inches and a fraction."""
-    inches = Fraction(mm / 25.4).limit_denominator(16)
-    whole, rest = divmod(inches, 1)
-    return f"{whole} {rest.numerator}/{rest.denominator}" if rest else f"{whole}"
-
-
 def test_the_printed_strip_lengths_are_the_plans_keys() -> None:
-    """Every bond's printed strip lengths are tape_bar_strip_length_mm and
-    tape_blank_strip_length_mm, so a changed key cannot leave stale text."""
+    """Every bond prints its strip lengths through tape_bar_strip_length_mm and
+    tape_blank_strip_length_mm (as an inch fraction), so a changed key cannot
+    leave stale text, and each key is a whole number of sixteenths, so the
+    sheet prints a length the builder can mark off a rule."""
     p = PLAN["parameters"]
-    expected = {
-        "bar": _inch_fraction(p["tape_bar_strip_length_mm"]),
-        "blank": _inch_fraction(p["tape_blank_strip_length_mm"]),
-    }
-    patterns = {
-        "bar": re.compile(
-            r"(\d+(?: \d+/\d+)?) in strips (?:of the 1\.41 in tape|on the bar)"
-        ),
-        "blank": re.compile(
-            r"(\d+(?: \d+/\d+)?) in (?:strips along the blank's length|on face [BP])"
-        ),
+    for key in ("tape_bar_strip_length_mm", "tape_blank_strip_length_mm"):
+        sixteenths = p[key] / 25.4 * 16
+        assert abs(sixteenths - round(sixteenths)) < 1e-9, key
+    tokens = {
+        "bar": "{{process.tape_bar_strip_length_mm:infraction}} in",
+        "blank": "{{process.tape_blank_strip_length_mm:infraction}} in",
     }
     texts = [
         op.get("instruction", "")
         for setup in PLAN["setups"]
         for op in setup["operations"]
     ]
-    for face, pattern in patterns.items():
-        printed = [length for text in texts for length in pattern.findall(text)]
+    for face, token in tokens.items():
         # Setup 3 spells the bond out; Setups 4, 5 and 6 repeat it.
-        assert printed == [expected[face]] * 4, face
+        assert sum(text.count(token) for text in texts) == 4, face
+    literal = re.compile(r"\b\d+(?: \d+/\d+)? in (?:strips|on face [BP])")
+    assert [text for text in texts if literal.search(text)] == []
 
 
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:

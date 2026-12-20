@@ -22,6 +22,7 @@
   <path class="stop-rod" d="M25 344.95L65 344.95A5 19.05 0 0 1 65 383.05L25 383.05L20 376.7L30 370.35L20 364L30 357.65L20 351.3Z"/>
   <line class="leader" x1="45.0" y1="383.05" x2="84.0" y2="566.0"/>
   <text class="label" x="86.0" y="572.0">work stop rod on the plate's left end, its top under the plate top</text>
+  <text class="label" x="86.0" y="589.0">set in {{op.set-stop-plate}} after the touch-offs; stays until {{op.reload-plate-die}} reseats the plate</text>
   <line class="datum" x1="70.0" y1="54.0" x2="70.0" y2="650.0"/>
   <text class="datum-label" x="70.0" y="50.0">X0: plate's left end</text>
   <line class="datum" x1="38.0" y1="110.0" x2="710.0" y2="110.0"/>
