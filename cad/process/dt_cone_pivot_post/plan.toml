@@ -181,7 +181,7 @@ carrier_width_in = 0.5
 # The jack's swivel pad (its size unrecorded): any pad under Ø1.00 fits,
 # centred .95 from the cone axis it stays .11 clear of the sockets and pads
 # and .05 inside the foot face.
-# G54 in both holds: X0 the cone axis, set from the top face (probed at .70
+# G55 in both holds: X0 the cone axis, set from the top face (probed at .70
 # above the axis) at X+(L − 1.500), +X toward the top face and the
 # tailstock (right); Y0 and Z0 the post's axis. The crank axis at X+1.701.
 probe_face_z_in = 0.7
@@ -740,8 +740,8 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The BS-0 at the table's left, spindle horizontal along X, its centre in; its tailstock at the right; both bolted down on the T-slots. The post between centres, head toward the tailstock: the carrier clamped on the foot spigot, its tail in the driver slot with a shim strip on its free side, so the post cannot rock under the end mill's reversing side push; the top spigot's centre hole on the tailstock centre with a dab of {{fluid.centre}}, snug, locked. The jack under the body {{process.jack_from_top_in:.2dot}} from the top face (its swivel pad under Ø1.00: clear of the sockets and pads to come and inside the foot face), run up by hand to touch, never to lift."
-zero = { offset = "`G54`", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
-datum = "X0 set from the top face (X+(L − {{process.journal_height_in:.3dot}})). The crank axis at X+{{process.separation_aim_in:.3dot}}."
+zero = { offset = "`G55`", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+datum = "Runs in `G55` (A zero off the vise), as does every dividing-head setup here: files 01–06 cut in `G55` and take each `M6` in `G54`. X0 set from the top face (X+(L − {{process.journal_height_in:.3dot}})). The crank axis at X+{{process.separation_aim_in:.3dot}}."
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -1.27], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -760,13 +760,18 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 id = "probe-yz-head"
-instruction = "`G54` Y0, Z0: 3D probe on the head near the top face."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 above the head's axis, X about .15 left of the top face: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up clear, across and down between them; Z up, over Y0 on the head's top: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z + Dh/2>` (Dh the head reading written in {{setup.body-chucking-1-top}}) and Setter reference with current tool."
+instruction = "`G55` Y0, Z0: 3D probe on the head near the top face."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, Measure tool), `G55`, as A zero off the vise. Ball .40 above the head's axis, X about .15 left of the top face: Y0 midway between the head's two sides as Reading a size says, from −Y first, Z up clear, across and down between them; Z up, over Y0 on the head's top: Z zero + setter reference, then `G10 L20 P2 Z<the DRO Z + Dh/2>` (Dh the head reading written in {{setup.body-chucking-1-top}}) and Setter reference with current tool."
 
 [[setups.operations]]
 id = "probe-x-top"
-instruction = "`G54` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre)."
-instruction_detailed = "MDI `G54 G0 Y0`; X right until the ball stands about .15 right of the top face, then Z down to `Z1.0000` (clear over the head) and to `Z.7000`; Zero tab X, corner BR: on the top face, from the right; then `G10 L20 P1 X<the DRO X + (L − 1.500)>` (the top face at length L − cone axis height 1.500), L written in {{setup.body-chucking-2-foot}}. Jog X right .2 and Z up clear."
+instruction = "`G55` X0: 3D probe toward −X on the top face, {{process.probe_face_z_in:.2dot}} above the axis (clear of the spigot and the tailstock centre). Then `G54`, Setter reference with current tool."
+instruction_detailed = "MDI `G55 G0 Y0`; X right until the ball stands about .15 right of the top face, then Z down to `Z1.0000` (clear over the head) and to `Z.7000`; Zero tab X, corner BR: on the top face, from the right; then `G10 L20 P2 X<the DRO X + (L − 1.500)>` (the top face at length L − cone axis height 1.500), L written in {{setup.body-chucking-2-foot}}. Jog X right .2 and Z up clear; MDI `G54`, then Setter reference with current tool (where the files' `M6` measure)."
+
+[[setups.operations]]
+id = "prove-cross-bore-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-01-cross-bore in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "mill-cross-bore-a"
@@ -794,7 +799,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from {{setup.dividing-head-hold-1}}."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 10.668], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -802,6 +807,11 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 [[setups.operations]]
 id = "index-socket-1"
 instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the post's upper side away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
+
+[[setups.operations]]
+id = "prove-socket-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-02-socket in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "mill-socket-1"
@@ -818,13 +828,13 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-socket-1"
-instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool); the floor's place on Z beside its centre (Y.1500), `G54` kept (Reading a size, a face's place): write it as H1. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max ({{setup.small-bar-two-pad}} turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
+instruction = "The floor's station: 3D probe in (console `M6 T99`, Measure tool), MDI `G55`; the floor's place on Z beside its centre (Y.1500), `G55` kept (Reading a size, a face's place): write it as H1; MDI `G54`, Setter reference with current tool. Then the socket with a telescoping gauge on the micrometer, two readings 90° apart halfway down; write the smaller as S1min and the larger as S1max ({{setup.small-bar-two-pad}} turns this socket's plug between them). Scribe one short line on the body beside this socket: 1."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S1max − .003 to S1min − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the plug is turned to fit the socket as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
 [[setups.operations]]
 id = "rework-socket-1"
-instruction = "Floor over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}: lower Z0 by the excess, then Setter reference with current tool; run the file again, set Z0 back, then Setter reference with current tool, and probe again. Socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}, or its window under {{process.bond_window_min_in:.4dot}}: run the file again once (a spring pass) and read again; still out: put in a new end mill, run the file again and read again. Floor under Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}, socket over {{cad.cone_boss_socket_dia_max_in:.3dot}}, or its window still under {{process.bond_window_min_in:.4dot}}: the body is scrap; start again from {{setup.body-chucking-1-top}}."
+instruction = "Floor over Z+{{cad.cone_boss_socket_floor_max_in:.2dot}}: MDI `G55`, `G10 L20 P2 Z<the DRO Z + the excess>`, MDI `G54` (no setter reference: `G54` is untouched); run the file again; MDI `G55`, `G10 L20 P2 Z<the DRO Z − the excess>`, MDI `G54`; probe again. Socket under {{cad.cone_boss_socket_dia_min_in:.3dot}}, or its window under {{process.bond_window_min_in:.4dot}}: run the file again once (a spring pass) and read again; still out: put in a new end mill, run the file again and read again. Floor under Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}, socket over {{cad.cone_boss_socket_dia_max_in:.3dot}}, or its window still under {{process.bond_window_min_in:.4dot}}: the body is scrap; start again from {{setup.body-chucking-1-top}}."
 
 [[setups]]
 id = "dividing-head-hold-1-3"
@@ -836,7 +846,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 168.0 }
 holding = "Unchanged from {{setup.dividing-head-hold-1}}."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -1.27], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -882,7 +892,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from {{setup.dividing-head-hold-1}}."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-1}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold1_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.head_r_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 10.668], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -906,7 +916,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-socket-2"
-instruction = "3D probe in (console `M6 T99`, Measure tool); its floor's place on Z, `G54` kept (Reading a size, a face's place), and the socket read as in {{setup.dividing-head-hold-1-2}}; write the floor's place as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
+instruction = "3D probe in (console `M6 T99`, Measure tool), MDI `G55`; its floor's place on Z, `G55` kept (Reading a size, a face's place), MDI `G54`, Setter reference with current tool; and the socket read as in {{setup.dividing-head-hold-1-2}}; write the floor's place as H2, the smaller reading as S2min and the larger as S2max. Scribe two short lines on the body beside it: 2."
 inspection = "Floor Z+{{cad.cone_boss_socket_floor_min_in:.2dot}}–{{cad.cone_boss_socket_floor_max_in:.2dot}}; socket {{cad.cone_boss_socket_dia_min_in:.3dot}}–{{cad.cone_boss_socket_dia_max_in:.3dot}} at both readings; the plug's window, S2max − .003 to S2min − .0005, {{process.bond_window_min_in:.4dot}} wide or more."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.cone_boss_socket_dia_band_mm}}" }]
 
@@ -1211,7 +1221,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = "none"
 holding = "As {{setup.dividing-head-hold-1}}: the post between centres, head toward the tailstock, the carrier on the foot spigot with its tail shimmed in the driver slot (or the BS-0's 3-jaw on the foot spigot, if {{setup.dividing-head-hold-1}} drove it that way), the sleeve's long end (the end not marked N) about upright. The jack moved from the body to under the sleeve's N end (the lower end, .03 past the head), run up to touch: it carries the S end's facing and spot; it is lowered clear before the 27/64 drill comes through (the drill and the reamer push straight down the sleeve toward the post's axis, onto the centres)."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-1}}, set again", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-1}}, set again", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 datum = "X0 set from the top face (L), Y0 and Z0 from the body."
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.south_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -27.654], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_4385_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = "other"
@@ -1225,14 +1235,19 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 id = "probe-body-top"
-instruction = "3D probe in. `G54` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G54` X0 on the top face as in {{setup.dividing-head-hold-1}}, the sleeve level."
-instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, no Measure tool: it sets Z0). Ball .40 over the axis about .75 left of the pads' axis: Y0 midway between the body's two sides (Reading a size), from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + Db/2>` (Db, L: {{setup.body-chucking-2-foot}}), Setter reference with current tool. `G0 Y0`, X till the ball is .15 right of the top face; Z down to `Z1.0000` (clear of the sleeve), `Z.7000`; Zero tab X, corner BR: on the top face, from the right; `G10 L20 P1 X<the DRO X + (L − 1.500)>` (top face at length L − cone axis height 1.500); X right .2, Z up clear."
+instruction = "3D probe in (Measure tool), `G55`. `G55` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G55` X0 on the top face as in {{setup.dividing-head-hold-1}}, the sleeve level."
+instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, Measure tool), MDI `G55`. Ball .40 over the axis about .75 left of the pads' axis: Y0 midway between the body's two sides (Reading a size), from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + Db/2>` (Db, L: {{setup.body-chucking-2-foot}}), Setter reference with current tool. `G0 Y0`, X till the ball is .15 right of the top face; Z down to `Z1.0000` (clear of the sleeve), `Z.7000`; Zero tab X, corner BR: on the top face, from the right; `G10 L20 P2 X<the DRO X + (L − 1.500)>` (top face at length L − cone axis height 1.500); X right .2, Z up clear."
 
 [[setups.operations]]
 id = "square-sleeve"
-instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; {{op.probe-body-top}}'s Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero."
+instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; {{op.probe-body-top}}'s Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero. Then MDI `G54`, Setter reference with current tool."
 inspection = "The two places within {{process.upright_tol_in:.3dot}} of each other."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1016 }]
+
+[[setups.operations]]
+id = "prove-crank-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-03-crank in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "face-sleeve-s-end"
@@ -1300,7 +1315,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "As {{setup.dividing-head-hold-2}}, the jack moved to under the body {{process.jack_from_top_in:.2dot}} from the top face ({{op.index-pad-1}})."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh12_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 21.006], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -1308,6 +1323,11 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 [[setups.operations]]
 id = "index-pad-1"
 instruction = "Index 12°: the jack back under the body {{process.jack_from_top_in:.2dot}} from the top face, low; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
+
+[[setups.operations]]
+id = "prove-pad-face-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-05-pad-face in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "face-pad-1"
@@ -1324,8 +1344,8 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "probe-pad-1"
-instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z beside its centre, `G54` kept (Reading a size, a face's place). Write it on the sheet as R: {{op.probe-pad-2}} sets the second pad's window from it."
-inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}. High: lower Z0 by the excess, then Setter reference with current tool; run the file again, set Z0 back, then Setter reference with current tool, and probe again. Low: the post is scrap."
+instruction = "3D probe in (console `M6 T99`, Measure tool), MDI `G55`; the faced pad's place on Z beside its centre, `G55` kept (Reading a size, a face's place); MDI `G54`, Setter reference with current tool. Write it on the sheet as R: {{op.probe-pad-2}} sets the second pad's window from it."
+inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}}. High: MDI `G55`, `G10 L20 P2 Z<the DRO Z + the excess>`, MDI `G54` (no setter reference: `G54` is untouched); run the file again; MDI `G55`, `G10 L20 P2 Z<the DRO Z − the excess>`, MDI `G54`; probe again. Low: the post is scrap."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
 
 [[setups]]
@@ -1338,7 +1358,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 168.0 }
 holding = "Unchanged from {{setup.dividing-head-hold-2-2}}: the jack under the body {{process.jack_from_top_in:.2dot}} from the top face."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh180_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", 21.387], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 107.442], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -1346,6 +1366,11 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 [[setups.operations]]
 id = "index-n-end"
 instruction = "Index 168°: lower the jack clear; crank 18 turns + 10 holes, the same way; raise the jack to touch. The N end is up (180° from {{setup.dividing-head-hold-2}})."
+
+[[setups.operations]]
+id = "prove-north-face-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-04-north-face in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "face-n-end"
@@ -1362,8 +1387,8 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "probe-n-end"
-instruction = "3D probe in (console `M6 T99`, Measure tool); the faced N end's place on Z beside the bore, `G54` kept (Reading a size, a face's place): write it as F on the traveler ({{setup.mill-vise-post-upright}} sets X0 from it)."
-inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis). High: lower Z0 by the excess, then Setter reference with current tool; run the file again, set Z0 back, then Setter reference with current tool, and probe again. Low: the post is scrap."
+instruction = "3D probe in (console `M6 T99`, Measure tool), MDI `G55`; the faced N end's place on Z beside the bore, `G55` kept (Reading a size, a face's place): write it as F on the traveler ({{setup.mill-vise-post-upright}} sets X0 from it); MDI `G54`, Setter reference with current tool."
+inspection = "N face Z+{{cad.crank_boss_faces_station_min_in:.3dot}}–{{cad.crank_boss_faces_station_max_in:.3dot}} (its distance from the post's axis). High: MDI `G55`, `G10 L20 P2 Z<the DRO Z + the excess>`, MDI `G54` (no setter reference: `G54` is untouched); run the file again; MDI `G55`, `G10 L20 P2 Z<the DRO Z − the excess>`, MDI `G54`; probe again. Low: the post is scrap."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.crank_boss_faces_station_band_mm}}" }]
 
 [[setups]]
@@ -1376,7 +1401,7 @@ machine = "PM-30MV CNC / BS-0 dividing head and tailstock"
 machine_ref = "pm-30mv"
 indexing = { head = "bs-0", tolerance_deg = 0.0404, angle_deg = 12.0247 }
 holding = "Unchanged from {{setup.dividing-head-hold-2-2}}: the jack under the body {{process.jack_from_top_in:.2dot}} from the top face."
-zero = { offset = "`G54`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
+zero = { offset = "`G55`, as {{setup.dividing-head-hold-2}}", x = "the cone axis; +X toward the tailstock", y = "the post's axis", z = "the post's axis" }
 envelope = { x_span_mm = "{{process.dh_x_span_mm}}", y_span_mm = "{{process.dh_hold2_y_span_mm}}", work_top_mm = ["{{process.centre_height_mm}}", "{{process.dh192_top_max_mm}}"], deepest_cut_mm = ["{{process.centre_height_mm}}", -27.273], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_4385_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
 vise_hold = "other"
 beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm = [-5.08, 78.74], section_mm = { diameter = "{{cad.body_dia_mm}}" } }
@@ -1400,9 +1425,14 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "probe-pad-2"
-instruction = "3D probe in (console `M6 T99`, Measure tool); the faced pad's place on Z as in {{setup.dividing-head-hold-2-2}}. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's place, {{op.probe-pad-1}}), inside the band below."
-inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}} and inside its window (faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart). Over window top: lower Z0 by excess, then Setter reference with current tool; run again, set Z0 back, then Setter reference with current tool, and probe again. Under window bottom: the post is scrap."
+instruction = "3D probe in (console `M6 T99`, Measure tool), MDI `G55`; the faced pad's place on Z as in {{setup.dividing-head-hold-2-2}}, then MDI `G54`, Setter reference with current tool. Its window: from {{cad.cone_boss_north_face_length_min_in:.3dot}} − R to {{cad.cone_boss_north_face_length_max_in:.3dot}} − R (R the first pad's place, {{op.probe-pad-1}}), inside the band below."
+inspection = "Pad face Z+{{cad.cone_boss_north_face_station_min_in:.3dot}}–{{cad.cone_boss_north_face_station_max_in:.3dot}} and inside its window (faces {{cad.cone_boss_north_face_length_min_in:.3dot}}–{{cad.cone_boss_north_face_length_max_in:.3dot}} apart). Over window top: MDI `G55`, `G10 L20 P2 Z<the DRO Z + the excess>`, MDI `G54` (no setter reference: `G54` is untouched); run the file again; MDI `G55`, `G10 L20 P2 Z<the DRO Z − the excess>`, MDI `G54`; probe again. Under window bottom: the post is scrap."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_station_band_mm}}" }]
+
+[[setups.operations]]
+id = "prove-journal-in-air"
+cut_kind = "other"
+instruction = "Proving dt-cone-pivot-post-06-journal in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "spot-journal-bore"

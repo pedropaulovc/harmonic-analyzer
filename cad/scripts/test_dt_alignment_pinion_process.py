@@ -72,6 +72,14 @@ def test_the_posted_space_passes_its_checks(context, tmp_path) -> None:
     assert context["teeth"] == spec.TEETH == TEETH_SETUP["indexing"]["positions"]
 
 
+def test_the_file_cuts_in_g55_selected_before_its_first_move(context) -> None:
+    # Setup 3's zeros are off the vise: the file's first body line selects
+    # G55 (the preamble stays in G54), and no other line changes the offset.
+    lines = context["lines"]
+    assert lines[0] == "G55"
+    assert not {"G54", "G55", "G56", "G57", "G58", "G59"} & {w for line in lines[1:] for w in line.split()}
+
+
 def test_the_program_runs_on_the_cutter_already_touched_off() -> None:
     assert RECIPE.LOAD_FIRST_TOOL == ()
     assert [name for name, _keys in RECIPE.PROGRAMS] == ["dt-alignment-pinion-01-teeth"]
@@ -258,12 +266,12 @@ def test_advisory_fixes_for_mouths_level_dry_check_and_ream_floor() -> None:
     assert "vertical plane" in ops[9]["inspection"]
     assert "X0.0000" in ops[13]["instruction"] and "spindle stopped" in ops[13]["instruction"].lower()
     assert "tailstock" in ops[13]["inspection"]
-    for idx in (22, 27):  # Ops 230 and 280
+    for idx in (23, 28):  # Ops 240 and 290
         assert ops[idx]["tool"] == "deburr"
         assert ".010 MAX" in ops[idx]["instruction"]
-    assert "crawl" in ops[26]["instruction"]  # Op 270 breakthrough easing
-    assert "{{cad.bore_dia_min_in:.4dot}}" in ops[31]["inspection"]  # Op 320
+    assert "crawl" in ops[27]["instruction"]  # Op 280 breakthrough easing
     assert "{{cad.bore_dia_min_in:.4dot}}" in ops[32]["inspection"]  # Op 330
+    assert "{{cad.bore_dia_min_in:.4dot}}" in ops[33]["inspection"]  # Op 340
     diagrams = _process_plans.plan_path(STEM).parent / "diagrams"
     for svg_name in ("face-a.svg", "rough.svg", "turn.svg", "face-b.svg"):
         assert "(schematic)" in (diagrams / svg_name).read_text(encoding="utf-8"), svg_name

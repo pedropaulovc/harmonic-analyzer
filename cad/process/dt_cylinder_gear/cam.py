@@ -22,7 +22,7 @@ ten rims and ends; the operator indexes the head one space and runs it
 again. dt-cylinder-gear-02-notch saws the notch through the last space with
 the .014 screw-slotting saw on the stepped saw arbor.
 
-Work frame (G54), each axis set by the traveler's touch-offs: X0 blank 1's
+Work frame (G55), each axis set by the traveler's touch-offs: X0 blank 1's
 back face (on the arbor's shoulder), +X toward the tail; Z0 the gang's axis,
 the tool's central plane there; Y0 the tool's tip on the tips' circle (the
 cutter's less the first run's allowance), +Y into the gang. The tools never
@@ -53,6 +53,9 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
 # Each file runs on its tool already mounted and touched off on the gang:
 # the tool setter cannot measure a horizontal disc.
 LOAD_FIRST_TOOL: tuple[str, ...] = ()
+# Setup 5's zeros are off the vise (standing "A zero off the vise", owner
+# 2026-12-19): both files run in G55, their first line selects it.
+WORK_OFFSETS = {"space": "G55", "notch": "G55"}
 # Rule T-grip (owner ruling 2026-12-12, cnc.toml cnc.vise-grip): a vise
 # setup off the rule's parallel fails the post (cam_nc.grip_report).
 ENFORCE_GRIP = True
@@ -270,7 +273,10 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
                 "feed": float(p["saw_feed_in_min"]) * IN, "plunge": float(p["saw_plunge_feed_in_min"]) * IN,
             },
         },
-        "lines": {space_name: space_lines, notch_name: notch_lines},
+        "lines": {
+            space_name: [WORK_OFFSETS["space"], *space_lines],
+            notch_name: [WORK_OFFSETS["notch"], *notch_lines],
+        },
         "expect": expect,
     }
 

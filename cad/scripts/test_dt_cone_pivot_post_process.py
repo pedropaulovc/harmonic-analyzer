@@ -107,6 +107,26 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == PROGRAM_NAMES
 
 
+def test_dividing_head_files_cut_in_g55_and_measure_each_tool_in_g54(ctx, tmp_path) -> None:
+    # The dividing-head zeros are off the vise: files 01-06 move only in
+    # G55, and every M6 (whose Measure tool checks G54's setter reference)
+    # finds G54 selected; the vise files 07-08 never leave G54.
+    _post(ctx, tmp_path)
+    offsets = {"G54", "G55", "G56", "G57", "G58", "G59"}
+    for name, _groups in RECIPE.PROGRAMS:
+        head = name < "dt-cone-pivot-post-07"
+        active, moved = None, False
+        for line in (tmp_path / f"{name}.nc").read_text(encoding="utf-8").splitlines():
+            words = line.split()
+            active = next((w for w in words if w in offsets), active)
+            if "M6" in words:
+                assert active == "G54", (name, line)
+            if {"G0", "G1", "G2", "G3"} & set(words) or (words and words[0][0] in "XYZ"):
+                moved = True
+                assert active == ("G55" if head else "G54"), (name, line)
+        assert moved, name
+
+
 def test_the_mounting_holes_go_right_through_from_the_top(ctx) -> None:
     """One drill from the counterbore floor, its full diameter .04 past the
     foot: no second half from the foot to meet (delegated ruling (Main)
@@ -388,26 +408,26 @@ def test_lathe_setups_screen_turning_facing_and_parting_ops() -> None:
         130: "longitudinal_turning",
         140: "longitudinal_turning",
         150: "facing",
-        360: "facing",
-        370: "longitudinal_turning",
-        380: "longitudinal_turning",
-        400: "parting",
-        410: "longitudinal_turning",
+        380: "facing",
+        390: "longitudinal_turning",
+        400: "longitudinal_turning",
         420: "parting",
-        440: "facing",
-        460: "longitudinal_turning",
+        430: "longitudinal_turning",
+        440: "parting",
+        460: "facing",
+        480: "longitudinal_turning",
     }
     for number, kind in expected_kinds.items():
         op = by_op[number]
         assert op["cut_kind"] == kind
         assert op.get("turning_cuts"), f"Op {number} missing turning_cuts"
 
-    # End-facing before centre-drilling (Ops 20, 100, 440) and plug 2 after
-    # plug 1 parts off (Ops 410, 420) override to chuck_only turning_support.
-    for number in (20, 100, 410, 420, 440):
+    # End-facing before centre-drilling (Ops 20, 100, 460) and plug 2 after
+    # plug 1 parts off (Ops 430, 440) override to chuck_only turning_support.
+    for number in (20, 100, 430, 440, 460):
         assert by_op[number]["turning_support"]["kind"] == "chuck_only"
 
-    # Every other lathe op is centre-drilling, live-centre neck parting (Op 480),
+    # Every other lathe op is centre-drilling, live-centre neck parting (Op 500),
     # or a non-cutting inspection/remedy step.
     remaining_spindle = {
         number: op["tool"]
@@ -417,37 +437,37 @@ def test_lathe_setups_screen_turning_facing_and_parting_ops() -> None:
     assert remaining_spindle == {
         30: "centre-1",
         110: "centre-1",
-        450: "centre-1",
-        480: "cutoff",
+        470: "centre-1",
+        500: "cutoff",
     }
 
     # Plug semi-finish diameter (Ø.70) stays above the largest valid plug.
     max_plug_mm = F["cone_boss"]["socket_dia"][1] - F["cone_boss"]["bond_clearance"][0]
-    for number in (380, 410):
+    for number in (400, 430):
         semi, finish = by_op[number]["turning_cuts"]
         assert semi["end_diameter_mm"] == finish["start_diameter_mm"]
         assert semi["end_diameter_mm"] > max_plug_mm + 0.25
 
     # Parting blade stickout clears the cast Ø1.375 un-turned bar shoulder
-    # radially when parting to the axis (Ops 400, 420) and stays within 12x width.
+    # radially when parting to the axis (Ops 420, 440) and stays within 12x width.
     cast_bar_radius_mm = P["small_bar_dia_mm"] / 2
-    for number in (400, 420):
+    for number in (420, 440):
         (cut,) = by_op[number]["turning_cuts"]
         assert cut["blade_stickout_mm"] > cast_bar_radius_mm + 1.0
         assert cut["blade_stickout_mm"] <= 12.0 * cut["blade_width_mm"] + 1e-9
 
 
 def test_plug_remedies_set_dro_z0_and_skip_second_facing() -> None:
-    """Issue #4120: Plug 2 undersize remedy (Op 390, referenced from Op 410)
-    and short-plug remake (Op 430) both set DRO Z0 on the newly faced end
-    before roughing Z0 to Z-.5500 and re-enter Op 410 at its finish pass."""
+    """Issue #4120: Plug 2 undersize remedy (Op 410, referenced from Op 430)
+    and short-plug remake (Op 450) both set DRO Z0 on the newly faced end
+    before roughing Z0 to Z-.5500 and re-enter Op 430 at its finish pass."""
     resolved = _process_plans.resolve_plan_refs(PLAN)
-    ops = [op for setup in resolved["setups"] for op in setup.get("operations", ())]
-    op390, op410, op430 = ops[38], ops[40], ops[42]
-    assert "DRO Z0 on it" in op390["instruction"]
-    assert "rough Z0 to Z-.5500" in op390["instruction"]
-    assert "Op 410 from its finish" in op390["instruction"]
-    assert "Op 390's plug 2 remedies" in op410["inspection"]
-    assert "DRO Z0 on it" in op430["instruction"]
-    assert "rough Z0 to Z-.5500" in op430["instruction"]
-    assert "Op 410 from its finish" in op430["instruction"]
+    ops = {op["id"]: op for setup in resolved["setups"] for op in setup.get("operations", ())}
+    rework, finish, remake = ops["rework-plug"], ops["finish-plug-2"], ops["remake-plug"]
+    assert "DRO Z0 on it" in rework["instruction"]
+    assert "rough Z0 to Z-.5500" in rework["instruction"]
+    assert "Op 430 from its finish" in rework["instruction"]
+    assert "Op 410's plug 2 remedies" in finish["inspection"]
+    assert "DRO Z0 on it" in remake["instruction"]
+    assert "rough Z0 to Z-.5500" in remake["instruction"]
+    assert "Op 430 from its finish" in remake["instruction"]

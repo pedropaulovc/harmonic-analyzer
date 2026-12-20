@@ -111,7 +111,7 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "until a .002 leaf just drags under that insert on the bare plate: `G10 L20 P1 Z.0020`": "the Z0 is set at the 2 in Tri Fly's own insert: the tool setter searches under the spindle's axis, where it would touch the cutter's body, not its inserts on the 1 in rim (their drop below the body is unmeasured), so the insert itself touches the plate on the leaf, no setter reference is taken with it in, and the probe's Z zero + setter reference is restored before the next measured tool (owner ruling 2026-12-11)",
     },
     "dt_alignment_pinion": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
     },
     "dt_cone_gear": {
         "until a {{process.leaf_in:.3dot}} feeler blade just drags between that tooth's lower flat side and the block's top: `G10 L20 P2 Z<w/2 + {{process.leaf_in:.4dot}} − A>`": _GEAR_CUTTER,
@@ -127,24 +127,24 @@ KEEP_HAND_Z: dict[str, dict[str, str]] = {
         "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the block's top: `G10 L20 P2 Z<{{process.z_factor:.4dot}} × D − {{process.z_sub_in:.4dot}} + half of w − (R − K)>`": _GEAR_CUTTER,
     },
     "dt_crank_pinion": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
     },
     "dt_cylinder_gear": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`": "the gear cutter is the tool and its file loads none: its own tooth's flat side is zeroed on the probed gauge block (the stub arbor's nut under it would meet the rims before a tooth met their crest)",
-        "A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P1 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`": _SAW,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between a tooth's lower flat side and the block's top: `G10 L20 P2 Z<Zb + {{process.leaf_in:.4dot}} + half of w>`": "the gear cutter is the tool and its file loads none: its own tooth's flat side is zeroed on the probed gauge block (the stub arbor's nut under it would meet the rims before a tooth met their crest)",
+        "A {{process.leaf_in:.3dot}} leaf under the saw on the block: `G10 L20 P2 Z<Zb + {{process.leaf_in:.4dot}} + half of s>`": _SAW,
     },
     "pd_feed_rack": {
         "(the probe's ball would drop between them): `G10 L20 P1 Z.0020`": "the Z0 face is the 32 DP crests (.098 apart): the 3 mm ball drops between them unless it sits on a crest, and where the crests fall along X is not known in that setup; the end mill's end spans several",
     },
     "pd_rack_pinion": {
-        "and the block's top: `G10 L20 P1 Z<.0020 + half of w − C>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height under the arbor's axis the lever indicator read; the tool setter would meet the stub arbor's nut, not the cutter",
+        "and the block's top: `G10 L20 P2 Z<.0020 + half of w − C>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height under the arbor's axis the lever indicator read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
     "pd_transgear_feed_pinion": {
         "between that tooth's flat side and the block's top: `G10 L20 P2 Z<K + .0020 + half of w>`": "the form cutter is the tool and its file loads none: its own central plane is zeroed, from a tooth's flat side on the 1-2-3 block whose height the probe read; the tool setter would meet the stub arbor's nut, not the cutter",
     },
     "pd_transgear_knob_shaft": {
-        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
-        "until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P1 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+        "until a {{process.leaf_in:.3dot}} leaf just drags between that tooth's flat side and the crest: `G10 L20 P2 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
+        "until the {{process.leaf_in:.3dot}} leaf just drags under its flat side: `G10 L20 P2 Z<half of D + .0020 + half of w>`": _GEAR_CUTTER,
     },
 }
 
@@ -158,7 +158,7 @@ _CUTTER_TIP = "the cutter is the tool and its file loads none: its own tooth's t
 _G0_CARRIED = "a zero carried by a `G0`: the spindle is moved to the socket's transferred X and Y and the socket's offset is set where it stands; no probe touches there"
 KEEP_SET_XY: dict[str, dict[str, str]] = {
     "dt_alignment_pinion": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
     },
     "dt_cone_gear": {
         "until the {{process.leaf_in:.3dot}} feeler blade just drags between the tooth's tip and the outside: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
@@ -170,11 +170,11 @@ KEEP_SET_XY: dict[str, dict[str, str]] = {
         "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
     },
     "dt_crank_pinion": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P1 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P2 Y<−.0020 − half of (D − {{process.od_nominal_in:.4dot}})>`": _CUTTER_TIP,
     },
     "dt_cylinder_gear": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P1 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P1 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`": "the slitting saw is the tool and its file loads none: its own rim is set off a tooth tip on the leaf, which the probe cannot stand in for",
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P2 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`": "the slitting saw is the tool and its file loads none: its own rim is set off a tooth tip on the leaf, which the probe cannot stand in for",
     },
     "fr_harmonic_base": {
         "`G10 L20 P3 X0 Y0` (`G56`)": _G0_CARRIED,
@@ -185,7 +185,7 @@ KEEP_SET_XY: dict[str, dict[str, str]] = {
         "then `G10 L20 P1 X<the hole's E + t>`: X0 is on the LEFT end again": "no touch: the spindle stands at the tooth's X0 by `G0`, so the line carries the zero back to the probed LEFT end exactly",
     },
     "pd_rack_pinion": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P1 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`": _CUTTER_TIP,
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the blank's outside: `G10 L20 P2 Y<half of {{process.od_nominal_in:.4dot}} − R − .0020>`": _CUTTER_TIP,
     },
     "pd_transgear_disc_hub": {
         "until all four read within .001. Then `G10 L20 P1 X0 Y0`": "no touch: the spindle's axis is indicated onto the pilot's with the DTI, a centre the probe widget's Zero tab has no corner for",
@@ -194,9 +194,9 @@ KEEP_SET_XY: dict[str, dict[str, str]] = {
         "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips' outside: `G10 L20 P2 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
     },
     "pd_transgear_knob_shaft": {
-        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P1 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
-        "until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P1 Y<the depth written last>`": "the form cutter is the tool and its file loads none: its own tooth, seated in the last cut, sets the depth, which the probe cannot stand in for",
-        "At Y{{process.y_index_in:.4dot}}: `G10 L20 P1 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`": "no touch: the form cutter stands at the index Y by `G0`, so the line deepens the cut from that known place by the written amount",
+        "until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and the tips: `G10 L20 P2 Y<half of ({{process.od_nominal_in:.4dot}} − D) − .0020>`": _CUTTER_TIP,
+        "until the tooth drags on both flanks at once: it sits at the last depth cut. `G10 L20 P2 Y<the depth written last>`": "the form cutter is the tool and its file loads none: its own tooth, seated in the last cut, sets the depth, which the probe cannot stand in for",
+        "At Y{{process.y_index_in:.4dot}}: `G10 L20 P2 Y<{{process.y_index_in:.4dot}} − (new − {{process.first_pass_in:.4dot}})>`": "no touch: the form cutter stands at the index Y by `G0`, so the line deepens the cut from that known place by the written amount",
     },
 }
 
