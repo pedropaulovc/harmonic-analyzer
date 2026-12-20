@@ -447,9 +447,9 @@ def context(
                 hole_checks(
                     xy["cross_hole"], drill_tip, tools["drill-c"], cross_overhang
                 ),
-                hole_checks(
-                    xy["cross_hole"], ream_tip, tools["reamer"], cross_overhang
-                ),
+                # The reamer feeds out of its hole, not by rapid.
+                [*hole_checks(xy["cross_hole"], ream_tip, tools["reamer"], cross_overhang),
+                 ["feed_out", {"z_top": 0.0}]],
             ),
         ),
     ):

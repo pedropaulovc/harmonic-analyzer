@@ -499,9 +499,12 @@ def context(
         (g["top_left"][0] - g["top_right"][0], g["top_left"][1] - g["top_right"][1])
     )
     n_top = (top_dir[1], -top_dir[0])  # right of the way: outward, anticlockwise
-    top_s = (half + rc + lead) / -top_dir[0]
+    # The top corners stand at X = ±half: the top edge's extensions run on
+    # until the cutter centre stands ``lead`` clear of the side edges, as
+    # past() puts the tapers'.
+    top_s = (rc + lead) / -top_dir[0]
     top_start = (
-        g["top_right"][0] - top_s * top_dir[0] - rc * 0.0,
+        g["top_right"][0] - top_s * top_dir[0],
         g["top_right"][1] - top_s * top_dir[1],
     )
     top_end = (
@@ -900,7 +903,6 @@ def context(
             [program, "keep_out", {"radius": radius, "boxes": bond_boxes}],
         ]
 
-    clear_box = {"stock": [list(a) for a in blank]}
     expect: list[list[Any]] = [
         [
             "pd-transgear-arm-plate-01-holes",
@@ -1013,7 +1015,6 @@ def context(
             },
         ],
     ]
-    del clear_box
 
     import _cam_fixtures
 
