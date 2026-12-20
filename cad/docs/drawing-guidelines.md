@@ -185,7 +185,11 @@ HOLES row.
   size under DRILLED HOLES; it is not a rounded drill. Counterbore and
   countersink diameters and depths in a Hole
   Wizard callout print in its standard three-place form; they are clearance
-  pockets toleranced by the `.XX` grade, not over-specification. Tap and
+  pockets toleranced by the `.XX` grade, not over-specification. The sheet
+  states that band in one note naming the sizes it covers
+  (`CBORE DIA AND DEPTH ±.01`); a pocket size that prints its own band, or
+  two places, is not in the note. The build adds the note from the callouts
+  the sheet carries, so its absence is not a finding. Tap and
   tap-drill depths and routine locations normally use two places.
 - On unconverted millimetre sheets, the existing one-, two- and three-place
   grades remain in force; drill diameters normally use two places.
