@@ -151,7 +151,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "The width is checked at {{op.face-width}}; the length, the lug and the foot at {{op.mill-step}}; the bore, the foot hole and the crown hole in {{setup.deburr-inspect}}."],
-  ["Zeros", "Blank 1 takes any zero a setup needs, then the work stop's rod is locked on the face its X0 names; blank 2 goes in against the rod and takes none but its own sawn end's Z0 in {{setup.seat-foot-hole}}."],
+  ["Zeros", "Blank 2 takes no zero of its own but its sawn end's Z0 in {{setup.seat-foot-hole}}."],
 ]
 
 [cad]
@@ -543,7 +543,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the blank's LEFT end, its centre {{process.stop_rod_y_min_mm:in.3dot}}–{{process.stop_rod_y_max_mm:in.3dot}} from the fixed jaw (calipers' inside jaws, the fixed jaw to the rod's near side, plus half its {{process.stop_rod_dia_mm:in.3dot}}). It stays through {{setup.near-side-n-width}}."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.near-side-n-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels. Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): it bears on {{setup.near-side-n-width}}'s blank, 1/8 in higher, too, lying between that setup's inner parallels."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }, { gauge = "calipers", band_mm = ["{{process.stop_rod_y_min_mm}}", "{{process.stop_rod_y_max_mm}}"] }]
 
 [[setups.operations]]
@@ -662,7 +662,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base still off the vise's LEFT end: its rod's tip on I, centred on it, under the jaw tops."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the 1-2-3 block on the jaw tops. Push blank 2's I firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it), clear of the 1-2-3 block on the jaw tops."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -739,7 +739,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's RIGHT end: its rod's tip on the seat, centred on it."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 # ch-fulcrum-keeper-05-crown-bore's crown runs on the Haas 03-0060 chart setting (chart
@@ -842,7 +842,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's LEFT end: its rod's tip on the seat, centred on it."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): under the foot tip's cut. Push blank 2 firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it): under the foot tip's cut."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 # ch-fulcrum-keeper-06-step runs on the Haas 03-0060 chart setting (chart setting, NOT
@@ -905,8 +905,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{cad.crown_overall_h
 
 [[setups.operations]]
 id = "zero-seat-z"
-instruction = "Before blank 1 goes in, `G54` Z0: the parallels' top (the seat), touched with the 3D probe on the fixed-jaw parallel, the jaws open."
-instruction_detailed = "Before blank 1 goes in, the jaws open: 3D probe, ball over the fixed-jaw parallel, clear of the jaw: Z zero + setter reference. Raise Z."
+instruction = "Before blank 1 goes in, the 1 in parallels in, T1 still in from {{op.mill-step}}: `G10 L20 P1 Z<the DRO Z + .5000>` (parallel 1.5000 − parallel 1.0000), then Setter reference with current tool: Z0 on the 1 in parallels' top (the seat)."
 
 [[setups.operations]]
 id = "probe-crown-xy"
@@ -920,7 +919,7 @@ tool = "work-stop"
 drilling = "none"
 sizing = "other"
 instruction = "Blank 1: work stop, its base bolted to the table off the vise's RIGHT end: its rod's tip on I, centred on it, under the jaw tops."
-inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it). Push blank 2's I firmly against the rod."
+inspection = "Rod's top {{process.stop_rod_top_min_mm:in.3dot}}–{{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_top_min_mm}}", "{{process.stop_rod_top_max_mm}}"] }]
 
 [[setups.operations]]
@@ -943,7 +942,7 @@ speed_kind = "spindle"
 tool = "drill-1-16"
 drilling = "twist_drill"
 sizing = { kind = "tap_drill", tap = "tap-1-72" }
-instruction = "Same file, `M6 T6`: 1/16 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2800. Look through the bore: the drill has broken into it. The part stays in the vise for the tap."
+instruction = "Same file, `M6 T6`: 1/16 drill down into the bore, pecks of {{process.apex_peck_mm:in.3dot}} with full retract, its full diameter {{process.apex_drill_past_mm:in.3dot}} past the bore's wall; set 2800. The part stays in the vise for the tap."
 rpm = 2800
 feed = "{{process.apex_drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
