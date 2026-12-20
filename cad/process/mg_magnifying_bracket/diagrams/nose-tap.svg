@@ -38,7 +38,7 @@
   <text class="label" x="344" y="172">wrench's centre hole (it travels .50)</text>
   <line class="leader" x1="263.2" y1="90" x2="340" y2="90"/>
   <text class="label" x="344" y="86">Fisher tap guide, its 1/2 in shank in the</text>
-  <text class="label" x="344" y="102">1/2 in collet, spindle OFF</text>
+  <text class="label" x="344" y="102">1/2 in collet</text>
   <line class="leader" x1="249.2" y1="319.4" x2="340" y2="296"/>
   <text class="label" x="344" y="280">1/4-20 plug tap's point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below</text>
   <text class="label" x="344" y="296">the neck's face: the full thread out through O, into air</text>

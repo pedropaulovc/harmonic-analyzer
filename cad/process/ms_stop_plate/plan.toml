@@ -223,6 +223,10 @@ ref = "pin-gauges-minus"
 id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
+[[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
 
 [[setups]]
 id = "blank-sheet"
@@ -264,7 +268,7 @@ gauge_checks = [
 id = "file-size-roof-chamfers"
 machine_kind = "other"
 title = "File to size; roof chamfers"
-uses = ["soft-jaws", "square"]
+uses = ["soft-jaws", "square", "stone"]
 machine = "Bench vise with aluminium soft jaws"
 indexing = "none"
 diagram = { file = "diagrams/file.svg", alt = "The blank in the bench vise's aluminium soft jaws, at most 1/8 in above them; the file pushed along its top edge, the LOCATING EDGE." }
@@ -313,7 +317,7 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Break every edge R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the scraper; no burr may stand proud of either face, because the seating face lies on the block in the pair. Lay it on the surface plate."
-inspection = "Flat: it does not rock on the surface plate, either face down. Rocks: stone the high face on the plate and recheck."
+inspection = "Flat: it does not rock on the surface plate, either face down. Rocks: stone the high face lightly on the flat stone (320 face) and recheck."
 gauge_checks = "other"
 
 [[setups]]
@@ -373,13 +377,13 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-pilot-depth"
-instruction = "Unclamp, keep the pair together on the bench, and blow the chips out of both pilots. Check pilot depth in the block: drop the #50 drill shank-end first into each pilot; read the calipers' depth rod from the block face to the drill's end and subtract from the drill's overall length."
+instruction = "Unclamp, lift the plate off its block (keep the two together on the bench), and blow the chips out of both pilots. Check pilot depth in the block: drop the #50 drill shank-end first into each pilot; read the calipers' depth rod from the block's mating face beside it to the drill's end and subtract from the drill's overall length."
 inspection = "Each pilot {{cad.clearance_hole_1_pair_pilot_depth_in_mate_mm:in.2dot}} ±.01 below the block face (MHA-MS-02 Ø.070 ↧ .30). Short: the next op. Deep: scrap the block and keep the plate; make another block to its {{setup.block.deburr-pair}} and run {{setup.pair-pilot-mha-ms}} again with this plate on it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.clearance_hole_1_pair_pilot_depth_in_mate_band_mm}}" }]
 
 [[setups.operations]]
 id = "rework-short-pilot"
-instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #50 shank through both), repeat its X/Y/Z touch-offs, then enter `G10 L20 P1 Z<the DRO Z + .0100>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}}."
+instruction = "Only if {{op.check-pilot-depth}} found a pilot short: put the plate back on the block and reclamp as this setup (pilots aligned: a #50 shank through both), repeat its X/Y/Z touch-offs, then write S, the total: .300 − the shorter pilot's reading, added to any S written before; enter `G10 L20 P1 Z<the DRO Z + S>`, the probe still in, then Setter reference with current tool. Run the whole ms-stop-plate-01-pair-pilot again (the deeper spot stays under the #41 that opens the plate), unclamp and repeat {{op.check-pilot-depth}} on both pilots."
 
 [[setups]]
 id = "open-plates-holes"
@@ -399,13 +403,13 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.envelope_y_mm}}
 
 [[setups.operations]]
 id = "probe-z-y-plate"
-instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 .010 back up (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand; 3D probe in, measured."
-instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − .0100>` (its .010 back), then Setter reference with current tool. Console `M6 T99` (3D probe, Measure tool: Z0 stands)."
+instruction = "Only if {{op.rework-short-pilot}} was run: the file's last tool still in, `G54` Z0 back up by the S written there (`G10`), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
+instruction_detailed = "Only if {{op.rework-short-pilot}} was run: first, the file's last tool still in, `G10 L20 P1 Z<the DRO Z − S>` (S: {{op.rework-short-pilot}}'s total), then Setter reference with current tool. `G54` Z0 the plate's top and Y0 stand."
 
 [[setups.operations]]
 id = "probe-x-plate"
-instruction = "`G54` X0 the plate's locating edge (now on the left): 3D probe, its ball's centre in the plate's thickness."
-instruction_detailed = "Raise Z clear; MDI `G0 Y-.4200` (the plate's middle); jog the ball .20–.25 left of the plate's locating edge; MDI `G0 Z-.0770`: the ball's centre at Z −.0178, on the edge's straight land between its R.010 breaks, above the block's side. Zero tab X, corner BL: on the locating edge. Raise Z clear; the file's `M6 T3` swaps the probe for the #41."
+instruction = "3D probe in (console `M6 T99`, Measure tool). `G54` X0 the plate's locating edge (now on the left): its ball's centre in the plate's thickness."
+instruction_detailed = "Console `M6 T99` (3D probe, Measure tool: Z0 stands). Raise Z clear; MDI `G0 Y-.4200` (the plate's middle); jog the ball .20–.25 left of the plate's locating edge; MDI `G0 Z-.0770`: the ball's centre at Z −.0178, on the edge's straight land between its R.010 breaks, above the block's side. Zero tab X, corner BL: on the locating edge. Raise Z clear; the file's `M6 T3` swaps the probe for the #41."
 
 [[setups.operations]]
 id = "drill-open-holes"
@@ -427,7 +431,7 @@ milling_cuts = [
 id = "deburr-inspect-pair-mark"
 machine_kind = "other"
 title = "Deburr, inspect, pair-mark"
-uses = ["pin-gauges"]
+uses = ["pin-gauges", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate, outer face up: both holes {{cad.clearance_hole_1_station_in:.3f}} and {{cad.clearance_hole_2_station_in:.3f}} from the locating end and {{cad.clearance_hole_1_height_in:.3f}} from the locating edge, the pair mark at the locating corner." }
@@ -441,8 +445,8 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Deburr both holes on both faces with the scraper, edge break only (no countersink: the screw heads seat on the outer face). Stone the seating face lightly flat on the surface plate's edge if a burr stands."
-inspection = "Seating face down on the surface plate: it does not rock and no burr stands proud. Rocks: stone the burr off and recheck."
+instruction = "Deburr both holes on both faces with the scraper, edge break only (no countersink: the screw heads seat on the outer face). If a burr stands, stone the seating face lightly on the flat stone (320 face)."
+inspection = "Seating face down on the surface plate: it does not rock and no burr stands proud. Rocks: stone the burr off on the flat stone and recheck."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -489,4 +493,4 @@ instruction = "Only if still tight: try each screw alone in its block tap; it bi
 
 [[setups.operations]]
 id = "remake-plate"
-instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #50 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop and Reset there: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, the centre drill still in, then Setter reference with current tool; run the file again from its start: the spot cuts air and the #50's full diameter stops at the block face, its point only in the tapped holes' mouths. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."
+instruction = "A plate made again for a block already tapped: {{setup.pair-pilot-mha-ms}} as written, but the #50 stays out of the block's threads. Run ms-stop-plate-01-pair-pilot to its `M6 T2` stop, Reset: the plate is spotted. `G10 L20 P1 Z<the DRO Z − .3000>`, Setter reference with current tool; run the file again: the spot cuts air, the #50's full diameter stops at the block face. Then `G10 L20 P1 Z<the DRO Z + .3000>` (Z0 back), Setter reference with current tool. Skip Ops {{op.check-pilot-depth:d}}–{{op.rework-short-pilot:d}}; Setups {{setup.open-plates-holes:d}} and {{setup.deburr-inspect-pair-mark:d}} as written, the pair mark scribed anew; the block is not tapped again."

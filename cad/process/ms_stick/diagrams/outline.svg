@@ -11,6 +11,12 @@
   <text class="label-on-clamp" x="358" y="318">(toward you)</text>
   <!-- Fixture bar's faced top: Y-12.7..0 (127 px), running past both ends of the blank. -->
   <rect class="fixture-plate" x="20" y="150" width="780" height="127"/>
+  <!-- The bond under the blank: blue tape on the bar's top, trimmed to its width, 1/4-3/8 in past each end of the blank (drawn 1/4 in, 64 px), CA between it and the tape on the blank's BACK; it shows round the blank. -->
+  <rect class="bond" x="61" y="150" width="279" height="127"/>
+  <rect class="bond" x="480" y="150" width="242" height="127"/>
+  <text class="label" x="24" y="36">blue tape on the bar and the blank's BACK, CA glue between ({{process.tape_stack_min_mm:in.3dot}}–{{process.tape_stack_max_mm:in.3dot}} stack)</text>
+  <line class="leader" x1="60" y1="42" x2="92" y2="200"/>
+  <circle class="leader-dot" cx="92" cy="200" r="2"/>
   <!-- Blank as bought: Y-9.525..0, X-206.5 (longest) to +0.762; the milled-away margins. -->
   <rect class="part-removed" x="125" y="150" width="215" height="95"/>
   <rect class="part-removed" x="480" y="150" width="178" height="95"/>

@@ -14,6 +14,8 @@
   <rect class="holes" x="245.07" y="151.5" width="19.2" height="68.38"/>
   <path class="part-removed" d="M242.94 151.5L266.41 151.5L264.28 153.63L245.07 153.63Z"/>
   <path class="cutter" d="M273.73 81.5L273.73 144.18L254.68 163.23L235.63 144.18L235.63 81.5L239.44 78.5L243.25 81.5L247.06 78.5L250.87 81.5L254.68 78.5L258.49 81.5L262.3 78.5L266.11 81.5L269.92 78.5Z"/>
+  <!-- Feed arrow: the chamfer mill goes down into the bore's mouth. -->
+  <line class="arrow" x1="290" y1="92" x2="290" y2="140"/>
   <line class="centre-line" x1="254.68" y1="71.5" x2="254.68" y2="269.5"/>
   <line class="datum" x1="20" y1="259.5" x2="140" y2="259.5"/>
   <text class="datum-label" x="20" y="219.5">Z0 the</text>

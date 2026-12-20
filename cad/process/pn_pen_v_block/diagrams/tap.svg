@@ -18,6 +18,9 @@
   <rect class="cutter" x="242.68" y="89.49" width="24" height="24"/>
   <path class="cutter" d="M254.7 89.5L242.7 67.5L266.7 67.5Z"/>
   <path class="cutter" d="M232.68 67.49L232.68 40L236.34 37L240.01 40L243.68 37L247.34 40L251.01 37L254.68 40L258.34 37L262.01 40L265.68 37L269.34 40L273.01 37L276.68 40L276.68 67.49Z"/>
+  <!-- Feed arrow down beside the tap, and the wrench's forward turn at its right end. -->
+  <line class="arrow" x1="282" y1="118" x2="282" y2="166"/>
+  <path class="arrow" fill="none" d="M322 86 Q 366 86 366 120"/>
   <line class="centre-line" x1="254.68" y1="77.49" x2="254.68" y2="318.55"/>
   <line class="datum" x1="20" y1="308.55" x2="140" y2="308.55"/>
   <text class="datum-label" x="20" y="268.55">Z0 the</text>

@@ -6,16 +6,16 @@
   <rect class="part-kept" x="366.0" y="273.8" width="44.0" height="99.1"/>
   <line class="centre-line" x1="388.0" y1="257.0" x2="388.0" y2="305.0"/>
   <rect class="clamp" x="150.0" y="295.2" width="476.0" height="134.8"/>
-  <!-- Combination square: head sitting flat on the jaw tops (y=295.2), blade 1 in (76.2 px) wide standing vertical with its right edge at x=366.0 flush against the hex's LEFT corner. -->
-  <path class="fixture-support" d="M289.8 295.2L289.8 76.0L308.8 70.0L327.9 82.0L346.9 70.0L366.0 76.0L366.0 295.2Z"/>
-  <path class="fixture-support" d="M180.0 295.2L289.8 295.2L289.8 205.0L248.0 205.0L180.0 273.0Z"/>
+  <!-- Combination square in the rest-of-bar, hardware grey (part-rest): head sitting flat on the jaw tops (y=295.2), blade 1 in (76.2 px) wide standing vertical with its right edge at x=366.0 flush against the hex's LEFT corner. -->
+  <path class="part-rest" d="M289.8 295.2L289.8 76.0L308.8 70.0L327.9 82.0L346.9 70.0L366.0 76.0L366.0 295.2Z"/>
+  <path class="part-rest" d="M180.0 295.2L289.8 295.2L289.8 205.0L248.0 205.0L180.0 273.0Z"/>
   <text class="label-on-clamp" x="388.0" y="370.0" text-anchor="middle">moving jaw (flat A on fixed jaw behind)</text>
   <line class="leader" x1="210.0" y1="150.0" x2="298.0" y2="168.0"/>
   <circle class="leader-dot" cx="298.0" cy="168.0" r="2"/>
-  <text class="label-halo" x="206.0" y="146.0" text-anchor="end">combination square blade</text>
+  <text class="label-halo" x="206.0" y="146.0" text-anchor="end">combination square: blade</text>
   <line class="leader" x1="168.0" y1="232.0" x2="225.0" y2="255.0"/>
   <circle class="leader-dot" cx="225.0" cy="255.0" r="2"/>
-  <text class="label-halo" x="164.0" y="228.0" text-anchor="end">square head on jaw tops</text>
+  <text class="label-halo" x="164.0" y="228.0" text-anchor="end">its head on the jaw tops</text>
   <line class="leader" x1="455.0" y1="184.0" x2="366.5" y2="282.0"/>
   <circle class="leader-dot" cx="366.5" cy="282.0" r="2"/>
   <text class="label-halo" x="459.0" y="180.0">no light gap along LEFT corner</text>

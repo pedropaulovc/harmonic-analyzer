@@ -16,6 +16,7 @@
   <rect class="cutter" x="318" y="134.34" width="24" height="24"/>
   <path class="cutter" d="M330.0 134.3L318.0 112.3L342.0 112.3Z"/>
   <path class="cutter" d="M308 112.34L308 40L311.67 37L315.33 40L319 37L322.67 40L326.33 37L330 40L333.67 37L337.33 40L341 37L344.67 40L348.33 37L352 40L352 112.34Z"/>
+  <line class="arrow" x1="300" y1="156" x2="300" y2="198"/>
   <line class="datum" x1="266.31" y1="212.34" x2="306.31" y2="212.34"/>
   <text class="datum-label" x="262.31" y="217.34" text-anchor="end">Z0 (B)</text>
   <text class="label" x="470" y="60">tap guide in the 1/2 in collet, spindle off;</text>

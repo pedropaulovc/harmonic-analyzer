@@ -353,7 +353,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Saw {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 3/8 x 1-1/4 in 1018 flat (bar flat in saw vise). With one 1-1/4 face up, mark the left end LEFT, top face F (front), near 3/8 edge A (becomes top face), and far edge B."
+instruction = "Saw {{process.quantity:d}} blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} in long off the 3/8 x 1-1/4 in 1018 flat (bar flat in saw vise). With one 1-1/4 face up, mark that face F (front), the left end LEFT, the near 3/8 edge A (it is milled to become the top face T) and the far edge B."
 feed = "saw arm lowered by hand"
 inspection = "Blank {{process.blank_length_in:.2f}}–{{process.blank_length_max_in:.2f}} long, the combination square's 12 in blade. Shorter: saw another; longer: saw it again."
 gauge_checks = [{ gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
@@ -376,8 +376,8 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 
 [[setups.operations]]
 id = "probe-x-top"
-instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 the bare fixed jaw's face, then clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
-instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. 3D probe, the vise empty, its ball .10 below the jaw top: Zero tab Y, corner BL, on the fixed jaw's face. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. Its ball .10 below the jaw tops' level (the bar stands above them; never lower): Zero tab X, corner BL, on the blank's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim)."
+instruction = "Before clamping: calipers edge B to edge A at the blank's middle and write it down. `G54` Y0 (the fixed jaw's face) stands; clamp it as Holding says and raise each jack until it just touches the bar's lower edge; lock it. X0 {{process.left_end_skim_mm:in.3dot}} right of the LEFT end: 3D probe."
+instruction_detailed = "Before clamping: calipers B to A at the blank's middle; write it down. `G54` Y0 (the fixed jaw's face) stands. Clamp it as Holding says; raise each jack until it just touches the bar's lower edge and lock it. 3D probe, its ball .10 below the jaw tops' level (the bar stands above them; never lower): Zero tab X, corner BL, on the blank's LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim)."
 
 [[setups.operations]]
 id = "probe-z-top"
@@ -424,7 +424,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_lengt
 [[setups.operations]]
 id = "probe-left-end"
 instruction = "Caliper F to back face at middle and write it down (for {{op.check-pickup}}). T1 still in: raise `G54` Z0 by {{process.lying_z_step_mm:in.4dot}} to the 1-1/2 in parallels' top, then Setter reference with current tool (`G54` Y0 stands from {{setup.top-face-edge}}). Clamp (Holding), tapped down; 3D probe `G54` X0 {{process.left_end_skim_mm:in.3dot}} right of sawn LEFT end."
-instruction_detailed = "Caliper F to back face at middle; write it down ({{op.check-pickup}} stands the end mill over the back face by it). `G54` Y0 stands from {{setup.top-face-edge}}. Before the probe goes in, with T1 (the end mill {{setup.top-face-edge}}'s file measured) still in: `G10 L20 P1 Z<the DRO Z − {{process.lying_z_step_mm:in.4dot}}>` (Z0 up from the 1-1/8 in parallels' top to the 1-1/2 in parallels'), then Setter reference with current tool. Clamp (Holding), tapped down. 3D probe: Zero tab X, corner BL, on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the sawn left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear."
+instruction_detailed = "Caliper F to back face at middle; write it down ({{op.check-pickup}} stands the end mill over the back face by it). `G54` Y0 stands from {{setup.top-face-edge}}. Before the probe goes in, with T1 (the end mill {{setup.top-face-edge}}'s file measured) still in: `G10 L20 P1 Z<the DRO Z − {{process.lying_z_step_mm:in.4dot}}>` (parallel 1.5000 − parallel 1.1250), then Setter reference with current tool. Clamp (Holding), tapped down. 3D probe: Zero tab X, corner BL, on the sawn LEFT end; then `G10 L20 P1 X<the DRO X − {{process.left_end_skim_mm:in.4dot}}>` (the sawn left end at −{{process.left_end_skim_mm:in.4dot}}, the end skim); raise Z clear."
 
 # Not measured: the end's side cut runs at the Haas chart setting (#4075
 # replaces it). Owner, Pedro, 2026-11-22: "log new dechatter issues to try
@@ -592,7 +592,7 @@ milling_cuts = [
 id = "check-length"
 instruction = "File done, still clamped: the length, the right end's place on X with the 3D probe."
 instruction_detailed = "3D probe: the right end's place on X, toward −X (Reading a size, a face's place; X0 kept on the milled left end): the length."
-inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: run mg-wheel-bar-04-right again, still clamped, and read again. Under: the bar is scrap (both ends count from the one milled left end)."
+inspection = "Length {{cad.right_end_length_min_in:.2f}}–{{cad.right_end_length_max_in:.2f}}. Over: write the excess, the reading − {{process.length_target_mm:in.3f}}; `G10 L20 P1 X<the DRO X + the excess>`; run mg-wheel-bar-04-right again and, the end milled, abort it at its `M6 T2` stop (CNCjs Reset: the holes are drilled); `G10 L20 P1 X<the DRO X − the excess>`; read again. Under: the bar is scrap (both ends count from the one milled left end)."
 gauge_checks = [{ gauge = "mill-x-dro", band_mm = "{{cad.right_end_length_band_mm}}" }]
 
 [[setups.operations]]
@@ -601,7 +601,7 @@ speed_kind = "other"
 tool = "deburring-set"
 drilling = "none"
 sizing = "other"
-instruction = "Unclamp. Scrape the burr off both clamp holes' and all three {{setup.left-end-two-hanger}} holes' mouths (axle bore and both #4-40 hanger taps) on F and the back face, flush (no countersink), before {{setup.bottom-face-height-edge}} grips across those faces."
+instruction = "Unclamp. Scrape the burr off both clamp holes' and all three {{setup.left-end-two-hanger}} holes' mouths (axle bore and both #4-40 hanger taps) on F and the back face, flush, one light turn of the scraper breaking each mouth R{{cad.edge_break_in:.3dot}} max (no countersink), before {{setup.bottom-face-height-edge}} grips across those faces."
 inspection = "F and the back face flat at every hole: no burr stands proud (a fingernail drawn across each mouth). Proud: scrape it again."
 gauge_checks = "other"
 
@@ -658,14 +658,14 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break every edge, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), every hole mouth with the deburring scraper (one light turn), the rest with the smooth file. Wash off the oil and dry."
+instruction = "Break all remaining edges (every edge but the hole mouths), R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: the outside edges with the air chamfer tool (steel inserts, depth 0.2 mm, tried on a scrap edge first), the rest with the smooth file; the hole mouths stay as {{op.deburr-hole-mouths}} left them. Wash off the oil and dry."
 inspection = "No burr stands proud of any face or end."
 gauge_checks = "other"
 
 [[setups.operations]]
 id = "inspect-holes"
-instruction = "Hole sizes: the pin gauges in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore; a #4-40 screw through both hanger taps."
-inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters (GO), the {{cad.axle_bore_dia_max_in:.3dot}} pin does not (NO-GO). Hanger taps: a #4-40 screw runs cleanly through both. A GO that will not enter: turn that hole's own drill or tap through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
+instruction = "Hole sizes: the pin gauges in each clamp hole; the 3/16 drill's shank and the pin gauges in the axle bore. The hanger taps were accepted in {{op.tap-hanger-holes}}."
+inspection = "Clamp holes Ø{{cad.clamp_hole_1_dia_min_in:.3dot}}–{{cad.clamp_hole_1_dia_max_in:.3dot}}: the .196 pin enters (GO), the .200 does not (NO-GO). Axle bore Ø{{cad.axle_bore_dia_min_in:.4dot}}–{{cad.axle_bore_dia_max_in:.4dot}}: the 3/16 drill's shank enters (GO), the {{cad.axle_bore_dia_max_in:.3dot}} pin does not (NO-GO). A GO that will not enter: turn that hole's own drill through it by hand and gauge it again. A NO-GO that enters: the bar is scrap."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = "{{cad.clamp_hole_1_dia_band_mm}}" },
   { gauge = "pin-gauges-minus", band_mm = "{{cad.axle_bore_dia_band_mm}}" },

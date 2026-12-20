@@ -308,8 +308,10 @@ tap_drill_depth_mm = 10.922
 # spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# 1/2 in end mill, 3 in overall: set at least 1 in out of the collet.
-half_mill_projection_min_mm = 25.4
+# 1/2 in end mill: set at least its flute length + 10 % out of the collet:
+# 1.0 in flutes + 10 % = 1.10 in, 27.94 mm (owner ruling 2026-12-19 on
+# #4079, the Haas 03-0086 3-flute, LOC 1.0 in, in the 1/2 in R8 collet).
+half_mill_projection_min_mm = 27.94
 # ASME B94.11M jobber length, overall: #30 2-3/4 in; the #2 combined drill
 # and countersink 1-7/8 in. Bounded by their whole length below the chuck.
 drill_30_oal_mm = 69.85
@@ -469,7 +471,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-v-block-01-bottom-skim (`M6 T1`, 1/2 in end mill >= 1.00 out; set 2800): skim B down to Z {{process.bottom_level_mm:in.4dot}} ({{process.bottom_skim_mm:in.3dot}} off a nominal bar). Still clamped, check cleanup; once clean, unclamp and re-mark B."
+instruction = "Run pn-pen-v-block-01-bottom-skim (`M6 T1`, 1/2 in end mill >= {{process.half_mill_projection_min_mm:in.2f}} out; set 2800): skim B down to Z {{process.bottom_level_mm:in.4dot}} ({{process.bottom_skim_mm:in.3dot}} off a nominal bar). Still clamped, check cleanup; once clean, unclamp and re-mark B."
 inspection = "No extruded patch left on B.\nStop: Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; re-run pn-pen-v-block-01-bottom-skim and re-check."
 gauge_checks = "other"
 settings = "pn-em-half-c360"
@@ -584,7 +586,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-04-back (`M6 T1`; set 2800): skim back face {{process.back_skim_mm:in.3dot}} to Z {{process.back_level_mm:in.4dot}} and cut back neck step {{process.back_step_depth_mm:in.3dot}} deep from P to {{cad.neck_steps_station_in:.3dot}}. Check cleanup still clamped; once clean, unclamp and mark face BACK."
-inspection = "No extruded patch left. Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck; write each .0100 down for {{setup.front-face-depth-neck}}, which takes them back."
+inspection = "No extruded patch left.\nStop: Patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, Setter reference with current tool; rerun and recheck; write each .0100 down for {{setup.front-face-depth-neck}}, which takes them back."
 gauge_checks = "other"
 settings = "pn-em-half-c360"
 milling_cuts = [
@@ -750,7 +752,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Run pn-pen-v-block-07-top-bore (`M6 T1`; set 2800): face the top down to Z {{cad.top_face_height_mm:in.4dot}}. At the `M6 T4` stop (T1 raised clear), spindle off at its switch, stopped, still clamped: check height before Go to tool change."
 settings = "pn-em-half-c360"
-inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} at `M6 T4` (depth rod, ends). Over (d = reading − {{cad.top_face_height_mm:in.3dot}}): abort, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; rerun, after file `G10 L20 P1 Z<the DRO Z − d>`, Setter reference with current tool. Under: scrap."
+inspection = "Height {{cad.top_face_height_min_in:.3dot}}–{{cad.top_face_height_max_in:.3dot}} at `M6 T4` (depth rod, ends).\nStop: Over (d = reading − {{cad.top_face_height_mm:in.3dot}}): abort, `G10 L20 P1 Z<the DRO Z + d>`, Setter reference with current tool; rerun, after file `G10 L20 P1 Z<the DRO Z − d>`, Setter reference with current tool. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.top_face_height_band_mm}}" }]
 milling_cuts = [
   { name = "top face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_step_max_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{cad.far_end_length_mm}}"] },
@@ -792,7 +794,7 @@ drilling = "none"
 sizing = "other"
 instruction = "Same file, `M6 T2` (1/4 in 90° chamfer mill; set 2800): runs continuously with no stop. Plunge-chamfers bore top edge {{cad.pivot_bore_top_chamfer_min_in:.3dot}}–{{cad.pivot_bore_top_chamfer_max_in:.3dot}} × 45°, then breaks both neck top edges {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} × 45° to {{process.break_full_to_mm:in.2dot}} from P in three {{process.break_level_mm:in.4dot}} levels. Unclamp and check on surface plate."
 settings = "pn-chamfer-1-4-c360"
-inspection = "Even 45° ring round bore (Ø ~.155; uneven: check bore station in {{setup.clean-bore-deburr-inspect}} before {{setup.set-screw-hole-drill}}). Both neck break legs {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} (height gauge at P on B).\nStop: Either break leg outside: scrap ({{setup.saw-blank}})."
+inspection = "Even 45° ring round bore (Ø ~.155). Both neck break legs {{cad.neck_edge_breaks_leg_min_in:.3dot}}–{{cad.neck_edge_breaks_leg_max_in:.3dot}} (height gauge at P on B).\nStop: Either break leg outside: scrap ({{setup.saw-blank}}). Ring uneven: gauge the bore's stations now as {{op.inspect}}; outside: scrap too."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.neck_edge_breaks_leg_band_mm}}" }]
 milling_cuts = [
   { name = "bore chamfer", kind = "plunge", phase = "finish", cutter_dia_mm = 3.9116, flutes = 2, stations_mm = "{{cad.pivot_bore_x_mm}}" },
@@ -854,7 +856,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run pn-pen-v-block-09-set-screw-tap: `M6 T7`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run pn-pen-v-block-09-set-screw-tap: `M6 T7`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/tap.svg", alt = "The block lying front face up; a 4-40 tap in the T-handle wrench in the set-screw hole, the tap guide in the spindle, its spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the front face, into the bore. The block and the tap's diameter to scale; the wrench and the guide schematic." }
 
 [[setups.operations]]
@@ -869,8 +871,8 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Plug tap by hand under tap guide, spindle off: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}, short of far bore wall). Jog Z up clear and back plug tap out."
-instruction_detailed = "Plug tap's point in hole, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out."
+instruction = "Plug tap by hand under tap guide, spindle off; every two turns jog Z down until the guide point is home again (the DRO Z does not follow the tap by itself): stop when DRO Z (point home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}, short of far bore wall). Jog Z up clear and back plug tap out."
+instruction_detailed = "Plug tap's point in hole, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn; every two turns jog Z down until the point is home again and read DRO Z (it stands still while the spring follows the tap). Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -885,8 +887,8 @@ tool = "tap-4-40-bottoming"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Bottoming tap in the plug tap's thread under tap guide the same way: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and bore out."
-instruction_detailed = "Bottoming tap started in plug tap's thread, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out, blow out."
+instruction = "Bottoming tap in the plug tap's thread under tap guide the same way, Z jogged down to bring the point home every two turns: stop when DRO Z (guide point pushed home) reads noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}). Jog Z up clear, back tap out and blow hole and bore out."
+instruction_detailed = "Bottoming tap started in plug tap's thread, a drop of {{fluid.tap}}; jog Z down until guide point pushed home. Turn wrench, half turn back each turn; every two turns jog Z down until the point is home again and read DRO Z. Stop at noted Z less {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} (aim {{process.tap_reach_mm:in.3dot}}); past {{process.tap_reach_max_mm:in.3dot}} reaches far wall. Jog Z up clear, back tap out, blow out."
 feed = "by hand, T-handle tap wrench"
 
 [[setups]]

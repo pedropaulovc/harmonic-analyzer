@@ -834,7 +834,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 
 [[setups.operations]]
 id = "load-side-a-again"
-instruction = "Load as in Holding: the bar A up, clamps snug, the four jacks up until each just bears and locked; clamps tight. Then `G54` with the 3D probe: Z0 on A where it is still uncut, the top of E's end block beside its clamp: Z zero + setter reference. Y0 from P: Zero tab Y, corner TR, on P at X +3.0000, Z −.3000; then `G10 L20 P1 Y<the DRO Y + 1.7500>` (P at 1.7500); then P's place on Y at X −3.0000 (Reading a size, a face's place; Y0 kept). X0 from the X reference on E's block end: Zero tab X, corner TR, at Y .7000, Z −.3000; then `G10 L20 P1 X<the DRO X + 4.0750>` (the X reference at 4.0750)."
+instruction = "Load as in Holding: the bar A up, clamps snug, the four jacks up until each just bears and locked; clamps tight. Then `G54` with the 3D probe: Z0 on A where it is still uncut, the top of E's end block beside its clamp: Z zero + setter reference. X0 first, from the X reference on E's block end: Zero tab X, corner TR, about 1.05 in from P (jogged by eye), Z −.3000; then `G10 L20 P1 X<the DRO X + 4.0750>` (the X reference at 4.0750). Then Y0 from P: Zero tab Y, corner TR, on P at X +3.0000, Z −.3000; then `G10 L20 P1 Y<the DRO Y + 1.7500>` (P at 1.7500); then P's place on Y at X −3.0000 (Reading a size, a face's place; Y0 kept)."
 inspection = "Every clamp's top at most 1.50 above A, the toes on the end blocks only; P's place at X −3.0000 within .001 of 1.7500. If over: loosen the clamps, tap the bar square, set again from this Op."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 
@@ -894,7 +894,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-111.125, 104.775], supports
 
 [[setups.operations]]
 id = "probe-side-b"
-instruction = "`G54` with the 3D probe: Z0 on B beside the middle, Z zero + setter reference. Y0 from P: Zero tab Y, corner BR, on P at X +3.0000, Z −.3000; then `G10 L20 P1 Y<the DRO Y − 1.7500>` (P at −1.7500); then P's place on Y at X −3.0000 (Reading a size, a face's place; Y0 kept). X0 from the X reference on E's block end: Zero tab X, corner BR, at Y −.7000, Z −.3000; then `G10 L20 P1 X<the DRO X + 4.0750>` (the X reference at 4.0750)."
+instruction = "`G54` with the 3D probe: Z0 on B beside the middle, Z zero + setter reference. X0 first, from the X reference on E's block end: Zero tab X, corner BR, about 1.05 in from P (jogged by eye), Z −.3000; then `G10 L20 P1 X<the DRO X + 4.0750>` (the X reference at 4.0750). Then Y0 from P: Zero tab Y, corner BR, on P at X +3.0000, Z −.3000; then `G10 L20 P1 Y<the DRO Y − 1.7500>` (P at −1.7500); then P's place on Y at X −3.0000 (Reading a size, a face's place; Y0 kept)."
 inspection = "P's place at X −3.0000 within .001 of −1.7500. If over: loosen the clamps, tap the bar square, set again from {{op.probe-side-b}}."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.0254 }]
 

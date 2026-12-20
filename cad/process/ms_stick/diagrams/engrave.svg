@@ -43,6 +43,9 @@
   <text class="label" font-size="20" text-anchor="middle" transform="translate(238.2,141) rotate(90)">1</text>
   <text class="label" font-size="20" text-anchor="middle" transform="translate(524.2,141) rotate(90)">9</text>
   <text class="label" font-size="20" text-anchor="middle" transform="translate(631.2,141) rotate(90)">10</text>
+  <text class="label" x="12" y="40">the stick stays bonded on its tape (blue tape, CA glue, blue tape) as {{setup.bond-blank-outline}} left it</text>
+  <line class="leader" x1="30" y1="46" x2="44" y2="184"/>
+  <circle class="leader-dot" cx="44" cy="184" r="2"/>
   <!-- Datums. -->
   <line class="datum" x1="690" y1="70" x2="690" y2="240"/>
   <text class="datum-label" x="560" y="64">X0: the milled DATUM END</text>

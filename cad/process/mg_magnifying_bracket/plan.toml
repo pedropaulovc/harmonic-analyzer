@@ -436,6 +436,11 @@ name = "Deburring set"
 ref = "deburring-set"
 
 [[tools]]
+id = "stone"
+name = "Two-grit sharpening stone (320 face)"
+ref = "sharpening-stone-two-grit"
+
+[[tools]]
 id = "sanding-roll"
 name = "220 sanding roll"
 ref = "sanding-roll-220"
@@ -600,7 +605,7 @@ tool = "em-half"
 drilling = "none"
 sizing = "other"
 instruction = "Run mg-magnifying-bracket-02-seat (`M6 T1`: the 1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out; set 2800): each cut in `G55`, each `M6` in `G54`. Proving it in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>` (no setter reference), MDI `G54`, run the file; after it, MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54`. Face the seat at Z0, {{process.seat_skim_mm:in.3dot}} off the high point, in passes no wider than {{process.skim_stepover_max_mm:in.3dot}}; it stops at `M6 T2`."
-inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left."
+inspection = "At the `M6 T2` stop: the whole end faced, Ra {{cad.seat_finish_ra:.1f}} µm (125 µin) or finer: an even end-mill finish, no tears, no sawn patch left. A sawn patch left: abort the file (CNCjs Reset), then {{op.rework-seat}}."
 gauge_checks = "other"
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
@@ -613,7 +618,7 @@ id = "rework-seat"
 # off is safe while the blank, faced seat to sawn end, is still at least
 # blank_length_min_in: it then ends at blank_length_min_in less one skim, the
 # shortest blank the notch's end and the jaws' waste were posted for.
-instruction = "A sawn patch left: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says. `G55` Y0 stands from {{op.plate-y0}} (the plate is not moved); `G54` active, console `M6 T99` (Measure tool), MDI `G55`, pick up `G55` X0 and Z0 again as {{op.probe-seat}} (it ends on `G54`), and run {{op.face-seat}} again (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from {{setup.saw-blank}}."
+instruction = "A sawn patch left, the file aborted: unclamp; caliper the blank's length, the faced seat to the sawn end. At least {{process.blank_length_min_in:.2f}}: clamp it again as Holding says. `G55` Y0 stands from {{op.plate-y0}} (the plate is not moved); `G54` active, console `M6 T99` (Measure tool), MDI `G55`, pick up `G55` X0 and Z0 again as {{op.probe-seat}} (it ends on `G54`), and run {{op.face-seat}} again (the file faces another {{process.seat_skim_mm:in.3dot}} off). Under: the blank is scrap; saw another from {{setup.saw-blank}}."
 
 [[setups.operations]]
 id = "spot-mounting-holes"
@@ -669,7 +674,7 @@ instruction = "Load the blank: hold the vise rod along the moving jaw at the bla
 [[setups.operations]]
 id = "probe-notch-zero"
 instruction = "Back on the vise: MDI `G54`; Y0 stands from {{setup.free-end-f-foots}}. Z0: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from that setup's vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe: `G54` X0 O."
-instruction_detailed = "Back on the vise: MDI `G54`. {{setup.free-end-f-foots}}'s Y0 (the fixed jaw) and Z0 (the vise bed) stand: {{setup.seat-two-mounting-holes}} ran in `G55`, and its Measure tools shifted `G54` Z with each tool. Z0, the #37 drill from {{setup.seat-two-mounting-holes}} still in: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from the vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on O (LEFT side)."
+instruction_detailed = "Back on the vise: MDI `G54`. {{setup.free-end-f-foots}}'s Y0 (the fixed jaw) and Z0 (the vise bed) stand. Z0, the #37 drill from {{setup.seat-two-mounting-holes}} still in: `G10 L20 P1 Z<the DRO Z − 1.5000>` (Z0 up from the vise bed to the supports' top: 1-1/2 in parallels 1.5000), then Setter reference with current tool. 3D probe. Zero tab X, corner BL: ball .10 below blank top, on O (LEFT side)."
 
 # Chart slotting rule, NOT measured (#4076): the notch's stepovers at the
 # foot and the waste line run full width, so the whole program (H's face
@@ -921,10 +926,11 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-tap-hole"
-instruction = "Still clamped: the largest pin gauge that enters the hole, held standing up through it. Mic from the nose's tip over the pin, just above the face; calipers from the seat over it."
-inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip: the mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R and the hole from L: the program's, one zero. Either reading outside its band: the hole is out of position; do not tap: the part is scrap."
+instruction = "Still clamped: the largest pin gauge that enters the hole, held standing up through it. Mic from the nose's tip over the pin and from L over it (L stands clear past the jaws at the hole), each just above the face; calipers from the seat over it."
+inspection = "The hole {{cad.lever_tap_from_tip_min_in:.3dot}}–{{cad.lever_tap_from_tip_max_in:.3dot}} from the tip and {{cad.lever_tap_lateral_min_in:.3dot}}–{{cad.lever_tap_lateral_max_in:.3dot}} from L: each mic reading less half the pin's Ø. The hole {{cad.lever_tap_height_min_in:.2dot}}–{{cad.lever_tap_height_max_in:.2dot}} from the seat: the calipers reading less half the pin's Ø. The nose's R: cut by mg-magnifying-bracket-06-nose from this setup's zero; the tip and L readings confirm it. Any reading outside its band: the hole is out of position; do not tap: the part is scrap."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.lever_tap_from_tip_band_mm}}" },
+  { gauge = "micrometers", band_mm = "{{cad.lever_tap_lateral_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.lever_tap_height_band_mm}}" },
 ]
 
@@ -942,7 +948,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-bracket-07-lever-tap: `M6 T5`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the hole."
+instruction = "Run mg-magnifying-bracket-07-lever-tap: `M6 T5`, the tap guide, pointed end out; the file ends Idle at the machine top over the hole."
 diagram = { file = "diagrams/nose-tap.svg", alt = "Looking at the moving jaw: the 1/4-20 tap, to scale across, in the nose hole, in the T-handle wrench; the Fisher tap guide's 1/2 in shank in the collet, its 3/16 spring point in the wrench's centre hole; the tap's point to go {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below the neck's face." }
 
 [[setups.operations]]
@@ -951,7 +957,7 @@ speed_kind = "other"
 tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
-instruction = "Tap 1/4-20 THRU by hand under the tap guide, spindle off (1/2 turn back each turn; every two turns jog Z down to re-seat the guide's .50 spring), until the tap's full threads clear O (point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below neck face, into open air past O). Jog Z up clear, back tap out by hand, blow hole out, and unclamp."
+instruction = "Tap 1/4-20 THRU by hand under the tap guide (1/2 turn back each turn; every two turns jog Z down to re-seat the guide's .50 spring), until the tap's full threads clear O (point {{process.tap_reach_min_mm:in.3dot}}–{{process.tap_reach_max_mm:in.3dot}} below neck face, into open air past O). Jog Z up clear, back tap out by hand, blow hole out, and unclamp."
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
@@ -959,7 +965,7 @@ fluid = "tap"
 id = "deburr-inspect"
 machine_kind = "other"
 title = "Deburr and inspect"
-uses = ["deburr", "files", "air-chamfer-steel"]
+uses = ["deburr", "files", "air-chamfer-steel", "stone"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished bracket from the side and from below: the seat, the foot with its two mounting holes, the neck, the nose with the lever tap, and where each is measured from." }
@@ -973,7 +979,7 @@ speed_kind = "other"
 tool = "air-chamfer"
 drilling = "none"
 sizing = "other"
-instruction = "Break outside edges except the seat's with the air chamfer tool (steel inserts, depth 0.2 mm, test on scrap first); smooth-file the seat's edges and scrape the hole mouths with the deburring set (no countersink), R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the inside corner under the foot as cut (R.040 max). Lightly stone the seat flat; wash off oil."
+instruction = "Break outside edges except the seat's with the air chamfer tool (steel inserts, depth 0.2 mm, test on scrap first); smooth-file the seat's edges and scrape the hole mouths with the deburring set (no countersink), R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max. Leave the inside corner under the foot as cut (R.040 max). Lightly stone the seat flat on the flat stone (320 face)."
 inspection = "Seat sits on the surface plate without rocking; no burr stands proud, none in the thread's mouth."
 gauge_checks = "other"
 
