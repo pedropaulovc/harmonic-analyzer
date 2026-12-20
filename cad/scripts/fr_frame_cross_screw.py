@@ -2,7 +2,7 @@
 
 Owner ruling 2026-11-05: every MHA-FR-VN-53 (McMaster 90280A837) cross-screw
 path -- four in MHA-FR-01, four in MHA-FR-02 -- clears the near casting wall
-with a #10 close clearance (#5 drill, .206) and is threaded in the far casting
+with a #10 close clearance (.206, cut with the #4 drill) and is threaded in the far
 wall only, so a standard-shank 10-32 tap reaches the far wall through the
 clearance and no long-reach reduced-shank tap is needed. Each casting owns its
 seat-to-socket stack (fr_harmonic_base_fasteners, build_fr_top_frame); this
@@ -27,7 +27,7 @@ from frame_column_stations import COLUMN_SOCKET_DIAMETER, COLUMN_SOCKET_MATCH_BO
 
 IN = 25.4
 
-# Near-wall clearance (#5 drill, .206). It passes the standard 10-32 tap's
+# Near-wall clearance (.206, the #4 drill). It passes the standard 10-32 tap's
 # .194 shank, so a standard long-shank tap reaches the far wall through it,
 # and it is no smaller than the tube's .197 match drill it guides at
 # assembly (MHA-FR-00 steps 2 and 5).
