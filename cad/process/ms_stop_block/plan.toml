@@ -331,10 +331,11 @@ vise_length_inset_mm = -68.6689
 # the spindle nose to the tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# Each end mill set out of its collet at least this far: the 1/2 in 1.00 in;
+# Each end mill set out of its collet at least this far: the 1/2 in 1.10 in
+# (its 1.0 in flutes + 10 %, 27.94 mm; owner ruling 2026-12-19 on #4079);
 # the 1/8 in .60 in (its cut reaches .335 below the mating face); the chamfer
 # mill .50 in.
-half_mill_projection_min_mm = 25.4
+half_mill_projection_min_mm = 27.94
 small_mill_projection_min_mm = 15.24
 chamfer_projection_min_mm = 12.7
 # ASME B94.11M jobber lengths, overall: #43 2-1/4 in; the #2 combined drill
@@ -526,7 +527,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ms-stop-block-01-back (`M6 T1`: the 1/2 in end mill, at least 1.00 in out of the collet; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again. Unclamp; mark this face BACK."
+instruction = "Run ms-stop-block-01-back (`M6 T1`: the 1/2 in end mill, at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): skim the sawn top {{process.back_skim_mm:in.3dot}} off its high point at Z0, in passes no wider than {{process.face_stepover_max_mm:in.3dot}}. A sawn patch left: `G10 L20 P1 Z<the DRO Z + .0100>`, then Setter reference with current tool; run it again. Unclamp; mark this face BACK."
 settings = "stop-em-half-c360"
 milling_cuts = [
   { name = "back face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.back_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.bar_width_mm}}"] },

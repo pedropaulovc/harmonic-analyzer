@@ -165,8 +165,10 @@ upright_grip_mm = 25.8953
 # lengths from spindle nose to tip.
 r8_collet_gauge_mm = 6.3         # HA: holders.r8-collets-lms-4860.gauge_len_mm.
 drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
-# 1/2 in end mill, 3 in overall: set at least 1 in out of the collet.
-half_mill_projection_min_mm = 25.4
+# 1/2 in end mill: set at least its flute length + 10 % out of the collet:
+# 1.0 in flutes + 10 % = 1.10 in, 27.94 mm (owner ruling 2026-12-19 on
+# #4079, the Haas 03-0086 3-flute, LOC 1.0 in, in the 1/2 in R8 collet).
+half_mill_projection_min_mm = 27.94
 # ASME B94.11M jobber lengths, overall: F 4-1/8 in; the #2 combined drill
 # and countersink 1-7/8 in. Bounded by their whole length below the chuck.
 drill_f_oal_mm = 104.775
@@ -346,7 +348,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run mg-magnifying-clamp-01-bottom (`M6 T1`, 1/2 in end mill at least 1.00 in out of the collet; set 2800): face the bottom end at Z0, {{process.bottom_skim_mm:in.3dot}} off the high point, two passes. At the `M6 T2` stop look: the whole end faced."
+instruction = "Run mg-magnifying-clamp-01-bottom (`M6 T1`, 1/2 in end mill at least {{process.half_mill_projection_min_mm:in.2f}} in out of the collet; set 2800): face the bottom end at Z0, {{process.bottom_skim_mm:in.3dot}} off the high point, two passes. At the `M6 T2` stop look: the whole end faced."
 settings = "clamp-em-half-brass"
 milling_cuts = [
   { name = "bottom face", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.bottom_skim_mm}}", radial_woc_mm = "{{process.face_stepover_mm}}", stations_mm = "{{process.upright_top_max_mm}}" },
