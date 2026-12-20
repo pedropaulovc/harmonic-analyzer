@@ -923,6 +923,51 @@ def test_keyway_clock_note_stands_clear_of_its_neighbours() -> None:
         assert box.xmax < drawing.front_keep(teeth)["FloorDia"][0] - 0.019 - 0.005, teeth
 
 
+def test_keyway_clock_note_prints_the_plan_band_at_the_keyway(monkeypatch) -> None:
+    """The leader prints the clock band the plan inspects (Op 660, the error
+    budget's KEYWAY_CLOCK_DEG), its tip on the keyway's top corner, owned by
+    the front view; a round bore has no keyway to clock."""
+    import dt_cone_gear_callouts
+
+    assert drawing.KEYWAY_CLOCK_TEXT == (
+        f"KEYWAY TO\nTOOTH CENTERLINE\n0° ±{dt_cone_gear_callouts.KEYWAY_CLOCK_DEG:.2f}°"
+    )
+    front = object()
+    probed: list[tuple] = []
+    placed: list[dict] = []
+
+    def fake_point(_adapter, view, point, *, label):
+        assert view is front
+        probed.append(point)
+        return (0.1, 0.2)
+
+    def fake_leader(_adapter, text, **kwargs):
+        placed.append({"text": text, **kwargs})
+        return object()
+
+    monkeypatch.setattr(drawing, "model_point_in_view", fake_point)
+    monkeypatch.setattr(drawing, "add_leader_note", fake_leader)
+    monkeypatch.setattr(drawing.cone_sheet, "set_note_height", lambda *a, **k: None)
+    monkeypatch.setattr(drawing, "rebuild_drawing", lambda *a, **k: None)
+    teeth = spec.KEYED_TEETH[0]
+    drawing._add_keyway_clock_note(None, front, teeth, label="T")
+    assert probed == [
+        (
+            drawing.keyway_top_offset_mm(teeth) / 1000.0,
+            spec.KEYWAY_HALF_WIDTH_MM / 1000.0,
+            0.0,
+        )
+    ]
+    (note,) = placed
+    assert note["text"] == drawing.KEYWAY_CLOCK_TEXT
+    assert note["attach_xy"] == (0.1, 0.2)
+    assert note["view"] is front
+    assert note["text_xy"] == drawing.keyway_clock_text_xy(teeth)
+    round_teeth = next(t for t in spec.CONFIGURATION_TEETH if not spec.keyed(t))
+    with pytest.raises(ValueError, match="no keyway"):
+        drawing._add_keyway_clock_note(None, front, round_teeth, label="T")
+
+
 def test_bore_view_enlarges_every_keyed_bore_clear_of_its_neighbours() -> None:
     ladder = [n / d for n, d in drawing.BORE_VIEW_SCALE_LADDER]
     cx, cy = drawing.BORE_VIEW_CENTER

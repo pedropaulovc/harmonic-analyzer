@@ -554,6 +554,7 @@ def test_cone_gear_recipe_prints_each_sheets_configured_alloy(
         "assert_imported_precision": lambda *args: None,
         "_center_mark_bore": lambda *args, **kwargs: None,
         "_mark_front_details": lambda *args, **kwargs: None,
+        "_add_keyway_clock_note": lambda *args, **kwargs: None,
         "_label_bore_view": lambda *args, **kwargs: None,
         "add_property_linked_note": lambda *args, **kwargs: None,
         "add_note": lambda *args, **kwargs: object(),

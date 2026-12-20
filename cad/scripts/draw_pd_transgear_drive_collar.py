@@ -62,10 +62,10 @@ from _session import run_build
 import _config
 import _telemetry
 from pd_paper_drive_assembly_steps import step_ref
-from pd_rack_pinion_spec import inch_text
 from pd_transgear_drive_collar_spec import (
     BODY_BLANK_LENGTH_MIN,
     BODY_LENGTH_CALLOUT,
+    BODY_SUPPLY_NOTE,
     BORE_CALLOUT,
     BORE_DIA,
     BORE_DIA_BAND,
@@ -88,6 +88,7 @@ from pd_transgear_drive_collar_spec import (
     PILOT_LENGTH_FITTED_MAX,
     PILOT_LENGTH_FITTED_MIN,
     PILOT_LENGTH_CALLOUT,
+    PILOT_SUPPLY_NOTE,
     PIN_CIRCLE_RADIUS,
     PIN_HOLE_BAND,
     PIN_HOLE_CALLOUT,
@@ -283,24 +284,32 @@ def _numbered(number: int, text: str) -> str:
     )
 
 
+def _without(text: str, part: str) -> str:
+    """``text`` less its one ``part``; refuses when the spec's wording moved."""
+    if text.count(part) != 1:
+        raise AssertionError(f"{part!r} is not once in {text!r}")
+    return text.replace(part, "", 1)
+
+
 # The part's own notes come first (Manufacturing Notes); the drawing's
 # fitted-length notes continue their numbering.  Each length's fitted range
 # prints on its own dimension ([dwg.spec.notes]: a range a size is finished
 # to at assembly never lives only in a note; machinist review of #4689); its
-# note keeps the supply size and the step that sets it ([dwg.dfm.stacks]).
+# note keeps the spec's supply size and seat and the step that sets it
+# ([dwg.dfm.stacks]).
 PILOT_NOTE = len(DRAWING_NOTES.splitlines()) + 1
 BODY_NOTE = PILOT_NOTE + 1
-BODY_FITTED_TEXT, BODY_SEAT_TEXT = BODY_LENGTH_CALLOUT.splitlines()
+BODY_FITTED_TEXT = BODY_LENGTH_CALLOUT.splitlines()[0]
 FIT_NOTES = "\n".join(
     (
         _numbered(
             PILOT_NOTE,
-            f"PILOT: SUPPLY {inch_text(PILOT_BLANK_LENGTH_MIN, 3)} MIN, "
+            f"{_without(PILOT_SUPPLY_NOTE, f'; {PILOT_LENGTH_CALLOUT}')}, "
             f"FACED PER {step_ref(FIT_STEP_KEY)}.",
         ),
         _numbered(
             BODY_NOTE,
-            f"BODY: SUPPLY {inch_text(BODY_BLANK_LENGTH_MIN, 3)} MIN; {BODY_SEAT_TEXT}, "
+            f"{_without(BODY_SUPPLY_NOTE, f'{BODY_FITTED_TEXT}, ')}, "
             f"PER {step_ref(BODY_FIT_STEP_KEY)}.",
         ),
     )
@@ -386,7 +395,7 @@ requirement(
         "outward": ([0.0, 0.0, -1.0], ("PILOT_LENGTH",)),
         "supply_length_min": (
             PILOT_BLANK_LENGTH_MIN,
-            ("PILOT_BLANK_LENGTH_MIN", (_SELF, "FIT_NOTES")),
+            ("PILOT_BLANK_LENGTH_MIN", "PILOT_SUPPLY_NOTE"),
         ),
         "fitted_length": (
             [PILOT_LENGTH_FITTED_MIN, PILOT_LENGTH_FITTED_MAX],
@@ -413,7 +422,7 @@ requirement(
         "outward": ([0.0, 0.0, 1.0], ("LENGTH",)),
         "supply_length_min": (
             BODY_BLANK_LENGTH_MIN,
-            ("BODY_BLANK_LENGTH_MIN", (_SELF, "FIT_NOTES")),
+            ("BODY_BLANK_LENGTH_MIN", "BODY_SUPPLY_NOTE"),
         ),
         "fitted_length": (
             [LENGTH_FITTED_MIN, LENGTH_FITTED_MAX],
