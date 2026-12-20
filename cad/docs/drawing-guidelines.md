@@ -1,7 +1,7 @@
 ---
 # Bump major_version when an edit should change machinist-review verdicts;
 # other edits do not re-run cached reviews.
-major_version: 3
+major_version: 4
 ---
 # Drawing guidelines
 
@@ -66,22 +66,19 @@ is the declared capability of the shop above for one part cut by a first-time
 machinist and checked with the listed tools. It is not a target, and it is
 the only capability figure a review may use.
 
-| feature, inch sheet | narrowest band held and checked | with |
-|---|---|---|
-| location of a drilled hole from a datum edge or bore | ±.005 | 3D probe, DRO, spot drill; height gauge and pin |
-| location of a reamed or bored hole or a milled step, up to 6 in from its datum | ±.002 | as above, then ream or bore; surface plate, pin, indicator |
-| the same, more than 6 in from its datum, measured along the toleranced direction | ±.004 | DRO over long travel in a shop without temperature control |
-| milled width, thickness or slot | ±.001 | micrometer, gauge blocks |
-| turned diameter | ±.001 | micrometer |
-| turned length or shoulder | ±.001 | DRO, depth micrometer |
-| reamed hole size | the reamer's size; a reamed hole prints no band | its mate, tried in the hole |
-| angle | ±0.25° | sine bar and gauge blocks |
-| flatness, parallelism, perpendicularity, runout | .001 per inch of feature, never under .001 total | surface plate, indicator, V-blocks |
-| position of a reamed pattern | Ø.004 | surface plate, pins, height gauge |
-| assembly gap, alignment or end play | as fine as the named instrument reads: one owned feeler leaf (`.0015` to `.035`) as a single limit, or a go and a no-go leaf two leaves apart; `.002` total on a `.001` dial indicator; `.0005` total on the lever test indicator | the feeler leaf or the indicator the step names; a face set on the DRO follows the located-step rows above |
-
-Unconverted millimetre sheets use the same rows at ±0.12, ±0.05, ±0.10,
-±0.025, ±0.025, ±0.025 mm and Ø0.1 mm position.
+| feature | narrowest band held and checked, inch sheet | the same, unconverted millimetre sheet | with |
+|---|---|---|---|
+| location of a drilled hole from a datum edge or bore | ±.005 | ±0.12 mm | 3D probe, DRO, spot drill; height gauge and pin |
+| location of a reamed or bored hole or a milled step, up to 6 in from its datum | ±.002 | ±0.05 mm, up to 150 mm from its datum | as above, then ream or bore; surface plate, pin, indicator |
+| the same, more than 6 in from its datum, measured along the toleranced direction | ±.004 | ±0.10 mm, more than 150 mm from its datum | DRO over long travel in a shop without temperature control |
+| milled width, thickness or slot | ±.001 | ±0.025 mm | micrometer, gauge blocks |
+| turned diameter | ±.001 | ±0.025 mm | micrometer |
+| turned length or shoulder | ±.001 | ±0.025 mm | DRO, depth micrometer |
+| reamed hole size | the reamer's size; a reamed hole prints no band | the reamer's size; a reamed hole prints no band | its mate, tried in the hole |
+| angle | ±0.25° | ±0.25° | sine bar and gauge blocks |
+| flatness, parallelism, perpendicularity, runout | .001 per inch of feature, never under .001 total | 0.025 mm per 25 mm of feature, never under 0.025 mm total | surface plate, indicator, V-blocks |
+| position of a reamed pattern | Ø.004 | Ø0.1 mm | surface plate, pins, height gauge |
+| assembly gap, alignment or end play | as fine as the named instrument reads: one owned feeler leaf (`.0015` to `.035`) as a single limit, or a go and a no-go leaf two leaves apart; `.002` total on a `.001` dial indicator; `.0005` total on the lever test indicator | the same owned inch instruments: one feeler leaf (0.04 to 0.89 mm) as a single limit, or a go and a no-go leaf two leaves apart; 0.05 mm total on the dial indicator; 0.013 mm total on the lever test indicator | the feeler leaf or the indicator the step names; a face set on the DRO follows the located-step rows above |
 
 A band narrower than its row cannot be reached by cutting to a number. It is
 reached only by a **fit route** the sheet names at the feature:
@@ -162,18 +159,24 @@ HOLES row.
   profiles, chamfers and unmated overall lengths. A feature used by a stack,
   wall or fit check needs `.XX` or tighter. A clearance whose `.XX` band
   would leave too little room to the part it clears takes `.XXX` and names
-  that part (`Ø1.083 CAP RECESS, CLEARS MHA-FR-VN-54 SKIRT`); that third
-  place is not over-specification. Two more cases follow the same form:
+  that part (`Øn.nnn RECESS, CLEARS MHA-XX-nn`); that third place is not
+  over-specification. Two more cases follow the same form:
   - a size or location whose `.XX` band would take a wall below the
     `[dwg.dfm.walls]` target takes `.XXX` and states the wall it holds, once,
-    on the feature (`.138, HOLDS WALL .080 MIN`);
+    on the feature (`n.nnn, HOLDS WALL .nnn MIN`);
   - a depth whose `.XX` band would let its floor meet a neighbouring floor
     or face takes `.XXX`, measured from the face it is cut from, and names
-    what it stays clear of (`↧ .016, CLEARS .028 ENGRAVING`).
+    what it stays clear of (`↧ n.nnn, CLEARS n.nnn POCKET`).
   That stated wall or clearance is the feature's function under this section
   and its one reason under `[dwg.spec.notes]`; it is neither narration nor a
-  second datum. The source model proves the stated value: take it as given,
-  and do not recompute the wall at another place count.
+  second datum. The `.XXX` grade is the title block's own row, not a
+  tightened band; an explicit band narrower than that row on a wall follows
+  `[dwg.dfm.walls]`. The stated value is a claim, not proof: check it at
+  the worst case of the bands as printed (`[dwg.dfm.walls]`), never at a place
+  count the sheet does not print. Where the printed bands allow less than the
+  stated value, the wall is judged at what the printed bands allow, and a
+  wall below the floor there gates under `[dwg.dfm.walls]` whatever the sheet
+  states.
 - Inch drill diameters, including native Hole Wizard callouts, use three
   decimal places. Their tolerance still comes from DRILLED HOLES, not the
   three-place linear grade. Keep the exact decimal of a named number, letter
@@ -288,7 +291,7 @@ made to their mate.
     rod, ground shaft, dowel pin, shoulder screw), or one mate passes
     through several parts (a row of gears on one shaft), the hole takes a
     standard reamer (a 64th size, or `.001` over or under it), prints no
-    band, and the mate is the gauge (`Ø.376 REAM THRU; MHA-XX-nn ENTERS,
+    band, and the mate is the gauge (`Øn.nnn REAM THRU; MHA-XX-nn ENTERS,
     NO SHAKE`). A hole that is short of the title block's wall or web by
     `[dwg.dfm.walls]` still prints its wall.
   - **A printed band.** Only where no mate can be tried in the feature: a
@@ -299,7 +302,7 @@ made to their mate.
     the necessity test nor this order; a band on one is still never narrower
     than its `[dwg.scope.shop-capability]` row. A diameter that is bought to
     size and never cut prints the
-    stock (`1/4 GROUND ROD, AS SUPPLIED`), not limits of size.
+    stock (`n/n GROUND ROD, AS SUPPLIED`), not limits of size.
 - **What is over-specification on a one-off.** Limits of size printed on
   both members of a mating pair; a band on a reamed hole (`+.0005 / 0`); a
   clearance or interference range narrower than `.001` wide; a press with a
@@ -308,7 +311,7 @@ made to their mate.
   spring-loaded pivot that has no register entry; and any feature whose
   acceptance needs a plug gauge, a pin pair, a gauge block stack or another
   gauge bought or set up for that one size. One pin of the `.001`-step set
-  used as a single limit (`.127 PIN DOES NOT ENTER`) is not such a gauge.
+  used as a single limit (`.nnn PIN DOES NOT ENTER`) is not such a gauge.
   Name the feature, quote its callout and give the form it should take.
 - **An owner exception keeps what it names.** A REAM, band or gauge that
   fails the test or the form order stands when an owner exception supplied
@@ -334,9 +337,10 @@ made to their mate.
   to the mate, not to printed limits: the stated acceptance or the clearance
   or interference range is the requirement, and a size beside it prints as
   REF. A size printed at title-block places whose linked note states the
-  fitted range is the same case: the printed size is the supply size, and
-  the range is the fit. Where a band survives as the printed-band form, it is
-  the requirement and a range beside it is REF (`(CLEARANCE .004-.012)`).
+  fit's clearance or interference range is the same case: the printed size
+  is the supply size, and the range is the fit. Where a band survives as the
+  printed-band form, it is the requirement and a range beside it is REF
+  (`(CLEARANCE .nnn-.nnn)`).
   A band with no mate to try (a stack, a gap set by two faces, a wall) names
   none: its register entry says what it protects. The shop can
   then make the hole to the shaft instead of chasing a number. A tight band
@@ -353,15 +357,15 @@ made to their mate.
 - **Every mate is named by its drawing number.** Any callout, note, table
   row or step that refers to another part (MATCHES, FOR, ON, IN, FITS,
   LOCATES, SETS, CLEARS, SEATS ON, HOLDS) names it by its assigned drawing
-  number (`MHA-CH-06-TL-VN-83`), with its name where that helps. Every part
+  number (`MHA-XX-nn`), with its name where that helps. Every part
   in this project, purchased parts and kits included, has a drawing number;
-  a kit member also names the member (`HGR15 RAIL OF MHA-CH-06-TL-VN-83`).
+  a kit member also names the member (`RAIL OF MHA-XX-VN-nn`).
   A mate in the same parent assembly as the sheet's own part may be named by
   its short form: the full number less the leading part it shares with the
-  sheet's own number (on MHA-CH-06-TL-21, `TL-24` is MHA-CH-06-TL-24 and
-  `TL-VN-77` is MHA-CH-06-TL-VN-77). A mate outside that parent assembly
-  takes its full number (`MHA-CH-13`). A catalogue or vendor code (`HGR15R`,
-  `KP08`, `HGH15CA`), a file slug (`MG-WHEEL-AXLE`), a short form that does
+  sheet's own number (on MHA-XX-nn-TL-nn, `TL-mm` is MHA-XX-nn-TL-mm and
+  `TL-VN-mm` is MHA-XX-nn-TL-VN-mm). A mate outside that parent assembly
+  takes its full number (`MHA-YY-nn`). A catalogue or vendor code (the
+  supplier's part number), a file slug (`XX-PART-NAME`), a short form that does
   not complete to a number from the sheet's own prefix, or a bare item number
   on a sheet with no parts list is not a drawing number; a catalogue code may
   follow the drawing number. A mate
@@ -370,11 +374,12 @@ made to their mate.
   repeated on each dimension. A mate the package identifies uniquely but by
   the wrong form is a clarity defect; a mate that cannot be identified at all
   is a blocker. A drawing number is complete as printed in its registered form:
-  subsystems number differently (`MHA-PD-07`, `MHA-PD-VN-57`,
-  `MHA-CH-06-TL-21`), so never demand a sub-group code a number does not
+  subsystems number differently (`MHA-XX-nn`, `MHA-XX-VN-nn`,
+  `MHA-XX-nn-TL-nn`), so never demand a sub-group code a number does not
   have.
 - **Fitted pairs are the default.** For a pair made to fit, the callout
-  identifies the mate by name and full drawing number and states the
+  identifies the mate by its full drawing number, with its name where that
+  helps (as above), and states the
   acceptance: a functional acceptance in ordinary words (`SLIDES IN, NO
   ROCK`, `TURNS FREE, NO SHAKE`, `PRESSES IN, DOES NOT TURN BY HAND`), or a
   clearance or interference range, diametral unless it says `RADIAL`. "MATCH
@@ -420,7 +425,10 @@ made to their mate.
   is a clarity defect: it reads as a deliberate precision no one chose.
 - **Never tighten to rescue, and never invent the replacement.** A band is
   never tightened to rescue a thin wall, a short thread or a stack
-  (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`).
+  (`[dwg.dfm.walls]`, `[dwg.dfm.thread-engagement]`, `[dwg.dfm.stacks]`)
+  unless the necessity test above passes for it. A wall stated at the title
+  block's own `.XXX` row as `[dwg.spec.decimal-places]` allows is not a
+  tightening.
   When asking for a looser form, give the form (drilled, made to
   fit, reamed to the bought mate), not a new set of numbers: if the right
   size depends on a mate the sheet does not show, say so.
@@ -488,10 +496,12 @@ backlash acceptance; those are gear data, not narration.
 - A note never restates the title block and never explains what a datum
   letter is. Ordinary sizes and locations sit on the views or in a hole
   table. A numbered note linked to its feature by a flag or `SEE NOTE n` may
-  carry a fit-up or supply requirement with its limits (`SUPPLY .292 MIN;
-  FITTED .153–.271 AT ASSEMBLY`); it then counts as being at the callout, and
-  the feature carries no second controlling value. Other part numbers appear
-  only to identify a mate.
+  carry a supply or fit-up requirement (`SUPPLY n.nn MIN; FINISHED AFTER
+  JOINING, SEE MHA-XX-nn`) or a fit's acceptance; it then counts as being at
+  the callout. The limits a finished size must lie within (its band, or the
+  range it is finished to at assembly) are not such a requirement: they print on
+  the size's own dimension (`[dwg.spec.decimal-places]`), never only in the
+  note. Other part numbers appear only to identify a mate.
 - **Say why in a few words, once.** The test: a short functional statement
   that answers a question the builder would foreseeably ask at the machine
   is not over-specification. It is welcome where a tight band, a roughness
@@ -507,15 +517,15 @@ backlash acceptance; those are gear data, not narration.
   acceptance) and a stated shortfall (`[dwg.dfm.shortfalls]`) have their own
   forms and are not counted. Anything
   beyond that is narration and is over-specification: a method or procedure
-  (below), design rationale that answers no builder question (`HOLDS …
-  SCREWS CLEAR OF ITS CUT EDGES`, `MAX KEEPS D AT ENTRY`, `MIRRORS CL
-  STATION`), a rationale paragraph, a dimension written into a reason, a
+  (below), design rationale that answers no builder question (why a feature
+  sits where it does, what it mirrors, what a limit keeps), a rationale
+  paragraph, a dimension written into a reason, a
   second reason on one feature, the same reason repeated on several
   dimensions, a reason on an overall or stock size that has no band of its
-  own (an overall with an explicit tight band that sets a stack names that
-  stack once under `[dwg.spec.fit-necessity]`, and that is not narration), or
-  an assembly instruction on a part sheet (`END FLUSH WITH CRANK ARM FRONT`,
-  `ALL 8 SCREWS START BY HAND`, `DISASSEMBLE AT MHA-DT-09`). Match-drilling
+  own (an overall with its own tight band may carry one short label naming
+  the stack it sets, as any tight band may, and that is not narration), or
+  an assembly instruction on a part sheet (`END FLUSH WITH MHA-XX-nn FACE`,
+  `ALL nX SCREWS START BY HAND`, `DISASSEMBLE AT MHA-XX-nn`). Match-drilling
   or reaming at assembly with its mate is a requirement, not narration.
 - **A location dimension carries its value and band and nothing else.** The
   mate or reason a location serves sits once on the hole's size callout,
@@ -582,8 +592,8 @@ Hidden lines appear only where they inform (ASME Y14.3).
   cutting plane, detail boundary or viewing arrow sits on a parent view
   with the same letter. Its scale is printed only when it differs from the
   sheet scale (ASME Y14.3); a scale equal to the sheet's restates the title
-  block. A view named only in prose (`LEVER TIP DETAIL`, `GRADUATED
-  UNDERSIDE`), or an enlarged view with no boundary on a parent, is
+  block. A view named only in prose (`TIP DETAIL`, `UNDERSIDE`), or an
+  enlarged view with no boundary on a parent, is
   unlabelled. A rotated view says so. Projected principal views (front,
   top, side in third-angle alignment) need no label. Two or more pictorial
   views are told apart by a label in words (`ISOMETRIC VIEW FROM TOP`,
@@ -613,7 +623,7 @@ Hidden lines appear only where they inform (ASME Y14.3).
   or pick up: a finished face or edge, the axis of a real bore or boss, or a
   datum feature on a reachable surface. A construction centreline, a symmetry
   axis or a CAD origin with no feature there is mid-air and cannot be
-  measured; a note such as `LOCATIONS FROM FRAME CENTRE` names the defect, it
+  measured; a note such as `LOCATIONS FROM CENTRE` names the defect, it
   does not cure it. A centre the machinist must first derive from a
   symmetric pattern carries that derivation's own stack-up.
 - One datum per view, then baseline or ordinate from it, never chained feature
@@ -634,7 +644,7 @@ Hidden lines appear only where they inform (ASME Y14.3).
   datum features and the non-hole geometry. Ordinate dimensioning with
   grouped hole callouts is an equal alternative for a view with no more
   than two hole sizes; its zero follows the same corner rule. A single
-  regular pattern (`20X Ø.089 ON .250 PITCH`) counts as one axis.
+  regular pattern (`nX Ø.nnn ON .nnn PITCH`) counts as one axis.
 - **Identical holes take one callout.** Give them one `nX` callout or one
   table tag group, never a repeated callout per hole.
 - The overall size is real and conspicuous. Nothing reads like an overall
@@ -747,8 +757,12 @@ counterbore or countersink to an outside surface, and the ligament over a
 cross-hole. Judge it at the worst case of the printed bands (the title-block
 band for its decimal places, DRILLED HOLES, or the explicit band) plus
 realistic drill wander on a deep hole, never at nominal and never by
-root-sum-square. Fix a thin wall with geometry so the bands can stay loose,
-never with a tighter band. This is the basis for a wall, a web and a
+root-sum-square. Fix a thin wall with geometry so the bands can stay loose.
+A band narrower than its title-block row that a wall needs is
+over-specification unless a `gap` entry of the package's necessity register
+covers it (`[dwg.spec.fit-necessity]`); stating the wall at the title block's
+own `.XXX` row (`[dwg.spec.decimal-places]`) is not such a band. This is the
+basis for a wall, a web and a
 ligament. It is not, by itself, the basis for a joint the assembly sets:
 `[dwg.dfm.stacks]` says how that is judged.
 
@@ -926,7 +940,9 @@ one adequate method over another is not a defect.
   can do at the bench (`DOES NOT TURN OR SLIDE BY HAND`, `FLUSH`, `SWINGS FREE
   UNDER ITS OWN WEIGHT`). A press whose part slides in by hand is a slip fit;
   the step says what to do then. Every lock part is in the BOM and a view;
-  every stake or peen is in a view or detail.
+  every stake or peen is in a view or detail. An assembly package is judged
+  on its own side of this split: the part sheets are not part of it, so a
+  fit they carry is never asked for on the assembly, nor found missing there.
 - **Keep what must open openable.** Pen and marker changes, adjusters, gear
   and feed setup, wear parts and the book's teaching splits stay releasable
   with hand tools. A bond or stake there is a defect. A permanent pair
@@ -1001,13 +1017,13 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   standard view names (front, top, right side), never a compass (`NORTH`,
   `EAST`), a clock reading or a private convention.
 - **Holes.** Size first, then process, then depth, with the Y14.5 symbols:
-  `Ø.257 THRU`, `Ø.376 REAM THRU` (its `[dwg.spec.fit-necessity]` fit lines
-  follow), `⌴ Ø.31 ↧ .19`,
-  `⌵ Ø.312 X 82°`, `1/4-20 UNC ↧ .45`. A counterbore or countersink is
+  `Ø.nnn THRU`, `Øn.nnn REAM THRU` (its `[dwg.spec.fit-necessity]` fit lines
+  follow), `⌴ Ø.nn ↧ .nn`,
+  `⌵ Ø.nnn X 82°`, `n/n-nn UNC ↧ .nn`. A counterbore or countersink is
   written with its symbol, not in words; a depth is never deferred to a view.
   A depth printed as REF in the callout is complete when a controlling
-  dimension on the views locates the floor (`↧ (.235)` with the floor at `.65`
-  from the socket axis).
+  dimension on the views locates the floor (`↧ (.nnn)` with the floor at
+  `n.nn` from a bore axis).
 - **Words.** `MIN`, `MAX`, `REF`, `THRU` (the CAD form `THRU ALL` reads the
   same and is not a defect), `nX`, `°`, and the standard fit
   names (running, sliding, locational clearance, locational interference,
@@ -1020,12 +1036,12 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   RATTLE`) is a stated acceptance, not a private phrase. An `nX` count on a
   section that names its hole applies to that hole's table group.
 - **Project labels.** Name a feature by what it is when a plain name fits
-  (`WIRE TIE HOLE`, `2X WIRE TIE HOLE`) rather than coining a label
-  (`TIE 1`) and defining it in a note. A label that is still needed (`R816`,
+  (`nX TIE HOLE`) rather than coining a label
+  (`T1`) and defining it in a note. A label that is still needed (`Rnnn`,
   `CL`, `CR`) is defined where it first appears, in one linked key on the
   same sheet, or in a package code key that the sheet points to
   (`[dwg.assembly.completeness]`), or replaced by a hole-table tag or a
-  standard numbered flag note. A symbol followed by a number (`R816`) is either
+  standard numbered flag note. A symbol followed by a number (`Rnnn`) is either
   a dimension with its unit or a defined label; the reader never has to choose.
 - **Geometric symbols** (`[dwg.spec.gdt]`): position, perpendicularity,
   parallelism, flatness, runout, concentricity and profile with an equal
@@ -1036,8 +1052,8 @@ beside them. Every symbol, abbreviation and phrase is one they can look up.
   purchased part is converted on the fabricated part's sheet, or carried in a
   hole-table column headed `mm` beside the inch columns; a view never mixes
   `mm` values with inch values. One linked flag note may state a purchased
-  part's catalogue spacing in millimetres as REF (`B1 TO B2: 42.00 mm REF,
-  KP08 CATALOGUE SPACING`) beside the inch dimensions that control it; that
+  part's catalogue spacing in millimetres as REF (`B1 TO B2: nn.nn mm REF,
+  CATALOGUE SPACING`) beside the inch dimensions that control it; that
   is a labelled reference, not mixed units.
 - **Weldments.** A welded part is one part number and one drawing; its
   pieces are items on that drawing, never separate part numbers. One item
