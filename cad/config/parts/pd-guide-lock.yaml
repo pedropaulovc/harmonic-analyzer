@@ -1,15 +1,16 @@
 pd-guide-lock:
   number: MHA-PD-12
   # 2026-10-11 (user): 1/16 in steel sheet, thickness as supplied; the
-  # sheet's +/-.005 in mill band is the one the lock-station sweep and the
-  # screw engagement spend (pd_guide_lock_spec.LOCK_THICK_BAND). The sheet
+  # supplier's band is the one the lock-station sweep and the screw
+  # engagement spend (pd_guide_lock_spec.LOCK_THICK_DEVIATIONS). The sheet
   # prints the thickness as a 1/16 REF (#290: stock fractions are reference,
   # the supplier's band governs), so the band is stated here. That band, not
   # a grade or a ground form, is what the plate needs, so the title block
-  # names the low-carbon family (rule 2; machinist review ENFORCE, PR #1897);
-  # 1388K196 stays the example source.
+  # names the low-carbon family (rule 2; machinist review ENFORCE, PR #1897).
+  # Owner ruling 2026-12-19 (#4640): "Widen the lower deviation to -.006",
+  # so the bought 7702N136 strip (-.006/0) is inside the band as supplied.
   material: LOW-CARBON STEEL SHEET 1/16 in
-  material_specification: Low-carbon steel sheet (ASTM A36, AISI 1008/1010 or 1018), 1/16 in, thickness as supplied within +/-.005 in (e.g. McMaster-Carr 1388K196 A36 precision-ground)
+  material_specification: Low-carbon steel sheet or strip (ASTM A36, AISI 1008/1010 or 1018), 1/16 in, thickness as supplied within +.005/-.006 in (e.g. McMaster-Carr 7702N136 1018 cold-drawn strip, 1/16 x 5/8, -.006/0; or 1388K196 A36 precision-ground sheet)
   material_title: Low-carbon steel sheet 1/16, A36/1018
   finish: black oxide + oil; screw holes bare, oiled
   quantity: 4

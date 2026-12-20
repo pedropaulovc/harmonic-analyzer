@@ -68,7 +68,7 @@ from pd_guide_lock_spec import (
     LOCK_HEIGHT,
     LOCK_STOCK_CALLOUT,
     LOCK_THICK,
-    LOCK_THICK_BAND,
+    LOCK_THICK_DEVIATIONS,
     LOCK_WIDTH,
     UNIT,
 )
@@ -203,8 +203,8 @@ requirement(
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": LOCK_THICK}, ("LOCK_THICK",)),
         "thickness": (
-            limits(LOCK_THICK, _P["Depth"], (LOCK_THICK_BAND, -LOCK_THICK_BAND)),
-            ("LOCK_THICK", "LOCK_THICK_BAND", (_SELF, "RIGHT_KEEP")),
+            limits(LOCK_THICK, _P["Depth"], LOCK_THICK_DEVIATIONS),
+            ("LOCK_THICK", "LOCK_THICK_DEVIATIONS", (_SELF, "RIGHT_KEEP")),
         ),
         "thickness_nominal": (LOCK_THICK, ("LOCK_THICK",)),
         "thickness_from": ("back_face", ((_SELF, "RIGHT_KEEP"),)),

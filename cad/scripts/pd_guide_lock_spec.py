@@ -47,16 +47,18 @@ HOLE_Y = 3.937  # .155
 # clears the latch hook and pivot spacer (build_pd_paper_drive_assembly
 # lock-station sweep).
 LOCK_HEIGHT = 11.43  # .45
-# 2026-10-11 (user): 1/16 in low-carbon steel sheet as supplied (e.g. McMaster
-# 1388K196 A36 precision-ground, +/-.005 in; +/-.003 and +/-.001 grades fall
-# inside). The title block names the low-carbon steel family since the +/-.005
-# band governs (rule 2). Thicker 2.0 mm strip left MHA-PD-VN-60 pan heads too
-# proud for the arm plate, and spotfacing left too little wall at the 3.5 mm
-# edge holes. Per #290, stock prints 1/16 REF and the registry material spec
-# carries the +/-.005 band used by the lock-station sweep and screw engagement.
+# 2026-10-11 (user): 1/16 in low-carbon steel sheet as supplied. The title
+# block names the low-carbon steel family since the supplier's band governs
+# (rule 2). Thicker 2.0 mm strip left MHA-PD-VN-60 pan heads too proud for
+# the arm plate, and spotfacing left too little wall at the 3.5 mm edge
+# holes. Per #290, stock prints 1/16 REF and the registry material spec
+# carries the band the lock-station sweep and screw engagement spend.
+# Owner ruling 2026-12-19 (#4640): the band is +.005/-.006, so the bought
+# 1/16 x 5/8 1018 strip, McMaster 7702N136 (-.006/0, read live 2026-12-19),
+# is inside it as supplied; the 1388K196 A36 sheet (+/-.005) still is.
 LOCK_THICK = 1.5875  # 1/16, extruded +Z
-LOCK_THICK_BAND = 0.127  # +/-.005: supplier mill tolerance
-LOCK_STOCK_SKU = "1388K196"
+LOCK_THICK_DEVIATIONS = (0.127, -0.1524)  # (upper, lower): +.005/-.006
+LOCK_STOCK_SKU = "7702N136"
 # One line: SolidWorks keeps a line-broken above-callout but never prints it
 # (draw_pd_transgear_drive_collar; farm run 20261012T002237965Z).
 LOCK_STOCK_CALLOUT = "SHEET AS SUPPLIED"
@@ -111,7 +113,7 @@ HOLE_LOCATION_DIMENSIONS = DRAWING_DIMENSIONS["ScrewHoles"]
 
 # Printed decimal places used by the paper-drive lock-station sweep
 # (drawing-guidelines.md rule 17). Depth prints 1/16 REF (model carries 4
-# places, .0625; supplier +/-.005 LOCK_THICK_BAND governs). Height prints .XX
+# places, .0625; the supplier band LOCK_THICK_DEVIATIONS governs). Height prints .XX
 # to keep bar overlap (_assert_lock_retention) and latch-hook/spacer clearance.
 # Width prints .XX so right-end wall stays above target (.X +/-.1 would drop
 # below target) and skew overhang stays bounded

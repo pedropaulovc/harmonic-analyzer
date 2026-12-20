@@ -326,14 +326,18 @@ def test_the_corner_radius_stands_off_the_top_right_corner() -> None:
 
 
 def test_the_plate_is_1_16_sheet_under_its_own_mill_band() -> None:
-    """2026-10-11 (user): the lock is 1/16 in sheet as supplied, McMaster
-    1388K196 (+/-0.005 in). The supplier's band governs the stock thickness,
-    so it prints as its fraction, REF (#290), with the stock callout above
-    it, and the registry names the sheet and its band."""
+    """2026-10-11 (user): the lock is 1/16 in sheet as supplied. The
+    supplier's band governs the stock thickness, so it prints as its
+    fraction, REF (#290), with the stock callout above it, and the registry
+    names the stock and its band. Owner ruling 2026-12-19 (#4640): the band
+    is +.005/-.006, so the bought McMaster 7702N136 strip (-.006/0) is
+    inside it as supplied."""
     import _config
 
     assert pd_guide_lock_spec.LOCK_THICK == pytest.approx(25.4 / 16.0)
-    assert pd_guide_lock_spec.LOCK_THICK_BAND == pytest.approx(0.005 * 25.4)
+    assert pd_guide_lock_spec.LOCK_THICK_DEVIATIONS == pytest.approx(
+        (0.005 * 25.4, -0.006 * 25.4)
+    )
     assert drawing.DIMENSION_CALLOUTS == {
         "Depth": pd_guide_lock_spec.LOCK_STOCK_CALLOUT
     }
@@ -342,7 +346,7 @@ def test_the_plate_is_1_16_sheet_under_its_own_mill_band() -> None:
     assert "\n" not in pd_guide_lock_spec.LOCK_STOCK_CALLOUT
     spec = _config.parts("pd-guide-lock")
     assert pd_guide_lock_spec.LOCK_STOCK_SKU in spec["material_specification"]
-    assert "+/-.005 in" in spec["material_specification"]
+    assert "+.005/-.006 in" in spec["material_specification"]
     assert "1/16" in spec["material"]
     # Machinist review ENFORCE (PR #1897, rule 2): the printed band, not a
     # grade or ground form, is the requirement, so the field names the family.
