@@ -61,7 +61,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # ), so the MODEL owns them: build_fr_tube_frame applies this map to the .SLDPRT
 # and draw_fr_tube_frame only reads it back. The cut length prints three
 # places: it follows the cap stack on the .001 grid (40.109), and rounding it
-# to .XX would move it by up to .005. The cross hole is a .197 drill (title
+# to .XX would move it by up to .005. The cross hole is .197, cut with the #8 drill (.199, inside the title
 # block +.004/0). The end breaks are .02 at the title block's .XX. OuterDia stays at the document
 # default -- it is purchased stock.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {

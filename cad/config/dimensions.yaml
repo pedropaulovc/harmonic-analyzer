@@ -1439,7 +1439,7 @@ sections:
         - stock + photo topology
         - high (stock); med (two clamp functions); low (photo-scaled original size)
       - - Output fixture
-        - 'C36000 7/16 in hex brass (AF11.1125) × 11.3, horizontal axis; vertical Ø5.2 drilled bore through corners, centred between the flats, station 5.30 from free end; turned Ø10.1 × 6.7 spigot; R1.2 MAX circumferential wire groove centred on the spigot OD, root Ø7.70, station 3.75 from the spigot face; every wall ≥2.0 at print-worst including drill wander (owner ruling 2026-10-16); axial #4-40 UNC-2B tap from spigot face into rod bore'
+        - 'C36000 7/16 in hex brass (AF11.1125) × 11.938 hex (18.288 overall), horizontal axis; vertical Ø6.528 (.257, letter F drill: mg_output_fixture_geom ROD_BORE_DRILL) drilled bore through corners, centred between the flats, station 5.842 (.23) from free end; turned Ø10.684 × 6.35 spigot; R1.194 (.047) full-radius wire groove centred on the spigot OD, root Ø8.297, station 3.496 from the spigot face; every wall ≥2.0 at print-worst including drill wander (owner ruling 2026-10-16); axial #4-40 UNC-2B tap from spigot face into rod bore'
         - —
         - '20_Magnifying_Lever.pdf p.46 text; ch20_images/page001_img01.jpeg, page002_img04.jpeg and page002_img07.jpeg: hex body cross-bored on vertical rod, grooved round spigot, axial knurled screw and front-hanging wire'
         - photo topology + engineered walls

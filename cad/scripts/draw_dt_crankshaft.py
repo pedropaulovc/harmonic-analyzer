@@ -562,7 +562,7 @@ requirement(
     fields=_drive_pin_fields(DRIVE_PIN_CIRCLE_RADIUS),
     precision={"dia": HOLE_CALLOUT_PLACES, "offset": _P["DrivePinOffset2"]},
 )
-# The centre-punched witness mark on the seat face (location not critical).
+# The centre-punched witness mark on the dome (location not critical).
 requirement(
     "punch_mark",
     kind="mark",

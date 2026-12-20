@@ -68,7 +68,7 @@ CASTING_TAP_DRILL_DEPTH = 49.022  # 1.93
 # Upper and lower screws share the same stock 1-3/4 in SKU and full thread.
 # The top frame's tap drill runs on into its side rail's cope hole
 # (fr_top_frame_spec.CROSS_TAP_DRILL_DEPTH).
-TUBE_CROSS_HOLE_DIAMETER = 5.0038  # .197
+TUBE_CROSS_HOLE_DIAMETER = 5.0038  # .197, the #8 drill (.199)
 
 CAP_TOP_Y = 1044.8036  # 41.134
 CAP_MOUTH_Y = CAP_TOP_Y - CAP_HEIGHT

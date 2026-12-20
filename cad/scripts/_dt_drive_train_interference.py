@@ -101,7 +101,7 @@ ALLOWED_PAIRS: Mapping[frozenset[str], float] = {
     frozenset(
         ("dt-vn-keeper-chain-screw-1", "dt-crank-arm-1")
     ): smooth_annulus_limit_mm3(THREAD_MAJOR_MM["#2-56"], TAP_DRILL_MM["#2-56"], 5.14),
-    # MHA-DT-32 #6-32 major in the arm's #36 tap drill: the full thread past the
+    # MHA-DT-32 #4-40 major in the arm's #43 tap drill: the full thread past the
     # 1.5 relief (6.5 of the 8.0 arm) plus its 0.5 lead cone.  The size is
     # named here, not imported from dt_crank_handle_pivot_screw_spec, so this
     # table stays clear of the handle specs; the MHA-DT-32 tests pin
