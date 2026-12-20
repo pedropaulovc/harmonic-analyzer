@@ -40,9 +40,10 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
    part pivots, swings or turns on and joints the package lists as external
    interfaces or leaves to final assembly. From the exploded view and
    sections, classify each nested or seated pair as runs, adjusts or fixed;
-   for each fixed pair find its load class, its fit or feature on the part
-   sheet and any lock part or retaining feature the views and BOM show, and
-   check the method against `[dwg.assembly.retention]`'s table. For any step
+   for each fixed pair find its load class, any fit or feature this package
+   prints or references for it (the part sheets are not attached; never ask
+   for theirs) and any lock part or retaining feature the views and BOM show,
+   and check the method against `[dwg.assembly.retention]`'s table. For any step
    that cures a bonded pin or seat (e.g., Loctite or retaining compound in a
    blind or clearance hole) whose cured alignment or spacing governs a
    downstream mating fit (such as a slip-fit pin pair), check that the step
@@ -76,8 +77,10 @@ Pass 1 — detection. Find every candidate item; classify nothing yet.
    naming its instrument; steps that fit every part in order, every check with
    an acceptance criterion. Read the steps where they print, on the sheets or
    in the ASSEMBLY.MD FIT-UP STEPS section, and judge both alike: count each
-   step's printed lines and actions and check that every code and direction it
-   uses is defined on a sheet.
+   step's printed lines and actions, check that every code it uses is
+   defined in a labelled key on the step's own sheet or in a package code key
+   the step points to by sheet number, and that every direction is a standard
+   view name.
 7. Read the package as the first-time builder of the guidelines would: every
    part named by item number with its full drawing number in the BOM
    (`[dwg.spec.fit-necessity]`); every section, detail and enlarged view

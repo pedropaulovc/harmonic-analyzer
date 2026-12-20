@@ -953,9 +953,10 @@ Activation requires the companion pool worker implementation: it reads the
 committed declaration and supplies all three internal
 `--farm-execution-{graph,task,identity}` options to a local, serial worker run.
 The normal farm launcher does not supply those options. Older workers continue
-their ordinary full-loader invocation; the new worker release and the explicitly
-selected `PoolHome` must match under existing fleet-identity admission before
-selective farm execution is available. No controller wire change is required.
+their ordinary full-loader invocation; selective farm execution is available on
+a worker once it runs the new worker release. Submission admits the fleet by
+farm protocol only; agent versions are not compared (see the farm build
+preflight above). No controller wire change is required.
 
 This staged feature leaves ordinary farm submission and lifecycle handling
 unchanged. It adds no preparation-publication API or publisher-configuration
