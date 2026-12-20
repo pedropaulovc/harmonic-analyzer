@@ -60,7 +60,7 @@ from sh_vn_chain_link_spec import (
     OUTER_LINK_CONFIGURATION,
 )
 import _config
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _drawing_balloons import (
     BalloonAnchor,
     BalloonLanding,
@@ -1569,7 +1569,7 @@ def _uncross_ring(
     no two leaders cross (:func:`uncrossed_ring_slots`); attachments stay."""
     annotations, centres, offsets, attachments = [], [], [], []
     for landing in landings:
-        x, y, _radius = rendered_balloon_circle(landing.note, label=label)
+        x, y, _radius = zoomed_balloon_circle(adapter, landing.note, label=label)
         annotation = _early_bound(
             _early_bound(landing.note, "INote").GetAnnotation(), "IAnnotation"
         )

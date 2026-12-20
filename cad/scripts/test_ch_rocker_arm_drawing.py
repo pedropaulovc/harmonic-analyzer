@@ -2264,6 +2264,8 @@ def actual_rocker_gdt(native_annotation_binding, monkeypatch):
         ClearSelection2=lambda _all: selected.clear(),
         InsertDatumTag2=lambda: insert("datum"),
         InsertGtol=lambda: insert("frame"),
+        ViewZoomTo2=lambda *_corners: None,
+        ViewZoomtofit2=lambda: None,
     )
     view.UpdateViewDisplayGeometry = lambda: events.append("UpdateViewDisplayGeometry")
     adapter = SimpleNamespace(

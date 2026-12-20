@@ -38,7 +38,6 @@ import math
 import sys
 from typing import Any
 
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
@@ -48,6 +47,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -167,10 +167,7 @@ def _centre_mark_cross_hole(adapter: Any, view: Any) -> None:
         LEFT_CENTER[0] + rim * math.cos(math.radians(60.0)),
         _flank_y(0.0) + rim * math.sin(math.radians(60.0)),
     )
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    if not extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError("failed to select the cross hole's rim")
     mark = ddoc.InsertCenterMark3(_CENTER_MARK_SINGLE, False, False)
     draw.ClearSelection2(True)

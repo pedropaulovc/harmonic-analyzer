@@ -41,7 +41,7 @@ import dt_cylinder_gear_tl_cam_fixture_spec as fixture
 from _assembly_contract import assembly_contract
 from _check import check
 from _com import _early_bound
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _drawing_balloons import (
     BalloonAnchor,
     add_component_bom_balloons,
@@ -626,7 +626,7 @@ def _move_stub_balloon(adapter: Any, landing: Any) -> None:
     label = "cam turning kit item 2 balloon"
     note = _early_bound(landing.note, "INote")
     annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
-    circle_x, circle_y, _radius = rendered_balloon_circle(note, label=label)
+    circle_x, circle_y, _radius = zoomed_balloon_circle(adapter, note, label=label)
     anchor = annotation.GetPosition()
     if anchor is None or len(anchor) < 2:
         raise RuntimeError(f"{label} has no position")
@@ -635,7 +635,7 @@ def _move_stub_balloon(adapter: Any, landing: Any) -> None:
     if not annotation.SetPosition(target[0] + offset[0], target[1] + offset[1], 0.0):
         raise RuntimeError(f"failed to move the {label}")
     rebuild_drawing(adapter, label=f"move {label}")
-    moved_x, moved_y, _radius = rendered_balloon_circle(note, label=label)
+    moved_x, moved_y, _radius = zoomed_balloon_circle(adapter, note, label=label)
     if math.dist((moved_x, moved_y), target) > 0.0005:
         raise RuntimeError(
             f"{label} centred at ({moved_x * 1000.0:.1f}, {moved_y * 1000.0:.1f}) "

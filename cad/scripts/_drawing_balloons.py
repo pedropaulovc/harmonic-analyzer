@@ -27,7 +27,7 @@ from _component_references import (
     semantic_reference_identity,
 )
 from _drawing_attachment import _assert_leader_lands
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import zoomed_balloon_circle
 from _drawing_common import rebuild_drawing
 from _drawing_projection import model_points_in_view
 from _drawing_ray_pick import RayPick, ViewRayCaster, _to_model
@@ -189,8 +189,8 @@ def _spread_balloons(
         note = _sw_type_info.early_bound_or_flag(
             note, "INote", "GetAnnotation", "GetBomBalloonText"
         )
-        circle_x, circle_y, radius = rendered_balloon_circle(
-            note, label="balloon spread"
+        circle_x, circle_y, radius = zoomed_balloon_circle(
+            adapter, note, label="balloon spread"
         )
         radii.append(radius)
         annotation = adapter._attempt(lambda n=note: n.GetAnnotation())
@@ -1862,6 +1862,13 @@ def drawing_viewport_pixel_size(adapter: Any) -> tuple[float, float]:
     return (1.0 / pixels_per_metre[0], 1.0 / pixels_per_metre[1])
 
 
+# How far a placed balloon's rendered ring may stand from its target, in
+# sheet metres on any seat. The ring is read zoomed onto itself, where a
+# pixel is under 0.06 mm; the bound it replaces was one pixel of the fitted
+# window, ~0.5 mm and different on every window size (#2722 row B2).
+_BALLOON_CIRCLE_TOLERANCE_M = 1e-4
+
+
 @_telemetry.traced("drawing.position_bom_balloon", label_param="label")
 def position_bom_balloon(
     adapter: Any,
@@ -1872,7 +1879,13 @@ def position_bom_balloon(
     label: str,
     position_tolerance_m: float = 1e-6,
 ) -> None:
-    """Move the balloon anchor to ``position_xy``; ``position_tolerance_m`` floors pixel ink bounds."""
+    """Move the balloon so its ring is centred on ``position_xy``.
+
+    The ring is read zoomed onto itself before and after the move, so the
+    anchor it steers and the proof do not depend on the seat's window; the
+    ring must then stand within :data:`_BALLOON_CIRCLE_TOLERANCE_M` of the
+    target and the native anchor within ``position_tolerance_m`` of its request.
+    """
     if position_tolerance_m <= 0.0:
         raise ValueError("balloon position tolerance must be positive")
     matches = [
@@ -1910,7 +1923,7 @@ def position_bom_balloon(
         f"stack_master={bool(note.IsStackedBalloonMaster())}, "
         f"magnetic_lines={magnetic_lines}"
     )
-    circle = rendered_balloon_circle(note, label=label)
+    circle = zoomed_balloon_circle(adapter, note, label=label)
     anchor = annotation.GetPosition()
     if anchor is None or len(anchor) < 2:
         raise RuntimeError(f"{label}: item {item_number} has no position read-back")
@@ -1930,11 +1943,7 @@ def position_bom_balloon(
             f"{label}: item {item_number} note vanished after positioning"
         )
     actual_anchor = tuple(float(value) for value in annotation.GetPosition())
-    actual_xy = rendered_balloon_circle(current_note, label=label)[:2]
-    pixel_bounds = tuple(
-        max(position_tolerance_m, value)
-        for value in drawing_viewport_pixel_size(adapter)
-    )
+    actual_xy = zoomed_balloon_circle(adapter, current_note, label=label)[:2]
     residual = tuple(
         actual - expected for actual, expected in zip(actual_xy, position_xy)
     )
@@ -1944,9 +1953,9 @@ def position_bom_balloon(
         "target_circle": position_xy,
         "actual_circle": actual_xy,
         "residual_xy": residual,
-        "pixel_bounds_m": pixel_bounds,
+        "circle_tolerance_m": _BALLOON_CIRCLE_TOLERANCE_M,
     }
-    _telemetry.info(f"{label}: item {item_number} pixel-bounded placement {state!r}")
+    _telemetry.info(f"{label}: item {item_number} placement {state!r}")
     if (
         len(actual_anchor) < 2
         or not all(math.isfinite(value) for value in actual_anchor[:2])
@@ -1958,7 +1967,7 @@ def position_bom_balloon(
         raise RuntimeError(
             f"{label}: item {item_number} native anchor did not persist: {state!r}"
         )
-    if any(abs(residual[index]) > pixel_bounds[index] for index in range(2)):
+    if any(abs(value) > _BALLOON_CIRCLE_TOLERANCE_M for value in residual):
         raise RuntimeError(
-            f"{label}: item {item_number} rendered circle exceeds viewport resolution: {state!r}"
+            f"{label}: item {item_number} rendered circle is off its target: {state!r}"
         )

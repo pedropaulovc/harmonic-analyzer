@@ -11,6 +11,15 @@ from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 
+from _drawing_scan import _zoomed_on
+
+# At fit-to-sheet ``GetDisplayData`` quantises a ring's centre to viewport
+# pixels (~0.5 mm of paper, more on a smaller seat window), so a placement
+# steered by that read lands on a point that depends on the window (#2722
+# rows B1-B2). Zoomed onto the ring at this half-width a pixel is under
+# 0.06 mm on every seat and the read matches the printed ring.
+BALLOON_READ_ZOOM_HALF = 0.012
+
 
 def rendered_balloon_circle(note: Any, *, label: str) -> tuple[float, float, float]:
     """Return sheet X/Y/radius from the unique rendered full-circle primitive.
@@ -59,3 +68,18 @@ def rendered_balloon_circle(note: Any, *, label: str) -> tuple[float, float, flo
     if circle is None:
         raise RuntimeError(f"{label}: no rendered full-circle balloon primitive")
     return circle
+
+
+def zoomed_balloon_circle(
+    adapter: Any, note: Any, *, label: str
+) -> tuple[float, float, float]:
+    """:func:`rendered_balloon_circle`, read zoomed onto the ring itself.
+
+    The first read, at the caller's zoom, only finds the ring; the returned
+    one is taken with the window on it, so it does not depend on the seat's
+    window size. Use it wherever the circle steers or proves a placement.
+    """
+    found = rendered_balloon_circle(note, label=label)
+    with _zoomed_on(adapter, found[:2], BALLOON_READ_ZOOM_HALF):
+        adapter.currentModel.GraphicsRedraw2()
+        return rendered_balloon_circle(note, label=label)

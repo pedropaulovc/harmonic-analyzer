@@ -32,7 +32,6 @@ from typing import Any
 
 from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.com_variant import double_array
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     dimension_name,
@@ -44,6 +43,7 @@ import _drawing_hidden_sketches as hidden_sketches
 import _telemetry
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -759,7 +759,7 @@ def _mark_form_detail(adapter: Any, front: Any) -> None:
     )
     radius = math.dist(centre, rim)
     circle = cone_sheet.sketch_view_circle(
-        adapter, front, centre, radius, add_to_db=True, label=f"{label} boundary"
+        adapter, front, centre, radius, label=f"{label} boundary"
     )
     segment = _early_bound(circle, "ISketchSegment")
     segment.Color = 0  # COLORREF black, not the under-defined sketch blue.
@@ -791,10 +791,7 @@ def _center_mark_pivot(adapter: Any, front: Any) -> None:
         (-STEM_DIA_MM / 2000.0, 0.0, PIVOT_END_Z_MM / 1000.0),
         label="pivot end circle -X point",
     )
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    if not extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError("failed to select the pivot's end circle")
     mark = ddoc.InsertCenterMark3(CENTER_MARK_SINGLE, False, False)
     draw.ClearSelection2(True)

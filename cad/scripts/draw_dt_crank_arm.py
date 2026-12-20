@@ -26,7 +26,6 @@ import re
 import sys
 from typing import Any
 
-from solidworks_mcp.adapters.pywin32_adapter import null_callout
 from solidworks_mcp.adapters.solidworks.drawing import (
     auto_center_marks,
     dimension_name,
@@ -36,6 +35,7 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 
 from _check import check
 from _com import _early_bound
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -196,9 +196,7 @@ def _add_arm_centerline(adapter: Any, view: Any) -> None:
     x = _sheet_x((ANCHOR_SCREW_X + ARM_C2C) / 2.0)
     for index, side in enumerate((-1.0, 1.0)):
         y = FRONT_CENTER[1] + side * HALF_WIDTH * SHEET_SCALE[0] / 1000.0
-        if not draw.Extension.SelectByID2(
-            "", "EDGE", x, y, 0.0, index > 0, 0, null_callout(), 0
-        ):
+        if not select_at_sheet_point(adapter, "EDGE", (x, y), append=index > 0):
             raise RuntimeError("failed to select an arm long edge for its centreline")
     centerline = ddoc.InsertCenterLine2()
     draw.ClearSelection2(True)

@@ -32,7 +32,7 @@ import _config
 from _check import check
 from _com import _early_bound
 from _component_order import by_name, drawing_components_by_name
-from _drawing_balloon_display import rendered_balloon_circle
+from _drawing_balloon_display import rendered_balloon_circle, zoomed_balloon_circle
 from _drawing_balloons import (
     _BALLOON_LANDING_TOLERANCE_M,
     BalloonLanding,
@@ -1966,7 +1966,7 @@ def _place_frame_set_screw_balloon(
     leader = tuple(float(value) for value in (annotation.GetLeaderPointsAtIndex(0) or ()))
     if len(leader) < 6:
         raise RuntimeError("frame set-screw balloon has no native leader")
-    circle = rendered_balloon_circle(note, label="frame set-screw balloon")
+    circle = zoomed_balloon_circle(adapter, note, label="frame set-screw balloon")
     # Retain its right-hand lane beside the cap balloon. Lower it far enough
     # for both a full-ring BOM gap and a short leader, without changing the tip.
     target = (

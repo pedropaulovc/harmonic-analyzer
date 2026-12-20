@@ -51,6 +51,7 @@ from _check import check
 from _com import _early_bound
 from _cone_gear_readback import assert_saved_configuration_topology
 import _cone_gear_sheet as cone_sheet
+from _drawing_scan import select_at_sheet_point
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
@@ -327,9 +328,6 @@ BORE_VIEW_SCALE_LADDER = (
 # outline is hidden (#971) so diameter arrows cannot appear to land on an
 # unlabelled ring; the margin only spaces the bore from its callouts.
 BORE_VIEW_CROP_MARGIN = 0.0015
-# Rim pick angle (deg from keyway +X): upper-left diagonal has no model vertex
-# along the ray, keeping the bore arc 4.5 mm inside on paper.
-BORE_VIEW_CROP_RIM_ANGLE_DEG = 135.0
 # Drop under the crop circle for across-flat text (~5.3 mm/row centred on
 # SetPosition); accounts for the note-flag line under BORE ACROSS FLAT.
 BORE_VIEW_AF_DROP = 0.0025
@@ -931,10 +929,10 @@ def _crop_bore_view(
     """Crop to a native circle round the bore, read back its outline and
     dimensions; it prints no crop outline (BORE_VIEW_CROP_MARGIN).
 
-    The circle's rim point stands off the keyway's +X centreline
-    (BORE_VIEW_CROP_RIM_ANGLE_DEG): on it, inference snapped the rim to the
-    keyway top's midpoint, and the smaller circle cropped the keyway's top
-    edge out of DETAIL A on every keyed sheet (machinist review of run
+    The circle is authored without sketch inference and selected by entity:
+    drawn by inference, its rim snapped to the keyway top's midpoint and the
+    smaller circle cropped the keyway's top edge out of DETAIL A on every
+    keyed sheet (machinist review of run
     20261122T215628806Z-4c985630476a4af3977b78cbe1520d58)."""
     draw = adapter.currentModel
     view = _early_bound(view, "IView")
@@ -946,10 +944,8 @@ def _crop_bore_view(
         view,
         BORE_VIEW_CENTER,
         bore_view_crop_radius(teeth),
-        add_to_db=False,
-        rim_angle_deg=BORE_VIEW_CROP_RIM_ANGLE_DEG,
-        center_tolerance=BORE_VIEW_POSITION_TOL_M,
         label=f"{label} crop",
+        select=True,
     )
     status = int(view.Crop2(False, True, 1))
     draw.ClearSelection2(True)
@@ -1177,10 +1173,7 @@ def _center_mark_bore(
         (-bore_dia_mm(teeth) / 2000.0, 0.0, 0.0),
         label=f"{label} bore arc -X point",
     )
-    extension = _early_bound(draw.Extension, "IModelDocExtension")
-    if not extension.SelectByID2(
-        "", "EDGE", pick[0], pick[1], 0.0, False, 0, null_callout(), 0
-    ):
+    if not select_at_sheet_point(adapter, "EDGE", pick):
         raise RuntimeError(f"failed to select the {label} bore arc")
     mark = ddoc.InsertCenterMark3(CENTER_MARK_SINGLE, False, False)
     draw.ClearSelection2(True)
@@ -1235,7 +1228,7 @@ def _mark_front_details(adapter: Any, front: Any, teeth: int, *, label: str) -> 
         )
         radius = math.dist(centre, rim)
         circle = cone_sheet.sketch_view_circle(
-            adapter, front, centre, radius, add_to_db=True, label=f"{detail_label} boundary"
+            adapter, front, centre, radius, label=f"{detail_label} boundary"
         )
         segment = _early_bound(circle, "ISketchSegment")
         segment.Color = 0  # COLORREF black, not the under-defined sketch blue.
