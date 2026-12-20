@@ -36,7 +36,16 @@
 #   then the M drill right through from its floor, its full diameter .04
 #   past the foot (3.53, 11.97 drill diameters; see [parameters]
 #   m_peck_in). Drilling pushes only down the post.
-# - Setup 18, bench: rims, edges, inspection, oil.
+# - Setup 18, bench: rims, edges, inspection; then the drawing's FINISH
+#   (owner ruling 2026-12-20, #4688: "Paint it: add the paint step to the
+#   traveler"): the ODs scuffed (SSPC-SP 3: turned iron has no scale or
+#   rust), the faces and bonded seams taped, two brushed coats of the RAL
+#   6005 alkyd (consumables.ral-6005-alkyd, sm_summing_lever's method), the
+#   2-3 mil DFT read as the body O.D.'s growth on the micrometers
+#   (.004-.006 on the diameter), then the bare faces and bores oiled.
+#   Op 930's NO-GO is the .300 minus pin (.2998-.3000), the first pin past
+#   the drilled band's .299 top: the .299 minus pin (.2988-.2990) would
+#   enter an in-band .2990 hole and scrap a good post (#4688).
 #
 # The crank-to-journal angle (12.0247°, crank bore angularity Ø.004 to A,
 # so ±.0404° at the bore's 2.836 length, half the zone) is the dividing head's index in
@@ -402,7 +411,7 @@ ref = "drill-chuck-jt33-straight-1-2"
 
 [[tools]]
 id = "pin-gauges-minus"
-name = "Minus pin gauges: the mounting holes' .295 GO and .299 NO-GO"
+name = "Minus pin gauges: the mounting holes' .295 GO and .300 NO-GO"
 ref = "pin-gauges-minus"
 
 [[tools]]
@@ -436,9 +445,9 @@ name = "Telescoping gauges, read on the micrometers"
 ref = "telescoping-gauges-starrett-s579gz"
 
 [[tools]]
-id = "degreaser"
-name = "Cleaner-degreaser"
-ref = "cleaner-degreaser-birchwood-casey"
+id = "acetone"
+name = "Acetone"
+ref = "acetone"
 
 [[tools]]
 id = "loctite"
@@ -469,6 +478,21 @@ ref = "surface-plate"
 id = "deburring-set"
 name = "Deburring scraper and countersink set"
 ref = "deburring-set"  # owner audit 2026-11-29 (inside-corner seats): BREAK .003-.010 BOTH BORE RIMS (ruling Q10, auto-selected after timeout 2026-12-01, owner may reverse; delegated ruling 2026-12-01, no precedent, owner review #2144), .001 over MHA-DT-04's collar ROOTS R.002 MAX
+
+[[tools]]
+id = "sanding-roll"
+name = "Sanding roll, 220 grit"
+ref = "sanding-roll-220"
+
+[[tools]]
+id = "tape"
+name = "Blue painter's tape"
+ref = "tape-scotchblue-2090"
+
+[[tools]]
+id = "enamel"
+name = "RAL 6005 enamel"
+ref = "ral-6005-alkyd"
 
 [[tools]]
 id = "magnet"
@@ -806,7 +830,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 
 [[setups.operations]]
 id = "index-socket-1"
-instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the post's upper side away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
+instruction = "Spindle off at its switch, stopped. Index 12°: lower the jack clear; crank 1 turn + 5 holes of the 15-hole circle, the way that turns the post's upper side away from you (toward the column); run the jack up to touch. Every index in this hold and in hold 2 turns this same way."
 
 [[setups.operations]]
 id = "prove-socket-in-air"
@@ -874,7 +898,7 @@ tool = "telescoping-gauges-starrett-s579gz"
 speed_kind = "other"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle clear: the cross-bore with a telescoping gauge read on the micrometer, two readings 90° apart near each end; write the smallest as Cmin and the largest as Cmax ({{setup.small-bar-crank-sleeve}} turns the sleeve between them)."
+instruction = "Spindle off at its switch, stopped, the cutter clear: the cross-bore with a telescoping gauge read on the micrometer, two readings 90° apart near each end; write the smallest as Cmin and the largest as Cmax ({{setup.small-bar-crank-sleeve}} turns the sleeve between them)."
 inspection = "Every reading {{cad.crank_boss_cross_bore_dia_min_in:.3dot}}–{{cad.crank_boss_cross_bore_dia_max_in:.3dot}}; the sleeve's window, Cmax − .003 to Cmin − .0005, {{process.bond_window_min_in:.4dot}} wide or more (the sleeve is turned to fit the bore as measured)."
 gauge_checks = [{ gauge = "telescoping-gauges-starrett-s579gz", band_mm = "{{cad.crank_boss_cross_bore_dia_band_mm}}" }]
 
@@ -1159,7 +1183,7 @@ id = "bench-bond-sleeve-plugs"
 machine_kind = "other"
 title = "Bench: bond the sleeve and the plugs, 24 h cure"
 diagram = { file = "diagrams/bond.svg", alt = "Front view, 2.6 px/mm: the bench vise's jaws on the body's foot end only, socket 1 up, plug 1 on its floor; the sleeve down through the cross-bore, its N end just past the head's rim at the top; LOCTITE 638 on the sides only." }
-uses = ["degreaser", "loctite", "magnet"]
+uses = ["acetone", "loctite", "magnet"]
 machine = "Bench"
 holding = "The bench vise over rag, its jaws on the body's sides from the foot face to 1.00 up it only (the sockets start 1.16 from the foot face), the post's axis level and the rest of the post out past the jaws' side edge, clear of the vise. Socket 1 up for plug 1 and the sleeve; then the post turned half a turn in the jaws, socket 2 up, for plug 2 and the cure."
 indexing = "none"
@@ -1180,13 +1204,13 @@ instruction = "If a piece binds: break the socket's or bore's edge and the piece
 
 [[setups.operations]]
 id = "bond-plug-1"
-instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with the cleaner-degreaser on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
+instruction = "Degrease the sleeve, both plugs, the cross-bore and both sockets with acetone on a clean rag; let them dry; touch the bonded faces no more. Plug 1, socket 1 up: a thin ring of LOCTITE 638 round its side near the chamfered end; push it in chamfered end first with a quarter turn, slowly (the air gets out), onto the floor; hold it there a minute. At once read its end with the calipers' depth rod resting on the body's crown beside the plug, along the body. Wipe off what squeezed out."
 inspection = "The plug's end `<H1 + P1 − Db/2>` past the body's crown, within .005 either way (its floor's Z and its length, less the body's radius): it is on its floor."
 gauge_checks = [{ gauge = "calipers", band_mm = [1.397, 1.651] }]
 
 [[setups.operations]]
 id = "fix-high-plug"
-instruction = "A plug standing high: press it down by hand at once and read again. Still high, before the compound sets: the post out of the vise, the socket down over a clean rag, the magnet on the plug's proud end to draw it out of its blind socket; clean both faces with the degreaser and bond it again. It will not come out: let it cure; the post is scrap ({{op.cure-check-bond}})."
+instruction = "A plug standing high: press it down by hand at once and read again. Still high, before the compound sets: the post out of the vise, the socket down over a clean rag, the magnet on the plug's proud end to draw it out of its blind socket; clean both faces with acetone and bond it again. It will not come out: let it cure; the post is scrap ({{op.cure-check-bond}})."
 
 [[setups.operations]]
 id = "bond-sleeve"
@@ -1240,7 +1264,7 @@ instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, Measure tool), M
 
 [[setups.operations]]
 id = "square-sleeve"
-instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; {{op.probe-body-top}}'s Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, always arriving at the hole the standard way (going back: past it by half a turn, then forward onto it), raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero. Then MDI `G54`, Setter reference with current tool."
+instruction = "Sleeve upright: 30 more crank turns the same way to the same hole; then the jack set back under the sleeve's N end, run up to touch. At X+{{process.separation_aim_in:.3dot}} the place of the sleeve's −Y side (Reading a size; {{op.probe-body-top}}'s Y0 kept) at Z+{{process.upright_low_in:.2dot}} and at Z+{{process.upright_high_in:.2dot}}. Lower the jack, move the crank one hole of the 15-hole circle toward the places agreeing, raise the jack, and read both again; stop at the hole where they agree best. Leave the pin in that hole: it is this hold's zero. Then MDI `G54`, Setter reference with current tool."
 inspection = "The two places within {{process.upright_tol_in:.3dot}} of each other."
 gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1016 }]
 
@@ -1282,7 +1306,7 @@ speed_kind = "spindle"
 tool = "drill-27-64"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Lower the jack .30 or more below the sleeve's N end (the drill's point comes out about .24 past it). Same file, `M6 T4`, the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face {{setup.dividing-head-hold-2-3}} finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
+instruction = "Same file, `M6 T4`, spindle off at its switch, stopped: lower the jack .30 or more below the sleeve's N end (the drill's point comes out about .24 past it); the 27/64 drill in the drill chuck, at least 3.10 of it out of the jaws (the sleeve {{process.crank_bore_depth_in:.3dot}} + {{process.drill_past_mm:in.2dot}} past + its point .13): through the sleeve ({{process.crank_bore_depth_in:.3dot}}, to the N face {{setup.dividing-head-hold-2-3}} finishes) in {{process.peck_in:.2dot}} pecks, clearing the chips each peck, its full diameter {{process.drill_past_mm:in.2dot}} past that face, so past the unfaced N end too (set 720)."
 diagram = { file = "diagrams/dh-crank-drill.svg", alt = "Front view, 2.4 px/mm, as this setup's picture: the 27/64 drill through the sleeve at X+{{process.separation_aim_in:.3dot}}, its full diameter {{process.drill_past_mm:in.2dot}} past the finished N face below." }
 settings = "dt-post-drill-27-64-gray-iron"
 hole_depth_mm = "{{cad.crank_boss_faces_length_mm}}"
@@ -1322,7 +1346,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 
 [[setups.operations]]
 id = "index-pad-1"
-instruction = "Index 12°: the jack back under the body {{process.jack_from_top_in:.2dot}} from the top face, low; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
+instruction = "Spindle off at its switch, stopped. Index 12°: the jack back under the body {{process.jack_from_top_in:.2dot}} from the top face, low; crank 1 turn + 5 holes, the same way; raise the jack to touch. A pad is up."
 
 [[setups.operations]]
 id = "prove-pad-face-in-air"
@@ -1408,7 +1432,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-5.08, 107.442], supports_mm
 
 [[setups.operations]]
 id = "index-pad-2"
-instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the same way; raise the jack to touch. The other pad is up, opposite the first."
+instruction = "Index 12°: lower the jack clear; crank 1 turn + 5 holes, the same way; raise the jack to touch. The other pad is up, opposite the first. The journal bore cut here stands 12.000° from the crank bore in the same hold: .0247° off the basic 12.0247°, .0012 across the crank bore's 2.836, inside its Ø.004 angularity zone."
 
 [[setups.operations]]
 id = "face-pad-2"
@@ -1513,7 +1537,7 @@ uses = ["probe", "jack-screw", "blocks-123", "parallels", "feeler-gauges"]
 machine = "PM-30MV CNC / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise, no parallels. The post upright, centred along the jaws, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The jack screw (set to about 2.76) on the bed between the jaws, under the crank boss's S end about 1.4 from the axis, run up by hand to touch the sleeve's underside, never to lift. First check that its base goes between the jaws (1.60 apart). If it does not: a 1-2-3 block on its 1 × 3 face (2.00 high, 1 across), a 3/4 parallel from the same set on edge on it (2.75), the gap to the sleeve (about .014) taken up with feeler leaves, snug. Either way, the top face, where the end mill cuts, is 1.96 above the jaws but .97 above that support."
+holding = "The PM 6 in vise, no parallels. The post upright, centred along the jaws, its foot on the wiped vise bed, head up, the crank boss along the jaws; the jaws on the body's lowest 1.77 (the pads point along the jaws, clear of them). The vise snug, the post turned by hand until the DTI reads the crank boss square (below); then a full firm pull; tap the top face down so the foot sits on the bed. The jack screw (set to about 2.77) on the bed between the jaws, under the crank boss's S end about 1.4 from the axis, run up by hand to touch the sleeve's underside, never to lift. First check that its base goes between the jaws (1.60 apart). If it does not: a 1-2-3 block on its 1 × 3 face (2.00 high, 1 across), a 3/4 parallel from the same set on edge on it (2.75), the gap to the sleeve (about .02) taken up with feeler leaves, snug. Either way, the top face, where the end mill cuts, is 1.96 above the jaws but .97 above that support."
 zero = { offset = "`G54`", x = "the post's axis; +X along the jaws toward the crank boss's S end", y = "the post's axis", z = "the top face" }
 datum = "Program dt-cone-pivot-post-07-counterbores."
 envelope = { x_span_mm = ["{{cad.crank_boss_sleeve_length_mm}}", 12.7], y_span_mm = ["{{cad.head_dia_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.body_height_min_mm}}", -6.35], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_projection_mm}}"] }
@@ -1546,7 +1570,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-counterbores"
-instruction = "Before unclamping: each counterbore with the calipers."
+instruction = "Spindle off at its switch, stopped; before unclamping: each counterbore with the calipers."
 inspection = "Counterbores Ø{{process.cbore_dia_min_in:.3dot}}–{{process.cbore_dia_max_in:.3dot}}, floors {{cad.mount_east_counterbore_depth_min_in:.2dot}}–{{cad.mount_east_counterbore_depth_max_in:.2dot}} deep. Shallow: lower Z0 by shortfall, then Setter reference with current tool; rerun, restore Z0, then Setter reference with current tool, and re-check. Small: fresh 1/4 end mill, rerun and re-check. Over Ø{{process.cbore_dia_max_in:.3dot}} or deeper than {{cad.mount_east_counterbore_depth_max_in:.2dot}}: post is scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.cbore_dia_min_mm}}", "{{process.cbore_dia_max_mm}}"] }, { gauge = "calipers", band_mm = "{{cad.mount_east_counterbore_depth_band_mm}}" }]
 
@@ -1559,7 +1583,7 @@ uses = ["probe", "drill-chuck", "parallels"]
 machine = "PM-30MV CNC / vise, swivel off"
 machine_ref = "pm-30mv"
 indexing = "none"
-holding = "The PM 6 in vise. Two {{process.foot_parallel_in:.2dot}} in thin parallels on the wiped bed, each pushed hard against its jaw: their inner faces stand at the body's radius less 1/8, .675 (.670 at the body's least Ø1.59), and each hole's edge at .51 + .1475 = .6575, so the drill passes .0175 inside them (.0125 at least). The post upright on them, head up, the crank boss along the jaws as in {{setup.mill-vise-post-upright}}; the jaws on the body's lowest 1.27. A full firm pull; tap the top face down so the foot sits on both parallels. Only drilling here: its push is down the post to the parallels, and each hole comes out between them."
+holding = "The PM 6 in vise. Two {{process.foot_parallel_in:.2dot}} in thin parallels on the wiped bed, each pushed hard against its jaw: their inner faces stand at the body's radius less 1/8, .675 (.670 at the body's least Ø1.59), and each hole's edge at .51 + .1475 = .6575, so the drill passes .0175 inside them (.0105 at least: a Ø.299 hole, the drilled band's top, in the body's least Ø1.59). The post upright on them, head up, the crank boss along the jaws as in {{setup.mill-vise-post-upright}}; the jaws on the body's lowest 1.27. A full firm pull; tap the top face down so the foot sits on both parallels. Only drilling here: its push is down the post to the parallels, and each hole comes out between them."
 zero = { offset = "`G54`", x = "that hole's counterbore centre", y = "that hole's counterbore centre; +Y across the jaws", z = "the top face ({{op.probe-hole-1}})" }
 datum = "Program dt-cone-pivot-post-08-mount-holes, run once for each hole. X0 Y0 probed, Ops {{op.probe-hole-1:d}} and {{op.drill-hole-2-check:d}}."
 envelope = { x_span_mm = ["{{cad.crank_boss_sleeve_length_mm}}", 12.7], y_span_mm = ["{{cad.head_dia_mm}}", 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", 12.7, "{{process.body_height_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 12.7, "{{process.body_height_min_mm}}", -98.044], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.m_through_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.spot_projection_min_mm}}"] }
@@ -1606,18 +1630,18 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "drill-hole-2-check"
-instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in {{op.probe-hole-1}}, Z0 kept; run the file again (Ops {{op.spot-mount-hole:d}}–{{op.drill-mount-hole:d}}). Then, before unclamping, each hole with pin gauges from the top."
-inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the {{cad.mount_east_dia_max_in:.3dot}} NO-GO pin (DRILLED HOLES +.004/0) does not enter. GO pin stops: blow chips out and retry; still stops: re-probe that counterbore and rerun the file. NO-GO enters: post is scrap."
+instruction = "The other hole: 3D probe in (console `M6 T99`, no Measure tool: X and Y only); `G54` X0 Y0 on its counterbore's centre as in {{op.probe-hole-1}}, Z0 kept; run the file again (Ops {{op.spot-mount-hole:d}}–{{op.drill-mount-hole:d}}). Then spindle off at its switch, stopped; before unclamping, each hole with pin gauges from the top."
+inspection = "The {{cad.mount_east_dia_min_in:.3dot}} GO pin, held by its end, enters its full length from the counterbore floor; the .300 NO-GO pin, the first past the band's {{cad.mount_east_dia_max_in:.3dot}} top (DRILLED HOLES +.004/0), does not enter. GO pin stops: blow chips out and retry; still stops: re-probe that counterbore and rerun the file. NO-GO enters: post is scrap."
 gauge_checks = [{ gauge = "pin-gauges-minus", band_mm = "{{cad.mount_east_dia_band_mm}}" }]
 
 [[setups]]
 id = "bench-rims-edges-inspect"
 machine_kind = "other"
-title = "Bench: rims, edges, inspect, oil"
+title = "Bench: rims, edges, inspect, paint, oil"
 diagram = { file = "diagrams/rims.svg", alt = "From the front, 2.4 px/mm: the post upright in the bench vise over rag, the jaws on the body below the pads; the RD16.5 countersink at the right pad's journal bore rim." }
-uses = ["deburring-set", "loupe", "file", "surface-plate"]
+uses = ["deburring-set", "loupe", "file", "surface-plate", "sanding-roll", "acetone", "tape", "enamel"]
 machine = "Bench"
-holding = "The bench vise over rag for the rims: the post upright, the jaws on the body's sides from the foot face up 1.00 only, the pads above the jaw tops. Then on the surface plate for the readings."
+holding = "The bench vise over rag for the rims: the post upright, the jaws on the body's sides from the foot face up 1.00 only, the pads above the jaw tops. Then on the surface plate for the readings. For the paint, on the bench on a clean rag, standing on its taped foot."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -1649,5 +1673,32 @@ inspection = "Journal bore {{cad.journal_bore_height_min_in:.2dot}}–{{cad.jour
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.journal_bore_height_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.crank_bore_separation_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crank_boss_faces_length_band_mm}}" }]
 
 [[setups.operations]]
+id = "prep-ods"
+speed_kind = "other"
+tool = "sanding-roll"
+drilling = "none"
+sizing = "other"
+instruction = "The ODs (the head, the body and the crank sleeve's S end) dulled all over with the 220 sanding roll, light strokes, for the paint's grip: SSPC-SP 3 asks that loose rust and scale come off, and turned iron has none. Mike the body O.D. .50 up from the foot, across the crank boss's line and along it: write D1 and D2. Wipe every face with acetone on a clean rag; let it dry; touch the ODs no more."
+
+[[setups.operations]]
+id = "mask"
+speed_kind = "other"
+tool = "tape"
+drilling = "none"
+sizing = "other"
+instruction = "Mask with the blue tape, trimmed to each edge with a blade: the top face, the foot, both pad faces with their cone bosses all round (the bosses stand .03–.10 proud: their short ODs are the plugs' bonded seams), and the sleeve's two end faces, the N end with its short OD; that closes every bore, counterbore and hole too. Then a 1/4 in strip round the sleeve's seam where its S end leaves the head."
+
+[[setups.operations]]
+id = "enamel"
+speed_kind = "other"
+tool = "enamel"
+drilling = "none"
+sizing = "other"
+feed = "by brush"
+instruction = "Brush a thin coat of RAL 6005 enamel on the ODs, along them, no runs at the tape; dry to touch; a second thin coat the same. Leave it 24 h (fully dry), then mike the body O.D. again at D1's and D2's places, the same way across."
+inspection = "Each reading .004–.006 over its D (2–3 mil of dry film a side). Under .004: a third thin coat, 24 h, mike again. Over .006: rub the coat down with the 220 sanding roll, light strokes, and mike again."
+gauge_checks = [{ gauge = "micrometers", band_mm = [0.1016, 0.1524] }]
+
+[[setups.operations]]
 id = "oil-bag"
-instruction = "Every face of this post is machined, so none is painted: wipe it all with {{fluid.finish}}, the bores too. Bag it with its number."
+instruction = "Unmask. Wipe the bare faces and the bores with {{fluid.finish}}, the paint left dry. Bag it with its number."

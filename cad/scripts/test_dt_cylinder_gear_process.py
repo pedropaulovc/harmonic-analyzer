@@ -159,11 +159,11 @@ def test_context_refuses_a_plan_number_off_the_drawing(key, value) -> None:
         _context(plan)
 
 
-def _pins_less_od(plunge_in: float, od_in: float, pin_in: float) -> float:
-    """Over two pins in opposite spaces less the O.D., on the drawing's own
-    #2 form (stock_form_cutter) cut ``plunge_in`` deep from ``od_in``'s tips:
-    the pin's centre on the space's centreline where it stands its radius off
-    the flank."""
+def _pin_over_tip(plunge_in: float, od_in: float, pin_in: float) -> float:
+    """How far one pin in a space stands over the tips' circle, on the
+    drawing's own #2 form (stock_form_cutter) cut ``plunge_in`` deep from
+    ``od_in``'s tips: the pin's centre on the space's centreline where it
+    stands its radius off the flank."""
     base = spec.STOCK_FORM
     shift = (od_in * IN / 2 - base.blank_radius_mm) - (plunge_in * IN - base.plunge_mm)
     form = StockFormProfile(spec.TEETH, spec.CUTTER_TEMPLATE, od_in * IN / 2, spec.CUTTER_RADIAL_TRANSLATION_MM + shift)
@@ -178,23 +178,40 @@ def _pins_less_od(plunge_in: float, od_in: float, pin_in: float) -> float:
     for _ in range(50):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if clearance(mid) < radius else (lo, mid)
-    return (2 * (lo + hi) / 2 + pin_in * IN) / IN - od_in
+    centre = (lo + hi) / 2
+    # The pin bears on the flank below the tips, not on their corner.
+    contact = min(flank, key=lambda p: math.hypot(p[0] - centre, p[1]))
+    assert math.hypot(*contact) < form.blank_radius_mm - 0.1
+    return (centre + radius) / IN - od_in / 2
+
+
+def _pins_less_od(plunge_in: float, od_in: float, pins_in: tuple[float, float]) -> float:
+    """Over one pin in each of two opposite spaces less the O.D."""
+    return sum(_pin_over_tip(plunge_in, od_in, pin) for pin in pins_in)
 
 
 def test_the_over_pins_window_holds_the_plunge_band() -> None:
     lo, hi = (v / IN for v in TIPS["plunge"])
     od = TIPS["nominal_dia"] / IN
-    pin = P["pin_dia_in"]
-    shallow, deep = _pins_less_od(lo, od, pin), _pins_less_od(hi, od, pin)
+    # The pair is two pins the shop owns: the minus sets' .040 and .041
+    # (one pin a size; owner ruling 2026-12-20, #4688), on Op 290's Tools row.
+    sets = SHOP["tools"]["pin-gauges-minus"]["description"]
+    assert ".011-.500" in sets and "minus" in sets
+    assert {t["id"]: t["ref"] for t in PLAN["tools"]}["pins"] == "pin-gauges-minus"
+    assert (P["pin_a_in"], P["pin_b_in"]) == (0.04, 0.041)
+    # The window is taken at each minus pin's middle size (.0000/-.0002).
+    pins = (P["pin_a_in"] - 0.0001, P["pin_b_in"] - 0.0001)
+    shallow, deep = _pins_less_od(lo, od, pins), _pins_less_od(hi, od, pins)
     # 2:1 with the plunge, and no matter the O.D.
     assert shallow - deep == pytest.approx(2 * (hi - lo), abs=2e-5)
-    assert _pins_less_od(lo, od - 0.004, pin) == pytest.approx(shallow, abs=2e-5)
+    assert _pins_less_od(lo, od - 0.004, pins) == pytest.approx(shallow, abs=2e-5)
     assert P["depth_gain"] == 2.0
-    # The pair is the minus set's .040 and the plus set's: their mean is
-    # .0400 within .0001, which moves the reading under .0004; the window is
-    # the drawing's plunge band at 2:1.
-    pair = shallow - _pins_less_od(lo, od, pin - 0.0001)
-    assert 0.0003 < pair < 0.0004
+    # Each pin .0001 either way of its middle moves the reading under .0004,
+    # under .0002 of plunge: a tenth of the drawing's band.
+    for step in (-0.0001, 0.0001):
+        moved = abs(_pins_less_od(lo, od, (pins[0] + step, pins[1] + step)) - shallow)
+        assert 0.0003 < moved < 0.0004
+        assert moved / P["depth_gain"] < (hi - lo) / 10
     assert P["pins_less_od_min_in"] == pytest.approx(deep, abs=1e-4)
     assert P["pins_less_od_max_in"] == pytest.approx(shallow, abs=1e-4)
     assert P["pins_less_od_aim_in"] == pytest.approx((P["pins_less_od_min_in"] + P["pins_less_od_max_in"]) / 2, abs=1e-4)
@@ -203,7 +220,7 @@ def test_the_over_pins_window_holds_the_plunge_band() -> None:
     # The plan's aim plunge is the band's middle; the first run reads
     # .004 shallow at 2:1 over the aim.
     assert P["plunge_in"] == pytest.approx((lo + hi) / 2, abs=1e-4)
-    first = _pins_less_od(P["plunge_in"] - P["first_run_shallow_in"], od, pin)
+    first = _pins_less_od(P["plunge_in"] - P["first_run_shallow_in"], od, pins)
     assert P["pins_first_in"] == pytest.approx(first, abs=2e-4)
 
 

@@ -375,8 +375,10 @@ rows = [
   # reverse it on #2144): "load the probe with Measure tool, except when the
   # previous setup was also G55 (then load without it)". The previous setup
   # is the mill's: a lathe or bench setup leaves the controller's reference
-  # alone. The ALARM 5 behind the exception is #4681's report (Codjiflo
-  # there), not checked at the machine: Measure tool refuses a reference
+  # alone. The ALARM 5 behind the exception is the cncjs-probe v0.2.4
+  # interlock (the stored reference is another offset's), confirmed at the
+  # machine by the owner 2026-12-20 ("i tested its working"; first reported
+  # on #4681): Measure tool refuses a reference
   # that is another offset's or whose offset's Z moved since, and a G55
   # setup's Z zero + setter reference stores G55's (its cutter touch-offs
   # then move G55 Z). A G55 setup that took the reference back on G54
