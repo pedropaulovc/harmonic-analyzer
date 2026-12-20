@@ -469,20 +469,24 @@ class _Surface:
         ex, _ = self.flank_end
         nx, ny = self.flank_normal
         cx, cy = self.flank_blend_center
-        h = np.where(
-            x <= fx,
-            np.sqrt(np.clip(r * r - x * x, 0.0, None)),
-            np.where(
-                x <= ex,
-                (r - nx * x) / ny,
-                cy - np.sqrt(np.clip(rm * rm - (x - cx) ** 2, 0.0, None)),
-            ),
-        )
-        h = np.where(x > reach, AIR, h)
+        # Each X takes the one branch its place selects (crest, flank,
+        # blend), evaluated there alone.
+        x = np.asarray(x, float)
+        h = np.empty(x.shape)
+        crest = x <= fx
+        flank = ~crest & (x <= ex)
+        blend = ~crest & ~flank
+        h[crest] = np.sqrt(np.clip(r * r - x[crest] * x[crest], 0.0, None))
+        h[flank] = (r - nx * x[flank]) / ny
+        h[blend] = cy - np.sqrt(np.clip(rm * rm - (x[blend] - cx) ** 2, 0.0, None))
+        h[x > reach] = AIR
         if middle:
-            h = np.where(x < self.counter_x, (x - g["tip_x"]) * self.counter_slope, h)
-            return np.where(x < g["tip_x"], AIR, h)
-        return np.where(x < -r, AIR, h)
+            counter = x < self.counter_x
+            h[counter] = (x[counter] - g["tip_x"]) * self.counter_slope
+            h[x < g["tip_x"]] = AIR
+            return h
+        h[x < -r] = AIR
+        return h
 
     def cyl_radius(self, z: Any) -> Any:
         """The pivot cylinder's radius at ``z``: the corner radius swells it
@@ -535,53 +539,79 @@ class _Surface:
     def __call__(self, x: Any, z: Any) -> Any:
         g = self.g
         x, z = np.broadcast_arrays(np.asarray(x, float), np.asarray(z, float))
+        given = x.shape
+        x, z = np.atleast_1d(x, z)
+        shape = x.shape
+        # Each term reads x alone, z alone, or both elementwise. The x-only
+        # and z-only parts run over the coordinates' distinct rows or columns
+        # (a probe disc slides along one of them); each raising term runs only
+        # where it can raise h (h never stands under AIR, so elsewhere its
+        # max(h, AIR) leaves h): the same arithmetic on fewer elements, so
+        # every height is unchanged.
+        x, z = _collapsed(x), _collapsed(z)
         t2, rm = g["half_t"], g["corner_r"]
         on_plate = (x >= 0.0) & (x <= g["plate_w"])
         on_web = (x <= 0.0) & (x >= self.side_x(z))
         on_face = on_plate | on_web
-        h = np.where(on_face, t2, AIR)
+        h = np.array(np.broadcast_to(np.where(on_face, t2, AIR), shape))
+
+        def lift(mask: Any, height, *operands: Any) -> None:
+            """h = max(h, height(*operands)) where ``mask`` holds (a mask
+            that varies along one axis picks whole rows or columns); NaN
+            from ``height`` leaves h."""
+            varying = [k for k, n in enumerate(mask.shape) if n > 1]
+            if len(varying) <= 1:
+                picks = np.flatnonzero(mask)
+                if not picks.size:
+                    return
+                index = tuple(picks if k in varying else slice(None) for k in range(len(shape)))
+            else:
+                index = np.nonzero(mask)
+                if not index[0].size:
+                    return
+            value = height(*(np.broadcast_to(o, shape)[index] for o in operands))
+            h[index] = np.fmax(h[index], value)
+
         rho = self.cyl_radius(z)
         ax = np.abs(x)
-        h = np.maximum(
-            h,
-            np.where(
-                ax <= rho, np.sqrt(np.clip(rho * rho - ax * ax, 0.0, None)), AIR
-            ),
-        )
+        lift(ax <= rho, lambda r, a: np.sqrt(np.clip(r * r - a * a, 0.0, None)), rho, ax)
         # Pivot cylinder to plate/web longitudinal R.13 root fillets.
         cy = t2 + rm
         cx = np.sqrt(np.clip((rho + rm) ** 2 - cy * cy, 0.0, None))
         tx = cx * rho / (rho + rm)
-        h_cyl_root = cy - np.sqrt(np.clip(rm * rm - (cx - ax) ** 2, 0.0, None))
-        h = np.maximum(
-            h, np.where(on_face & (ax >= tx) & (ax <= cx), h_cyl_root, AIR)
+        lift(
+            on_face & (ax >= tx) & (ax <= cx),
+            lambda c, a: cy - np.sqrt(np.clip(rm * rm - (c - a) ** 2, 0.0, None)),
+            cx, ax,
         )
         # Three transverse ribs and their R.13 root fillets into plate/web.
+        # A fillet reaches about rm off its wall (d_max <= rm but for rounding).
         for index, (a, b) in enumerate(self.ribs):
-            rib_h = self.rib(x, index == 1)
-            h = np.maximum(h, np.where((z >= a) & (z <= b), rib_h, AIR))
-            w = np.clip(rib_h - t2, 0.0, None)
-            d_max = np.where(
-                w >= rm, rm, np.sqrt(np.clip(2.0 * rm * w - w * w, 0.0, None))
-            )
+            middle = index == 1
+            lift((z >= a) & (z <= b), lambda xs, m=middle: self.rib(xs, m), x)
             dists = (z - b,) if index == 0 else (a - z,) if index == 2 else (z - b, a - z)
             for d in dists:
-                in_bay = on_face & (d >= 0.0) & (d < d_max)
-                h_rib_root = t2 + rm - np.sqrt(
-                    np.clip(rm * rm - (d_max - d) ** 2, 0.0, None)
-                )
-                h = np.maximum(h, np.where(in_bay, h_rib_root, AIR))
-        # Counter-spring anchor boss and its R.13 base fillet into the -X web.
-        r_boss = np.hypot(x - g["tip_x"], z)
-        h = np.maximum(h, np.where(r_boss <= g["boss_r"], g["boss_h"], AIR))
-        d_boss = r_boss - g["boss_r"]
-        h_boss_root = t2 + rm - np.sqrt(
-            np.clip(rm * rm - (rm - d_boss) ** 2, 0.0, None)
-        )
-        h = np.maximum(
-            h, np.where(on_web & (d_boss >= 0.0) & (d_boss < rm), h_boss_root, AIR)
-        )
-        return np.where((z >= self.z0) & (z <= self.z1), h, np.inf)
+
+                def rib_root(xs: Any, ds: Any, face: Any, m: bool = middle) -> Any:
+                    w = np.clip(self.rib(xs, m) - t2, 0.0, None)
+                    d_max = np.where(
+                        w >= rm, rm, np.sqrt(np.clip(2.0 * rm * w - w * w, 0.0, None))
+                    )
+                    root = t2 + rm - np.sqrt(np.clip(rm * rm - (d_max - ds) ** 2, 0.0, None))
+                    return np.where(face & (ds < d_max), root, np.nan)
+
+                lift((d >= 0.0) & (d <= rm + 1e-6), rib_root, x, d, on_face)
+        # Counter-spring anchor boss and its R.13 base fillet into the -X web
+        # (both within boss_r + rm of its axis).
+        def boss(xs: Any, zs: Any, web: Any) -> Any:
+            r_boss = np.hypot(xs - g["tip_x"], zs)
+            d_boss = r_boss - g["boss_r"]
+            root = t2 + rm - np.sqrt(np.clip(rm * rm - (rm - d_boss) ** 2, 0.0, None))
+            top = np.where(r_boss <= g["boss_r"], g["boss_h"], AIR)
+            return np.maximum(top, np.where(web & (d_boss >= 0.0) & (d_boss < rm), root, AIR))
+
+        lift(np.abs(z) <= g["boss_r"] + rm + 1e-6, boss, x, z, on_web)
+        return np.where((z >= self.z0) & (z <= self.z1), h, np.inf).reshape(given)
 
     def outline_x(self, z: Any, level: float) -> Any:
         """X of the body's -X outline at height ``level`` under the faces:
@@ -595,6 +625,16 @@ class _Surface:
         boss = g["tip_x"] - np.sqrt(np.clip(g["boss_r"] ** 2 - z * z, 0.0, None))
         web = np.where(np.abs(z) <= g["boss_r"], boss, self.side_x(z))
         return np.minimum(web, -np.sqrt(np.clip(rho * rho - high * high, 0.0, None)))
+
+
+def _collapsed(a: Any) -> Any:
+    """``a`` with each axis along which it does not vary cut to length one."""
+    for axis in range(a.ndim):
+        if a.shape[axis] > 1:
+            first = a.take([0], axis)
+            if (a == first).all():
+                a = first
+    return a
 
 
 class _Path:
