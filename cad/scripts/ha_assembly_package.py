@@ -397,6 +397,16 @@ TOOLS: tuple[Tool, ...] = (
         ("shop-equipment:tools.ignition-wrenches",),
     ),
     Tool("Hex keys", r"HEX KEY", ("shop-equipment:tools.hex-keys-bondhus-10937",)),
+    # The #0-#2 set screws take keys under the Bondhus set's .050 (ASME B18.3:
+    # .028 for #0, .035 for #1 and #2; #4616): MHA-CH-00 and MHA-DT-00 print
+    # their sizes, MHA-PD-00 names its #0-80 hub set screw (MHA-PD-VN-73,
+    # pd-vn-transgear-hub-set-screw.yaml) by its SKU alone.
+    Tool(
+        "Hex keys, .028 and .035 in",
+        r"#[0-2]-\d+ (?:X [\d/]+ )?(?:CUP-POINT |FLAT )?SET SCREW"
+        r"|CUP-POINT SET SCREW, MCMASTER 91375A053",
+        ("shop-equipment:tools.hex-keys-small-inch",),
+    ),
     Tool(
         "Torque screwdriver, in-lb",
         r"\d+(?:\.\d+)? IN-LB",

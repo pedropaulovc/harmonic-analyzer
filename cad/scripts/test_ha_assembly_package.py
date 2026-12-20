@@ -228,3 +228,12 @@ def test_mha_pd_00_step_11_reamer_2490_is_listed_in_assembly_tools():
     )
     assert package.status(use.tool) == "OWNED"
 
+
+def test_the_small_set_screws_list_the_small_hex_keys_to_buy():
+    """#4616: the #0-80, #1-72 and #2-56 set screws of MHA-PD-00, MHA-CH-00 and
+    MHA-DT-00 take the .028/.035 keys the Bondhus set lacks, so the list
+    carries them, to buy, named on those three packages."""
+    uses = {use.tool.name: use for use in package.tool_uses()}
+    use = uses["Hex keys, .028 and .035 in"]
+    assert set(use.drawings) == {"MHA-CH-00", "MHA-DT-00", "MHA-PD-00"}
+    assert package.status(use.tool) == "TO BUY"
