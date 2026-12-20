@@ -741,7 +741,7 @@ file was stopped. FluidNC's documentation, read 2026-11-24:
   measured there so `G54` Z keeps up; one with the vise off the table stays
   in `G54`, as the vise's zeros are taken again when it goes back. The probe
   goes in for a `G55` setup with Measure tool, except after another `G55`
-  setup that left the setter reference on `G55` (delegated ruling
+  setup whose last setter reference was taken in `G55` (delegated ruling
   2026-12-20, #4682).
 
 ## NC programs (FreeCAD CAM)
