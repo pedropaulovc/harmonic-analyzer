@@ -294,8 +294,10 @@ _SEAM_BOND_HIGH_TEXT = f"{_SEAM_BOND_MAX_IN:.3f}".removeprefix("0")
 SEAM_BOND_CLEARANCE_TEXT = (
     f"{_SEAM_BOND_LOW_TEXT} INTERFERENCE TO {_SEAM_BOND_HIGH_TEXT} CLEARANCE"
 )
+# The seam's station prints REF here; MHA-DT-31 prints it (.38), so the note
+# names that sheet as the location's owner ([dwg.spec.fit-necessity]).
 SEAM_NOTE = (
-    "3. DRILL ACROSS BORE/HUB JOINT WITH MHA-DT-31 AT ASSEMBLY; PERMANENT PAIR.\n"
+    "3. DRILL ACROSS BORE/HUB JOINT AT ASSEMBLY PER MHA-DT-31; PERMANENT PAIR.\n"
     f"   PIN MHA-DT-VN-59, LOCTITE 638 BOND: {SEAM_BOND_CLEARANCE_TEXT}."
 )
 DRAWING_NOTES = "\n".join((STOCK_NOTE, SEAT_PRESS_NOTE, SEAM_NOTE))

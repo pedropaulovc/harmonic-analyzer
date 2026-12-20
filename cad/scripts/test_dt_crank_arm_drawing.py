@@ -59,6 +59,9 @@ def test_seam_pin_note_prints_its_bond_clearance_inside_638s_gap() -> None:
     assert "-" not in spec.SEAM_BOND_CLEARANCE_TEXT  # never a negative clearance
     assert spec.SEAM_BOND_CLEARANCE_TEXT in spec.SEAM_NOTE
     assert "MHA-DT-VN-59" in spec.SEAM_NOTE and "LOCTITE 638" in spec.SEAM_NOTE
+    # The seam's location prints REF here; the note names the sheet that
+    # prints it (MHA-DT-31's .38 station), never a bare "WITH MHA-DT-31".
+    assert "PER MHA-DT-31" in spec.SEAM_NOTE
 
 
 def test_axial_seam_key_is_six_oclock_and_the_cut_pin_seats_flush() -> None:
@@ -130,7 +133,7 @@ def test_punch_and_seam_operations_are_callouts_not_fake_dimensions() -> None:
     # The pin hole's ream, mate, pin and permanent pair ride one numbered
     # note, and its own callout flags it (rule 7), in plain words (rule 26).
     pin_notes = [line for line in general.splitlines() if line[:1].isdigit()
-                 and "MHA-DT-31 AT ASSEMBLY" in line]
+                 and "AT ASSEMBLY PER MHA-DT-31" in line]
     assert len(pin_notes) == 1
     assert "MHA-DT-VN-59" in general and "SEAM" not in general
     assert f"SEE NOTE {pin_notes[0].split('.')[0]}" in notes.SEAM_CALLOUT

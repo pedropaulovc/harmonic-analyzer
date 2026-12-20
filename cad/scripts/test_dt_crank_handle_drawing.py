@@ -117,8 +117,8 @@ def test_s_curve_tangent_point_prints_a_driven_reference_diameter() -> None:
     assert spec.TANGENT_POINT_DIAMETERS == {"InflectionDia"}
     assert spec.TANGENT_POINT_DIAMETERS <= spec.DRAWING_DIMENSIONS["HandleProfile"]
     assert not spec.TANGENT_POINT_DIAMETERS & spec.REFERENCE_DIMENSIONS
-    assert spec.INFLECTION[0] - spec.NOSE_X == pytest.approx(0.51 * IN)
-    assert round(2.0 * spec.INFLECTION[1] / IN, 2) == pytest.approx(0.49)
+    assert spec.INFLECTION[0] - spec.NOSE_X == pytest.approx(0.80 * IN)
+    assert round(2.0 * spec.INFLECTION[1] / IN, 2) == pytest.approx(0.54)
     assert spec.S_CONVEX_CENTER[0] == spec.DOME_CENTER[0] == spec.PEAK_X
 
 
@@ -185,6 +185,11 @@ def test_section_keeps_hold_their_lanes() -> None:
     sx, sy = fx + 0.0127, fy - 0.0077
     peak_x = drawing._front_x(spec.PEAK_X)
     peak_top = drawing._front_y(spec.PEAK_R)
+    # The convex radius leader runs toward the peak's X coordinate.
+    # Keep its entire radial segment right of the floor note.
+    convex_x, convex_y = keep["SConvexR"]
+    assert sx + 0.005 < convex_x < peak_x - 0.010
+    assert convex_y > fy + 0.0077
     assert peak_x - sx >= 0.010
     assert sy - peak_top >= 0.005
     assert peak_top - (cy + (peak_x - cx) * (sy - cy) / (sx - cx)) >= 0.0025
@@ -222,10 +227,10 @@ def test_view_labels_pair_with_their_views() -> None:
 def test_grip_contour_is_tangent_arcs_dimensioned_from_the_nose() -> None:
     spec = dt_crank_handle_spec
     assert (spec.WAIST_X - spec.NOSE_X, spec.WAIST_R * 2.0) == pytest.approx(
-        (0.19 * IN, 0.37 * IN)
+        (0.42 * IN, 0.37 * IN)
     )
     assert (spec.PEAK_X - spec.NOSE_X, spec.PEAK_R * 2.0) == pytest.approx(
-        (1.37 * IN, 0.83 * IN)
+        (1.44 * IN, 0.83 * IN)
     )
     assert spec.END_ROUND_R == pytest.approx(0.06 * IN)
     assert math.dist(spec.DOME_CENTER, spec.END_ROUND_CENTER) == pytest.approx(
@@ -239,6 +244,38 @@ def test_grip_contour_is_tangent_arcs_dimensioned_from_the_nose() -> None:
     )
     assert spec.FLARE_CENTER[0] == spec.WAIST_X
     assert spec.END_ROUND_CY + spec.END_ROUND_R <= spec.PEAK_R
+
+
+def test_grip_rise_from_waist_to_swell() -> None:
+    # Sample the finished contour independently of the roughing bands.
+    spec = dt_crank_handle_spec
+    stations = (0.60, 0.80, 1.00, 1.20)
+    diameters = [2 * spec.profile_radius(spec.NOSE_X + x * IN) / IN for x in stations]
+    assert diameters == pytest.approx((0.407, 0.541, 0.697, 0.791), abs=0.0005)
+    for center, radius in (
+        (spec.S_CONCAVE_CENTER, spec.S_CONCAVE_R),
+        (spec.S_CONVEX_CENTER, spec.S_CONVEX_R),
+    ):
+        assert math.dist(center, spec.INFLECTION) == pytest.approx(radius)
+    assert math.dist(spec.S_CONCAVE_CENTER, spec.S_CONVEX_CENTER) == pytest.approx(
+        spec.S_CONCAVE_R + spec.S_CONVEX_R
+    )
+
+
+def test_concave_radii_centred_off_the_sheet_print_foreshortened() -> None:
+    # A concave radius's text sits on its centre's side, so SolidWorks draws
+    # its line on to the centre; one beyond the 0.2667 inner border would
+    # cross the station rows and leave the border unless foreshortened.
+    spec = dt_crank_handle_spec
+    centres = {"FlareR": spec.FLARE_CENTER, "SConcaveR": spec.S_CONCAVE_CENTER}
+    off_sheet = {n for n, (_, cy) in centres.items() if drawing._front_y(cy) > 0.2667}
+    assert off_sheet == drawing.SHORTENED_RADII
+    # SolidWorks set the jog's centre mark 52 mm (sheet) over the flare's
+    # keep point (farm run 20261220T032654742Z), so the waist station's row
+    # stands clear above it.
+    for name in drawing.SHORTENED_RADII:
+        row_y = drawing.FRONT_KEEP["WaistStation"][1]
+        assert row_y - drawing.FRONT_KEEP[name][1] >= 0.060, name
 
 
 def test_sheet_runs_at_4_to_1_with_1_to_1_isometric() -> None:

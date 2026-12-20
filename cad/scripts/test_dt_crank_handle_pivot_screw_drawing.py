@@ -738,3 +738,8 @@ def test_detail_b_frames_the_head_seat_inside_the_sheet() -> None:
     assert x + crop < 0.218 or y - crop > 0.065
     ax, ay = drawing.DETAIL_CENTER
     assert math.hypot(x - ax, y - ay) > crop + drawing.DETAIL_CROP_RADIUS
+    # Detail A's boundary stops short of the under-head callout's text, so no
+    # line strikes "MHA-DT-08 FLOOR".
+    text_x = drawing.DETAIL_B_KEEP["UnderHeadRadius"][0]
+    text_left = text_x - drawing.UNDER_HEAD_RADIUS_TEXT_WIDTH / 2.0
+    assert text_left - (ax + drawing.DETAIL_CROP_RADIUS) >= 0.003

@@ -86,7 +86,6 @@ from dt_crank_handle_spec import (
     NOSE_X,
     OAK_END_X,
     PEAK_X,
-    PIVOT_BORE_DIA,
     REFERENCE_DIMENSIONS,
     REFERENCE_RADII,
     S_CONCAVE_CENTER,
@@ -367,11 +366,11 @@ def _on_radius(
     )
 
 
-# Rows above the section, the stations in a baseline from the nose face,
-# shortest nearest: the one that ends at the waist below the S-curve's
-# concave centre, the three that run past it above it; the counterbore depth
-# from the oak end on the second row.
-_ROW = (0.195, 0.205, 0.242, 0.250, 0.258)
+# Rows above the section, the stations in a baseline from the nose face: the
+# one that ends at the waist below the S-curve's concave centre but above the
+# flare radius's foreshortened jog, the three that run past it above it; the
+# counterbore depth from the oak end on the second row.
+_ROW = (0.226, 0.205, 0.242, 0.250, 0.258)
 # Offset diameter text right of its target endpoint so every shelf runs right.
 _SHELF = 0.0015
 _BELOW = 0.098
@@ -389,12 +388,13 @@ FRONT_KEEP = {
     "OverallLength": (_front_x(FRONT_BBOX_CX), _ROW[4]),
     "CounterboreDepth": (_front_x(OAK_END_X - COUNTERBORE_DEPTH / 2.0), _ROW[1]),
     "NoseToFloor": (_front_x(NOSE_X) + 0.040, _LENGTH_ROW),
-    # Radii sit between station extension lines below the rows: convex arcs
-    # outside, concave arcs between centre and arc. SConvexR at 105 deg clears
-    # the inflection extension line and the counterbore floor block.
-    "FlareR": _on_radius(FLARE_CENTER, 5.3, 245.0),
-    "SConcaveR": _on_radius(S_CONCAVE_CENTER, 15.5, 285.0),
-    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 5.0, 105.0),
+    # Place the concave callouts just above their arcs, between station
+    # extensions. Route the convex leader right of the head-seat block. The
+    # flare's foreshortened jog runs on past its text toward the centre, its
+    # centre mark 52 mm (sheet) over this point, under the waist row.
+    "FlareR": _on_radius(FLARE_CENTER, spec.FLARE_R - 2.5, 261.0),
+    "SConcaveR": _on_radius(S_CONCAVE_CENTER, spec.S_CONCAVE_R - 6.0, 284.0),
+    "SConvexR": _on_radius(S_CONVEX_CENTER, S_CONVEX_R + 10.5, 97.0),
     # Left-side keep keeps the dome radius clear of the counterbore depth's
     # extension lines and the end-round callout.
     "DomeR": (_front_x(OAK_END_X) - 0.030, 0.185),
@@ -442,18 +442,26 @@ INSIDE_CORNER_ARC_EXTENSION = {
     "CounterboreFloorRadius": False,
 }
 RADII = (*sorted(REFERENCE_RADII), "EndRoundR")
+# The flare's centre lies above the sheet: drawn in full, its radius line
+# would run from the arc through the station rows and out of the border.
+SHORTENED_RADII = frozenset({"FlareR"})
 CUT_START = (RIGHT_CENTER[0], RIGHT_CENTER[1] - END_R - 0.006)
 CUT_END = (RIGHT_CENTER[0], RIGHT_CENTER[1] + END_R + 0.006)
 _ARROWS_OUTSIDE = 1  # swDimensionArrowsSide_e.swDimArrowsOutside
 
 
-def _style_radius(adapter: Any, annotation: Any, *, name: str, reference: bool) -> None:
+def _style_radius(
+    adapter: Any, annotation: Any, *, name: str, reference: bool, shortened: bool
+) -> None:
     """Arrow outside, no solid leader: the convex arcs' leaders run from the
     text to the arc and stop there, since the swell and dome centres lie off
     the sheet (draw_ch_fulcrum_keeper._set_crown_reference).
     A tangency-fixed radius prints as the reference "(R59.5)"; the bare "("
     prefix of set_reference_dimension would replace SolidWorks' own radius
-    glyph, so whatever prefix the display carries stays behind it."""
+    glyph, so whatever prefix the display carries stays behind it.
+    A shortened radius (``IDisplayDimension::ShortenedRadius``) draws the
+    jogged line that stops short of a centre beyond the sheet; an ignored put
+    still returns, so the flag is read back (draw_pd_latch_hook._shorten_radii)."""
     annotation = _early_bound(annotation, "IAnnotation")
     display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
     if bool(display.Diametric):
@@ -476,6 +484,10 @@ def _style_radius(adapter: Any, annotation: Any, *, name: str, reference: bool) 
         or bool(display.SolidLeader)
     ):
         raise RuntimeError(f"MHA-DT-08 {name} kept its leader to the arc's centre")
+    if shortened:
+        display.ShortenedRadius = True
+        if not bool(display.ShortenedRadius):
+            raise RuntimeError(f"MHA-DT-08 {name} did not keep its shortened radius")
 
 
 def _dress_inside_corner(adapter: Any, annotation: Any, *, name: str) -> None:
@@ -652,7 +664,11 @@ def build(adapter: Any) -> dict[str, str]:
         )
     for name in RADII:
         _style_radius(
-            adapter, by_name[name], name=name, reference=name in REFERENCE_RADII
+            adapter,
+            by_name[name],
+            name=name,
+            reference=name in REFERENCE_RADII,
+            shortened=name in SHORTENED_RADII,
         )
     for name in sorted(INSIDE_CORNER_ARC_EXTENSION):
         _dress_inside_corner(adapter, by_name[name], name=name)
