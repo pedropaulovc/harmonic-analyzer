@@ -926,7 +926,7 @@ id = "check-hook"
 steps = [
   { kind = "action", text = "Hook on the surface plate, ear's outer face flat down, a finger on the ear: the height gauge on the tab's far point (highest point); the calipers' beam along the ear's outer face, ear's top edge to the tip." },
   { kind = "check", text = "Both in the setup's in-process line." },
-  { kind = "stop", text = "Out: press again, as firmly as the trial strip, ear's corner on blade; read again. Still out: the trial strip again as {{op.check-trial-strip}}: in band, press the hook once more and go on; out, its Stop." },
+  { kind = "stop", text = "Out: press again, as firmly as the trial strip, ear's corner on blade; read again. Still out: press and read the trial strip again ({{op.press-trial-strip}}, {{op.check-trial-strip}}): in band, press the hook once more and go on; out, as {{op.check-trial-strip}} says." },
 ]
 
 [[setups.operations]]

@@ -571,7 +571,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "Raise; over the tips, `G0 Y0`; note the DRO X. Ball over the crest: Z zero + setter reference; `G10 L20 P2 Z<the DRO Z + half of D>`, Setter reference with current tool: Z0 on the axis. `G0 X<the noted X + {{process.check_dx_in:.4dot}}> Y{{process.block_y_in:.4dot}}`: the ball .15 behind the step, {{process.block_off_in:.2dot}} off the axis. The 1-2-3 block on end under it (3 in tall, 2 in along X); its top's middle's place on Z (Reading a size, a face's place): K. Raise; the block stays."
+instruction = "Raise; over the tips, `G0 Y0`; note the DRO X. Ball over the crest: Z zero + setter reference; `G10 L20 P2 Z<the DRO Z + half of D>`: Z0 on the axis. `G0 X<the noted X + {{process.check_dx_in:.4dot}}> Y{{process.block_y_in:.4dot}}`: the ball .15 behind the step, {{process.block_off_in:.2dot}} off the axis. The 1-2-3 block on end under it (3 in tall, 2 in along X); its top's middle's place on Z (Reading a size, a face's place): K. Raise; the block stays."
 
 [[setups.operations]]
 id = "probe-x-nose"
@@ -579,7 +579,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100`, then `G0 Z-.0592`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Zero tab X, corner BR: on the nose. Raise; probe out."
+instruction = "X0. Bring the ball .2 past the nose; `G0 Y-.1100`, then `G0 Z-.0592`: the ball's centre level with the axis, .11 off it, over the nose face between the bore and the boss's edge. Zero tab X, corner BR: on the nose. Raise; MDI `G54`, then Setter reference with current tool (where the file's `M6` measures). Probe out."
 
 [[setups.operations]]
 id = "set-tailstock"
@@ -602,7 +602,7 @@ settings = "endmill-carbide-3fl-1-4-lathe-1018"
 milling_cuts = [
   { name = "flat", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.flat_depth_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", stations_mm = "{{process.flat_station_mm}}" },
 ]
-inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}, giving {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis). Thick by e: `G10 L20 P2 Z<the DRO Z + e>`, then Setter reference with current tool; run it again. Thin: scrap."
+inspection = "Flat to the boss's far side .1360–.1460 plus half of B (about {{process.flat_check_min_in:.4dot}}–{{process.flat_check_max_in:.4dot}}, giving {{cad.flat_to_axis_min_in:.3dot}}–{{cad.flat_to_axis_max_in:.3dot}} from the axis). Thick by e: MDI `G55`, `G10 L20 P2 Z<the DRO Z + e>`, MDI `G54` (no setter reference: `G54` is untouched); run it again. Thin: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.flat_check_min_mm}}", "{{process.flat_check_max_mm}}"] }]
 
 [[setups.operations]]
