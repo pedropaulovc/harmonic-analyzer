@@ -3245,3 +3245,85 @@ def test_find_edge_near_returns_a_point_that_selects_its_edge_zoomed_in(monkeypa
         _drawing_edge_dimensions.find_edge_near(
             adapter, object(), (0.11, 0.2), axis="x", label="face"
         )
+
+
+def _view_sketch_fakes(monkeypatch, segment, native_circle=None):
+    """A view whose sketch maps sheet points to themselves, and a sketch
+    manager that records ``AddToDB`` at each creation."""
+    import _drawing_view_sketch
+
+    created: list[bool] = []
+    manager = SimpleNamespace(AddToDB=False)
+    manager.CreateCircle = lambda *_xyz: created.append(manager.AddToDB) or segment
+    manager.CreateLine = lambda *_xyz: created.append(manager.AddToDB) or segment
+
+    def create_point(xyz):
+        point = SimpleNamespace(ArrayData=tuple(xyz))
+        point.MultiplyTransform = lambda _transform: point
+        return point
+
+    view = SimpleNamespace(GetSketch=lambda: SimpleNamespace(ModelToSketchTransform=object()))
+    adapter = SimpleNamespace(
+        swApp=SimpleNamespace(GetMathUtility=lambda: SimpleNamespace(CreatePoint=create_point)),
+        currentModel=SimpleNamespace(SketchManager=manager),
+    )
+    monkeypatch.setattr(_drawing_view_sketch, "_early_bound", lambda obj, *_a: obj)
+    monkeypatch.setattr(_drawing_view_sketch, "double_array", lambda values: values)
+    if native_circle is not None:
+        monkeypatch.setattr(
+            _drawing_view_sketch,
+            "native_circle_geometry",
+            lambda _circle, *, label: native_circle,
+        )
+    return _drawing_view_sketch, adapter, view, manager, created
+
+
+def test_view_sketch_circle_is_authored_without_inference_and_read_back(monkeypatch) -> None:
+    """#4687: fr_frame_assembly's DETAIL D boundary, asked for at 8.5 mm
+    round a centre logged identically in every build, printed at 9.30 mm in
+    one build and 6.64 mm in the next. It was drawn through the inference
+    engine, whose rim snap depends on the zoom; it is now authored to the
+    sketch database and its native centre and radius must equal the request."""
+    circle = object()
+    module, adapter, view, manager, created = _view_sketch_fakes(
+        monkeypatch, circle, native_circle=((0.16, 0.15, 0.0), 0.0085)
+    )
+    drawn = module.sketch_in_view(
+        adapter, view, ((0.16, 0.15), (0.1685, 0.15)), "circle", label="DETAIL D"
+    )
+    assert drawn is circle
+    assert created == [True]  # no inference while the circle is drawn
+    assert manager.AddToDB is False  # and the seat's mode is restored
+
+
+def test_view_sketch_refuses_a_circle_that_did_not_land_on_its_request(monkeypatch) -> None:
+    """The build that printed DETAIL D at 9.30 mm would now fail on its own
+    read-back instead of shipping a sheet that differs from the last build."""
+    module, adapter, view, _manager, _created = _view_sketch_fakes(
+        monkeypatch, object(), native_circle=((0.16, 0.15, 0.0), 0.009295)
+    )
+    with pytest.raises(RuntimeError, match=r"DETAIL D: the circle drew at .* not the requested"):
+        module.sketch_in_view(
+            adapter, view, ((0.16, 0.15), (0.1685, 0.15)), "circle", label="DETAIL D"
+        )
+
+
+def test_view_sketch_line_reads_back_both_ends(monkeypatch) -> None:
+    """#4687: the support explode trail's logged ends were equal in every
+    build while its printed vertical stood 1.07 mm, then 3.79 mm, right of
+    them. A line whose native end moved fails; one on its ends passes."""
+
+    def line(start, end):
+        point = lambda xy: SimpleNamespace(X=xy[0], Y=xy[1], Z=0.0)  # noqa: E731
+        return SimpleNamespace(
+            GetStartPoint2=lambda: point(start), GetEndPoint2=lambda: point(end)
+        )
+
+    ends = ((0.14644, 0.14614), (0.14644, 0.14972))
+    module, adapter, view, _manager, created = _view_sketch_fakes(monkeypatch, line(*ends))
+    module.sketch_in_view(adapter, view, ends, "line", label="trail")
+    assert created == [True]
+    moved = ((0.14751, 0.14614), (0.14751, 0.14972))
+    module, adapter, view, _manager, _created = _view_sketch_fakes(monkeypatch, line(*moved))
+    with pytest.raises(RuntimeError, match="trail: the line drew at"):
+        module.sketch_in_view(adapter, view, ends, "line", label="trail")

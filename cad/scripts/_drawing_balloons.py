@@ -234,11 +234,16 @@ def _spread_balloons(
     order = sorted(range(len(items)), key=lambda i: items[i][:4])
     items = [items[i] for i in order]
     radii = [radii[i] for i in order]
+    # The ring is fixed by the attachments, the radii and the outline read
+    # above; #4687's bistable DETAIL C ring had equal attachments, so the
+    # outline and the ellipse it gives are on the record too.
     _telemetry.event(
         "drawing.balloon_ring",
         count=len(items),
         attachments=[f"{x:.6f},{y:.6f}" for _t, x, y, _i, _a in items],
         items=[str(item) for _t, _x, _y, item, _a in items],
+        outline_m=f"{vxmin:.7f},{vymin:.7f},{vxmax:.7f},{vymax:.7f}",
+        ring_m=f"{center_x:.7f},{center_y:.7f},{radius_x:.7f},{radius_y:.7f}",
     )
 
     # Start each balloon at its attachment's radial angle, then push apart only
