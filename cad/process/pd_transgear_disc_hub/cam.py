@@ -331,7 +331,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "spigot_dia": f["spigot"]["dia_ref"],
         "step_dia": step["nominal_dia"],
         "step_band": step["dia"],
-        "bore_dia": f["bore"]["nominal_dia"],
+        "bore_dia": f["bore"]["dia_ref"],
         "overall": f["spigot_end"]["length_nominal"],
         "holes": holes,
         "hole_angles": [f[f"flange_hole_{k}"]["angle_deg"] for k in (1, 2, 3)],
@@ -445,7 +445,11 @@ def context(
     _agree(plan, "mandrel_height_mm", p["mandrel_body_mm"] + p["mandrel_pilot_length_mm"])
     # The pilot enters the least bore; its top stays under the spigot's end
     # on the shortest hub, so the washer bears on the spigot, not the pilot.
-    bore_least = features["features"]["bore"]["dia"][0]
+    # The bore prints its reamer's size and no band: the least bore is the
+    # GO the plan accepts it on, that size, and the largest its NO-GO.
+    if not math.isclose(p["bore_go_mm"], g["bore_dia"], abs_tol=1e-3):
+        raise ValueError("process.bore_go_mm is not the bore's printed size")
+    bore_least = p["bore_go_mm"]
     if p["mandrel_pilot_dia_max_mm"] >= bore_least:
         raise ValueError("process.mandrel_pilot_dia_max_mm: the pilot does not enter the bore")
     if not p["mandrel_pilot_dia_min_mm"] < p["mandrel_pilot_dia_max_mm"]:
@@ -494,7 +498,7 @@ def context(
     # traveler accepts.
     washer_float = (p["clamp_washer_id_mm"] - p["clamp_screw_major_mm"]) / 2
     clamp_r = p["clamp_washer_od_mm"] / 2 + washer_float
-    bore_most = features["features"]["bore"]["dia"][1]
+    bore_most = p["bore_nogo_mm"]
     if p["clamp_washer_od_mm"] / 2 - washer_float - bore_most / 2 < SEAT_MIN_MM:
         raise ValueError("the clamp washer does not bear on the spigot's end")
     if p["clamp_head_dia_mm"] / 2 - washer_float <= p["clamp_washer_id_mm"] / 2:

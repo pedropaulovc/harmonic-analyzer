@@ -1602,9 +1602,10 @@ def test_hub_feature_bands_are_the_printed_ones() -> None:
     assert step["nominal_dia"] == pytest.approx(spec.STEP_DIA)
     assert "hub_body" not in features
     bore = features["bore"]
-    # The reamed bore prints no band: its band is marked analysis-only.
-    assert bore["dia"] == band(0.3135, 0.3140)
-    assert bore["dia_basis"] == "analysis"
+    # The reamed bore prints no band: it exports the reamer's size alone
+    # (no analysis band or clearance rides along).
+    assert bore["dia_ref"] == pytest.approx(0.3135 * IN)
+    assert not {"dia", "dia_basis", "diametral_clearance"} & set(bore)
     assert (bore["process"], bore["thru"], bore["mate"], bore["datum"]) == (
         "ream",
         True,

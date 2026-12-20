@@ -90,14 +90,11 @@ from _printed_limits import drilled_limits, limits
 from pd_transgear_arm_geometry import (
     EDGE_LEAN,
     END_HALF_WIDTH,
-    LOCATOR_HOLE_REAMED_LIMITS_MM,
     LOCATOR_SITES_MM,
     LOCATOR_HOLE_DIA_MM,
     PIN_BORE_DIA,
-    PIN_BORE_DIA_BAND,
     PIN_HOLE_DEPTH,
     PIN_HOLE_DIA,
-    PIN_HOLE_DIA_BAND,
     PIN_HOLE_Z,
     PIN_MOUTH_CHAMFER,
     PIN_MOUTH_CHAMFER_AIM,
@@ -105,7 +102,6 @@ from pd_transgear_arm_geometry import (
     PIN_STATION,
     PIVOT_BORE_DIA,
     PIVOT_BORE_DIA_BAND,
-    PIVOT_BORE_DIAMETRAL_CLEARANCE,
     PIVOT_END_R,
     PIVOT_TANGENT_Y,
     PLATE_TAP_SPEC,
@@ -124,8 +120,6 @@ from pd_transgear_arm_spec import (
     GEOMETRIC_CONTROLS,
     GEOMETRIC_TOLERANCES_MM,
     LATCH_PIN_NUMBER,
-    LATCH_PIN_PRESS_INTERFERENCE,
-    LOCATOR_PRESS_INTERFERENCE,
     PART_DATUMS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -681,9 +675,10 @@ requirement(
     },
     precision={"angle_ref_deg": _P["FlankAngle"]},
 )
-# Datum B: the pivot bore, Ø.196 #9 DRILL THRU (FRONT_KEEP "PivotBoreDia"),
-# a running clearance on the MHA-PD-VN-57 shoulder (note 1); the clearance
-# is the geometry's analysis range, exported for the traveler, not printed.
+# Datum B: the pivot bore, Ø.196 #9 DRILL THRU (FRONT_KEEP "PivotBoreDia")
+# at the title block's DRILLED HOLES row, a running clearance on the
+# MHA-PD-VN-57 shoulder (note 1); that clearance is the geometry's analysis
+# range and not printed, so it is not exported.
 _PIVOT_DRILL = ((_NOTES, "PIVOT_BORE_CALLOUT"), (_SELF, "FRONT_KEEP"))
 requirement(
     "pivot_bore",
@@ -701,10 +696,6 @@ requirement(
         "process": ("drill", _PIVOT_DRILL),
         "thru": (True, _PIVOT_DRILL),
         "datum": ("B", ("PART_DATUMS",)),
-        "diametral_clearance": (
-            list(PIVOT_BORE_DIAMETRAL_CLEARANCE),
-            ((_GEOM, "PIVOT_BORE_DIAMETRAL_CLEARANCE"),),
-        ),
         "mate": ("MHA-PD-VN-57", ((_NOTES, "NOTES"),)),
         "callout": (PIVOT_BORE_CALLOUT, ((_NOTES, "PIVOT_BORE_CALLOUT"),)),
     },
@@ -769,23 +760,18 @@ requirement(
 # Datum C: the pin bore, Ø.126 REAM THRU with no band (FRONT_KEEP
 # "PinBoreDia"), 2.7093 BASIC from B, ⌖ Ø.004 A|B and ⊥ Ø.001 A (section
 # A-A); its callout: the MHA-PD-23 pin is a bonded fit at the printed
-# clearance.  ``dia`` carries the geometry's ANALYSIS band (what the reamer
-# is modelled to cut) because the traveler's adapter and cam.py bind a
-# band; no step quotes it as an acceptance.
+# clearance.  It exports the reamer's size and its mate, no band (prechips
+# 0.11.94's no-band hole); PIN_BORE_DIA_BAND stays the geometry's analysis.
 _PIN_REAM = ((_NOTES, "PIN_BORE_CALLOUT"), (_SELF, "FRONT_KEEP"))
 requirement(
     "pin_bore",
     kind="hole",
     faces=(CylinderFace(PIN_BORE_DIA, contains_x_mm=PIN_STATION),),
-    requirements=("dia", "thru", "position_dia_max", "perpendicularity_dia_max"),
+    requirements=("dia_ref", "mate", "thru", "position_dia_max", "perpendicularity_dia_max"),
     fields={
         "at": ([PIN_STATION, 0.0, THICKNESS], ((_GEOM, "PIN_STATION"), (_GEOM, "THICKNESS"))),
         "axis": ([0.0, 0.0, -1.0], (_FRAME,)),
-        "dia": (
-            limits(PIN_BORE_DIA, _P["PinBoreDia"], PIN_BORE_DIA_BAND, unit=UNIT),
-            ((_GEOM, "PIN_BORE_DIA"), (_GEOM, "PIN_BORE_DIA_BAND"), *_PIN_REAM),
-        ),
-        "nominal_dia": (PIN_BORE_DIA, ((_GEOM, "PIN_BORE_DIA"),)),
+        "dia_ref": (PIN_BORE_DIA, ((_GEOM, "PIN_BORE_DIA"), *_PIN_REAM)),
         "process": ("ream", _PIN_REAM),
         "thru": (True, _PIN_REAM),
         "datum": ("C", ("PART_DATUMS",)),
@@ -801,7 +787,7 @@ requirement(
         "mate": ("MHA-PD-23", ((_NOTES, "PIN_BORE_CALLOUT"),)),
         "callout": (PIN_BORE_CALLOUT, ((_NOTES, "PIN_BORE_CALLOUT"),)),
     },
-    precision={"dia": _P["PinBoreDia"], "station_basic": _P["PinStation"]},
+    precision={"dia_ref": _P["PinBoreDia"], "station_basic": _P["PinStation"]},
 )
 # The pin bore's rear mouth (opposite datum A): .006-.010 X 45° (section
 # D-D PIN_SECTION_KEEP "PinMouthChamfer"; ruling Q10, auto-selected after
@@ -828,22 +814,19 @@ requirement(
 # REAM, no printed band, full diameter (.38) MIN deep over a drill point
 # (END_KEEP "PinHoleDia", SECTION_KEEP "PinHoleDepth"), .188 from face A
 # (END_KEEP "PinHoleZ"); note 3: the MHA-PD-VN-58 dowel does not enter by
-# hand.  "dia" and the interference are the spec's ANALYSIS numbers (what
-# the set reamer is modelled to cut), not printed limits.
+# hand.  It exports the reamer's size and the dowel, no band or
+# interference: those are the spec's ANALYSIS numbers (what the set reamer
+# is modelled to cut), not printed limits.
 _LATCH_REAM = ((_NOTES, "PIN_HOLE_CALLOUT"), (_SELF, "END_KEEP"))
 requirement(
     "latch_pin_hole",
     kind="hole",
     faces=(CylinderFace(PIN_HOLE_DIA, contains_x_mm=TIP_STATION - PIN_HOLE_DEPTH / 2.0),),
-    requirements=("dia", "depth", "height", "offset_from_top"),
+    requirements=("dia_ref", "mate", "depth", "height", "offset_from_top"),
     fields={
         "at": ([TIP_STATION, 0.0, PIN_HOLE_Z], ((_GEOM, "TIP_STATION"), (_GEOM, "PIN_HOLE_Z"))),
         "axis": ([-1.0, 0.0, 0.0], (_FRAME,)),
-        "dia": (
-            limits(PIN_HOLE_DIA, _P["PinHoleDia"], PIN_HOLE_DIA_BAND, unit=UNIT),
-            ((_GEOM, "PIN_HOLE_DIA"), (_GEOM, "PIN_HOLE_DIA_BAND"), *_LATCH_REAM),
-        ),
-        "nominal_dia": (PIN_HOLE_DIA, ((_GEOM, "PIN_HOLE_DIA"),)),
+        "dia_ref": (PIN_HOLE_DIA, ((_GEOM, "PIN_HOLE_DIA"), *_LATCH_REAM)),
         "process": ("ream", _LATCH_REAM),
         "depth": (
             limits(PIN_HOLE_DEPTH, _P["PinHoleDepth"], PIN_HOLE_DEPTH_BAND, unit=UNIT),
@@ -862,14 +845,11 @@ requirement(
             ((_GEOM, "END_HALF_WIDTH"), (_GEOM, "UNIT"), (_SELF, "PIN_HOLE_Y_TEXT_XY")),
         ),
         "offset_from_top_nominal": (END_HALF_WIDTH, ((_GEOM, "END_HALF_WIDTH"),)),
-        "diametral_interference": (
-            list(LATCH_PIN_PRESS_INTERFERENCE), ("LATCH_PIN_PRESS_INTERFERENCE",)
-        ),
         "mate": (LATCH_PIN_NUMBER, ("LATCH_PIN_NUMBER",)),
         "callout": (PIN_HOLE_CALLOUT, ((_NOTES, "PIN_HOLE_CALLOUT"),)),
     },
     precision={
-        "dia": _P["PinHoleDia"],
+        "dia_ref": _P["PinHoleDia"],
         "depth": _P["PinHoleDepth"],
         "height": _P["PinHoleZ"],
         "offset_from_top": _P["PinHoleZ"],
@@ -878,8 +858,9 @@ requirement(
 # The 2X dowel holes: Ø.1240 2X REAM THRU, no printed band (FRONT_KEEP
 # "LocatorDia1"), BASIC sites (LocatorX1, LocatorY1, LocatorY2) under ⌖ Ø.004
 # A|B|C.  Note 2: match-drilled with MHA-PD-19 and reamed at assembly
-# (MHA-PD-00); this traveler does not make them.  "dia" and the
-# interference are the spec's ANALYSIS numbers, not printed limits.
+# (MHA-PD-00); this traveler does not make them.  They export the reamer's
+# size only: the band and the interference are the spec's ANALYSIS
+# numbers, not printed limits.
 _LOCATOR_SOURCES = ((_GEOM, "LOCATOR_SITES_MM"), "BASIC_REDUCER_DIMENSIONS")
 requirement(
     "dowel_holes",
@@ -888,30 +869,23 @@ requirement(
         CylinderFace(LOCATOR_HOLE_DIA_MM, contains_x_mm=x, contains_y_mm=y)
         for x, y in LOCATOR_SITES_MM
     ),
-    requirements=("dia",),
+    requirements=("dia_ref",),
     fields={
         "count": (len(LOCATOR_SITES_MM), _LOCATOR_SOURCES),
         "axis": ([0.0, 0.0, -1.0], (_FRAME,)),
         "station_basic": (LOCATOR_SITES_MM[0][0], _LOCATOR_SOURCES),
         "offset_basic": (abs(LOCATOR_SITES_MM[0][1]), _LOCATOR_SOURCES),
-        "dia": (
-            list(LOCATOR_HOLE_REAMED_LIMITS_MM),
-            ((_GEOM, "LOCATOR_HOLE_REAMED_LIMITS_MM"), (_SELF, "FRONT_KEEP")),
-        ),
-        "dia_ref": (LOCATOR_HOLE_DIA_MM, ((_GEOM, "LOCATOR_HOLE_DIA_MM"),)),
+        "dia_ref": (LOCATOR_HOLE_DIA_MM, ((_GEOM, "LOCATOR_HOLE_DIA_MM"), (_SELF, "FRONT_KEEP"))),
         "thru": (True, ((_NOTES, "LOCATOR_CALLOUT_TEXT"),)),
         "position_dia_max": (GEOMETRIC_TOLERANCES_MM["position"], ("GEOMETRIC_CONTROLS",)),
         "position_datums": ("A|B|C", ("GEOMETRIC_CONTROLS",)),
-        "diametral_interference": (
-            list(LOCATOR_PRESS_INTERFERENCE), ("LOCATOR_PRESS_INTERFERENCE",)
-        ),
         "made_at": ("assembly", ((_NOTES, "NOTES"),)),
         "made_with": ("MHA-PD-19", ((_NOTES, "NOTES"),)),
         "callout": (LOCATOR_CALLOUT_TEXT, ((_NOTES, "LOCATOR_CALLOUT_TEXT"),)),
         "note": (NOTES[1], ((_NOTES, "NOTES"),)),
     },
     precision={
-        "dia": _P["LocatorDia1"],
+        "dia_ref": _P["LocatorDia1"],
         "station_basic": _P["LocatorX1"],
         "offset_basic": _P["LocatorY1"],
     },

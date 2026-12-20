@@ -30,7 +30,7 @@
   <text class="label" x="20" y="82">past the longest rear face</text>
   <line class="leader" x1="230" y1="78" x2="346.96" y2="100"/>
   <circle class="leader-dot" cx="346.96" cy="100" r="2"/>
-  <text class="label-halo" x="20" y="130">then hole B at X-{{cad.dowel_a_offset_in:.4dot}}</text>
+  <text class="label-halo" x="20" y="130">then hole B at X-{{cad.dowel_a_offset_mm:in.4dot}}</text>
   <rect class="clamp" x="560" y="68.44" width="160" height="26"/>
   <rect class="clamp" x="560" y="205.56" width="160" height="26"/>
   <circle class="part-rest" cx="640" cy="150" r="55.56"/>

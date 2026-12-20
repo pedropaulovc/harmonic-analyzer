@@ -286,8 +286,14 @@ def test_wheel_seat_floats_charge_what_each_sheet_prints() -> None:
         "PinHoleProfile" == getattr(call.args[1], "value", None)
         for call in _module_calls(collar_part, "set_dimension_symmetric_tolerance")
     )
-    process, declared = _requirement_half_band(collar_drawing, "dowel_a")
-    assert declared == pytest.approx(_shop_location_row(process))
+    # The export carries the REF target only (no band the sheet does not
+    # print); the spec's centre shift is the shop's row for the process.
+    import pd_transgear_drive_collar_spec as collar_spec
+
+    fields = requirements_for(collar_drawing)["dowel_a"].fields
+    assert "offset" not in fields and "offset_nominal" in fields
+    declared = collar_spec.PIN_CENTRE_SHIFT_MAX
+    assert declared == pytest.approx(_shop_location_row(fields["process"][0]))
     assert paper.KNOB_SEAT_PIN_CENTRE_TOL == pytest.approx(declared)
     # Both floats are built from those terms.
     assert crank.WHEEL_SEAT_FLOAT == pytest.approx(

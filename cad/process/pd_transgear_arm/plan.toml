@@ -35,9 +35,9 @@
 # pin must not enter, the upper end of the bond clearance MHA-PD-23's drawing
 # prints, on its smallest shank; owner ruling 2026-11-24, fit audit question 4:
 # the bore prints the .1260 reamer's size with no band and the MHA-PD-23 pin is
-# bonded in it, so the Class X .1260/.1265 pair is gone from this plan;
-# cad.pin_bore_dia_band_mm is the drawing module's ANALYSIS band, which sizes
-# the reaming op and is no acceptance).
+# bonded in it, so the Class X .1260/.1265 pair is gone from this plan; the
+# feature export binds the reamer's size and no band, prechips 0.11.94's
+# no-band hole, and the reaming op holds the reamer to it).
 # The pivot bore is the #9 drill's hole (owner ruling 2026-11-24, fit audit
 # question 6: "Pivot spacer MHA-PD-20 drilled #12 and bonded, with the arm
 # pivot drilled #9", approved as recommended; it reverses #2413's .1940
@@ -482,7 +482,7 @@ id = "ream-pin-bore"
 speed_kind = "spindle"
 tool = "reamer-1260"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.pin_bore_dia_band_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.pin_bore_dia_ref_mm}}", depth_mm = "{{cad.rear_face_thickness_stock_mm}}" }
 instruction = "Same file, `M6 T6`: the .1260 reamer through the pin bore, in and out at feed; set 1200. The bore's ⊥ Ø.001 to A is held by this one seating: drilled and reamed with face A tapped down on the parallels."
 fluid = "ream"
 diagram = { file = "diagrams/holes-ream.svg", alt = "To scale, the section at the pin bore C: the .1260 reamer through, its end {{process.ream_past_mm:in.3dot}} past face A; its lead chamfer drawn schematic." }
@@ -740,10 +740,10 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-1240"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.latch_pin_hole_dia_band_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.latch_pin_hole_dia_ref_mm}}", depth_mm = "{{process.latch_ream_depth_mm}}" }
 instruction = "The .1240 reamer; set 600. Lead chamfer on mouth, zero quill scale; feed slowly to {{process.latch_ream_depth_mm:in.3dot}} plus .020 chamfer; withdraw spindle running. Spindle off, stopped; still chucked, blow out and wipe dry; offer clean MHA-PD-VN-58 dowel (1/8 × 7/8) chamfered end first by hand, then remove."
 inspection = "Depth ≥{{cad.latch_pin_hole_depth_min_in:.2f}} (quill read {{process.latch_ream_depth_mm:in.3dot}} + .020; short: ream deeper now). Dowel must not enter past chamfer by hand (note 3 press fit); slides in: scrap and remake from {{setup.saw-blank-sub-plate}}."
-gauge_checks = [{ gauge = "lathe-tailstock-quill", min_mm = "{{cad.latch_pin_hole_depth_mm}}" }]
+gauge_checks = [{ gauge = "lathe-tailstock-quill", min_mm = "{{cad.latch_pin_hole_depth_mm}}" }, { mate = "{{cad.latch_pin_hole_mate}}" }]
 fluid = "ream"
 diagram = { file = "diagrams/latch-ream.svg", alt = "To scale, the same section: the .1240 reamer in the latch-pin hole to {{process.latch_ream_depth_mm:in.3dot}} plus its .020 chamfer." }
 rpm = 600

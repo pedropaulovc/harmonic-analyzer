@@ -774,21 +774,21 @@ def test_collar_feature_bands_are_the_printed_ones() -> None:
     assert undercut["width"] == pytest.approx([_in(0.05), _in(0.07)])
     assert undercut["corner_radius_max"] == pytest.approx(_in(0.004))
     assert undercut["mate"] == "MHA-PD-09"
-    # The reamed bore: the reamer's size, its analysis band (no printed
-    # band), pressed on MHA-PD-08's knurl.
+    # The reamed bore: the reamer's size and no band (no analysis band
+    # rides along), pressed on MHA-PD-08's knurl.
     bore = features["bore"]
-    assert bore["dia"] == pytest.approx([_in(0.2510), _in(0.2515)])
+    assert bore["dia_ref"] == pytest.approx(_in(0.2510))
+    assert "dia" not in bore
     assert bore["thru"] is True and bore["process"] == "ream"
     assert bore["mate"] == "MHA-PD-08"
     for name, sign in (("dowel_a", 1.0), ("dowel_b", -1.0)):
         dowel = features[name]
-        # ANALYSIS bands, bound only because the adapter requires limits: the
-        # sheet prints neither (the dowel is the gauge, the offset a REF
-        # target tried with the wheels).  The offset's is the shop's
-        # reamed-hole location row, what the walls are charged.
-        assert dowel["dia"] == pytest.approx([_in(0.0930), _in(0.0935)])
-        offset = [_in(0.2756 - 0.002), _in(0.2756 + 0.002)]
-        assert dowel["offset"] == pytest.approx(offset, abs=2e-3)
+        # The sheet prints neither band (the dowel is the gauge, the offset
+        # a REF target tried with the wheels), so neither is exported: the
+        # reamer's size and the target only.
+        assert dowel["dia_ref"] == pytest.approx(_in(0.0930))
+        assert dowel["offset_nominal"] == pytest.approx(_in(0.2756), abs=2e-3)
+        assert "dia" not in dowel and "offset" not in dowel
         assert dowel["at"] == pytest.approx([0.0, sign * spec.PIN_CIRCLE_RADIUS, 0.0])
         assert dowel["thru"] is True and dowel["process"] == "ream"
         assert dowel["mate"] == "MHA-SH-VN-60"

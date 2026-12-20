@@ -77,6 +77,19 @@ plan's `adapter` is a prechips adapter written against that part's manifest
 contents, so a drawing change that alters the manifest's requirements needs a
 prechips adapter release before the traveler passes again.
 
+A manifest binds only what the drawing prints (`[dwg.spec.fit-necessity]`,
+guidelines rule 4): never an analysis band the sheet does not print, bound
+so an adapter has limits. prechips 0.11.94 and later take the two no-band
+forms. A hole printed at its tool's size with no band (a named reamer)
+exports `dia_ref` and the `mate` it is accepted on in place of `dia`. A
+diameter made to fit its mate exports `dia_ref` (REF), `mate` or `mates`, and
+`fit_feel` (the printed acceptance, listed). The plan sizes the reamer with
+`sizing = { kind = "ref", ref_mm = "{{cad.<hole>_dia_ref_mm}}" }` (a bush's
+bore: `{{cad.bore_dia_mm}}`) and accepts by trying the mate,
+`gauge_checks = [{ mate = "{{cad.<feature>_mate}}" }]`. An acceptance the
+owner rules beyond the sheet, such as a GO/NO-GO pin pair, goes in the plan's
+`[parameters]` with its ruling, never in the manifest.
+
 Plan parameters that size envelopes and pictures (vise jaw width, jaw height
 and bed height) repeat the shop's `workholding.vise-pm-6` (`shop/common.toml`), because prechips
 plan bindings cannot read shop records; each such parameter names the shop

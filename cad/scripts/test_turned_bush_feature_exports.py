@@ -253,8 +253,11 @@ def test_the_paper_drive_bushes_print_the_sheets_bands() -> None:
     assert _inch([bush["shoulder"]["root_radius_max"]]) == [0.005]
     assert _inch(bush["far_end"]["length"]) == [1.195, 1.205]
     # Reamed through after pressing, at MHA-PD-00: the bush's own traveler
-    # leaves its drilled hole for that ream.
-    assert _inch(bush["bore"]["dia"]) == [0.249, 0.2495]
+    # leaves its drilled hole for that ream.  The sheet prints the reamer's
+    # size and no band, accepted on the knob shaft.
+    assert "dia" not in bush["bore"]
+    assert _inch([bush["bore"]["dia_ref"]]) == [0.249]
+    assert bush["bore"]["mate"] == "MHA-PD-08"
     assert bush["bore"]["made_at"] == "assembly"
     assert _inch([bush["bore"]["wall_min"]]) == [0.068]
 
