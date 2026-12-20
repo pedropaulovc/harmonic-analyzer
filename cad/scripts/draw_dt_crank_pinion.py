@@ -48,7 +48,6 @@ from _drawing_common import (
     rebuild_drawing,
     stamp_drawing_summary,
 )
-from _drawing_curve_quality import set_precise_curve_quality
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
@@ -610,9 +609,6 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Set highest curve resolution before placing views so involute tooth ends
-    # render smoothly in the 3:1 isometric instead of faceted polygons.
-    set_precise_curve_quality(adapter, label="crank-pinion")
 
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=VIEW_SCALE)
     right = create_section_view(
