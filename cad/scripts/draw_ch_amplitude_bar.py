@@ -49,7 +49,6 @@ from _drawing_dimensions import (
     set_dimension_callouts,
     set_reference_dimension,
 )
-from _drawing_curve_quality import set_precise_curve_quality
 from _drawing_leader_notes import add_leader_note
 from _drawing_view_arrow import square_view_arrow
 from _drawing_notes import add_property_linked_note
@@ -1089,8 +1088,6 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
-    # Increase curve quality so the small pin hole renders round, not polygonal.
-    set_precise_curve_quality(adapter, label="amplitude-bar")
 
     # The front view goes on first: the first view is the title block's
     # property view.

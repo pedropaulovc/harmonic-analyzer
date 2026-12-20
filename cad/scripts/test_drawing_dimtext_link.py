@@ -73,15 +73,57 @@ def _passthrough_early_bound(obj: Any, *_args: Any, **_kwargs: Any) -> Any:
     return obj
 
 
+class _FakePreferences:
+    """IModelDocExtension's document preferences, optionally refusing to keep one."""
+
+    def __init__(self, *, sticky: bool = True) -> None:
+        self.values: dict[int, Any] = {45: 1, 46: 50, 527: False}
+        self.sticky = sticky
+
+    def GetUserPreferenceInteger(self, preference: int, _option: int) -> int:
+        return self.values[preference]
+
+    def GetUserPreferenceToggle(self, preference: int, _option: int) -> bool:
+        return self.values[preference]
+
+    def SetUserPreferenceInteger(self, preference: int, _option: int, value: int) -> bool:
+        if self.sticky:
+            self.values[preference] = value
+        return True
+
+    def SetUserPreferenceToggle(self, preference: int, _option: int, value: bool) -> bool:
+        self.values[preference] = value
+        return True
+
+
+def test_every_new_drawing_pins_precise_curve_quality(monkeypatch) -> None:
+    monkeypatch.setattr(_drawing_common, "_early_bound", _passthrough_early_bound)
+    preferences = _FakePreferences()
+    adapter = SimpleNamespace(currentModel=SimpleNamespace(Extension=preferences))
+
+    _drawing_common._pin_precise_curve_quality(adapter)
+
+    # Custom wireframe resolution at its finest setting, high curve quality on.
+    assert preferences.values == {45: 2, 46: 100, 527: True}
+
+    dropped = SimpleNamespace(
+        currentModel=SimpleNamespace(Extension=_FakePreferences(sticky=False))
+    )
+    with pytest.raises(RuntimeError, match="did not persist"):
+        _drawing_common._pin_precise_curve_quality(dropped)
+
+
 def test_new_project_drawing_disables_link_external_dim_text(monkeypatch) -> None:
     events: list[str] = []
     sw = _FakeSwApp(enabled=True, run_ok=True)
     sheet = SimpleNamespace(SetScale=lambda *_a: True)
+    preferences = _FakePreferences()
     draw = SimpleNamespace(
         EditSheet=lambda: events.append("EditSheet"),
         GetCurrentSheet=lambda: sheet,
         ViewZoomtofit2=lambda: events.append("Zoom"),
         ForceRebuild3=lambda _top: True,
+        Extension=preferences,
     )
 
     def _run_command(cmd: int, title: str) -> bool:
@@ -116,6 +158,8 @@ def test_new_project_drawing_disables_link_external_dim_text(monkeypatch) -> Non
     assert sw.commands_checked == [_drawing_common._SW_CMD_LINK_EXTERNAL_DIM_TEXT]
     assert sw.commands_run == [(_drawing_common._SW_CMD_LINK_EXTERNAL_DIM_TEXT, "")]
     assert events.index("EditSheet") < events.index("RunCommand:636:")
+    # Curve quality is the document's own and set by the shared creation path.
+    assert preferences.values[46] == 100
 
 
 def test_disable_external_dim_text_link_fails_when_command_disabled_or_refused(

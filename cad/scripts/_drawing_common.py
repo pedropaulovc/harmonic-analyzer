@@ -477,6 +477,71 @@ def _disable_external_dim_text_link(adapter: Any) -> None:
     )
 
 
+# SOLIDWORKS 2026 swconst typelib: the DOCUMENT's Image Quality, not the
+# application default nor the source model's shaded/draft tessellation.
+_IMAGE_QUALITY_WIREFRAME = 45
+_IMAGE_QUALITY_WIREFRAME_VALUE = 46
+_IMAGE_QUALITY_HIGH_CURVES = 527
+_NO_PREFERENCE_OPTION = 0
+_WIREFRAME_CUSTOM = 2
+_CURVE_RESOLUTION = 100
+
+
+def _read_curve_quality(extension: Any) -> tuple[Any, Any, Any]:
+    return (
+        extension.GetUserPreferenceInteger(
+            _IMAGE_QUALITY_WIREFRAME, _NO_PREFERENCE_OPTION
+        ),
+        extension.GetUserPreferenceInteger(
+            _IMAGE_QUALITY_WIREFRAME_VALUE, _NO_PREFERENCE_OPTION
+        ),
+        extension.GetUserPreferenceToggle(
+            _IMAGE_QUALITY_HIGH_CURVES, _NO_PREFERENCE_OPTION
+        ),
+    )
+
+
+@_telemetry.traced("drawing.precise_curve_quality")
+def _pin_precise_curve_quality(adapter: Any) -> None:
+    """Pin the new drawing's curve resolution to its finest setting (#1141).
+
+    Faceted=False selects precise HLR, but its curves still use the drawing
+    document's wireframe-resolution slider: the chord count follows the model
+    size instead of the view scale, so an enlarged view of a small round
+    printed as a polygon (a 10:1 section of a Ø1.588 land read as ~12 flats).
+    The high-curve option refines the angular tolerance at settings 92..100
+    (SDK Document Properties > Image Quality). It must be set before any
+    model view computes its geometry. Every setter is read back; a value
+    that does not persist raises.
+    """
+    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
+    before = _read_curve_quality(extension)
+    for preference, value in (
+        (_IMAGE_QUALITY_WIREFRAME, _WIREFRAME_CUSTOM),
+        (_IMAGE_QUALITY_WIREFRAME_VALUE, _CURVE_RESOLUTION),
+    ):
+        if (
+            extension.SetUserPreferenceInteger(preference, _NO_PREFERENCE_OPTION, value)
+            is not True
+        ):
+            raise RuntimeError("failed to set the drawing's curve resolution")
+    if (
+        extension.SetUserPreferenceToggle(
+            _IMAGE_QUALITY_HIGH_CURVES, _NO_PREFERENCE_OPTION, True
+        )
+        is not True
+    ):
+        raise RuntimeError("failed to set the drawing's high curve quality")
+    after = _read_curve_quality(extension)
+    if after[:2] != (_WIREFRAME_CUSTOM, _CURVE_RESOLUTION) or after[2] is not True:
+        raise RuntimeError(f"drawing curve quality did not persist: {after!r}")
+    _telemetry.event(
+        "drawing.curve_quality",
+        before=str(before),
+        after=str(after),
+    )
+
+
 @_telemetry.traced("drawing.new_from_template")
 def new_project_drawing(
     adapter: Any,
@@ -513,6 +578,7 @@ def new_project_drawing(
     )
     if checkpoint is not None:
         checkpoint("after_new_document")
+    _pin_precise_curve_quality(adapter)
     ddoc = _early_bound(
         draw, "IDrawingDoc"
     )  # IDrawingDoc view for drawing-only methods (same dispatch)
