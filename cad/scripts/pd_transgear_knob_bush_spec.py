@@ -33,11 +33,6 @@ from _surface_finish import MACHINED_UM, SurfaceFinishControl
 
 UNIT = BUSH.UNIT
 
-# The reamed running bore's ANALYSIS band, (upper, lower): what the reamer
-# is taken to cut.  Not a printed limit (the sheet prints the reamer's size
-# and no band); the feature declaration and the stacks read it.
-BORE_BAND = (max(BUSH.BORE_DIA_LIMITS), min(BUSH.BORE_DIA_LIMITS))
-
 
 # --- Datum and the bore's frame -----------------------------------------------
 PART_DATUMS = (PartDatum("A", PlanarFace((0.0, 1.0, 0.0), BUSH.HUB_LENGTH)),)

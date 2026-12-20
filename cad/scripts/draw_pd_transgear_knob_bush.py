@@ -249,7 +249,7 @@ SECTION_POSITION_TOL_M = 1e-4
 # its root R.005 MAX; the length at the title block's three-place band (owner
 # ruling 2026-12-13, Option C); the bore its reamer's size and no band
 # (exported as that size and the MHA-PD-08 knob shaft it is accepted on,
-# prechips 0.11.94's no-band hole; BORE_BAND stays the spec's analysis),
+# prechips' no-band hole),
 # reamed through after pressing in MHA-PD-19 (MHA-PD-00), square to A,
 # under the stated wall. Each ``span`` is a diameter's model-Y extent. The
 # sheet's one numbered note is the bore's fit statement.  The declarations

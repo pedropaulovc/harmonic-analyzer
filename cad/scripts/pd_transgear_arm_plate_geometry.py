@@ -129,12 +129,9 @@ LOCATOR_SITES_MM = tuple(
     (x - BORE_STATION, y - BORE_OFFSET) for x, y in ARM.LOCATOR_SITES_MM
 )
 # The .1260 set reamer's size, printed with no band (the dowel slides in,
-# no shake); the band is the ANALYSIS band the walls are judged at.
+# no shake); the walls are judged at the dowel spec's slip-hole limits.
 LOCATOR_HOLE_DIA_MM = min(LOCATING_PIN.SLIP_HOLE_LIMITS_MM)  # .1260
 LOCATOR_HOLE_PLACES = 4
-LOCATOR_HOLE_BAND_MM = tuple(
-    limit - LOCATOR_HOLE_DIA_MM for limit in reversed(LOCATING_PIN.SLIP_HOLE_LIMITS_MM)
-)
 
 # --- Screw holes: 2 x 82° countersinks for the #8 clamp heads ----------------
 # Clearance, a #1 drill (.228) +.004/0. Accommodate the published ASME maximum

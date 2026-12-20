@@ -118,8 +118,8 @@ def test_the_plate_hole_is_the_bush_press_band() -> None:
 
 
 def test_the_bands_live_on_the_model_from_named_constants() -> None:
-    # The reamed running bore prints the reamer's size and no band (rule 4,
-    # fit audit 2026-11-23); BORE_BAND is the analysis band the stacks read.
+    # The reamed running bore prints the reamer's size and no band
+    # ([dwg.spec.fit-necessity], fit audit 2026-11-23).
     # BushLength uses the title block's three-place ±.005 band (owner ruling
     # 2026-12-13, Option C), so only HubLength carries an explicit model band.
     assert model_toleranced_dimensions(part) == {
@@ -128,7 +128,6 @@ def test_the_bands_live_on_the_model_from_named_constants() -> None:
     assert "_press_dia_reference(adapter)" in Path(part.__file__).read_text(
         encoding="utf-8"
     )
-    assert spec.BORE_BAND == (max(BUSH.BORE_DIA_LIMITS), min(BUSH.BORE_DIA_LIMITS))
     # Every explicit model band is narrower than the title-block row its places claim.
     assert BUSH.HUB_LENGTH_BAND < _printed_tolerance.printed_band_mm(
         BUSH.HUB_LENGTH_PLACES, unit=BUSH.UNIT

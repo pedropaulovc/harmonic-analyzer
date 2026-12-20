@@ -556,6 +556,28 @@ INDEXED_FIT_BANDS: dict[tuple[str, str], str] = {
         "to the measured MHA-PD-19 hole and no band: indexed for the plate "
         "stub's envelope and the press-to-bore wall"
     ),
+    # #3504: these holes and the pin print their tool's size or a fit by feel
+    # and no band (prechips' no-band forms); the manifests no longer carry
+    # the analysis bands, which the specs still index.
+    ("pd_transgear_arm_geometry", "PIN_BORE_DIA_BAND"): (
+        "analysis band of the .1260 set-reamed pin bore, which prints the "
+        "reamer's size and no band: indexed for the bore's walls, the no-go "
+        "pin check and the pin's bond gap"
+    ),
+    ("pd_transgear_arm_geometry", "PIN_HOLE_DIA_BAND"): (
+        "analysis band of the reamed latch-pin hole, which prints the "
+        "reamer's size and no band: indexed for the hole's walls and the "
+        "latch pin's press"
+    ),
+    ("pd_transgear_disc_hub_spec", "BORE_BAND"): (
+        "analysis band of the reamed bore, which prints the reamer's size and "
+        "no band (GO/NO-GO pins in the plan, owner ruling 2026-11-26): indexed "
+        "for the clearance on MHA-PD-06's boss and the bore's walls"
+    ),
+    ("pd_transgear_pin_spec", "DIA_BAND"): (
+        "analysis band of the shank, which prints REF and is turned to slide "
+        "in its bores by feel: indexed for the running and bonded clearances"
+    ),
 }
 
 KNOWN_BAD: dict[str, pytest.MarkDecorator] = {}
