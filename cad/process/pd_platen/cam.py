@@ -150,6 +150,9 @@ TAP_PAST_MM = 0.1 * IN
 # most this many plate thicknesses (author's criterion; a wider one would let
 # the cutter push the plate down into it).
 TAPE_GAP_MAX_THICKNESSES = 2.0
+# A hand-laid tape strip starts within this of its mark, either way (the
+# blank's own placement tolerance).
+TAPE_HAND_PLACE_MM = IN / 16
 # Keep-out shapes stand this high above Z0: every move over a clamp zone,
 # whatever its height, is refused.
 CLAMP_TOP_MM = 1000.0
@@ -669,22 +672,30 @@ def context(
         raise ValueError("the blank's seams lie within a quarter strip of the bar's")
     if not 0 <= gap <= TAPE_GAP_MAX_THICKNESSES * thick:
         raise ValueError(f"a {gap:.2f} seam: the plate does not bridge it")
-    # The bar's strips start the overhang left of the scribed line and run at
-    # least the overhang past the right end of the longest gated blank placed
-    # long, wholly on the skimmed seat (never across its step) and so clear
-    # of the step clamps' zones; the blank's strips are longer than the
-    # longest gated blank (trimmed flush).
+    # The bar's strips start the overhang left of the scribed line, laid
+    # within TAPE_HAND_PLACE_MM of that mark either way: they still cover the
+    # blank's left end, run at least the overhang less that allowance past
+    # the right end of the longest gated blank placed long (what the left end
+    # gets), and stay wholly on the skimmed seat (never across its step) and
+    # so clear of the step clamps' zones; the blank's strips are longer than
+    # the longest gated blank (trimmed flush).
     overhang = p["tape_end_overhang_mm"]
     bar_strip = p["tape_bar_strip_length_mm"]
     tape_x = (-margin_x - overhang, -margin_x - overhang + bar_strip)
-    if overhang <= tol:
+    hand = TAPE_HAND_PLACE_MM
+    if overhang - hand <= tol:
         raise ValueError("the bar's tape can leave the blank's left end bare")
+    # Laid hand short, the strips run at least overhang - hand past the
+    # blank: their nominal end at least the overhang past it.
     if tape_x[1] - (-margin_x + tol + l_max) < overhang:
         raise ValueError(
-            f"the bar's {bar_strip} strips end under {overhang} past the longest blank"
+            f"the bar's {bar_strip} strips, laid {hand:.4f} short, end under "
+            f"{overhang - hand:.4f} past the longest blank"
         )
-    if tape_x[0] < seat[0] or tape_x[1] > seat[1]:
-        raise ValueError("the bar's tape runs off the skimmed seat, across its step")
+    if tape_x[0] - hand < seat[0] or tape_x[1] + hand > seat[1]:
+        raise ValueError(
+            f"the bar's tape, laid {hand:.4f} off its mark, runs off the skimmed seat, across its step"
+        )
     if p["tape_blank_strip_length_mm"] < l_max:
         raise ValueError("the blank's strips leave an end of the longest blank bare")
     # The bond prechips is told: the tape under a square patch as long as the
