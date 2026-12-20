@@ -338,8 +338,8 @@ def external_mate_rows(rows: list[dict], slice_instances: set[str]) -> list[dict
     """Filter ``rows`` to external mates touching ``slice_instances`` in tree (slot) order.
 
     A mate is external if it references a slice instance plus either a root
-    plane or an outside component (calibrated 2026-07-09 in
-    ``diagnostics/diag_copy_with_mates_slice.py --calibrate``).
+    plane or an outside component (calibrated 2026-07-09 by the since-retired
+    copy-with-mates slice probe's ``--calibrate`` run).
     """
     return [
         r for r in rows

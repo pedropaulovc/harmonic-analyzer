@@ -799,38 +799,21 @@ def build(adapter) -> dict[str, str]:
             CreateAxisParameters(mode="two_planes", planes=["Top Plane", "Right Plane"])
         ),
     ).name
-    adapter._zoom_to_fit(adapter.currentModel)
-    # The seed gap spans angles Half - Corner..Half + Corner (under 15 deg at
-    # T24); the OD candidates below stay on uncut blank.
-    candidates = [[0.0, 0.0, seat_geometry.PLATE / 2.0]]
-    for angle_deg in (-45.0, -90.0, -135.0, 135.0, 45.0):
-        a = math.radians(angle_deg)
-        candidates.append(
-            [ra_default_mm * math.cos(a), ra_default_mm * math.sin(a), seat_geometry.PLATE / 2.0]
-        )
-    pattern = None
-    for point in candidates:
-        # geometry_pattern: per-instance re-solve of the global-driven gap
-        # profile produced corrupt sliver cuts (live SW 2026 finding, this
-        # part's equation-curve form); verbatim geometry copies are exact.
-        res = adapter.circular_pattern_feature(
+    # geometry_pattern: per-instance re-solve of the global-driven gap profile
+    # produced corrupt sliver cuts (live SW 2026 finding, this part's
+    # equation-curve form); verbatim geometry copies are exact.
+    check(
+        f"pattern ToothGap about {pattern_axis}",
+        adapter.circular_pattern_feature(
             CircularPatternParameters(
-                axis_point=point,
+                axis_name=pattern_axis,
                 features=[gap_cut],
                 count=DEFAULT_TEETH,
                 geometry_pattern=True,
             )
-        )
-        if res.is_success:
-            pattern = res
-            _telemetry.success(f"circular pattern axis via point {point}")
-            break
-        _telemetry.debug(f"axis candidate {point} failed: {res.error}")
-    if pattern is None:
-        raise RuntimeError("circular pattern: no axis candidate selectable")
+        ),
+    )
     gap_pattern = name_last_feature(adapter, "ToothGapPattern")
-    # Hide only now: the pattern picks the axis by screen point, which a
-    # blanked axis would refuse.
     blank_reference_geometry(adapter, ((pattern_axis, "AXIS"),))
     count_dim = pattern_count_dimension(adapter, gap_pattern, DEFAULT_TEETH)
     check(

@@ -77,9 +77,8 @@ def _select_measure_entities(adapter: Any, params: MeasureParameters) -> None:
     """Select every requested entity, replacing the current selection set.
 
     Named entities go through ``SelectByID2`` with their name; unnamed ones
-    (faces/edges/vertices) are located by a point on them — subject to the
-    view-dependent picking caveat documented on :func:`_select_by_point`, which
-    finds an edge or face the pick misses by geometry.
+    (a part's faces/edges/vertices) are located by a point on them, by
+    geometry (:func:`_select_by_point`).
 
     Args:
         adapter: Connected adapter with a non-``None`` ``currentModel``.

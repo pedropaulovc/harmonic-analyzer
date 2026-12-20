@@ -821,7 +821,6 @@ def build(adapter: Any) -> dict[str, str]:
     # The 1/4-20 cosmetic thread from the tip chamfer's major edge back to
     # the relief's front shoulder (THREAD TO RELIEF), so the shaded views
     # show the thread the callout names.  It cuts nothing.
-    adapter._zoom_to_fit(adapter.currentModel)
     check(
         f"cosmetic thread {THREAD}",
         adapter.add_thread(

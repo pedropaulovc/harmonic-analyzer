@@ -845,22 +845,13 @@ def build(adapter) -> dict[str, str]:
             adapter, f"{configuration} single stock gap", single_cut,
             0.01 * removed - area_error,
         )
-        adapter._zoom_to_fit(adapter.currentModel)
-        candidates = [[0.0, 0.0, FACE_WIDTH / 2.0]]
-        for degrees in (-45.0, -90.0, -135.0, 135.0, 45.0):
-            angle = math.radians(degrees)
-            candidates.append([
-                profile.blank_radius_mm * math.cos(angle),
-                profile.blank_radius_mm * math.sin(angle), FACE_WIDTH / 2.0,
-            ])
-        for point in candidates:
-            result = adapter.circular_pattern_feature(CircularPatternParameters(
-                axis_point=point, features=[cut_name], count=teeth, geometry_pattern=True,
-            ))
-            if result.is_success:
-                break
-        else:
-            raise RuntimeError(f"{configuration}: no circular pattern axis selectable")
+        check(
+            f"pattern {configuration} gap about {pattern_axis}",
+            adapter.circular_pattern_feature(CircularPatternParameters(
+                axis_name=pattern_axis, features=[cut_name], count=teeth,
+                geometry_pattern=True,
+            )),
+        )
         name_last_feature(adapter, pattern_name)
         count_dimensions[teeth] = pattern_count_dimension(adapter, pattern_name, teeth)
         expected = _expected_configuration_volume(teeth)

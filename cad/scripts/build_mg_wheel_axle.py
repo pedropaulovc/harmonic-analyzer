@@ -394,7 +394,6 @@ def build(adapter) -> dict[str, str]:
 
     # Cosmetic #4-40 from the thread's dome-end edge back to the relief, so
     # the shaded isometric shows the thread the callout names. It cuts nothing.
-    adapter._zoom_to_fit(adapter.currentModel)
     check(
         f"cosmetic thread {THREAD}",
         adapter.add_thread(

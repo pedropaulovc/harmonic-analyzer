@@ -598,20 +598,6 @@ def component_named_ref(
     return MateEntityRef(entity_type=entity_type, component=component, name=name)
 
 
-def bore_axis_ref(point_mm: list[float], entity_type: str = "FACE") -> Any:
-    """A ``MateEntityRef`` selecting a cylindrical face/axis by a point on it.
-
-    ``point_mm`` is in the final (mirrored) machine frame (the same frame the
-    component occupies after :func:`place_component`), so concentric /
-    coincident selections land on the as-built geometry. Use a point on the
-    bore wall at mid-depth; ``entity_type="AXIS"`` with a name is the fallback
-    when no stable face point exists.
-    """
-    from solidworks_mcp.adapters.base import MateEntityRef
-
-    return MateEntityRef(entity_type=entity_type, point=list(point_mm))
-
-
 def _add_mate(
     adapter: Any,
     kind: str,

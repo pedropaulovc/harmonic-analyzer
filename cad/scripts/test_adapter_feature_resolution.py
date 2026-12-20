@@ -14,9 +14,12 @@ checked-in wrapper. Every build leaf runs these calls, so this pins them:
   expected ``GetTypeName2`` picks the created feature, and a missing or
   ambiguous match raises (unless the call declares it creates several, such as
   evenly distributed reference points, in which case the newest is returned);
-* a raw body edge is only ever queried through ``_com._com_invoke`` (a
+* a raw body entity is only ever queried through ``_com._com_invoke`` (a
   by-name call on it raises inside ``_attempt`` and silently drops the edge),
-  so a linear pattern's direction edge and a measure's edge are found.
+  so a linear pattern's direction edge and a measure's edge are found;
+* a point selects the part's body entity nearest it by geometry, never through
+  the view: a point as near two entities raises, and every selection is read
+  back from the selection manager (#1059).
 
 The raw-call tests use ``RawDispatch``, which answers ``InvokeTypes`` only and
 asserts the whole header. Every header is read as DATA from the checked-in
@@ -66,6 +69,8 @@ ENTITY_SELECT2 = (65552, 0, 1, (11, 0), ((11, 1), (3, 1)))
 EDGE_GET_CURVE = (1, 0, 1, (9, 0), ())
 EDGE_GET_CURVE_PARAMS2 = (24, 0, 1, (12, 0), ())
 CURVE_IS_LINE = (5, 0, 1, (11, 0), ())
+BODY_GET_VERTICES = (177, 0, 1, (12, 0), ())
+VERTEX_GET_POINT = (1, 0, 1, (12, 0), ())
 
 PINNED = {
     ("IModelDoc2", "FirstFeature"): FIRST_FEATURE,
@@ -74,6 +79,8 @@ PINNED = {
     ("IFeature", "Name"): FEATURE_NAME,
     ("IFeature", "GetTypeName2"): GET_TYPE_NAME2,
     ("IBody2", "GetEdges"): BODY_GET_EDGES,
+    ("IBody2", "GetVertices"): BODY_GET_VERTICES,
+    ("IVertex", "GetPoint"): VERTEX_GET_POINT,
     ("IEdge", "GetClosestPointOn"): EDGE_GET_CLOSEST_POINT_ON,
     ("IEdge", "GetCurve"): EDGE_GET_CURVE,
     ("IEdge", "GetCurveParams2"): EDGE_GET_CURVE_PARAMS2,
@@ -177,9 +184,16 @@ def _raise(message):
     return fail
 
 
+def _same(first, second):
+    """``ISldWorks.IsSame``: 1 when both name one COM object (a bound wrapper
+    names its ``_oleobj_``), else 0."""
+    return int(getattr(first, "_oleobj_", first) is getattr(second, "_oleobj_", second))
+
+
 class Adapter:
     def __init__(self, model):
         self.currentModel = model
+        self.swApp = SimpleNamespace(IsSame=_same)
 
     def _attempt(self, callback, default=None):
         try:
@@ -192,6 +206,39 @@ class Adapter:
 
     def _get_feature_id(self, feature):
         return feature.Name
+
+
+class Selection:
+    """The model's selection list as ``ISelectionMgr`` reads it. An entity
+    joins it through its own ``IEntity.Select2`` (:meth:`select2`)."""
+
+    def __init__(self):
+        self.items = []
+
+    def select2(self, entity, type_code):
+        def select(append, mark):
+            if not append:
+                self.items.clear()
+            self.items.append((entity, type_code, mark))
+            return True
+
+        return select
+
+    def clear(self, _all=True):
+        self.items.clear()
+        return True
+
+    def GetSelectedObjectCount2(self, _mark):  # noqa: N802
+        return len(self.items)
+
+    def GetSelectedObjectType3(self, index, _mark):  # noqa: N802
+        return self.items[index - 1][1]
+
+    def GetSelectedObjectMark(self, index):  # noqa: N802
+        return self.items[index - 1][2]
+
+    def GetSelectedObject6(self, index, _mark):  # noqa: N802
+        return self.items[index - 1][0]
 
 
 class RawDispatch:
@@ -220,6 +267,8 @@ INVOKED = [
     ("IFeature", "Name", ()),
     ("IFeature", "GetTypeName2", ()),
     ("IBody2", "GetEdges", ()),
+    ("IBody2", "GetVertices", ()),
+    ("IVertex", "GetPoint", ()),
     ("IEdge", "GetClosestPointOn", (0.001, 0.002, 0.003)),
 ]
 
@@ -274,30 +323,47 @@ def test_invoke_returns_object_results_unwrapped():
 @windows_only
 @pytest.mark.usefixtures("generated_wrapper")
 def test_edge_selection_selects_the_nearest_edge_through_ientity():
-    def edge(closest):
-        return RawDispatch(
-            {
-                EDGE_GET_CLOSEST_POINT_ON[0]: (
-                    EDGE_GET_CLOSEST_POINT_ON,
-                    lambda x, y, z: closest,
-                ),
-                ENTITY_SELECT2[0]: (ENTITY_SELECT2, True),
-            }
-        )
+    far = _body_edge((0.0103, 0.0, 0.0))
+    near = _body_edge((0.0101, 0.0, 0.0))
+    missed = _body_edge((0.5, 0.5, 0.5))
+    model = _model_of(far, near, missed)
 
-    far = edge((0.0103, 0.0, 0.0))
-    near = edge((0.0101, 0.0, 0.0))
-    missed = edge((0.5, 0.5, 0.5))
-    body = RawDispatch({BODY_GET_EDGES[0]: (BODY_GET_EDGES, (far, near, missed))})
-    model = SimpleNamespace(
-        GetBodies2=lambda _type, _visible: (body,), ClearSelection2=lambda _a: True
-    )
-
-    assert features._select_edges_geometric(Adapter(model), [[10.0, 0.0, 0.0]])
+    features._select_edge_points(Adapter(model), [[10.0, 0.0, 0.0]])
 
     probe = (EDGE_GET_CLOSEST_POINT_ON, (0.01, 0.0, 0.0))
     assert far.calls == [probe] and missed.calls == [probe]
     assert near.calls == [probe, (ENTITY_SELECT2, (True, 0))]
+    assert model.SelectionManager.items == [(near, 1, 0)]
+
+
+@windows_only
+@pytest.mark.usefixtures("generated_wrapper")
+def test_a_point_on_two_edges_names_neither():
+    """A point where two edges meet (a vertex) is as near both: whichever the
+    enumeration listed first would win, so the pick refuses instead."""
+    first = _body_edge((0.01, 0.0, 0.0))
+    second = _body_edge((0.01, 0.0, 0.0))
+    model = _model_of(first, second)
+
+    with pytest.raises(RuntimeError, match=r"ambiguous pick at \[10\.0, 0\.0, 0\.0\] mm: 2 IEdge"):
+        features._select_edge_points(Adapter(model), [[10.0, 0.0, 0.0]])
+    assert model.SelectionManager.items == []
+
+
+@windows_only
+@pytest.mark.usefixtures("generated_wrapper")
+def test_a_selection_that_reads_back_as_another_entity_fails():
+    """``Select2`` answering True says nothing about what got selected."""
+    near = _body_edge((0.01, 0.0, 0.0))
+    other = _body_edge((0.5, 0.0, 0.0))
+    model = _model_of(near, other)
+    near.answers[ENTITY_SELECT2[0]] = (
+        ENTITY_SELECT2,
+        model.SelectionManager.select2(other, 1),
+    )
+
+    with pytest.raises(RuntimeError, match=r"read back as swSelectType_e 1 under mark 0 \(IsSame 0\)"):
+        features._select_edge_points(Adapter(model), [[10.0, 0.0, 0.0]])
 
 
 def _body_edge(closest, *, line=True, start=(0.0, 0.0, 0.0), end=(0.0, 0.0, 0.0)):
@@ -322,12 +388,17 @@ def _body_edge(closest, *, line=True, start=(0.0, 0.0, 0.0), end=(0.0, 0.0, 0.0)
 
 
 def _model_of(*edges, doc_type=1, **members):
-    """A part (swDocumentTypes_e 1) unless ``doc_type`` says otherwise."""
+    """A part (swDocumentTypes_e 1) unless ``doc_type`` says otherwise, whose
+    edges join its ``SelectionManager`` when selected."""
+    selection = Selection()
+    for edge in edges:
+        edge.answers[ENTITY_SELECT2[0]] = (ENTITY_SELECT2, selection.select2(edge, 1))
     body = RawDispatch({BODY_GET_EDGES[0]: (BODY_GET_EDGES, edges)})
     return SimpleNamespace(
         GetType=lambda: doc_type,
         GetBodies2=lambda _type, _visible: (body,),
-        ClearSelection2=lambda _a: True,
+        ClearSelection2=selection.clear,
+        SelectionManager=selection,
         **members,
     )
 
@@ -362,15 +433,14 @@ def test_linear_pattern_direction_is_the_nearest_straight_raw_edge_along_it():
 
 @windows_only
 @pytest.mark.usefixtures("generated_wrapper")
-def test_measure_finds_an_edge_the_point_pick_misses_by_geometry():
+def test_measure_selects_the_edge_on_the_point_by_geometry():
     """Farm build of stack #1120: magnifying_wheel's rim-OD pick missed on one
     seat and hit on another with the same leaf inputs, because SelectByID2 picks
-    at the point's screen projection and the seat's view decides."""
+    at the point's screen projection and the seat's view decides. The view pick
+    is gone: geometry alone names the edge."""
     rim = _body_edge((0.05, 0.0, 0.004))
     hub = _body_edge((0.01, 0.0, 0.005))
-    model = _model_of(
-        hub, rim, Extension=SimpleNamespace(SelectByID2=lambda *_args: False)
-    )
+    model = _model_of(hub, rim, Extension=SimpleNamespace(SelectByID2=_raise("view pick")))
 
     def select(point):
         measure._select_measure_entities(
@@ -396,7 +466,7 @@ def test_an_assembly_pick_that_misses_says_so_and_selects_nothing(caplog):
     fail loudly, not pick some body entity out of place."""
     rim = _body_edge((0.05, 0.0, 0.004))
     model = _model_of(
-        rim, doc_type=2, Extension=SimpleNamespace(SelectByID2=lambda *_args: False)
+        rim, doc_type=2, Extension=SimpleNamespace(SelectByID2=_raise("view pick"))
     )
 
     with pytest.raises(Exception, match=r"Failed to select EDGE at \[50.0, 0.0, 4.0\]"):
@@ -681,10 +751,38 @@ def test_the_diff_counts_from_the_end_only_when_positions_match_the_walk(
 # create_reference_point: "evenly" makes several points, one otherwise.
 
 
+class PlainEntity:
+    """A body edge or vertex for the plain-double tests, read through
+    ``getattr`` by ``_com._com_invoke``; selecting it joins ``selection``."""
+
+    def __init__(self, at, selection, type_code=1):
+        self.at = at
+        self.Select2 = selection.select2(self, type_code)
+
+    def GetClosestPointOn(self, _x, _y, _z):  # noqa: N802
+        return self.at
+
+    def GetPoint(self):  # noqa: N802
+        return self.at
+
+
+def _part_with(tree, *, edges=(), vertices=()):
+    """Give a Tree double one solid body and a selection manager."""
+    selection = Selection()
+    edge_entities = tuple(PlainEntity(at, selection) for at in edges)
+    vertex_entities = tuple(PlainEntity(at, selection, 3) for at in vertices)
+    body = SimpleNamespace(GetEdges=lambda: edge_entities, GetVertices=lambda: vertex_entities)
+    tree.GetType = lambda: 1  # swDocPART
+    tree.GetBodies2 = lambda _type, _visible: (body,)
+    tree.SelectionManager = selection
+    tree.ClearSelection2 = selection.clear
+    tree.Extension = SimpleNamespace(SelectByID2=_raise("view pick"))
+    return edge_entities, vertex_entities
+
+
 def _point_model(created):
     tree = Tree(*PART)
-    tree.ClearSelection2 = lambda _all: True
-    tree.Extension = SimpleNamespace(SelectByID2=lambda *_a, **_k: True)
+    _part_with(tree, edges=[(0.01, 0.0, 0.0)])
 
     def insert_reference_point(_type, _along, _value, count):
         for index in range(1, (count if created is None else created) + 1):
@@ -723,19 +821,31 @@ def test_a_single_point_call_that_adds_two_points_is_ambiguous():
         )
 
 
+def test_a_vertex_point_selects_the_vertex_on_it_under_its_mark():
+    """A plane's three_point/parallel_point vertices are point picks too."""
+    tree = Tree(*PART)
+    _, (on, off) = _part_with(tree, vertices=[(0.01, 0.0, 0.0), (0.0103, 0.0, 0.0)])
+
+    assert features._select_by_point(Adapter(tree), "VERTEX", [10.0, 0.0, 0.0], 1, True)
+    assert tree.SelectionManager.items == [(on, 3, 1)]
+    assert not features._select_by_point(Adapter(tree), "VERTEX", [11.0, 0.0, 0.0], 2, True)
+    assert tree.SelectionManager.items == [(on, 3, 1)]
+
+
 @windows_only
 @pytest.mark.usefixtures("generated_wrapper")
-def test_an_arc_centre_point_selects_its_edge_by_geometry_when_the_pick_misses():
+def test_an_arc_centre_point_selects_its_edge_by_geometry():
     """Farm build at 4eb6c5e: lever_wire's HookPoint pick on the far end of a
     352.8 mm wire missed on one seat ("Failed to select edge at point"), where
-    every other seat on record hit it with the same inputs."""
+    every other seat on record hit it with the same inputs. The pick no longer
+    goes through the view."""
     hook = _body_edge((0.0004, 0.352813, 0.0))
     hub = _body_edge((0.0004, 0.0, 0.0))
-    body = RawDispatch({BODY_GET_EDGES[0]: (BODY_GET_EDGES, (hub, hook))})
     tree = _point_model(created=None)
-    tree.Extension = SimpleNamespace(SelectByID2=lambda *_a, **_k: False)
-    tree.GetType = lambda: 1  # swDocPART
-    tree.GetBodies2 = lambda _type, _visible: (body,)
+    model = _model_of(hub, hook)
+    tree.GetBodies2 = model.GetBodies2
+    tree.SelectionManager = model.SelectionManager
+    tree.ClearSelection2 = model.ClearSelection2
 
     def arc_center(point):
         return reference_geometry._create_reference_point_impl(

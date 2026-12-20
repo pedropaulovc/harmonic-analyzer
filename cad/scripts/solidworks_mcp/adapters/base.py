@@ -219,11 +219,6 @@ class ExtrusionParameters(BaseModel):
     merge_result: bool = True
     feature_scope: bool = False
     auto_select: bool = True
-    selected_contours: list[tuple[float, float, float]] | None = None
-    """Model-space points (metres), one per sketch region to cut. When set, the
-    cut selects those ``SKETCHREGION`` contours instead of the whole sketch --
-    the way a hand-built feature cuts only the triangles bounded by a sketch's
-    construction diagonals. ``None`` cuts the full profile (default)."""
     start_offset: float = 0.0
     """Offset (mm) of the cut's START plane from the sketch plane. Non-zero
     switches the start condition to ``swStartOffset``, so the cut begins this
@@ -306,9 +301,9 @@ class CircularPatternParameters(BaseModel):
     """Parameters for a circular feature-pattern operation.
 
     Attributes:
-        axis_point: ``[x, y, z]`` mm on a cylindrical face or linear edge (mark 1;
-            ignored if ``axis_name`` is set). View-projected, so axes buried inside
-            solid material can hit a front face; prefer ``axis_name``.
+        axis_point: ``[x, y, z]`` mm on a body edge or cylindrical face about the
+            axis (mark 1; ignored if ``axis_name`` is set), selected by geometry;
+            prefer ``axis_name``.
         axis_name: Reference-axis feature name (e.g. ``"Axis1"``); takes precedence.
         features: Seed feature names (mark 4).
         count: Total instances including the seed.
@@ -390,8 +385,8 @@ class CreatePlaneParameters(BaseModel):
         base_plane: Base plane or planar face name (``offset``/``angle``/``parallel_point``).
         offset: Signed offset in mm (``offset`` mode; sign chooses side).
         angle: Rotation in degrees (``angle`` mode).
-        edge_point: ``[x, y, z]`` mm on the pivot edge (``angle`` mode). Screen-projected
-            and view-dependent; prefer ``pivot_axis`` when available.
+        edge_point: ``[x, y, z]`` mm on the pivot edge (``angle`` mode), selected by
+            geometry; prefer ``pivot_axis`` when available.
         pivot_axis: Named reference-axis feature (e.g. ``"Axis2"``) for ``angle`` mode;
             view-independent and takes precedence over ``edge_point``.
         points: Vertex ``[x, y, z]`` mm (three for ``three_point``, one for ``parallel_point``).
@@ -578,9 +573,9 @@ class MeasureEntityRef(BaseModel):
     """One entity in a measurement selection, located by ``name`` or ``point``.
 
     Named entities (planes, axes, sketches) use ``name``; faces, edges, and
-    vertices use ``point`` (``[x, y, z]`` mm). ``entity_type`` is a
-    ``SelectByID2`` type string (``"FACE"``, ``"EDGE"``, ``"VERTEX"``,
-    ``"PLANE"``, ``"AXIS"``).
+    vertices of a part use ``point`` (``[x, y, z]`` mm), selected by geometry.
+    ``entity_type`` is a ``SelectByID2`` type string (``"FACE"``, ``"EDGE"``,
+    ``"VERTEX"``, ``"PLANE"``, ``"AXIS"``).
     """
 
     entity_type: str
@@ -784,8 +779,7 @@ class ComponentLinearPatternParameters(BaseModel):
     Attributes:
         components: Seed component names (e.g. ``["gear-1"]``), mark 1.
         count: Total instances including seeds; ``spacing`` is in mm.
-        direction_name: Reference feature name (mark 2; takes precedence).
-        direction_point: ``[x, y, z]`` mm on direction edge or axis (mark 2).
+        direction_name: Reference feature name (mark 2).
         flip_direction: ``FlipDir1`` on ``FeatureLinearPattern5``. SolidWorks
             infers sign from the line reference, so verify transforms and retry
             flipped if copies land on the wrong side.
@@ -795,7 +789,6 @@ class ComponentLinearPatternParameters(BaseModel):
     count: int
     spacing: float
     direction_name: str = ""
-    direction_point: list[float] = []
     flip_direction: bool = False
 
 
@@ -806,8 +799,7 @@ class ComponentCircularPatternParameters(BaseModel):
         components: Seed component names (mark 1; swapped vs part patterns).
         count: Total instances including seeds.
         angle: Total span in degrees if ``equal_spacing``, else step spacing.
-        axis_name: Reference-axis feature name (mark 2; takes precedence).
-        axis_point: ``[x, y, z]`` mm on cylindrical face, edge, or axis (mark 2).
+        axis_name: Reference-axis feature name (mark 2).
     """
 
     components: list[str]
@@ -815,7 +807,6 @@ class ComponentCircularPatternParameters(BaseModel):
     angle: float = 360.0
     equal_spacing: bool = True
     axis_name: str = ""
-    axis_point: list[float] = []
 
 
 class ComponentChainPatternParameters(BaseModel):
@@ -880,12 +871,13 @@ class BeltChainParameters(BaseModel):
 
 
 class MateEntityRef(BaseModel):
-    """A reference to one entity to mate, located by ``name``, ``point``, or ``component``.
+    """A reference to one entity to mate, located by ``name`` or ``component``.
 
     Attributes:
         entity_type: ``SelectByID2`` type (``"FACE"``, ``"EDGE"``, ``"PLANE"``, ``"AXIS"``, ``"VERTEX"``).
         name: Entity name; ``"name@component"`` gets the assembly qualifier appended.
-        point: ``[x, y, z]`` mm pick point (view-dependent); empty when named.
+        point: ``[x, y, z]`` mm near the wanted cylindrical face of ``component``
+            (a motor reference without ``name`` only: the nearest such face).
         mark: Explicit selection mark, or 0 for mate default (1 standard, 16 width, 8 cam).
         component: Slash path (e.g. ``"drive-train-1/cylinder-gear-1"``) to resolve in
             the part doc and map into assembly context via ``GetCorresponding`` (with
@@ -1128,7 +1120,7 @@ class MotionDamperParameters(BaseModel):
     Attributes:
         damper_type (str): ``"linear"`` or ``"torsional"``.
         endpoints (list[MateEntityRef]): The two endpoint entities, selected
-            by name or pick point.
+            by name.
         damping_constant (float): Damping coefficient: N·s/m for a linear
             damper, N·m·s/rad for a torsional damper (SI, passed verbatim).
         study_name (str): Target study name; empty targets the active study.

@@ -183,7 +183,6 @@ def build(adapter) -> dict[str, str]:
     for dimension, expression in jobs:
         drive_dimension(adapter, dimension, expression)
     force_rebuild(adapter)
-    adapter._zoom_to_fit(adapter.currentModel)
     # Author the print callout text on the cosmetic-thread feature itself so
     # SLDDRW reopen/EditRebuild3 never rewrites Detail A back to UNC-2A (#4558).
     thread = check("native quarter-inch external thread", adapter.add_thread(AddThreadParameters(edge_point=[ROD_LENGTH - TIP_CHAMFER, R, 0.0], standard="ansi_inch", size=THREAD, end_type="blind", depth=THREAD_LENGTH - TIP_CHAMFER, note=PRINT_THREAD_CALLOUT)))

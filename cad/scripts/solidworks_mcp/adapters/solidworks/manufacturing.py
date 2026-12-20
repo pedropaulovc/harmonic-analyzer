@@ -167,8 +167,8 @@ def _add_thread_impl(
 ) -> AdapterResult[dict[str, Any]]:
     """Add a cosmetic thread via ``IFeatureManager::InsertCosmeticThread3``.
 
-    The target circular edge is selected by a point on it (subject to the
-    view-dependent picking caveat on :func:`_select_by_point`). Lengths are
+    The target circular edge is selected by a point on it, by geometry
+    (:func:`_select_by_point`). Lengths are
     converted from millimetres to metres for the API.
 
     Args:
@@ -291,7 +291,7 @@ def _insert_tapped_hole_impl(
         if not _select_by_point(adapter, "FACE", params.face_point, 0, False):
             raise Exception(
                 f"Failed to select the placement FACE at {params.face_point} mm "
-                "(is the point on a visible solid face?)"
+                "(is the point on one of the part's solid faces?)"
             )
         feature = feature_manager.CreateFeature(data)
         if feature is None:

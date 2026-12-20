@@ -48,15 +48,10 @@ def measure_check(
 
     ``entities`` are ``MeasureEntityRef`` kwargs, e.g.
     ``{"entity_type": "EDGE", "point": [x, y, z]}`` or
-    ``{"entity_type": "PLANE", "name": "Front Plane"}``. Point-based
-    selection is view-dependent (screen projection) — use points visible
-    in the default view, same caveat as the live regression suite.
+    ``{"entity_type": "PLANE", "name": "Front Plane"}``. A point selects the
+    part's edge, face or vertex on it by geometry, whatever the view.
     """
     from solidworks_mcp.adapters.base import MeasureEntityRef, MeasureParameters
-
-    # Point selection projects through the screen, so the whole part must be
-    # in the viewport — long parts otherwise miss their far faces.
-    adapter._zoom_to_fit(adapter.currentModel)
 
     refs = [MeasureEntityRef(**entity) for entity in entities]
     res = adapter.measure(MeasureParameters(entities=refs))
