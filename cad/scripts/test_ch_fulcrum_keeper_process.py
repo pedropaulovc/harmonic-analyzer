@@ -132,7 +132,7 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) 
     # leaves the lowest cut at the jaws at least 1/8 in over the jaw tops
     # with the least such air. The plan's Grip note argues the three it
     # keeps (Setup 5's plumb check needs I above the jaws; Setups 6-7 have no
-    # height that gives both the air and the grip), so ENFORCE_GRIP is off.
+    # height that gives both the air and the grip), which GRIP_WAIVERS waives.
     _post(ctx, tmp_path)
     names = [name for name, _ops in RECIPE.PROGRAMS]
     report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)
@@ -147,7 +147,8 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) 
         8: cam_nc.GRIP_NO_CUT,
     }
     assert all("grip the part" in rows[index]["reason"] for index in (6, 7))
-    assert not getattr(RECIPE, "ENFORCE_GRIP", False)
+    # The recipe enforces the rule and waives exactly the argued setups.
+    assert RECIPE.ENFORCE_GRIP and cam_nc.grip_findings(report, RECIPE.GRIP_WAIVERS) == []
 
 
 def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:

@@ -673,6 +673,15 @@ def test_probing_moves_and_their_zero_are_parsed_in_file_order(tmp_path):
         _program(tmp_path, "G10 L2 P1 X0\n")
 
 
+def test_a_posted_file_that_probes_or_sets_a_work_zero_is_refused(tmp_path):
+    probing = _program(tmp_path, "G20\nG0 X0 Y0 Z1\nG38.2 Z-1.0000 F2.0000\nG0 Z1\n")
+    assert [(f.check, f.detail.split(":")[0]) for f in _gcode.check_no_probing(probing)] == [("probing", "line 3")]
+    zeroing = _program(tmp_path, "G20\nG0 X0 Y0 Z1\nG10 L20 P1 Z0.0200\nG0 Z1\n")
+    (found,) = _gcode.check_no_probing(zeroing)
+    assert found.detail.startswith("line 3: G10 L20 P1")
+    assert _gcode.check_no_probing(_program(tmp_path, "G20\nG0 X0 Y0 Z1\nG1 Z-0.1 F10\n")) == []
+
+
 def test_spot_depth_measured_from_the_counterbore_floor_is_caught(tmp_path):
     program = _program(tmp_path, "G0 X10 Y5 Z5\nG1 Z-8.095 F100\nG0 Z5\n")
     findings = _gcode.check_holes(program, [(10.0, 5.0)], z_bottom=-3.015)
@@ -1925,8 +1934,8 @@ def _grip_setup(tmp_path, parallel_in: float, *, cut_in: float = 0.730):
     ), encoding="utf-8")
     top = _VISE_JAW_H - parallel_in * _IN
     checks = [("P1", "keep_out", {"radius": 6.35, "boxes": _jaws_at(top)})]
-    plan = {"parameters": {"height_mm": 19.05}, "setups": [{"title": "Saw"}, {
-        "title": "Skim", "programs": ["P1"],
+    plan = {"parameters": {"height_mm": 19.05}, "setups": [{"id": "saw", "title": "Saw"}, {
+        "id": "skim", "title": "Skim", "programs": ["P1"],
         "vise_hold": {"parallel_height_mm": parallel_in * _IN, "part_height_mm": "{{process.height_mm}}"},
     }]}
     shop = {"workholding": {"vise-pm-6": {"jaw_height_mm": _VISE_JAW_H}},
@@ -1953,6 +1962,24 @@ def test_the_grip_report_names_each_setup_s_parallels_and_what_the_rule_picks(tm
     assert "the rule picks 1.2500 in" in cam_nc.grip_lines(low)[0]
 
 
+def test_a_waived_setup_passes_and_an_unwaived_or_stale_waiver_fails(tmp_path):
+    breaking = _grip_setup(tmp_path, 1.5)
+    reason = "no owned parallel gives both the air and the grip (plan Grip note)"
+    # The waived setup is reported, with its reason, and does not fail.
+    assert cam_nc.grip_findings(breaking, {"skim": reason}) == []
+    assert cam_nc.grip_lines(breaking, {"skim": reason})[0].endswith(f"(waived: {reason})")
+    # A waiver for another setup leaves this one failing, and is stale itself.
+    found = cam_nc.grip_findings(breaking, {"saw": reason})
+    assert [f.program for f in found] == ["setup 2 (P1)", "setup saw"]
+    assert "remove the waiver" in found[1].detail
+    # Once the setup keeps the rule its waiver fails.
+    (stale,) = cam_nc.grip_findings(_grip_setup(tmp_path, 1.25), {"skim": reason})
+    assert (stale.program, stale.check) == ("setup skim", "grip") and "keeps rule T-grip" in stale.detail
+    # A waiver with no reason waives nothing and is itself refused.
+    found = cam_nc.grip_findings(breaking, {"skim": " "})
+    assert [f.program for f in found] == ["setup skim", "setup 2 (P1)"] and "argued reason" in found[0].detail
+
+
 def test_a_setup_whose_milling_stays_off_the_jaws_is_not_held_to_t_grip(tmp_path):
     (tmp_path / "P1.nc").write_text(_inches("G0 X0 Y-10 Z25\nG1 Z2 F300\nG1 X5\nG0 Z25\n"), encoding="utf-8")
     checks = [("P1", "keep_out", {"radius": 3.175, "boxes": _jaws_at(10.0)})]
@@ -1976,6 +2003,37 @@ def test_cnc_toml_tools_cutting_and_the_machine_alone_of_the_inventory_are_cam_i
     assert inputs["shop-equipment/cnc.toml"] == _shop_equipment.DIRECTORY / "cnc.toml"
     assert "jaw-clearance" in _shop_equipment.merge([inputs["shop-equipment/cnc.toml"]])["cnc"]
     assert "corner_chamfer_in" in _shop_equipment.merge([inputs["shop-equipment/tools-cutting.toml"]])["tools"]["endmill-ferrous-1-2-var-4fl"]
+
+
+def test_a_recipes_declared_extra_inputs_key_its_posted_set():
+    """The stick's numeral DXFs, which its recipe reads and the CAM contract
+    does not carry, are inputs under ``extra/<path>``; a recipe declaring
+    none adds none."""
+    names = ("ms-stick-numerals-1.dxf", "ms-stick-numerals-2.dxf", "ms-stick-numerals-3.dxf")
+    inputs = _cam_programs.cam_inputs("ms_stick")
+    assert {k: v for k, v in inputs.items() if k.startswith("extra/")} == {
+        f"extra/cad/references/{name}": _cam_programs.REPO_ROOT / "cad" / "references" / name for name in names}
+    assert not any(k.startswith("extra/") for k in _cam_programs.cam_inputs("ms_stop_block"))
+    # A bare annotation ahead of the assignment does not hide the declaration.
+    annotated = 'EXTRA_INPUTS: tuple[str, ...]\nEXTRA_INPUTS = ("cad/references/a.dxf",)\n'
+    assert _cam_programs._extra_inputs_from_source(annotated) == ("cad/references/a.dxf",)
+
+
+@pytest.mark.parametrize(("declaration", "error"), [
+    ('EXTRA_INPUTS = ("cad/references/no-such-file.dxf",)', "declares missing EXTRA_INPUTS"),
+    ("EXTRA_INPUTS = tuple(sorted(NAMES))", "malformed node"),
+    ('EXTRA_INPUTS = ("cad/../../outside.dxf",)', "repository-relative"),
+    ('EXTRA_INPUTS = ("C:/outside.dxf",)', "repository-relative"),
+    ('EXTRA_INPUTS = "cad/references/ms-stick-numerals-1.dxf"', "tuple of repository-relative"),
+])
+def test_a_broken_extra_inputs_declaration_fails_its_own_recipe_not_task_loading(tmp_path, declaration, error):
+    for stem, extra in (("good_part", 'EXTRA_INPUTS = ("cad/references/ms-stick-numerals-1.dxf",)'), ("bad_part", declaration)):
+        (tmp_path / stem).mkdir()
+        (tmp_path / stem / "cam.py").write_text(f'PROGRAMS = (("x-01-face", ("face",)),)\n{extra}\n', encoding="utf-8")
+    errors = _cam_programs.cam_errors(tmp_path, enrolled=("good_part", "bad_part"))
+    assert list(errors) == ["bad_part"] and error in errors["bad_part"]
+    assert _cam_programs.extra_input_paths("good_part", tmp_path) == {
+        "extra/cad/references/ms-stick-numerals-1.dxf": _cam_programs.REPO_ROOT / "cad/references/ms-stick-numerals-1.dxf"}
 
 
 # ch-channel-lever-01-face-b leaves KNOWN_JAW_CLEARANCE_VIOLATIONS with #3647, which makes it

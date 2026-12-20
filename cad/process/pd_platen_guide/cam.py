@@ -100,11 +100,20 @@ TAP_PROGRAMS = tuple(program for program in PROGRAMS if "-tap-" in program[0])
 # starts on whatever the mill last held, and each tap file before its
 # retract (the tap guide).
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
-# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip) is reported,
-# not enforced (no ENFORCE_GRIP): Setups 2, 4 and 7 cut under .361 over their
-# support, where no owned stack leaves both the rule's 1/8 in over the jaw
-# tops and the vise's 6 mm grip (the plan's Grip note), and the check takes
-# no per-setup exception.
+# Rule T-grip (cad/config/shop-equipment cnc.toml cnc.vise-grip) is enforced
+# on every vise setup but Setups 2, 4 and 7, waived by their setup ids: they
+# cut under .361 over their support, where no owned stack leaves both the
+# rule's 1/8 in over the jaw tops and the vise's 6 mm grip (the plan's Grip
+# note).
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "underside": "the U skim stands .353 over its support, under .361: .125 of air would leave the jaws 5.79 mm "
+    "(plan.toml Grip note, Setup 2)",
+    "top-face-rough-height": "the rough top stands under .361 over its support: .125 of air would leave the jaws "
+    "5.59 mm (plan.toml Grip note, Setup 4)",
+    "top-face-height": "the finished rail stands under .361 over its support, so .125 of air and the 6 mm grip "
+    "cannot both hold (plan.toml Grip note, Setup 7)",
+}
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the tap and the files are not).
 CAM_TOOLS = ("em-half", "spot", "drill-43", "tap-guide")

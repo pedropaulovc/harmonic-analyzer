@@ -270,6 +270,15 @@ def test_handoff_mismatches_are_caught() -> None:
         ("foo-part-01-tap-10-32", "foo-part-02-hub"),
         {"foo-part"},
     ) == []
+    # A suffix holding its own -NN- (tap-10-32) is read whole: the slug is the
+    # plan's, not everything up to the suffix's last -NN-. No standalone 10-32
+    # token stands in for the citation here, and a drifted number is caught.
+    assert program_name_findings(
+        "foo_part",
+        {"setups": [{"datum": "Run foo-part-01-tap-10-32, then foo-part-02-hub; foo-part-99-tap-10-32 is gone."}]},
+        ("foo-part-01-tap-10-32", "foo-part-02-hub"),
+        {"foo-part"},
+    ) == ["foo_part: plan references unknown program 'foo-part-99-tap-10-32'"]
     assert m6_tool_findings(
         "foo_part", plan, {1: {"em-half"}, 2: {"drill-47"}}, {"foo-part-01-face"}
     ) == [

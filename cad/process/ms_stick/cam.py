@@ -94,8 +94,15 @@ PLAN_TOL_MM = 0.001
 # Properties; prechips materials.aluminum_6061 elastic_modulus_gpa 70.3).
 E_6061_MPA = 70300.0
 # The numerals' stroke layers (features.numerals.stroke_layers) are tracked
-# DXFs here, in model millimetres (gen_ms_stick_numerals_dxf.py).
-REFERENCES = Path(__file__).resolve().parents[2] / "references"
+# DXFs, in model millimetres (gen_ms_stick_numerals_dxf.py). The CAM contract
+# does not carry them, so the recipe declares them (repository-relative,
+# ``_cam_programs.extra_inputs``) and reads them from here alone.
+EXTRA_INPUTS = (
+    "cad/references/ms-stick-numerals-1.dxf",
+    "cad/references/ms-stick-numerals-2.dxf",
+    "cad/references/ms-stick-numerals-3.dxf",
+)
+REPO = Path(__file__).resolve().parents[3]
 # Strokes whose ink boxes lie nearer than this along the stick are one numeral.
 NUMERAL_SPLIT_MM = 1.0
 # Coverage samples along the numerals' strokes are at most this far apart.
@@ -335,13 +342,19 @@ def _rings(path: Path) -> list[list[tuple[float, float]]]:
 def _strokes(
     numerals: dict[str, Any],
 ) -> list[tuple[tuple[float, float], tuple[float, float]]]:
-    """The numerals' stroke centrelines in model XY. Each DXF ring is one
-    straight stroke's outline at the face: a half-round about each end, so
-    the middle of each half-round's two end vertices is that end of the
-    centreline. The rings' ink box must be the export's ``x_span``/``y_span``."""
-    rings = [
-        ring for name in numerals["stroke_layers"] for ring in _rings(REFERENCES / name)
-    ]
+    """The numerals' stroke centrelines in model XY, from the stroke layers
+    the recipe declares (``EXTRA_INPUTS``), which must be the export's
+    ``stroke_layers``. Each DXF ring is one straight stroke's outline at the
+    face: a half-round about each end, so the middle of each half-round's two
+    end vertices is that end of the centreline. The rings' ink box must be
+    the export's ``x_span``/``y_span``."""
+    declared = [Path(path).name for path in EXTRA_INPUTS]
+    if declared != list(numerals["stroke_layers"]):
+        raise ValueError(
+            f"EXTRA_INPUTS names the stroke layers {declared}, "
+            f"the export's numerals.stroke_layers are {numerals['stroke_layers']}"
+        )
+    rings = [ring for path in EXTRA_INPUTS for ring in _rings(REPO / path)]
     if not rings:
         raise ValueError("the numerals' stroke layers hold no stroke")
     strokes = []

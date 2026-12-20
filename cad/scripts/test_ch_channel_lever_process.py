@@ -141,7 +141,7 @@ def test_rule_t_grip_report_keeps_only_side_bs_thin_flat_exception(ctx, tmp_path
     # cam_nc's own report: Setup 2's facing of B passes .040 over the jaw
     # tops, and the 5/16 in flat cannot stand .125 over them with the vise's
     # 6 mm grip on any support (the plan's Holding note); nothing else mills
-    # at the jaws, and ENFORCE_GRIP stays off for that one setup.
+    # at the jaws, and its waiver (GRIP_WAIVERS) covers that one setup.
     _post(ctx, tmp_path)
     names = [name for name, _ops in RECIPE.PROGRAMS]
     report = cam_nc.grip_report(RECIPE.expectations(ctx), tmp_path, PLAN, SHOP, names)
@@ -152,7 +152,8 @@ def test_rule_t_grip_report_keeps_only_side_bs_thin_flat_exception(ctx, tmp_path
         4: cam_nc.GRIP_NO_CUT,
     }
     assert "grip the part" in rows[2]["reason"]
-    assert not getattr(RECIPE, "ENFORCE_GRIP", False)
+    # The recipe enforces the rule and waives exactly the argued setups.
+    assert RECIPE.ENFORCE_GRIP and cam_nc.grip_findings(report, RECIPE.GRIP_WAIVERS) == []
 
 
 def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) -> None:

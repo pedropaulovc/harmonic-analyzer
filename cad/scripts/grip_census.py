@@ -42,6 +42,7 @@ def stem_report(stem: str, out: Path) -> dict:
     plan = cam_nc._load_toml(inputs["plan"])
     ctx, seen = cam_nc.recipe_context(stem, recipe, inputs, plan)
     return {"stem": stem, "enforced": bool(getattr(recipe, "ENFORCE_GRIP", False)),
+            "waivers": dict(getattr(recipe, "GRIP_WAIVERS", {})),
             **cam_nc.grip_report(recipe.expectations(ctx), directory, plan, seen.shop, names)}
 
 

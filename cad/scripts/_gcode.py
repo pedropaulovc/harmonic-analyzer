@@ -885,6 +885,22 @@ def check_spindle_claims(program: Program) -> list[Finding]:
     return findings
 
 
+def check_no_probing(program: Program) -> list[Finding]:
+    """The file neither probes (``G38.2``-``G38.5``) nor sets a work zero
+    (``G10 L20 P1``): the operator zeroes with the probe's widget by the
+    standing page's Zeroing row, never from a posted file
+    (cad/docs/traveler-guidelines.md)."""
+    return [
+        Finding(
+            program.name, "probing",
+            f"line {probe.line}: "
+            f"{'G10 L20 P1 sets a work zero' if probe.code == 10.0 else f'G{probe.code:g} probes'}; "
+            "no posted file probes or zeroes (the operator zeroes by the standing page)",
+        )
+        for probe in program.probes
+    ]
+
+
 # An M0 whose operator message asks for a setup change: the part or its
 # clamps moved, turned or fastened down. Owner decision 2026-11-11 (Pedro):
 # a hands-on stop is a file boundary, never an M0. FluidNC refuses jogs in

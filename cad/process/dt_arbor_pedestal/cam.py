@@ -187,11 +187,14 @@ PAD_UNDER_MM = 0.0254
 # this far short of each jaw's face, between unfaced rims that are sawn off.
 # Each level's first pass there is a slot (no edge to run off).
 PAD_RIM_MM = 2.0
-# Rule T-grip (cam_nc's grip report): ENFORCE_GRIP stays unset. Setup 5
-# (dt-arbor-pedestal-04-step-bore) has no owned parallel that stands the
-# step's floor 1/8 in over the jaws and grips a third of the part; the plan
-# keeps its 1-3/8 in pair and says why at that setup, and the check has no
-# per-setup waiver.
+# Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
+# Setup 5 (dt-arbor-pedestal-04-step-bore), waived by its setup id: the plan
+# keeps its 1-3/8 in pair and says why at that setup.
+ENFORCE_GRIP = True
+GRIP_WAIVERS = {
+    "step-strap-arbor-bore": "no owned parallel stands the step's floor .125 over the jaw tops and grips a third of "
+    "the part (plan.toml Grip note, Setup 5)",
+}
 
 
 def _plan_operations(plan: dict[str, Any]):

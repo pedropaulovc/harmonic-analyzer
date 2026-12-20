@@ -23,7 +23,9 @@
    setup's cut air over the jaw tops and the owned parallel the rule picks,
    ``cnc.toml`` cnc.vise-grip) to ``grip.json`` in ``cad/out/nc/<stem>/``
    and a warning per setup that breaks it; a recipe with
-   ``ENFORCE_GRIP = True`` fails on it. ``grip_census.py`` prints the same
+   ``ENFORCE_GRIP = True`` fails on it, except on the setups its
+   ``GRIP_WAIVERS`` (plan setup id to the argued reason) waives, and on a
+   waiver whose setup keeps the rule. ``grip_census.py`` prints the same
    report for every stem from already-posted programs, without FreeCAD.
 4. Moves the checked programs into ``cad/out/nc/<stem>/``, logs each
    program's cutting / air-at-feed / rapid minutes and writes them to
@@ -314,12 +316,14 @@ def ream_end_face_clear(
 def verify(expectations, directory: Path, known: dict[str, str] | None = None) -> list[_gcode.Finding]:
     """Run every expectation against its posted program or tool section, and
     :func:`_gcode.check_inches`, :func:`_gcode.check_tool_identifiers`,
-    :func:`_gcode.check_stops_wait`, :func:`_gcode.check_spindle_claims` and
-    :func:`_gcode.check_hands_on_stops` against every file they name: every
-    program runs in inches, gives each tool number one unambiguous tool label
-    and Haas SKU (with no leaked FreeCAD suppressed tool-change comments),
-    pauses only once the machine has stopped, never tells the builder the
-    controller stopped the spindle and never stops (``M0``) for a setup change,
+    :func:`_gcode.check_stops_wait`, :func:`_gcode.check_spindle_claims`,
+    :func:`_gcode.check_no_probing` and :func:`_gcode.check_hands_on_stops`
+    against every file they name: every program runs in inches, gives each
+    tool number one unambiguous tool label and Haas SKU (with no leaked
+    FreeCAD suppressed tool-change comments), pauses only once the machine
+    has stopped, never tells the builder the controller stopped the spindle,
+    never probes or sets a work zero (``G38.x``, ``G10 L20``: the operator
+    zeroes by the standing page) and never stops (``M0``) for a setup change,
     which is a file boundary. Every ``M6`` in those files resumes as
     :func:`_gcode.check_tool_change_resume` requires, through the file's
     ``tool_changes``/``tap_stop`` expectation or, without one, on its own.
@@ -353,6 +357,7 @@ def verify(expectations, directory: Path, known: dict[str, str] | None = None) -
         findings += _gcode.check_inches(nc)
         findings += _gcode.check_tool_identifiers(nc)
         findings += _gcode.check_spindle_claims(nc)
+        findings += _gcode.check_no_probing(nc)
         findings += _gcode.check_stops_wait(nc)
         findings += _gcode.check_hands_on_stops(nc)
         if unchecked := tuple(s for s in nc.stops if s.kind == "M6" and (nc.path.name, s.line) not in resumed):
@@ -767,6 +772,7 @@ def grip_report(expectations, directory: Path, plan: dict[str, Any], shop: dict[
         su = setups[index - 1] if index else {}
         row: dict[str, Any] = {
             "setup": index,
+            "id": su.get("id"),
             "title": su.get("title", su.get("name", "")),
             "programs": sorted({s["program"].partition("@")[0] for s in mine}, key=list(names).index),
         }
@@ -833,10 +839,10 @@ def _inch(mm: float | None, places: int = 3) -> str:
     return "-" if mm is None else f"{mm / _gcode.MM_PER_INCH:.{places}f}"
 
 
-def _grip_breaks(report: dict[str, Any]) -> list[tuple[str, str]]:
-    """Each setup of ``report`` (:func:`grip_report`) that breaks rule
-    T-grip, as (``setup N (its programs)``, what is wrong: what it stands
-    on, the cut's air over the jaws, and what the rule picks)."""
+def _grip_breaks(report: dict[str, Any]) -> list[tuple[dict[str, Any], str, str]]:
+    """Each setup row of ``report`` (:func:`grip_report`) that breaks rule
+    T-grip, with ``setup N (its programs)`` and what is wrong: what it stands
+    on, the cut's air over the jaws, and what the rule picks."""
     found = []
     least = _inch(report["rule"]["stickout_after_cut_min_mm"])
     for row in report["setups"]:
@@ -845,6 +851,7 @@ def _grip_breaks(report: dict[str, Any]) -> list[tuple[str, str]]:
         pick = (f"the rule picks {_inch(row['suggested_mm'], 4)} in (air {_inch(row['suggested_stickout_mm'])} in)"
                 if row["suggested_mm"] is not None else row["reason"])
         found.append((
+            row,
             f"setup {row['setup']} ({', '.join(row['programs'])})",
             f"{row['status']}: on {_inch(row['parallel_now_mm'], 4)} in parallels the cut stands "
             f"{_inch(row['stickout_mm'])} in over the jaws (rule: at least {least}); {pick}",
@@ -852,15 +859,35 @@ def _grip_breaks(report: dict[str, Any]) -> list[tuple[str, str]]:
     return found
 
 
-def grip_lines(report: dict[str, Any]) -> list[str]:
-    """One warning line per setup of ``report`` that breaks rule T-grip."""
-    return [f"T-grip {where}: {what}" for where, what in _grip_breaks(report)]
+def grip_lines(report: dict[str, Any], waivers: dict[str, str] | None = None) -> list[str]:
+    """One warning line per setup of ``report`` that breaks rule T-grip,
+    naming the recipe's waiver (``waivers``, by plan setup id) where it has one."""
+    waivers = waivers or {}
+    return [f"T-grip {where}: {what}" + (f" (waived: {waivers[row['id']]})" if row["id"] in waivers else "")
+            for row, where, what in _grip_breaks(report)]
 
 
-def grip_findings(report: dict[str, Any]) -> list[_gcode.Finding]:
-    """Each setup of ``report`` that breaks rule T-grip as a ``grip``
-    finding: what an ``ENFORCE_GRIP`` recipe fails on."""
-    return [_gcode.Finding(where, "grip", what) for where, what in _grip_breaks(report)]
+def grip_findings(report: dict[str, Any], waivers: dict[str, str] | None = None) -> list[_gcode.Finding]:
+    """What an ``ENFORCE_GRIP`` recipe fails on: each setup of ``report``
+    that breaks rule T-grip as a ``grip`` finding, unless the recipe waives
+    it (``waivers``, its ``GRIP_WAIVERS``: plan setup id to the argued
+    reason), and each waiver whose setup now keeps the rule, or that names
+    no setup the report holds to it, so a waiver leaves once its setup is fixed."""
+    waivers = waivers or {}
+    argued = {setup: reason for setup, reason in waivers.items()
+              if isinstance(setup, str) and isinstance(reason, str) and reason.strip()}
+    found = [_gcode.Finding(f"setup {setup}", "grip", "GRIP_WAIVERS must give a plan setup id the argued reason, "
+                            "citing the plan's note, not an empty one")
+             for setup in waivers if setup not in argued]
+    breaks = _grip_breaks(report)
+    found += [_gcode.Finding(where, "grip", what) for row, where, what in breaks if row["id"] not in argued]
+    broken = {row["id"] for row, _where, _what in breaks}
+    found += [
+        _gcode.Finding(f"setup {setup}", "grip", "GRIP_WAIVERS waives it, but it keeps rule T-grip (or is no vise setup the "
+                       "report holds to it): remove the waiver")
+        for setup in sorted(argued.keys() - broken)
+    ]
+    return found
 
 
 def cycle_times(expectations, directory: Path, rapid_mm_min: float = _gcode.RAPID_MM_MIN) -> dict[str, _gcode.CycleTime]:
@@ -998,12 +1025,16 @@ def main(argv: list[str] | None = None) -> int:
                 )
                 grip = grip_report(checks, staging, plan, shop, [name for name, _ops in recipe.PROGRAMS])
                 enforced = bool(getattr(recipe, "ENFORCE_GRIP", False))
-                (directory / GRIP_NAME).write_text(json.dumps({"stem": stem, "enforced": enforced, **grip}, indent=2) + "\n",
-                                                   encoding="utf-8")
-                for line in grip_lines(grip):
+                waivers = dict(getattr(recipe, "GRIP_WAIVERS", {}))
+                (directory / GRIP_NAME).write_text(
+                    json.dumps({"stem": stem, "enforced": enforced, "waivers": waivers, **grip}, indent=2) + "\n",
+                    encoding="utf-8")
+                for line in grip_lines(grip, waivers):
                     _telemetry.warn(f"{stem}: {line}{'' if enforced else ' (reported; ENFORCE_GRIP is off)'}")
                 if enforced:
-                    findings += grip_findings(grip)
+                    findings += grip_findings(grip, waivers)
+                elif waivers:
+                    findings.append(_gcode.Finding(stem, "grip", "GRIP_WAIVERS waives setups of a recipe that does not set ENFORCE_GRIP"))
                 span.set_attribute("cam.checks", len(checks))
                 span.set_attribute("cam.findings", len(findings))
             if findings:
