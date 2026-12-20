@@ -6,7 +6,7 @@ all.
 Stdlib only: a recipe imports it at module level, on the host and inside
 ``freecadcmd`` (whose runtime puts this directory on ``sys.path``). It is an
 input of each ``cam:<stem>`` task whose recipe imports it
-(``_cam_programs.cam_inputs``, ``helpers/_cam_flatbar.py``), and of no other.
+(``_cam_programs.cam_inputs`` key ``flatbar``), and of no other.
 
 The G-code blocks are millimetre lines with a ``{feed}`` placeholder; the
 recipe formats the feed and the runtime writes them in inches.

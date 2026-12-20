@@ -5492,6 +5492,21 @@ def test_bad_plan_or_cam_recipe_fails_only_its_own_task_and_keeps_graph_loading(
         cam_action(*cam_args)
 
 
+def test_a_cam_task_keys_the_text_of_its_recipe_side_helpers(monkeypatch):
+    # manifest.json records each cam input's bytes, so a comment edit in a
+    # helper the recipe imports must re-post, not leave the manifest stale.
+    import _cam_programs
+
+    dodo = _load_dodo()
+    # An earlier synthetic-plan test can leave _cam_programs bound to its tmp root.
+    monkeypatch.setattr(_cam_programs, "PROCESS_ROOT", _cam_programs.REPO_ROOT / "cad" / "process")
+    folded: list[str] = []
+    monkeypatch.setattr(dodo, "source_text_digest", lambda path: folded.append(Path(path).name) or "text")
+    monkeypatch.setattr(dodo, "_write_digest_sidecar", lambda path, digest: str(path))
+    dodo._cam_task("ch_amplitude_bar")
+    assert {"_cam_flatbar.py", "_freecad_cam_runtime.py"} <= set(folded)
+
+
 def test_comment_edit_moves_no_leaf_key(isolated_feature_keys, monkeypatch):
     import _buildgraph
 
