@@ -1,9 +1,10 @@
-"""Every ``sizing = { kind = "band" }`` operation declares ``depth_mm`` and uses a tool with ``flute_length_mm`` (#4267).
+"""Every ``sizing = { kind = "band" }`` or ``{ kind = "ref" }`` operation declares ``depth_mm`` and uses a tool with ``flute_length_mm`` (#4267).
 
-``prechips`` checks flute reach on a ``sizing = { kind = "band" }`` operation
-only when the operation declares ``depth_mm``; omitting it silently skips the
-reach check. This contract holds every enrolled process plan to declaring
-``depth_mm`` on every band-sized operation, keeping it consistent with
+``prechips`` checks flute reach on a band- or ref-sized operation (a ref: a
+hole printed at its tool's size, no band) only when the operation declares
+``depth_mm``; omitting it silently skips the reach check. This contract holds
+every enrolled process plan to declaring ``depth_mm`` on every such
+operation, keeping it consistent with
 ``hole_depth_mm`` when both are present, and declaring ``flute_length_mm`` on
 the tool that cuts it.
 """
@@ -43,11 +44,11 @@ def findings(plan: dict, shop_tools: dict[str, dict], where: str) -> list[str]:
     for s_idx, setup in enumerate(plan.get("setups", ()), 1):
         for o_idx, operation in enumerate(setup.get("operations", ()), 1):
             sizing = operation.get("sizing")
-            if not isinstance(sizing, dict) or sizing.get("kind") != "band":
+            if not isinstance(sizing, dict) or sizing.get("kind") not in ("band", "ref"):
                 continue
             at = f"{where} S{s_idx} op#{o_idx}"
             if "depth_mm" not in sizing:
-                found.append(f"{at}: sizing = {{ kind = 'band' }} omits depth_mm")
+                found.append(f"{at}: sizing = {{ kind = '{sizing['kind']}' }} omits depth_mm")
             else:
                 depth = sizing["depth_mm"]
                 if not _valid_depth(depth):

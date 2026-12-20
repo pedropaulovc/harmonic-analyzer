@@ -499,6 +499,8 @@ def context(
     washer_float = (p["clamp_washer_id_mm"] - p["clamp_screw_major_mm"]) / 2
     clamp_r = p["clamp_washer_od_mm"] / 2 + washer_float
     bore_most = p["bore_nogo_mm"]
+    if not bore_least < bore_most:
+        raise ValueError("process.bore_nogo_mm: not over the GO")
     if p["clamp_washer_od_mm"] / 2 - washer_float - bore_most / 2 < SEAT_MIN_MM:
         raise ValueError("the clamp washer does not bear on the spigot's end")
     if p["clamp_head_dia_mm"] / 2 - washer_float <= p["clamp_washer_id_mm"] / 2:

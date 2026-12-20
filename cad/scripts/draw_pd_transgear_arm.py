@@ -87,6 +87,7 @@ from _paths import CAD_ROOT
 from _session import run_build
 import _telemetry
 from _printed_limits import drilled_limits, limits
+import pd_vn_transgear_arm_plate_locating_pin_spec as _LOCATOR_PIN
 from pd_transgear_arm_geometry import (
     EDGE_LEAN,
     END_HALF_WIDTH,
@@ -881,6 +882,10 @@ requirement(
         "position_datums": ("A|B|C", ("GEOMETRIC_CONTROLS",)),
         "made_at": ("assembly", ((_NOTES, "NOTES"),)),
         "made_with": ("MHA-PD-19", ((_NOTES, "NOTES"),)),
+        "mate": (
+            _LOCATOR_PIN.PART_NUMBER,
+            (("pd_vn_transgear_arm_plate_locating_pin_spec", "PART_NUMBER"), (_NOTES, "NOTES")),
+        ),
         "callout": (LOCATOR_CALLOUT_TEXT, ((_NOTES, "LOCATOR_CALLOUT_TEXT"),)),
         "note": (NOTES[1], ((_NOTES, "NOTES"),)),
     },

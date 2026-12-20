@@ -299,6 +299,7 @@ def test_the_dowel_reamer_stays_above_the_drills_cone_in_the_stub() -> None:
     p = plan["parameters"]
     p["ream_past_mm"] = 1.6
     p["dowel_ream_tip_mm"] = -(p["body_max_in"] * 25.4 + 1.6)
+    p["dowel_ream_depth_mm"] = -p["dowel_ream_tip_mm"]
     with pytest.raises(ValueError, match="flat end goes past"):
         _context(plan)
 

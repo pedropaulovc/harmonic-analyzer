@@ -356,7 +356,7 @@ NOTES_TEXT = f"{property_link('Manufacturing Notes')}\n{FIT_NOTES}"
 # faced to fit at assembly (the two fitted-length notes): each end face
 # carries its supply minimum, the fitted band its note prints and the note.
 # The bore and the two reamed holes print their reamer's size and no band
-# (drawing-guidelines rule 4: a named reamer, accepted by trying the mate),
+# (`[dwg.spec.fit-necessity]`: a named reamer, accepted by trying the mate),
 # so each exports that size as "dia_ref" with its mate (prechips 0.11.94's
 # no-band hole); the dowels' centres export their REF targets
 # ("offset_nominal").  The spec's ANALYSIS bands (what the reamers are taken

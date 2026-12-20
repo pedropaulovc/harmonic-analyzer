@@ -366,6 +366,8 @@ def context(
     rear = -body_max
     dowel_ream_tip = rear - p["ream_past_mm"]
     _agree(plan, "dowel_ream_tip_mm", dowel_ream_tip)
+    _agree(plan, "dowel_ream_depth_mm", -dowel_ream_tip)
+    _agree(plan, "bore_ream_run_mm", p["bore_ream_run_in"] * IN)
     drill_full = rear - p["drill_past_mm"]
     dowel_drill_tip = drill_full - _point(d43)
     _agree(plan, "dowel_drill_tip_mm", dowel_drill_tip)

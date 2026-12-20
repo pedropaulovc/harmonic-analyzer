@@ -143,6 +143,7 @@ outer_run_in = 0.45
 # reamer stays inside the drill's full diameter.
 bore_drill_run_in = 0.45
 bore_ream_run_in = 0.42
+bore_ream_run_mm = 10.668        # bore_ream_run_in (0.42 in) in mm: the reamer's reach.
 # The undercut starts this far in front of the seat face (its .06 width).
 undercut_width_in = 0.06
 # The sharp-nose tool plunges this far in front of the seat face it touched
@@ -195,6 +196,7 @@ ream_bevel_max_in = 0.01
 # The tips below Z0 (the seat face) the file drills to; cam.py checks each.
 dowel_drill_tip_mm = -7.0052
 dowel_ream_tip_mm = -5.826
+dowel_ream_depth_mm = 5.826      # The dowel reamer's reach below Z0, the tip's depth.
 # Each tool at least this far out of the chuck: its deepest tip below Z0
 # plus the pilot's .143 standing over the seat face and 5 mm over that
 # (cam.py checks both).
@@ -338,7 +340,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer-2510"
 drilling = "none"
-sizing = { kind = "ref", ref_mm = "{{cad.bore_dia_ref_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.bore_dia_ref_mm}}", depth_mm = "{{process.bore_ream_run_mm}}" }
 instruction = "Ream .2510 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.bore_ream_run_in:.2dot}} (past the collar's parting line, inside the drill's full diameter), and withdraw with the spindle still running. This is the finished bore; the bench reads its size in {{op.gauge-bore}}."
 diagram = { file = "diagrams/bar-ream.svg", alt = "To scale, cut through the axis: the .2510 reamer from the tailstock, its end {{process.bore_ream_run_in:.2dot}} past Z0, inside the drill's full diameter." }
 settings = "lathe-ream-2510-c360"
@@ -475,7 +477,7 @@ id = "ream-dowel-holes"
 speed_kind = "spindle"
 tool = "reamer-0930"
 drilling = "none"
-sizing = { kind = "ref", ref_mm = "{{cad.dowel_a_dia_ref_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.dowel_a_dia_ref_mm}}", depth_mm = "{{process.dowel_ream_depth_mm}}" }
 instruction = "Same file, `M6 T3` (the .0930 reamer, at least {{process.tool_out_min_in:.2dot}} out of the chuck): ream both dowel holes, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, fed in and fed out, no peck; set 1400. The file ends with the reamer raised clear; spindle off at its switch, stopped: still clamped, offer a MHA-SH-VN-60 dowel to each hole's mouth by hand."
 diagram = { file = "diagrams/mill-ream-dowel.svg", alt = "To scale, the same section: the .0930 reamer in dowel hole A, its end {{process.ream_past_mm:in.3dot}} past the longest body's rear face, above the drill's cone; its lead chamfer drawn schematic." }
 settings = "pd-collar-ream-0930-c360"
