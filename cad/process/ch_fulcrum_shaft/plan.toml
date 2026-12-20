@@ -351,7 +351,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "fix-trial-dome"
 cut_kind = "other"
-instruction = "If {{op.check-trial-dome}} fails: a step at the O.D. (radius under the bar's), reset the bit ({{op.set-ball-radius}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (over), {{process.trial_step_in:.3dot}} smaller (pip, flat or ring alone: bit unchanged). Face off ({{op.face-offcut}}), re-pull {{process.end_stickout_in:.2dot}} out and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: a new {{process.trial_offcut_in:.2dot}} offcut through Ops {{op.face-offcut:d}}–{{op.chamfer-offcut:d}}, then on from {{op.zero-z-offcut}} (bit kept)."
+instruction = "If {{op.check-trial-dome}} fails: a step at the O.D. (radius under the bar's), reset the bit ({{op.set-ball-radius}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (over), {{process.trial_step_in:.3dot}} smaller (pip, flat or ring alone: bit unchanged). Face the dome off in skims as {{op.face-offcut}}, about .14 in all, back to a full flat face with no pip; re-pull {{process.end_stickout_in:.2dot}} out and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: a new {{process.trial_offcut_in:.2dot}} offcut through Ops {{op.face-offcut:d}}–{{op.chamfer-offcut:d}}, then on from {{op.zero-z-offcut}} (bit kept)."
 
 [[setups]]
 id = "far-end-face-length"

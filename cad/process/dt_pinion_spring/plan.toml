@@ -552,7 +552,12 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "check-free-form"
-instruction = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; check every band straight down with a loupe. Short of band: return to {{setup.bench-vise-form-kink}} for a degree more. Past band (full-hard bends crack if reopened) or kink start outside box: scrap and remake from {{setup.bench-check-strip-saw}}."
+steps = [
+  { kind = "action", text = "Stand the spring on its aft edge on the template, foot outside face on the foot line and hole centre over its mark; read every band straight down with a loupe." },
+  { kind = "check", text = "Foot tangent {{cad.bend_foot_len_min_in:.3dot}}–{{cad.bend_foot_len_max_in:.3dot}}; kink start {{cad.kink_free_h_min_in:.3dot}}–{{cad.kink_free_h_max_in:.3dot}} and {{cad.kink_free_v_min_in:.3dot}}–{{cad.kink_free_v_max_in:.3dot}}; flat {{cad.kink_included_angle_min_deg:.0f}}°–{{cad.kink_included_angle_max_deg:.0f}}°, {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} long." },
+  { kind = "stop", text = "Short of band: {{op.bend-kink}} or {{op.bend-foot}} a degree more, then this op again." },
+  { kind = "stop", text = "Past band (full-hard bends crack if reopened) or kink start outside the box: scrap; remake from {{setup.bench-check-strip-saw}}." },
+]
 
 [[setups.operations]]
 id = "degrease-bag"
