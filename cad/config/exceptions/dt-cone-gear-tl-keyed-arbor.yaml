@@ -14,3 +14,8 @@ machinist_exceptions:
     where: "sheet 1, note 2, FLAT: IN THE KEYSEAT'S SETUP"
     finding: "a setup stated on the part print (rule 7, geometry not method)"
     reason: "Owner ruling 2026-11-30 (Pedro, relayed by Main), option A: \"Mill the witness flat ... in the keyseat's CNC setup ... Tie the flat to the keyseat on the sheet (one-setup note).\" The flat stands for the keyseat's clock in the kit's fitting steps (necessity N-07)."
+  - id: "RV-04"
+    kind: "minor"
+    where: "sheet 1, DETAIL A: the keyseat's round end against the shoulder's relief groove, KEYSEAT END MAY RUN INTO GROOVE"
+    finding: "no controlled web between the keyseat end and the groove: with the end-radius centre at .05 +/-.01 from the shoulder, the keyseat (.0625) REF cut to the key per note 1 (key .0605-.0625 plus .0000-.0005, so .0605-.0630 wide) and the groove .02 +/-.01 wide, the end breaks into the groove by up to .0215 or leaves a web of at most .0198, under the .060 floor ([dwg.dfm.walls], [dwg.dfm.cutter-access])"
+    reason: "Owner ruling 2026-12-20 on #4689 (Pedro, relayed by Main), option B verbatim: \"B: accept and print the note\". Geometry unchanged; the sheet prints KEYSEAT END MAY RUN INTO GROOVE at detail A. The groove is a relief under the blank's bore: the blank bears on the seat past it and on the shoulder face, and the key's square end stands .010 clear of the groove at the worst case (dt_cone_gear_tl_keyed_arbor_spec's key-end check), so the run-out or a thin fin carries nothing and the title block's deburr covers it."

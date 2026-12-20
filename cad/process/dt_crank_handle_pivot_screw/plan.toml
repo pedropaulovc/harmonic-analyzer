@@ -322,7 +322,7 @@ tool = "die"
 drilling = "none"
 sizing = "other"
 fluid = "thread"
-instruction = "Spindle switched off at its switch; back tailstock away and remove dead centre. Put #4-40 die (lettered lead face toward work) in die stock, square its back against quill face, hold chuck still by hand, and run die on (half turn forward, quarter back) to the seat; back off."
+instruction = "Spindle stopped; back tailstock away and remove dead centre. Put #4-40 die (lettered lead face toward work) in die stock, square its back against quill face, hold chuck still by hand, and run die on (half turn forward, quarter back) to the seat; back off."
 diagram = { file = "diagrams/turn-die.svg", alt = "{{op.die-thread}}, to scale: the rod still about .75 out, the dead centre out; the #4-40 round die in the die stock, squared on the quill's face, run on by hand toward the seat, the thread cut behind it." }
 feed = "by hand, die stock"
 

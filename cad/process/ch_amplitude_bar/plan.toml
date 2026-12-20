@@ -714,7 +714,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "chamfer-riser"
-instruction = "ch-amplitude-bar-00-riser-face has ended, T1 raised clear; spindle off at its switch, stopped. Open the vise and lift the blocks and parallels out. Break the faced top edges: file a {{process.riser_chamfer_mm:in.2dot}} × 45° chamfer along both 3 in edges of each top, so no bar sits on a burr."
+instruction = "ch-amplitude-bar-00-riser-face has ended, T1 raised clear. Open the vise and lift the blocks and parallels out. Break the faced top edges: file a {{process.riser_chamfer_mm:in.2dot}} × 45° chamfer along both 3 in edges of each top, so no bar sits on a burr."
 
 [[setups.operations]]
 id = "check-riser-height"
@@ -789,7 +789,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped, the head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
+instruction = "The head where ch-amplitude-bar-01-foot-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the bars. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
@@ -835,14 +835,14 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-02-foot-notch (the saw; set 100): first one light pass along −Y across the four foot ends, {{process.foot_notch_light_mm:in.3dot}} deep, the saw's lower face at the ledge (conventional: clockwise left of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`), the saw raised clear beyond the moving jaw's side: spindle off at its switch, stopped."
+instruction = "Run ch-amplitude-bar-02-foot-notch (the saw; set 100): first one light pass along −Y across the four foot ends, {{process.foot_notch_light_mm:in.3dot}} deep, the saw's lower face at the ledge (conventional: clockwise left of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`), the saw raised clear beyond the moving jaw's side."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
 milling_cuts = [
   { name = "foot notch light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.foot_notch_light_mm}}", stations_mm = 0 },
 ]
-inspection = "At the `M0`, spindle off at its switch, stopped: both witness lines on the saw unbroken: spindle on again, Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo the first-load saw ops and the Z0 touch-off, then run the file again from its start."
+inspection = "At the `M0`: both witness lines on the saw unbroken: spindle on again, Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo the first-load saw ops and the Z0 touch-off, then run the file again from its start."
 gauge_checks = "other"
 [[setups.operations]]
 id = "finish-foot-notch"
@@ -861,7 +861,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-foot-notch"
-instruction = "Every load, still clamped: ch-amplitude-bar-02-foot-notch has ended, saw clear; spindle off at its switch, stopped. Brush mouth burrs off all four bars; check foot notch width with minus pin gauges, ledge with caliper jaw tips, and witness lines."
+instruction = "Every load, still clamped: ch-amplitude-bar-02-foot-notch has ended, saw clear. Brush mouth burrs off all four bars; check foot notch width with minus pin gauges, ledge with caliper jaw tips, and witness lines."
 # A tight notch is widened by lifting Z0 by s and running the file again: s
 # (a few thousandths) is far under the second pass's rise, so the lower pass
 # runs inside the notch already cut, the ledge stays and only the far cheek
@@ -880,7 +880,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.foot_notch_depth_band_mm}
 
 [[setups.operations]]
 id = "unload-foot"
-instruction = "After every load: spindle off at its switch, stopped; jog Z only up until saw clears bars and remove arbor (saw left clamped, spindle empty). Unclamp load (riser stays) and repeat from {{op.load-foot-ends}} for loads 2–5, skipping first-load ops."
+instruction = "After every load: jog Z only up until saw clears bars and remove arbor (saw left clamped, spindle empty). Unclamp load (riser stays) and repeat from {{op.load-foot-ends}} for loads 2–5, skipping first-load ops."
 
 [[setups]]
 id = "compare-bars-length-bar"
@@ -965,7 +965,7 @@ milling_cuts = [
 # Q3: "absolute length accepted to +/-1/32. Does not prove the printed +/-.01."
 [[setups.operations]]
 id = "rule-lengths"
-instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended, T6 parked up, right of the ends; spindle off at its switch, stopped. Rule each bar in place from its foot end (1-2-3 block square across the four) to its top end to nearest 1/64 in."
+instruction = "Still clamped: ch-amplitude-bar-03-top-end has ended, T6 parked up, right of the ends. Rule each bar in place from its foot end (1-2-3 block square across the four) to its top end to nearest 1/64 in."
 inspection = "Accepted {{process.length_rule_min_mm:in.3f}}–{{process.length_rule_max_mm:in.3f}} (±1/32 only; does NOT prove printed ±.01). All four over: verify x against e and L1, shift `G10 L20 P1 X<the DRO X + (right x − entered x)>`, rerun and re-rule (still over: recompare in {{setup.compare-bars-length-bar}}). Under: mark REJECT, scrap unclamped."
 gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.length_rule_min_mm}}", "{{process.length_rule_max_mm}}"] }]
 
@@ -975,7 +975,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped, the head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in {{setup.foot-ends-notches}}, teeth cutting with `M3`. Do not move the bars."
+instruction = "The head where ch-amplitude-bar-03-top-end parked it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the bars. Take out the end mill in its Weldon holder. Wipe the saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight), the saw still clamped on it as checked in {{setup.foot-ends-notches}}, teeth cutting with `M3`. Do not move the bars."
 inspection = "Witness lines unbroken and the screw untouched since {{setup.foot-ends-notches}}: its t, D and R hold for the top notch, because {{setup.foot-ends-notches}} set them to the limits of both notches' widths and depths. Otherwise: redo {{setup.foot-ends-notches}}'s first-load saw ops, from the miking, to the same limits."
 gauge_checks = "other"
 
@@ -999,14 +999,14 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-amplitude-bar-04-top-notch (the saw; set 100): first one light pass along +Y across the four top ends, {{process.top_notch_light_mm:in.3dot}} into the ends, the saw's lower face at the ledge (conventional: clockwise right of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`), the saw raised clear beyond the fixed jaw's side: spindle off at its switch, stopped."
+instruction = "Run ch-amplitude-bar-04-top-notch (the saw; set 100): first one light pass along +Y across the four top ends, {{process.top_notch_light_mm:in.3dot}} into the ends, the saw's lower face at the ledge (conventional: clockwise right of the ends, each tooth cuts from the floor outward; fed the other way the saw would climb and turn on the arbor). The file then stops (`M0`), the saw raised clear beyond the fixed jaw's side."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
 milling_cuts = [
   { name = "top notch light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.top_notch_light_mm}}", stations_mm = 0 },
 ]
-inspection = "At the `M0`, spindle off at its switch, stopped: both witness lines on the saw unbroken: spindle on again, Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo {{setup.foot-ends-notches}}'s first-load saw ops and the Z0 touch-off, then run the file again from its start."
+inspection = "At the `M0`: both witness lines on the saw unbroken: spindle on again, Cycle Start (100 still set). A line broken (the saw slipped on the arbor): Reset, redo {{setup.foot-ends-notches}}'s first-load saw ops and the Z0 touch-off, then run the file again from its start."
 gauge_checks = "other"
 [[setups.operations]]
 id = "finish-top-notch"
@@ -1026,7 +1026,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-top-notch"
-instruction = "Every load, still clamped: ch-amplitude-bar-04-top-notch has ended, saw clear; spindle off at its switch, stopped. Brush mouth burrs off all four bars; check top notch width with minus pin gauges, ledge with caliper jaw tips, and witness lines."
+instruction = "Every load, still clamped: ch-amplitude-bar-04-top-notch has ended, saw clear. Brush mouth burrs off all four bars; check top notch width with minus pin gauges, ledge with caliper jaw tips, and witness lines."
 # A tight notch is widened as in Setup 3 (Z0 lifted by s, the file run again).
 inspection = "Width {{cad.top_notch_width_min_in:.3dot}}–{{cad.top_notch_width_max_in:.3dot}} (.125 minus pin enters, .131 does not); ledge {{cad.top_notch_ledge_min_in:.3dot}}–{{cad.top_notch_ledge_max_in:.3dot}}. Tight with ledges in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .125 − largest entering pin + .001; rerun and recheck. Over or ledge out: mark REJECT, scrap unclamped. Broken line: redo {{setup.foot-ends-notches}} first-load saw ops."
 gauge_checks = [
@@ -1092,7 +1092,7 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-pin-fit"
-instruction = "Every load: ch-amplitude-bar-05-pin-hole has ended; spindle off at its switch, stopped; jog Z up and head clear of bars. Try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and remove."
+instruction = "Every load: ch-amplitude-bar-05-pin-hole has ended; jog Z up and head clear of bars. Try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and remove."
 inspection = "The pin does not enter past its chamfer by hand (press fit at assembly, MHA-CH-00). Enters: mark REJECT, scrap once unclamped and remake from a new blank."
 gauge_checks = "other"
 

@@ -1106,7 +1106,7 @@ speed_kind = "other"
 tool = "saw-arbor"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle off at its switch, stopped, the head where ch-connecting-rod-05-finish-2 left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T2 in its R8 collet. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
+instruction = "The head where ch-connecting-rod-05-finish-2 left it: do not jog X or Y. Jog Z only, up, until the arbor can go up into the spindle with its saw clear above the blanks. Take out T2 in its R8 collet. Wipe the R8 stepped saw arbor's shank and the spindle's taper clean and mount the arbor (drawbar tight). Do not move the blanks. Loads after the first: the saw is still clamped on it."
 inspection = "Loads after the first: both witness lines on the saw (drawn below) unbroken. A line broken: the saw has turned on the arbor: do the first-load saw ops below again (wipe, torque, new witness lines, A and R) before any cut."
 gauge_checks = "other"
 
@@ -1152,11 +1152,11 @@ speed_kind = "spindle"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-connecting-rod-06-slot (saw; set 100): one light pass along +Y ({{process.slot_light_mm:in.3dot}} into crowns, lower face at {{process.saw_low_mm:in.4dot}}, conventional), then `M0` with the saw raised clear past the fixed jaw: spindle off at its switch, stopped."
+instruction = "Run ch-connecting-rod-06-slot (saw; set 100): one light pass along +Y ({{process.slot_light_mm:in.3dot}} into crowns, lower face at {{process.saw_low_mm:in.4dot}}, conventional), then `M0` with the saw raised clear past the fixed jaw."
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
-inspection = "At `M0`, spindle off at its switch, stopped: both witness lines unbroken -> hands clear, spindle on at its switch (100 still set), Cycle Start. Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
+inspection = "At `M0`: both witness lines unbroken -> hands clear, spindle on at its switch (100 still set), Cycle Start. Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
 gauge_checks = "other"
 milling_cuts = [
   { name = "fork slot light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slot_light_mm}}", stations_mm = "{{process.slot_mid_x_mm}}" },
@@ -1179,7 +1179,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-slot"
 steps = [
-  { kind = "action", text = "Every load, ch-connecting-rod-06-slot ended, spindle off at its switch, stopped, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
+  { kind = "action", text = "Every load, ch-connecting-rod-06-slot ended, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
   { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .105 pin enters, the .108 does not." },
   { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun ch-connecting-rod-06-slot; recheck. Line broken: redo first-load saw ops before next load." },
 ]
