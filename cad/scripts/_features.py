@@ -364,7 +364,6 @@ def add_reeded_head_and_thread(
         )
     _telemetry.success(f"reeded head: volume {after_pattern:.2f} mm^3 (analytic {expected:.2f})")
 
-    adapter._zoom_to_fit(adapter.currentModel)
     check(
         f"cosmetic thread {thread_size}",
         adapter.add_thread(

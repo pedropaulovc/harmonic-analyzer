@@ -963,9 +963,8 @@ def build(adapter) -> dict[str, str]:
 
     # Verify the 7.95 in (201.93 mm) length and the untouched front face
     # (the 14.2 mm tick spacing is driven by the linear pattern's spacing).
-    # End faces are edge-on in the active view (point picking is
-    # screen-projected) — measure the uncut front-bottom edge instead;
-    # the ticks only engrave the back face from the top edge down.
+    # The length is the uncut front-bottom edge's; the ticks only engrave the
+    # back face from the top edge down.
     mid_y = BODY_WIDTH / 2.0
     measure_check(
         adapter,

@@ -409,9 +409,9 @@ def _select_named_feature(
     """Select a named feature via ``FeatureByName`` + ``IFeature::Select2(append, mark)``.
 
     Strips any ``@document`` qualifier from ``name``. Used for named entities
-    (sketches, planes, helices) with marks like 1=profile, 2=guide curve,
-    4=sweep path; unnamed faces/edges use :func:`_select_by_point`. Returns
-    ``True`` when found and selected.
+    (sketches, planes, axes, helices) with marks like 1=profile, 2=guide curve,
+    4=sweep path; unnamed faces/edges/vertices use :func:`_select_by_point`.
+    Returns ``True`` when found and selected.
     """
     bare = name.split("@", 1)[0]
     feature = adapter._attempt(
@@ -429,32 +429,28 @@ def _select_by_point(
     point_mm: list[float],
     mark: int,
     append: bool,
-    *,
-    geometric: bool = True,
 ) -> bool:
-    """Select a geometric entity (``"FACE"``/``"EDGE"``) by ``point_mm`` (mm).
+    """Select the part's ``"EDGE"``/``"FACE"``/``"VERTEX"`` at ``point_mm`` (mm).
 
-    Calls ``SelectByID2`` with coordinates in metres and a typed-null
-    ``Callout`` VARIANT (bare ``None`` raises ``Type mismatch`` under late
-    binding; see ``com_variant.null_callout``). Because ``SelectByID2`` is
-    view-dependent and misses occluded or off-screen entities, part-doc
-    ``"EDGE"``/``"FACE"`` misses fall back to :func:`_select_entity_geometric`
-    unless ``geometric=False``.
+    Selection is by geometry, never through the graphics view: the body entity
+    nearest the point within 0.5 mm is selected with
+    ``IEntity.Select2(append, mark)`` and read back from the selection manager
+    (:func:`_select_points_geometric`). ``SelectByID2`` with an empty name casts
+    the point through the view, so its entity depended on the seat's window,
+    zoom and orientation, and a hit on the wrong entity was never caught (#1059).
+    Returns ``False`` when no entity lies within reach of the point, or the
+    active document is not a part.
     """
-    if len(point_mm) != 3:
-        return False
-    x, y, z = (float(c) / 1000.0 for c in point_mm)
-    picked = bool(
-        adapter._attempt(
-            lambda: adapter.currentModel.Extension.SelectByID2(
-                "", entity_type, x, y, z, append, mark, null_callout(), 0
-            ),
-            default=False,
-        )
-    )
-    if picked or not geometric:
-        return picked
-    return _select_entity_geometric(adapter, entity_type, point_mm, mark, append)
+    return _select_points_geometric(adapter, entity_type, [point_mm], mark, append) is None
+
+
+def _load_telemetry() -> Any | None:
+    """The repo's recipe-inert ``_telemetry`` module, or ``None`` outside ``cad/scripts``."""
+    try:
+        import _telemetry
+    except ImportError:
+        return None
+    return _telemetry
 
 
 def _flag_feature_methods(obj: Any, interface: str, *fallback_methods: str) -> Any:
@@ -850,7 +846,6 @@ def _create_cut_extrude_impl(
             feature_scope=bool(getattr(params, "feature_scope", False)),
             auto_select=bool(getattr(params, "auto_select", True)),
             both_directions=bool(getattr(params, "both_directions", False)),
-            selected_contours=getattr(params, "selected_contours", None),
             start_offset=float(getattr(params, "start_offset", 0.0)),
             flip_start_offset=bool(getattr(params, "flip_start_offset", False)),
         )
@@ -883,37 +878,10 @@ def _create_cut_extrude_impl(
         )
         sketch_selected = False
 
-        # Selected-contour cut: instead of consuming the whole profile, select
-        # the individual SKETCHREGION contours by a model-space point inside each
-        # (metres). This is how a hand-built cut takes only the triangles bounded
-        # by a sketch's construction diagonals. SelectByID2 with an empty name +
-        # type "SKETCHREGION" resolves the region of the most recent visible
-        # sketch under that point; mark 1 tags each as a cut contour.
-        if normalized.selected_contours:
-            for i, (cx, cy, cz) in enumerate(normalized.selected_contours):
-                ok = adapter._attempt(
-                    lambda x=cx, y=cy, z=cz, ap=(i > 0): (
-                        adapter.currentModel.Extension.SelectByID2(
-                            "", "SKETCHREGION", x, y, z, ap, 1, null_callout(), 0
-                        )
-                    ),
-                    default=False,
-                )
-                sketch_selected = sketch_selected or bool(ok)
-            if not sketch_selected:
-                raise Exception(
-                    "selected_contours: no SKETCHREGION resolved at the given "
-                    f"points {normalized.selected_contours!r}"
-                )
-
         # Select the profile to cut: the newest unconsumed top-level
         # ``ProfileFeature`` by its live name (:func:`_last_profile_feature_name`),
         # so renamed sketches still resolve (``_last_sketch_name`` goes stale).
-        target = (
-            None
-            if normalized.selected_contours
-            else _last_profile_feature_name(adapter)
-        )
+        target = _last_profile_feature_name(adapter)
         if target is not None:
             sketch_selected = bool(
                 adapter._attempt(
@@ -1302,56 +1270,186 @@ def _all_body_edges(adapter: Any) -> list[Any]:
     return _body_entities(adapter, "GetEdges")
 
 
+def _all_body_faces(adapter: Any) -> list[Any]:
+    """Return all solid-body faces in the active model as unwrapped dispatches."""
+    return _body_entities(adapter, "GetFaces")
+
+
+# ``SelectByID2`` entity type -> (``IBody2`` member listing it, its interface,
+# its ``swSelectType_e`` code as the selection manager reports it).
+_BODY_ENTITY_KINDS = {
+    "EDGE": ("GetEdges", "IEdge", 1),
+    "FACE": ("GetFaces", "IFace2", 2),
+    "VERTEX": ("GetVertices", "IVertex", 3),
+}
+_SW_DOC_PART = 1  # swDocumentTypes_e
+# Two candidates whose distances from a pick point differ by less than this are
+# equally near: the point names neither of them.
+_PICK_TIE_M = 1e-6
+
+
+def _entity_distance(
+    adapter: Any, entity: Any, interface: str, point_m: tuple[float, float, float]
+) -> float | None:
+    """Distance (m) from ``point_m`` to a raw body entity, or ``None`` when unreadable.
+
+    Edges and faces answer ``GetClosestPointOn``; a vertex is its ``GetPoint``.
+    """
+    px, py, pz = point_m
+    if interface == "IVertex":
+        args: tuple[Any, ...] = ("GetPoint",)
+    else:
+        args = ("GetClosestPointOn", px, py, pz)
+    cp = adapter._attempt(
+        lambda: list(_com._com_invoke(entity, interface, *args) or ()), default=None
+    )
+    if not cp or len(cp) < 3:
+        return None
+    return ((cp[0] - px) ** 2 + (cp[1] - py) ** 2 + (cp[2] - pz) ** 2) ** 0.5
+
+
 def _nearest_entity(
     adapter: Any,
     entities: list[Any],
     interface: str,
     point_m: tuple[float, float, float],
     tol_m: float,
-) -> Any:
-    """Return the unwrapped entity whose ``GetClosestPointOn`` is nearest ``point_m`` within ``tol_m`` (or ``None``)."""
-    px, py, pz = point_m
-    best, best_d = None, tol_m
-    for entity in entities:
-        cp = adapter._attempt(
-            lambda e=entity: list(
-                _com._com_invoke(e, interface, "GetClosestPointOn", px, py, pz)
-            ),
-            default=None,
-        )
-        if not cp or len(cp) < 3:
-            continue
-        d = ((cp[0] - px) ** 2 + (cp[1] - py) ** 2 + (cp[2] - pz) ** 2) ** 0.5
-        if d < best_d:
-            best, best_d = entity, d
-    return best
+) -> tuple[int, float, float | None] | None:
+    """Rank ``entities`` by distance from ``point_m`` and name the nearest.
 
-
-def _select_edges_geometric(
-    adapter: Any, edge_points: list[list[float]], tol_mm: float = 0.5
-) -> bool:
-    """Select edges view-independently by matching ``edge_points`` (mm) against body edges.
-
-    Walks solid-body edges via ``IEdge.GetClosestPointOn`` and selects matches
-    within ``tol_mm`` via ``IEntity.Select2``, avoiding ``SelectByID2``'s
-    camera-occlusion misses. Returns ``True`` only if every point selects.
+    Returns ``(index, distance_m, runner_up_m)`` for the nearest entity closer
+    than ``tol_m`` (``runner_up_m`` is the next entity's distance, ``None`` when
+    there is none), or ``None`` when no entity is that close. Raises
+    ``RuntimeError`` when the runner-up is as near as the nearest (within
+    :data:`_PICK_TIE_M`): the point lies on both, so it names neither.
     """
-    edges = _all_body_edges(adapter)
-    if not edges:
-        return False
-    tol_m = tol_mm / 1000.0
-    adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
-    for point in edge_points:
+    ranked = sorted(
+        (distance, index)
+        for index, entity in enumerate(entities)
+        if (distance := _entity_distance(adapter, entity, interface, point_m)) is not None
+    )
+    if not ranked or ranked[0][0] >= tol_m:
+        return None
+    distance, index = ranked[0]
+    runner_up = ranked[1][0] if len(ranked) > 1 else None
+    if runner_up is not None and runner_up - distance < _PICK_TIE_M:
+        ties = sum(1 for d, _ in ranked if d - distance < _PICK_TIE_M)
+        point_mm = [round(c * 1000.0, 4) for c in point_m]
+        raise RuntimeError(
+            f"ambiguous pick at {point_mm} mm: {ties} {interface} entities lie "
+            f"{distance * 1000.0:.4f} mm from it; move the point onto one of them"
+        )
+    return index, distance, runner_up
+
+
+def _confirm_selected(
+    adapter: Any,
+    manager: Any,
+    entity: Any,
+    type_code: int,
+    mark: int,
+    expected_count: int,
+    what: str,
+) -> None:
+    """Read the newest selection back and raise unless it is ``entity`` under ``mark``.
+
+    ``IEntity.Select2`` returning ``True`` does not say WHAT got selected; the
+    selection manager (``manager``, an ``ISelectionMgr``) does: its last object
+    must be ``entity`` (``ISldWorks.IsSame``), of ``swSelectType_e``
+    ``type_code``, under ``mark``, and the list must hold ``expected_count``
+    objects.
+    """
+    count = int(manager.GetSelectedObjectCount2(-1))
+    if count != expected_count:
+        raise RuntimeError(
+            f"{what}: the selection holds {count} objects after the pick, "
+            f"expected {expected_count}"
+        )
+    kind = int(manager.GetSelectedObjectType3(count, -1))
+    marked = int(manager.GetSelectedObjectMark(count))
+    same = int(adapter.swApp.IsSame(manager.GetSelectedObject6(count, -1), entity))
+    if (kind, marked, same) != (type_code, mark, 1):
+        raise RuntimeError(
+            f"{what}: the selection read back as swSelectType_e {kind} under mark "
+            f"{marked} (IsSame {same}), not the picked entity "
+            f"(type {type_code}, mark {mark})"
+        )
+
+
+def _select_points_geometric(
+    adapter: Any,
+    entity_type: str,
+    points_mm: list[list[float]],
+    mark: int,
+    append: bool,
+    tol_mm: float = 0.5,
+) -> list[float] | None:
+    """Select the part's body entity at each of ``points_mm`` (mm), by geometry.
+
+    Each point selects the ``"EDGE"``/``"FACE"``/``"VERTEX"`` nearest it within
+    ``tol_mm`` (``GetClosestPointOn``; a vertex's ``GetPoint``) through
+    ``IEntity.Select2`` under ``mark``: the first with ``append``, the rest
+    appended, a repeat of an entity already picked here selected once. Every
+    selection is read back (:func:`_confirm_selected`), and a point that lies
+    as near two entities raises (:func:`_nearest_entity`). Each pick records
+    its distance and the next entity's on a ``select.geometric`` debug log.
+
+    Parts only (``IPartDoc.GetBodies2``): another document type logs a warning
+    and returns its first point. Returns the first point no entity lies within
+    ``tol_mm`` of (selection may then hold the earlier points' entities), or
+    ``None`` when every point selected.
+    """
+    kind = _BODY_ENTITY_KINDS.get(entity_type.upper())
+    if kind is None:
+        raise ValueError(f"no geometric selection for entity type {entity_type!r}")
+    member, interface, type_code = kind
+    doc_type = adapter._attempt(lambda: adapter.currentModel.GetType(), default=None)
+    if doc_type != _SW_DOC_PART:
+        logger.warning(
+            "no geometric %s selection at %s mm: the active document "
+            "(swDocumentTypes_e %r) is not a part, and only a part's bodies "
+            "are enumerated",
+            entity_type,
+            points_mm[0] if points_mm else points_mm,
+            doc_type,
+        )
+        return points_mm[0] if points_mm else []
+    entities = adapter._attempt(lambda: _body_entities(adapter, member), default=None) or []
+    manager = _sw_type_info.early_bound(adapter.currentModel.SelectionManager, "ISelectionMgr")
+    count = int(manager.GetSelectedObjectCount2(-1)) if append else 0
+    telemetry = _load_telemetry()
+    picked: set[int] = set()
+    for point in points_mm:
         if len(point) != 3:
-            return False
-        px, py, pz = (float(c) / 1000.0 for c in point)
-        best = _nearest_entity(adapter, edges, "IEdge", (px, py, pz), tol_m)
-        if best is None:
-            return False
-        best = _com._bind(best, "IEntity")
-        if not adapter._attempt(lambda e=best: e.Select2(True, 0), default=False):
-            return False
-    return True
+            raise ValueError(f"{entity_type} pick point {point!r} is not [x, y, z] mm")
+        point_m = (float(point[0]) / 1000.0, float(point[1]) / 1000.0, float(point[2]) / 1000.0)
+        nearest = _nearest_entity(adapter, entities, interface, point_m, tol_mm / 1000.0)
+        if nearest is None:
+            return point
+        index, distance, runner_up = nearest
+        if telemetry is not None:
+            next_mm = "none" if runner_up is None else f"{runner_up * 1000.0:.4f} mm"
+            telemetry.debug(
+                f"select.geometric {entity_type} at {point} mm: nearest "
+                f"{distance * 1000.0:.4f} mm, next {next_mm}",
+                entity_type=entity_type,
+                point_mm=str(point),
+                distance_mm=distance * 1000.0,
+                runner_up_mm=-1.0 if runner_up is None else runner_up * 1000.0,
+            )
+        if index in picked:
+            continue
+        entity = _com._bind(entities[index], "IEntity")
+        keep = append or bool(picked)
+        if not adapter._attempt(lambda e=entity, k=keep: e.Select2(k, mark), default=False):
+            raise RuntimeError(f"IEntity.Select2 refused the {entity_type} at {point} mm")
+        picked.add(index)
+        count = count + 1 if keep else 1
+        _confirm_selected(
+            adapter, manager, entity, type_code, mark, count,
+            f"{entity_type} pick at {point} mm",
+        )
+    return None
 
 
 def _select_direction_edge(
@@ -1432,100 +1530,28 @@ def _select_direction_edge(
     return best[2]
 
 
-def _all_body_faces(adapter: Any) -> list[Any]:
-    """Return all solid-body faces in the active model as unwrapped dispatches."""
-    return _body_entities(adapter, "GetFaces")
+def _select_edge_points(adapter: Any, edge_points: list[list[float]]) -> None:
+    """Clear the selection and select the body edge at each of ``edge_points`` (mm).
+
+    By geometry (:func:`_select_points_geometric`, 0.5 mm reach, mark 0).
+    Raises naming the first point no edge lies on.
+    """
+    adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
+    missed = _select_points_geometric(adapter, "EDGE", edge_points, 0, True)
+    if missed is not None:
+        raise Exception(f"Failed to select edge at point {missed} (mm): no body edge within 0.5 mm")
 
 
 def _select_faces_geometric(
     adapter: Any, face_points: list[list[float]], append: bool, tol_mm: float = 5.0
 ) -> bool:
-    """Select faces view-independently by matching ``face_points`` (mm) via ``IFace2.GetClosestPointOn``.
+    """Select the body face nearest each of ``face_points`` (mm) within ``tol_mm``, mark 0.
 
-    Selects each nearest face within ``tol_mm`` under mark 0 (``append=True``
-    stacks onto prior selections). Selecting a face for chamfer/fillet breaks
-    all edges of that face. Returns ``True`` only if every point selects.
+    By geometry (:func:`_select_points_geometric`); ``append=True`` stacks onto
+    prior selections. Selecting a face for chamfer/fillet breaks all edges of
+    that face. Returns ``True`` only if every point selects.
     """
-    faces = _all_body_faces(adapter)
-    if not faces:
-        return False
-    tol_m = tol_mm / 1000.0
-    for i, point in enumerate(face_points):
-        if len(point) != 3:
-            return False
-        px, py, pz = (float(c) / 1000.0 for c in point)
-        best = _nearest_entity(adapter, faces, "IFace2", (px, py, pz), tol_m)
-        if best is None:
-            return False
-        best = _com._bind(best, "IEntity")
-        keep = append or i > 0
-        if not adapter._attempt(lambda f=best, k=keep: f.Select2(k, 0), default=False):
-            return False
-    return True
-
-
-# ``SelectByID2`` entity type -> (``IBody2`` member listing it, its interface).
-_BODY_ENTITY_MEMBERS = {"EDGE": ("GetEdges", "IEdge"), "FACE": ("GetFaces", "IFace2")}
-_SW_DOC_PART = 1  # swDocumentTypes_e
-
-
-def _select_entity_geometric(
-    adapter: Any,
-    entity_type: str,
-    point_mm: list[float],
-    mark: int,
-    append: bool,
-    tol_mm: float = 0.5,
-) -> bool:
-    """Select the part-doc ``"EDGE"`` or ``"FACE"`` nearest ``point_mm`` (mm) within ``tol_mm``.
-
-    View-independent fallback for :func:`_select_by_point` via
-    ``GetClosestPointOn`` + ``IEntity.Select2(append, mark)``. Parts only
-    (reads ``IPartDoc.GetBodies2``); on assemblies or other doc types, logs a
-    warning and returns ``False``.
-    """
-    kind = _BODY_ENTITY_MEMBERS.get(entity_type.upper())
-    if kind is None or len(point_mm) != 3:
-        return False
-    member, interface = kind
-    doc_type = adapter._attempt(lambda: adapter.currentModel.GetType(), default=None)
-    if doc_type != _SW_DOC_PART:
-        logger.warning(
-            "no geometric %s selection at %s mm: the active document "
-            "(swDocumentTypes_e %r) is not a part, and only a part's bodies "
-            "are enumerated",
-            entity_type,
-            point_mm,
-            doc_type,
-        )
-        return False
-    px, py, pz = (float(c) / 1000.0 for c in point_mm)
-    entities = adapter._attempt(lambda: _body_entities(adapter, member), default=[])
-    best = _nearest_entity(
-        adapter, entities or [], interface, (px, py, pz), tol_mm / 1000.0
-    )
-    if best is None:
-        return False
-    return bool(
-        adapter._attempt(
-            lambda: _com._bind(best, "IEntity").Select2(append, mark), default=False
-        )
-    )
-
-
-def _select_edge_points(adapter: Any, edge_points: list[list[float]]) -> None:
-    """Clear selection and select each edge at ``edge_points`` (mm).
-
-    Prefers :func:`_select_edges_geometric`, falling back to
-    :func:`_select_by_point` when bodies cannot be enumerated (e.g. test doubles).
-    Raises if any edge fails to select.
-    """
-    if _select_edges_geometric(adapter, edge_points):
-        return
-    adapter._attempt(lambda: adapter.currentModel.ClearSelection2(True), default=None)
-    for point in edge_points:
-        if not _select_by_point(adapter, "EDGE", point, 0, True, geometric=False):
-            raise Exception(f"Failed to select edge at point {point} (mm)")
+    return _select_points_geometric(adapter, "FACE", face_points, 0, append, tol_mm) is None
 
 
 def _add_fillet_impl(
@@ -1666,26 +1692,20 @@ def _add_chamfer_impl(
     )
 
 
-def _select_reference_point(
-    adapter: Any,
-    point_mm: list[float],
-    mark: int,
-    entity_types: tuple[str, ...] = ("EDGE", "AXIS", "FACE"),
-) -> str | None:
-    """Select a direction/axis reference at ``point_mm`` (mm) under ``mark``.
+def _select_reference_point(adapter: Any, point_mm: list[float], mark: int) -> str | None:
+    """Select a part's axis reference at ``point_mm`` (mm) under ``mark``, by geometry.
 
-    Tries point picking for each type in ``entity_types`` in order; if all miss,
-    falls back to geometric lookup for ``"EDGE"``/``"FACE"``. Returns the
-    matched entity type or ``None``.
+    The body edge the point lies on (within 1 µm: a linear edge along the axis,
+    or a circular edge about it), else the face nearest it within 0.5 mm (a
+    cylindrical face about the axis), so an edge merely near a face point never
+    preempts the face. Returns the selected entity type, or ``None`` when
+    neither lies there. A reference-axis feature has a name: select it by name
+    instead.
     """
-    for entity_type in entity_types:
-        if _select_by_point(
-            adapter, entity_type, point_mm, mark, True, geometric=False
-        ):
-            return entity_type
-    for entity_type in entity_types:
-        if _select_entity_geometric(adapter, entity_type, point_mm, mark, True):
-            return entity_type
+    if _select_points_geometric(adapter, "EDGE", [point_mm], mark, True, 0.001) is None:
+        return "EDGE"
+    if _select_by_point(adapter, "FACE", point_mm, mark, True):
+        return "FACE"
     return None
 
 
@@ -1803,8 +1823,8 @@ def _circular_pattern_impl(
 ) -> AdapterResult[SolidWorksFeature]:
     """Circular-pattern named features via ``FeatureCircularPattern5``.
 
-    Selects the axis under mark 1 (preferring ``params.axis_name`` over a
-    view-dependent point pick) and seed features under mark 4. Returns
+    Selects the axis under mark 1 (``params.axis_name`` by name, else the edge
+    or cylindrical face at ``params.axis_point`` by geometry) and seed features under mark 4. Returns
     ``SolidWorksFeature`` with ``type == "CircularPattern"``.
     """
     import math
@@ -1837,9 +1857,7 @@ def _circular_pattern_impl(
                 )
             axis_type = "AXIS"
         else:
-            axis_type = _select_reference_point(
-                adapter, params.axis_point, 1, ("EDGE", "AXIS", "FACE")
-            )
+            axis_type = _select_reference_point(adapter, params.axis_point, 1)
             if axis_type is None:
                 raise Exception(
                     f"Failed to select rotation axis at point {params.axis_point} "

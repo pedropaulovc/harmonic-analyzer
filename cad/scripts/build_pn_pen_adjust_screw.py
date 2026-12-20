@@ -490,7 +490,6 @@ def build(adapter) -> dict[str, str]:
     # Cosmetic #0-80 from the threaded end's edge, blind over the usable full
     # thread to the thread-limit edge, so the shaded isometric shows the
     # thread the callout names and where it stops. It cuts nothing.
-    adapter._zoom_to_fit(adapter.currentModel)
     check(
         f"cosmetic thread {THREAD}",
         adapter.add_thread(

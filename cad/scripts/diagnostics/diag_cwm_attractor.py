@@ -39,7 +39,6 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # cad/scripts
 
 from _assembly import (  # noqa: E402
     activate_assembly_contract,
-    bore_axis_ref,
     coincident_mate,
     component_names,
     component_transform,
@@ -77,7 +76,6 @@ from _rocker_interface import PIVOT_MID_Y, ROD_HOLE_X, ROD_HOLE_Y  # noqa: E402
 from build_ch_connecting_rod import CENTER_DISTANCE as ROD_C2C  # noqa: E402
 
 IDENTITY = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]]
-SHAFT_R = 6.35 / 2.0
 PIVOT_Y = PIVOT_MID_Y  # 8.0 mm (rocker pivot bore at local (0, 8))
 # Distance values stay positive; the flip rule resolves these mates on -Z
 # (seeding at +Z0 triggered a 2*Z0 flip-seed miss), so stations step along -Z.
@@ -144,7 +142,7 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
     kinematic loop with a root-plane distance pinning the ring bore's X
     (the production J3 loop-closer idiom). Every part lands on-solution."""
     check("create_assembly", adapter.create_assembly())
-    place_component(
+    shaft = place_component(
         adapter, "ch-pivot-shaft", [0.0, 0.0, 0.0], [0.0, 0.0, 0.0], IDENTITY,
         ground=False, label="pivot-shaft (seed, auto-fixed)")
     rocker = place_component(
@@ -152,7 +150,7 @@ def _seed_slice(adapter, mode: str) -> dict[str, str]:
         ground=False, label="rocker-arm seed")
     tgt = [0.0, -PIVOT_Y, -Z0]
     concentric_mate(
-        adapter, bore_axis_ref([SHAFT_R, 0.0, 0.0]),
+        adapter, named_ref(f"shaft axis@{shaft}", "AXIS"),
         named_ref(f"Axis1@{rocker}", "AXIS"),
         label="J1 rocker radial", verify=(rocker, tgt))
     distance_driver(

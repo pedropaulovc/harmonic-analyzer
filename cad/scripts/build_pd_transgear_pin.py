@@ -448,7 +448,6 @@ def build(adapter) -> dict[str, str]:
     # design F): from the tail's edge at the tip dome back to where the
     # die's runout ends, TAIL_THREAD_RUNOUT ahead of the shoulder, so the
     # shaded views show the full thread the callout names.  It cuts nothing.
-    adapter._zoom_to_fit(adapter.currentModel)
     check(
         f"cosmetic thread {TAIL_THREAD}",
         adapter.add_thread(

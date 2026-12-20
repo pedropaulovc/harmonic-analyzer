@@ -53,7 +53,6 @@ from .features import (
     _read_member,
     _resolve_feature,
     _select_named_feature,
-    _select_reference_point,
     _tree_snapshot,
 )
 
@@ -1183,29 +1182,18 @@ def _pattern_components_linear_impl(
         return AdapterResult(
             status=AdapterResultStatus.ERROR, error="count must be >= 1"
         )
-    if not params.direction_name and not params.direction_point:
+    if not params.direction_name:
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
-            error="Component pattern requires direction_name or direction_point",
+            error="Component pattern requires direction_name",
         )
 
     def _linear_operation() -> SolidWorksFeature:
         _select_pattern_components(adapter, params.components)
-        if params.direction_name:
-            if not _select_named_feature(adapter, params.direction_name, 2, True):
-                raise Exception(
-                    f"Failed to select direction by name: {params.direction_name!r}"
-                )
-            direction_type = "FEATURE"
-        else:
-            direction_type = _select_reference_point(
-                adapter, params.direction_point, 2, ("EDGE", "AXIS", "FACE")
+        if not _select_named_feature(adapter, params.direction_name, 2, True):
+            raise Exception(
+                f"Failed to select direction by name: {params.direction_name!r}"
             )
-            if direction_type is None:
-                raise Exception(
-                    f"Failed to select direction at point {params.direction_point} "
-                    "(mm); point at a linear edge or axis"
-                )
 
         feature_manager = adapter.currentModel.FeatureManager
         feature_manager = _flag_feature_methods(feature_manager, "IFeatureManager")
@@ -1249,8 +1237,6 @@ def _pattern_components_linear_impl(
                 "count": int(params.count),
                 "spacing": float(params.spacing),
                 "direction_name": params.direction_name,
-                "direction_point": params.direction_point,
-                "direction_entity": direction_type,
             },
             properties={"created": datetime.now().isoformat()},
         )
@@ -1290,29 +1276,18 @@ def _pattern_components_circular_impl(
         return AdapterResult(
             status=AdapterResultStatus.ERROR, error="count must be >= 1"
         )
-    if not params.axis_name and not params.axis_point:
+    if not params.axis_name:
         return AdapterResult(
             status=AdapterResultStatus.ERROR,
-            error="Component pattern requires axis_name or axis_point",
+            error="Component pattern requires axis_name",
         )
 
     def _circular_operation() -> SolidWorksFeature:
         _select_pattern_components(adapter, params.components)
-        if params.axis_name:
-            if not _select_named_feature(adapter, params.axis_name, 2, True):
-                raise Exception(
-                    f"Failed to select rotation axis by name: {params.axis_name!r}"
-                )
-            axis_type = "AXIS"
-        else:
-            axis_type = _select_reference_point(
-                adapter, params.axis_point, 2, ("EDGE", "AXIS", "FACE")
+        if not _select_named_feature(adapter, params.axis_name, 2, True):
+            raise Exception(
+                f"Failed to select rotation axis by name: {params.axis_name!r}"
             )
-            if axis_type is None:
-                raise Exception(
-                    f"Failed to select rotation axis at point {params.axis_point} "
-                    "(mm); point at a cylindrical face or a linear edge"
-                )
 
         spacing_rad = _math.radians(float(params.angle))
         feature_manager = adapter.currentModel.FeatureManager
@@ -1350,8 +1325,6 @@ def _pattern_components_circular_impl(
                 "angle": float(params.angle),
                 "equal_spacing": bool(params.equal_spacing),
                 "axis_name": params.axis_name,
-                "axis_point": params.axis_point,
-                "axis_entity": axis_type,
             },
             properties={"created": datetime.now().isoformat()},
         )
@@ -1820,7 +1793,7 @@ def _qualify_entity_name(adapter: Any, name: str) -> str:
 
 
 def _select_mate_entity(adapter: Any, ref: Any, mark: int) -> bool:
-    """Select one mate entity by name or point under a selection mark.
+    """Select one mate entity by name under a selection mark.
 
     Args:
         adapter: Connected adapter with a non-``None`` ``currentModel``.
@@ -1849,16 +1822,6 @@ def _select_mate_entity(adapter: Any, ref: Any, mark: int) -> bool:
                     mark,
                     null_callout(),
                     0,
-                ),
-                default=False,
-            )
-        )
-    if len(ref.point) == 3:
-        x, y, z = (float(c) / 1000.0 for c in ref.point)
-        return bool(
-            adapter._attempt(
-                lambda: adapter.currentModel.Extension.SelectByID2(
-                    "", ref.entity_type, x, y, z, True, mark, null_callout(), 0
                 ),
                 default=False,
             )
@@ -2161,7 +2124,7 @@ def _add_mate_impl(
             else:
                 mark = ref.mark or default_mark
             if not _select_mate_entity(adapter, ref, mark):
-                located = ref.name or ref.point
+                located = ref.name or ref.component
                 raise Exception(
                     f"Failed to select mate entity {index + 1} "
                     f"({ref.entity_type} at {located!r})"
