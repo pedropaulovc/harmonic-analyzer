@@ -53,6 +53,7 @@ export const MECHANISM_DATA = {
     "leverBarArmMm": 127.0,
     "leverSpringArmMm": 175.05,
     "maximumStationMm": 88.0,
+    "minimumStationMm": -75.69756604184781,
     "stationZ0Mm": -69.08391221957346,
     "stationPitchMm": 7.62,
     "midplaneOffsetMm": -3.8099999999999996,

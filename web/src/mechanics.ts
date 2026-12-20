@@ -26,6 +26,12 @@ const [CLAMP_MIN_MM, CLAMP_BUILT_MM, CLAMP_MAX_MM] = MECHANISM_DATA.magnifier.cl
 export const MAGNIFIER_RATIO_MIN = CLAMP_MIN_MM / MECHANISM_DATA.summing.anchorArmMm
 export const MAGNIFIER_RATIO_BUILT = CLAMP_BUILT_MM / MECHANISM_DATA.summing.anchorArmMm
 export const MAGNIFIER_RATIO_MAX = CLAMP_MAX_MM / MECHANISM_DATA.summing.anchorArmMm
+/**
+ * Lowest coefficient: the CAD builds stations 0..+88 mm; the signed (negative)
+ * side stops where a channel spring, its anchor backed out a full calibration
+ * turn, would go slack at the bottom of the cam stroke (#4668).
+ */
+export const AMPLITUDE_MIN = MECHANISM_DATA.channel.minimumStationMm / MECHANISM_DATA.channel.maximumStationMm
 
 const C = MECHANISM_DATA.channel
 const S = MECHANISM_DATA.spring
@@ -41,7 +47,7 @@ const COUNTER_SUPPORT_HALF_INTERVAL = Math.asin(COUNTER_SUPPORT_TUBE_MM / K.loop
 export interface MechanismInput {
   /** Full crank revolutions; source gearing, not an arbitrary animation clock. */
   crankTurns: number
-  /** Physical station order 20..1; [-1,+1] maps to configured nominal ±88 mm, not stick 0..10. */
+  /** Physical station order 20..1; [AMPLITUDE_MIN,+1] maps to stations up to the configured nominal 88 mm, not stick 0..10. */
   amplitudes: Float64Array
   /** Exactly twenty physical cam phase offsets, radians. */
   phases: Float64Array
@@ -475,8 +481,8 @@ export function solveMechanism(input: MechanismInput, pose: MechanismPose): void
   // so a rejected input cannot leave a half-updated bank behind a valid calibration.
   for (let j = 0; j < CHANNELS; j++) {
     const amplitude = input.amplitudes[j]!
-    if (!Number.isFinite(amplitude) || amplitude < -1 || amplitude > 1 || !Number.isFinite(input.phases[j]!)) {
-      throw new RangeError(`Channel ${j + 1} needs a coefficient in [-1,+1] and a finite phase`)
+    if (!Number.isFinite(amplitude) || amplitude < AMPLITUDE_MIN || amplitude > 1 || !Number.isFinite(input.phases[j]!)) {
+      throw new RangeError(`Channel ${j + 1} needs a coefficient in [${AMPLITUDE_MIN.toFixed(3)},+1] and a finite phase`)
     }
   }
   const work = pose._work

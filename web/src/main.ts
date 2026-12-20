@@ -1,5 +1,5 @@
 import { createViewer, loadMachine, type Machine } from './scene'
-import { createMechanismInput, MAGNIFIER_RATIO_MAX, MAGNIFIER_RATIO_MIN, MECHANISM_DATA, type MechanismInput } from './mechanics'
+import { AMPLITUDE_MIN, createMechanismInput, MAGNIFIER_RATIO_MAX, MAGNIFIER_RATIO_MIN, MECHANISM_DATA, type MechanismInput } from './mechanics'
 import { squareWave } from './kinematics'
 import { loadTrack, type Track, type TrackView } from './track'
 import { createVideoPlayer, type PlaybackState, type VideoPlayer } from './youtube-player'
@@ -177,7 +177,7 @@ function buildChannelControls(): void {
     row.className = 'channel-row'
     const heading = document.createElement('span')
     heading.textContent = `H${harmonic}`
-    const amplitude = Object.assign(document.createElement('input'), { id: `amplitude-${harmonic}`, type: 'range', min: '-1', max: '1', step: '0.001' })
+    const amplitude = Object.assign(document.createElement('input'), { id: `amplitude-${harmonic}`, type: 'range', min: String(AMPLITUDE_MIN), max: '1', step: '0.001' })
     amplitude.setAttribute('aria-label', `Harmonic ${harmonic} amplitude`)
     const phase = Object.assign(document.createElement('input'), { id: `phase-${harmonic}`, type: 'range', min: '-180', max: '180', step: '1' })
     phase.setAttribute('aria-label', `Harmonic ${harmonic} cam phase in degrees`)

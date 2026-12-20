@@ -4,7 +4,7 @@
  * paste into content/tracks/<slug>.json. Loaded only on ?edit=1.
  */
 import type { Viewer } from './scene'
-import { MAGNIFIER_RATIO_BUILT, type MechanismInput } from './mechanics'
+import { AMPLITUDE_MIN, MAGNIFIER_RATIO_BUILT, type MechanismInput } from './mechanics'
 import { NAMED_CAMERAS, cameraPose, type CameraSpec, type SetupSpec, type Shot, type Track } from './track'
 import type { VideoPlayer } from './youtube-player'
 import type { Video } from './video-catalog'
@@ -122,7 +122,7 @@ export function startEditor(context: EditorContext): void {
     const preset = context.track?.spec.presets[presetSelect.value]
     if (!preset) return
     context.explore()
-    context.input.amplitudes.set(preset.amplitudes)
+    preset.amplitudes.forEach((amplitude, i) => { context.input.amplitudes[i] = Math.max(AMPLITUDE_MIN, amplitude) })
     context.input.phases.set(preset.phases)
     context.redraw()
   })
