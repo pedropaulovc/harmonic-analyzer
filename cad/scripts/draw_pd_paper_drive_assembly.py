@@ -2342,12 +2342,14 @@ def _step_text(
     # Owner ruling 2026-11-30 (#3902, design F): the cluster is retained by
     # the MHA-PD-30 washer and the MHA-PD-29 nut on the pin's tail, the nut
     # locked by a second MHA-PD-VN-73 in a spot on the tail. Dismantling backs
-    # the set screw out, then spins the nut off with the pin spanner: the
-    # nut's own sub-step says so once, and every strip runs it backward.
+    # the set screw out, then runs the nut off with the pin spanner: every
+    # strip runs the lock's sub-steps and the hanging backward, so the nut's
+    # own sub-step carries no removal (machinist review of farm run
+    # 20261220T024302915Z, [dwg.assembly.completeness]: 20E did two things).
     nut = n["pd-transgear-front-nut"]
     washer = n["pd-transgear-thrust-washer"]
     cluster_stripped = (
-        f"STRIP THE CLUSTER ({s('disc-cluster-hung', 4)} BACK TO "
+        f"STRIP THE CLUSTER ({s('front-nut-locked', 2)} BACK TO "
         f"{s('disc-cluster-hung', 1)})"
     )
     # Remedies that run back through joints made permanent by then (9G-9K
@@ -3003,7 +3005,11 @@ def _step_text(
             "WIPE THE SPACER'S FRONT FACE CLEAN.",
             "AT ONCE, CLAMP THE SCREW DOWN, THE SHOULDER'S END AND THE SPACER BOTH "
             f"ON THE PLATE OF {s('hanger-pivoted', 3)}.",
-            f"LET THE BOND CURE {PIVOT_SPACER_BOND_CURE_H} H, THEN UNCLAMP THE SCREW.",
+            # The unclamp is the sub-step's one action, the cure its wait
+            # (machinist review of farm run 20261220T024302915Z,
+            # [dwg.assembly.completeness]: "cure, then unclamp" read as two;
+            # the step's 24 letters are all taken).
+            f"AFTER THE BOND HAS CURED {PIVOT_SPACER_BOND_CURE_H} H, UNCLAMP THE SCREW.",
             # Rule 23 bench acceptance of the cured LOCTITE 638 bond before the
             # screw is seated tight against the bar (v57 machinist review).
             f"CHECK, CURED {PIVOT_SPACER_BOND_CURE_H} H: BY HAND, THE "
@@ -3168,8 +3174,7 @@ def _step_text(
             f"FIT THE {n['pd-transgear-feed-pinion']} SLEEVE, HUB AND DISC ON IT, "
             f"ON THE PIN, {FEED_PINION} REARWARD.",
             f"FIT THE {washer} WASHER ON THE PIN, ON THE SLEEVE'S NOSE.",
-            f"RUN THE {nut} NUT ONTO THE TAIL, SPANNER HOLES FORWARD (OFF: SET SCREW "
-            "OUT, THEN SPIN IT OFF BY PIN SPANNER).",
+            f"RUN THE {nut} NUT ONTO THE TAIL, SPANNER HOLES FORWARD.",
         ),
         # Owner ruling 2026-11-30 (#3902, design F): the nut is unseated, run
         # up to DETAIL E's feeler gap off the washer with the cluster pushed
@@ -3598,10 +3603,13 @@ def _step_text(
             "MINOR.",
         ),
         "collar-disc-air-inspected": (
-            # One action each, as 28K-28L (machinist review of 1e7aa11fdf).
+            # One action each, as 28K-28L (machinist review of 1e7aa11fdf;
+            # farm run 20261220T024302915Z, [dwg.assembly.completeness]: the
+            # push and the turn were one sub-step).
             "WITH THE ARM LATCHED, REMOVE THE LOCKS.",
             "WITH THE LOCKS REMOVED, LIFT THE PLATEN OFF THE BAR.",
-            "PUSH THE DISC AND COLLAR TOWARD EACH OTHER AND TURN THE DISC ONE "
+            "PUSH THE DISC AND COLLAR TOWARD EACH OTHER.",
+            "HOLDING THEM SO, TURN THE DISC ONE "
             f"FULL TURN ({disc.TEETH / KNOB_TEETH:g} KNOB TURNS).",
             f"CHECK: A {steps.COLLAR_DISC_AIR_TEXT.split()[0]} FEELER ENTERS "
             "BETWEEN THE COLLAR AND THE DISC ALL ROUND THE OVERLAP (CLEARANCE "
@@ -3613,8 +3621,8 @@ def _step_text(
             # review, run 20261109T062834910Z).
             # #2629 (machinist rule 22): a pass exit to the platen's refit, so
             # the re-face branch after it needs no carried condition.
-            f"IF {s('collar-disc-air-inspected', 3)} PASSES, SKIP "
-            f"{s('collar-disc-air-inspected', 5)}-{s('collar-disc-air-inspected', 19)}.",
+            f"IF {s('collar-disc-air-inspected', 4)} PASSES, SKIP "
+            f"{s('collar-disc-air-inspected', 6)}-{s('collar-disc-air-inspected', 20)}.",
             "READ THE THICKEST FEELER ENTERING ALL ROUND (NONE: READ 0).",
             # Delegated ruling 2026-11-30 (Main), #3902 (pending the owner):
             # this acceptance carries the locked MHA-PD-29 nut's feeler window
@@ -3623,7 +3631,7 @@ def _step_text(
             # what the gap cannot give.
             f"IF THE NUT GAP (SLEEVE REARWARD) LESS "
             f"({steps.COLLAR_DISC_AIR_TEXT.split()[0]} LESS "
-            f"{s('collar-disc-air-inspected', 5)}) IS "
+            f"{s('collar-disc-air-inspected', 6)}) IS "
             f"{steps.inch_text(cluster_fit.FLOAT_RANGE[0], 3)} OR MORE, RE-SET THE NUT TO "
             f"IT AS {s('front-nut-locked', 0)}-{s('front-nut-locked', 6)} AND REPEAT FROM "
             f"{s('collar-disc-air-inspected', 2)}.",
@@ -3653,7 +3661,7 @@ def _step_text(
             "FACED SHOULDER BY THE TAILSTOCK CENTRE IN ITS BORE MOUTH.",
             f"RE-FACE THE {n['pd-transgear-feed-pinion']} STEP FACE SQUARE BY "
             f"{steps.COLLAR_DISC_AIR_TEXT.split()[0]} LESS THE "
-            f"{s('collar-disc-air-inspected', 5)} READING; "
+            f"{s('collar-disc-air-inspected', 6)} READING; "
             f"THE {n['pd-transgear-disc-hub']} SPIGOT END SEATS ON IT, SO HUB AND "
             "DISC SET BACK BY THAT AMOUNT.",
             f"REFIT THE HUB AND DISC ON THE BOSS AS {s('disc-cluster-assembled', 1)}-"
@@ -3665,13 +3673,13 @@ def _step_text(
             f"REPEAT STEPS {steps.step_number('disc-cluster-hung')}-"
             f"{steps.step_number('front-nut-locked')} AND {knob_shaft_refit}.",
             f"REPEAT {s('collar-disc-air-inspected', 2)}-"
-            f"{s('collar-disc-air-inspected', 3)}.",
+            f"{s('collar-disc-air-inspected', 4)}.",
             # #3107 (Codjiflo P3 on 3e6318a026): each re-face takes the read
             # shortfall, so a still-short air is read and re-faced again.
-            f"IF {s('collar-disc-air-inspected', 3)} STILL FAILS, REPEAT FROM "
-            f"{s('collar-disc-air-inspected', 5)}.",
+            f"IF {s('collar-disc-air-inspected', 4)} STILL FAILS, REPEAT FROM "
+            f"{s('collar-disc-air-inspected', 6)}.",
             f"REFIT THE PLATEN PER {s('platen-hung', 9)}-{s('guide-locks-set', 3)}.",
-            f"IF {s('collar-disc-air-inspected', 13)} RE-FACED THE STEP, REPEAT "
+            f"IF {s('collar-disc-air-inspected', 14)} RE-FACED THE STEP, REPEAT "
             f"{s('loaded-rack-geometry-checked', 1)}-"
             f"{s('loaded-rack-geometry-checked', 4)}.",
         ),
@@ -3687,10 +3695,13 @@ def _step_text(
         # as the hub was; a nip all round is the platen's float on its locks.
         # One action to a sub-step (machinist review of farm run
         # 20261130T215040293Z, rule 22: 35C held both remedies and the
-        # return): the once-a-turn remedy names the hub's set screw by
-        # number, the hub also carrying the disc's MHA-SH-VN-59 screws.
+        # return; farm run 20261220T024302915Z, [dwg.assembly.completeness]:
+        # 35A pushed and turned): the once-a-turn remedy names the hub's set
+        # screw by number, the hub also carrying the disc's MHA-SH-VN-59
+        # screws.
         "platen-air-accepted": (
-            "PUSH THE SLEEVE REARWARD; TURN THE DISC ONE FULL TURN.",
+            "PUSH THE SLEEVE REARWARD.",
+            "HOLDING IT REARWARD, TURN THE DISC ONE FULL TURN.",
             f"CHECK {row_cite('platen-air')}: A {steps.PLATEN_AIR_LEAF_TEXT} FEELER, "
             "SLIPPED DOWN THE PLATEN'S FACE BEHIND THE DISC'S TOP RIM, PASSES ALL ROUND.",
             f"IF NIPPED ONCE A TURN, SLACKEN THE {hub_screw} HUB SET SCREW.",
@@ -3720,7 +3731,7 @@ def _step_text(
             "CHECK: THE DISC TURNS FREE.",
             "CHECK: COLLAR TO DISC CLEARANCE "
             f"{steps.COLLAR_DISC_AIR_TEXT}, AS "
-            f"{s('collar-disc-air-inspected', 3)}.",
+            f"{s('collar-disc-air-inspected', 4)}.",
             # #2629 (machinist rule 22): a pass exit, then each failure's
             # follow-on sub-steps carry its check.
             "IF EVERY CHECK PASSES, GO TO STEP "
@@ -3743,7 +3754,7 @@ def _step_text(
             f"{s('collar-shoulder-seated', 19)}-{s('collar-shoulder-seated', 20)}.",
             f"IF {s('fitup-accepted', 5)} FAILS, ARM UNLATCHED, DO {pivot_remedied}.",
             f"IF A {s('hanger-pivoted', 15)}-{s('hanger-pivoted', 17)} CHECK THEN FAILS, "
-            f"DO {s('collar-disc-air-inspected', 7)}-{s('collar-disc-air-inspected', 9)}, "
+            f"DO {s('collar-disc-air-inspected', 8)}-{s('collar-disc-air-inspected', 10)}, "
             f"THEN {s('fitup-mesh-remedied', 16)}-{s('fitup-mesh-remedied', 20)}.",
             f"FOR {s('fitup-accepted', 5)}, REPEAT {s('hook-pin-hole-match-drilled', 8)}-"
             f"{s('hook-pin-hole-match-drilled', 10)}, THEN FROM STEP {pose}.",
@@ -3988,7 +3999,7 @@ def setting_table_rows(
             "CALIPER DEPTH ROD",
         ),
         "collar-disc-air": (
-            f"{s('collar-disc-air-inspected', 3)}, {s('fitup-accepted', 9)}",
+            f"{s('collar-disc-air-inspected', 4)}, {s('fitup-accepted', 9)}",
             "COLLAR TO DISC, ALL ROUND THE OVERLAP",
             steps.COLLAR_DISC_AIR_TEXT,
             "FEELER",
@@ -3997,7 +4008,7 @@ def setting_table_rows(
         # over its floor (pd_cluster_air.PLATEN_AIR_MIN), on the set's
         # thinnest leaf that proves that floor at its least.
         "platen-air": (
-            s("platen-air-accepted", 1),
+            s("platen-air-accepted", 2),
             "DISC REAR FACE TO PLATEN, SLEEVE REARWARD, ONE DISC TURN",
             f"{steps.PLATEN_AIR_LEAF_TEXT} PASSES",
             "FEELER",

@@ -4,8 +4,8 @@ A short 5/32 drill-rod stud with a shallow domed outer end, bonded into the
 MHA-DT-14 strap's follower seat (decimal-inch sheet, #290).  The sheet runs
 at 8:1 so the short pin
 reads at arm's length.  The side view lies as the pin is turned (drawing-guidelines.md rule 11 (turned parts read like the lathe)) and
-carries every dimension: the diameter, the length, the crown radius and a
-reference overall.  The end view projects to its left (third angle), and a
+carries every dimension: the diameter, the faced overall (seated end to crown
+apex) and the crown radius.  The end view projects to its left (third angle), and a
 4:1 isometric sits clear of the title block.  The shank OD the cam rides carries
 the one roughness symbol, explicitly distinguished from the free crown, and
 the sheet has no general notes (dt_pinion_cam_pin_spec).
@@ -39,12 +39,9 @@ from _drawing_common import (
 from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
-    set_arc_endpoints_to_max,
     set_dimension_callouts,
-    set_reference_dimension,
     set_reference_dimensions,
 )
-from _drawing_edge_dimensions import add_edge_dimension
 from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_leader_note
 from _drawing_notes import add_property_linked_note
@@ -66,13 +63,12 @@ from _surface_finish import surface_finish_by_key
 import _telemetry
 from dt_pinion_cam_pin_spec import (
     CAP_RADIUS,
-    CAP_SAG,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
-    DRAWING_REFERENCE_PRECISION,
     END_A_CHAMFER,
     END_A_CHAMFER_NOTE,
     END_A_CHAMFER_PLACES,
+    OVERALL_LEN,
     PIN_DIA as PIN_DIA,
     PIN_DIA_BAND,
     PIN_DIA_CALLOUT,
@@ -103,7 +99,7 @@ PNG = OUTPUTS.png
 # mid-length.
 SHEET_SCALE = (8.0, 1.0)
 _S = SHEET_SCALE[0] / 1000.0
-OVERALL = PIN_LEN + CAP_SAG
+OVERALL = OVERALL_LEN
 RIGHT_CENTER = (0.235, 0.165)
 FRONT_CENTER = (0.065, RIGHT_CENTER[1])
 ISO_CENTER = (0.375, 0.215)
@@ -116,19 +112,18 @@ def side_view_x(z_mm: float) -> float:
     return RIGHT_CENTER[0] - (z_mm - OVERALL / 2.0) * _S
 
 
-# Both lengths sit above the side view (Depth inner, REF overall outer) so
-# extension lines run up and the crown radius leader reaches from lower left
-# clear of them. Diameter sits below, offset right of centre so the axis pick
-# lands on bare face; shank roughness symbol sits above the shank under Depth.
+# The overall sits above the side view so its extension lines run up and the
+# crown radius leader reaches from lower left clear of them. Diameter sits
+# below, offset right of centre so the axis pick lands on bare face; shank
+# roughness symbol sits above the shank under the overall.
 RIGHT_KEEP = {
     "PinDia": (RIGHT_CENTER[0] + 0.040, RIGHT_CENTER[1] - HALF_DIA - 0.030),
     # 39 mm above shank to clear the 11.5 mm-tall CAM CONTACT finish symbol.
-    "Depth": (RIGHT_CENTER[0], RIGHT_CENTER[1] + HALF_DIA + 0.039),
+    "Overall": (RIGHT_CENTER[0], RIGHT_CENTER[1] + HALF_DIA + 0.039),
     # Lower left, on the line from the crown centre through its lower flank,
     # so the radius leader lands on the crown below the axis.
     "CapR": (0.105, 0.110),
 }
-OVERALL_TEXT_XY = (RIGHT_CENTER[0], RIGHT_CENTER[1] + HALF_DIA + 0.067)
 # As-received drill rod prints REF beside stock (PIN_DIA_CALLOUT) and standard
 # fit bonded with its LOCTITE grade (U27, #290). Length and crown radius print
 # values only.
@@ -150,12 +145,12 @@ END_A_CHAMFER_NOTE_OFFSET = (0.008, -0.006)
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md): what this sheet prints, in the part frame
 # (build_dt_pinion_cam_pin: axis +Z through the origin, the seated flat end at
-# z = 0, the datum end the depth runs from; the crown's apex at z = OVERALL).
-# The shank is the drill rod as supplied at its printed +/-.0005; the crown
-# root's station (Depth) and the crown radius take the title block's .XX
-# row; the overall is the parenthesised reference. The domed end is the far
-# end itself (its apex plane), its sphere the end's one face. The
-# declarations print nothing.
+# z = 0, the datum end the length runs from; the crown's apex at z = OVERALL).
+# The shank is the drill rod as supplied at its printed +/-.0005; the overall
+# (seated end to crown apex, the part's faced length) and the crown radius
+# take the title block's .XX row. The domed end is the far end itself (its
+# apex plane), its sphere the end's one face. The declarations print
+# nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_cam_pin"
 _GEOM = "dt_pinion_cam_pin_geometry"
@@ -163,6 +158,7 @@ part_metadata(
     model_sources=(
         (_GEOM, "PIN_DIA"),
         (_GEOM, "PIN_LEN"),
+        (_GEOM, "OVERALL_LEN"),
         (_GEOM, "CAP_RADIUS"),
         (_GEOM, "CAP_SAG"),
     ),
@@ -182,30 +178,28 @@ requirement(
     "far_end",
     kind="dome",
     faces=(SphereFace(2.0 * CAP_RADIUS, (0.0, 0.0, OVERALL - CAP_RADIUS)),),
-    requirements=("length_ref", "radius", "root_station"),
+    requirements=("length", "radius"),
     fields={
         "plane": (
             {"frame": "model", "axis": "z", "value": OVERALL},
-            ((_SELF, "OVERALL"),),
+            ((_GEOM, "OVERALL_LEN"),),
         ),
-        "outward": ([0.0, 0.0, 1.0], ((_SELF, "OVERALL"),)),
-        "length_ref": (OVERALL, ((_SELF, "OVERALL"), "DRAWING_REFERENCE_PRECISION")),
-        "length_from": ("datum_end", ((_SELF, "OVERALL_TEXT_XY"),)),
+        "outward": ([0.0, 0.0, 1.0], ((_GEOM, "OVERALL_LEN"),)),
+        "length": (
+            limits(OVERALL, _P["Overall"], unit=UNIT),
+            ((_GEOM, "OVERALL_LEN"), "UNIT", (_SELF, "RIGHT_KEEP")),
+        ),
+        "length_nominal": (OVERALL, ((_GEOM, "OVERALL_LEN"),)),
+        "length_from": ("datum_end", ((_SELF, "RIGHT_KEEP"),)),
         "radius": (
             limits(CAP_RADIUS, _P["CapR"], unit=UNIT),
             ((_GEOM, "CAP_RADIUS"), "UNIT", (_SELF, "RIGHT_KEEP")),
         ),
         "radius_nominal": (CAP_RADIUS, ((_GEOM, "CAP_RADIUS"),)),
-        "root_station": (
-            limits(PIN_LEN, _P["Depth"], unit=UNIT),
-            ((_GEOM, "PIN_LEN"), "UNIT", (_SELF, "RIGHT_KEEP")),
-        ),
-        "root_station_nominal": (PIN_LEN, ((_GEOM, "PIN_LEN"),)),
     },
     precision={
-        "length_ref": DRAWING_REFERENCE_PRECISION,
+        "length": _P["Overall"],
         "radius": _P["CapR"],
-        "root_station": _P["Depth"],
     },
 )
 # The shank: the 5/32 drill rod as supplied, size REF (no printed band);
@@ -309,41 +303,6 @@ def _center_mark_count(view: Any) -> int:
     )
 
 
-def _overall_reference(adapter: Any, right: Any) -> None:
-    """The (20.80) overall, seated end to crown apex (drawing-guidelines.md rule 10 (dimension from a real feature), Harvey #25)."""
-    label = "cam-pin overall length reference"
-    seated_end = model_point_in_view(
-        adapter, right, (0.0, PIN_DIA / 4000.0, 0.0), label="cam-pin seated end"
-    )
-    apex = model_point_in_view(
-        adapter, right, (0.0, 0.0, OVERALL / 1000.0), label="cam-pin crown apex"
-    )
-    display = add_edge_dimension(
-        adapter,
-        right,
-        p0=seated_end,
-        p1=apex,
-        text_xy=OVERALL_TEXT_XY,
-        label=label,
-        orientation="horizontal",
-        entity_types=("EDGE", "SILHOUETTE"),
-    )
-    display = _early_bound(display, "IDisplayDimension")
-    dimension = _early_bound(display.GetDimension2(0), "IDimension")
-    measured_mm = abs(float(dimension.SystemValue) * 1000.0)
-    if abs(measured_mm - OVERALL) > 1e-4:
-        # A line-to-arc pick may resolve to the crown's centre; the overall
-        # runs to its far extreme.
-        set_arc_endpoints_to_max(adapter, display, label=label)
-        measured_mm = abs(float(dimension.SystemValue) * 1000.0)
-    if abs(measured_mm - OVERALL) > 1e-4:
-        raise RuntimeError(f"{label} measured {measured_mm:g}, expected {OVERALL:g}")
-    set_reference_dimension(adapter, display.GetAnnotation(), label=label)
-    display.SetPrecision3(DRAWING_REFERENCE_PRECISION, -1, -1, -1)
-    if int(display.GetPrimaryPrecision2()) != DRAWING_REFERENCE_PRECISION:
-        raise RuntimeError(f"{label} precision did not persist")
-
-
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -414,8 +373,6 @@ def build(adapter: Any) -> dict[str, str]:
     if found != 1:
         raise RuntimeError(f"expected 1 centre mark in the pin end view, found {found}")
 
-    # Before the centreline, so the apex pick cannot land on the axis line.
-    _overall_reference(adapter, right)
     add_view_centerline(
         adapter,
         right,

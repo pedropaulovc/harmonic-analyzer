@@ -193,7 +193,7 @@ FRONT_KEEP = front_keep()
 # leader clear of both extension lines.
 SHEET_THICK_X = SHEET_BOX[0] - 0.008
 BOTTOM_KEEP = {"SheetThick": (SHEET_THICK_X, BOTTOM_CENTER_Y)}
-# The grip span's value and three callout rows stand 6 mm left of and 4 mm
+# The grip span's value and its callout rows stand 6 mm left of and 4 mm
 # under their keep, on a leader from the dimension line's lower end: SolidWorks
 # drops the line onto a multi-row block's right end, and "FIT" stood struck by
 # it (machinist review of farm 20261208T190517736Z, rule 14).  The leader runs
