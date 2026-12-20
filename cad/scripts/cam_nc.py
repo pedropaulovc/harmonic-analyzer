@@ -990,9 +990,11 @@ def main(argv: list[str] | None = None) -> int:
         shutil.rmtree(staging_root, ignore_errors=True)
         staging = staging_root / uuid.uuid4().hex
         staging.mkdir(parents=True)
-        inputs = _cam_programs.cam_inputs(stem, args.out)
-        recipe_path, plan_path = inputs["recipe"], inputs["plan"]
         try:
+            # A broken recipe declaration (EXTRA_INPUTS) fails here, through
+            # _fail, with the staging directory removed.
+            inputs = _cam_programs.cam_inputs(stem, args.out)
+            recipe_path, plan_path = inputs["recipe"], inputs["plan"]
             recipe = _cam_programs.load_recipe(stem)
             programs = [directory / f"{name}.nc" for name, _ops in recipe.PROGRAMS]
             times_path = directory / _cam_programs.CYCLE_TIMES_NAME
