@@ -280,8 +280,8 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         "teeth": teeth,
         "tool": {"name": cutter_tool["name"], "number": 1, "dia": dia, "rpm": rpm, "feed": feed, "plunge": plunge_feed},
         "endmill": {"name": em_tool["name"], "number": ENDMILL_NUMBER, "dia": em_dia, "rpm": em_rpm, "feed": em_feed, "plunge": em_plunge},
-        "teeth_lines": teeth_lines,
-        "flat_lines": flat_lines,
+        "teeth_lines": [WORK_OFFSETS["space"], *teeth_lines],
+        "flat_lines": [WORK_OFFSETS["flat"], *flat_lines],
         "expect": expect,
     }
 
@@ -305,7 +305,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         tc = rt.tool_controller(
             doc, tool["name"], tool["number"], "endmill", tool["dia"], tool["rpm"], tool["feed"], tool["plunge"]
         )
-        ops[key] = rt.custom(target, tc, label, [WORK_OFFSETS[key], *lines])
+        ops[key] = rt.custom(target, tc, label, lines)
     rt.generate(doc)
     return {"ops": ops}
 
