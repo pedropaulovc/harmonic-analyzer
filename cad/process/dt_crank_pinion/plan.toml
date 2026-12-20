@@ -531,7 +531,7 @@ instruction = "V-block on its side behind the piece on a 1-2-3 block standing 3 
 [[setups.operations]]
 id = "prove-teeth-in-air"
 cut_kind = "other"
-instruction = "Proving dt-crank-pinion-01-teeth in air before space 1: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.cutter_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`. The head is not indexed for it."
+instruction = "Prove dt-crank-pinion-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-teeth"

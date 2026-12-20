@@ -941,7 +941,7 @@ holding = "3-jaw on {{process.small_grip_in:.2dot}} of the {{process.small_bar_l
 zero = { offset = "Carriage DRO", z = "the faced end" }
 datum = "Z0 set by each tool on that end. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.plug_stickout_mm}}", minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", support = "none" }
-# -plug_stickout_mm (-33.02): 1.30 in out of the 3-jaw for plug 1; plug 2 (Ops 410-420) overrides after plug 1 parts off.
+# -plug_stickout_mm (-33.02): 1.30 in out of the 3-jaw for plug 1; plug 2 (Ops 430-440) overrides after plug 1 parts off.
 turning_support = { kind = "chuck_only", chuck_z_mm = -33.02 }
 
 [[setups.operations]]
@@ -1001,7 +1001,7 @@ instruction = "Over `<S1min − .0005>` (plug 2: `<S2min − .0005>`): another l
 
 [[setups.operations]]
 id = "part-off-plug-1"
-# P1 HSS blade 1/16 x 1/2 in (1.5875 x 12.7 mm), 3/4 in (19.05 mm = 12w) stickout so the AXA No. 7 holder clears the Ø1.375 (r = 17.46 mm) un-turned bar shoulder by 1/16 in in Ops 400/420 (and .1225 in in Op 480); cut_z_mm = -10.922 (.43 min plug length) bounds max overhang; handwheel feed bounded at .003 in/rev (0.0762 mm/rev).
+# P1 HSS blade 1/16 x 1/2 in (1.5875 x 12.7 mm), 3/4 in (19.05 mm = 12w) stickout so the AXA No. 7 holder clears the Ø1.375 (r = 17.46 mm) un-turned bar shoulder by 1/16 in in Ops 420/440 (and .1225 in in Op 500); cut_z_mm = -10.922 (.43 min plug length) bounds max overhang; handwheel feed bounded at .003 in/rev (0.0762 mm/rev).
 cut_kind = "parting"
 turning_cuts = [
   { name = "Part plug 1", phase = "rough", cut_z_mm = -10.922, start_diameter_mm = 17.526, end_diameter_mm = 0.0, minimum_diameter_mm = "{{cad.cone_boss_dia_least_mm}}", feed_mm_rev = 0.0762, blade_width_mm = 1.5875, blade_stickout_mm = 19.05, blade_height_mm = 12.7, blade_material = "steel" },
@@ -1037,7 +1037,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 
 [[setups.operations]]
 id = "part-off-plug-2"
-# Same chuck distance as Op 410 (-20.5105 mm) and blade setup as Op 400 (19.05 mm stickout, clearing the Ø1.375 un-turned shoulder by 1/16 in).
+# Same chuck distance as Op 430 (-20.5105 mm) and blade setup as Op 420 (19.05 mm stickout, clearing the Ø1.375 un-turned shoulder by 1/16 in).
 cut_kind = "parting"
 turning_support = { kind = "chuck_only", chuck_z_mm = -20.5105 }
 turning_cuts = [
@@ -1056,7 +1056,7 @@ cut_diameter_mm = "{{cad.cone_boss_dia_mm}}"
 [[setups.operations]]
 id = "remake-plug"
 cut_kind = "other"
-instruction = "A plug short: draw the bar out about .55 more, face it, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}}, then finish and part it (Op {{op.finish-plug-1:d}}/{{op.part-off-plug-1:d}} or {{op.finish-plug-2}} from its finish/420); the sleeve then from a second bar, as in {{op.rework-sleeve-od}}. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again; scribe its number again (one or two lines) and write the new length over its P1 or P2."
+instruction = "A plug short: draw the bar out about .55 more, face it, DRO Z0 on it, rough Z0 to Z-.5500 to Ø{{process.plug_rough_in:.2dot}}, then finish and part it (Op {{op.finish-plug-1:d}}/{{op.part-off-plug-1:d}} or {{op.finish-plug-2}} from its finish/{{op.part-off-plug-2:d}}); the sleeve then from a second bar, as in {{op.rework-sleeve-od}}. A plug over {{cad.cone_boss_plug_length_max_in:.2dot}}: face its unchamfered end back, the plug in the 3-jaw over a shim wrap, chamfered end in, then calipers again; scribe its number again (one or two lines) and write the new length over its P1 or P2."
 
 [[setups]]
 id = "small-bar-crank-sleeve"
@@ -1071,12 +1071,12 @@ holding = "The bar left in the 3-jaw from {{setup.small-bar-two-pad}}, drawn out
 zero = { offset = "Carriage DRO", z = "the faced end" }
 datum = "Z0 set by each tool on that end. Cross-slide DRO in inch diameter mode."
 lathe_hold = { chuck = "chuck-3jaw-6", grip_diameter_mm = "{{process.small_bar_dia_mm}}", stock_diameter_mm = "{{process.small_bar_dia_mm}}", stickout_mm = "{{process.sleeve_stickout_mm}}", minimum_diameter_mm = "{{cad.crank_boss_dia_least_mm}}", support = "tailstock" }
-# -sleeve_stickout_mm (-83.82): conservatively bounds the full 3.30 in drawn out of the 3-jaw (3.20 in = 81.28 mm after Op 440 faces the .10 rough stub off); live centre at Z0.
+# -sleeve_stickout_mm (-83.82): conservatively bounds the full 3.30 in drawn out of the 3-jaw (3.20 in = 81.28 mm after Op 460 faces the .10 rough stub off); live centre at Z0.
 turning_support = { kind = "tailstock", chuck_z_mm = -83.82, centre_z_mm = 0.0 }
 
 [[setups.operations]]
 id = "face-sleeve-bar"
-# End facing precedes Op 450 centre-drilling (chuck_only); the outermost .10 in of Ø.72 rough stub lies at the free end (M -> 0, <0.03% stiffness effect on the 3.20 in Ø1.25+ bar behind it).
+# End facing precedes Op 470 centre-drilling (chuck_only); the outermost .10 in of Ø.72 rough stub lies at the free end (M -> 0, <0.03% stiffness effect on the 3.20 in Ø1.25+ bar behind it).
 cut_kind = "facing"
 turning_support = { kind = "chuck_only", chuck_z_mm = -83.82 }
 turning_cuts = [
@@ -1235,7 +1235,7 @@ gauge_checks = [{ gauge = "dti", band_mm = [0.0, 0.05] }, { gauge = "dti", band_
 
 [[setups.operations]]
 id = "probe-body-top"
-instruction = "3D probe in (Measure tool), `G55`. `G55` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G55` X0 on the top face as in {{setup.dividing-head-hold-1}}, the sleeve level."
+instruction = "3D probe in (Measure tool), `G55`. `G55` Y0, Z0 on the body about .75 toward the foot from the cone axis (between the pads and the foot face, the probe's body clear of the sleeve); `G55` X0 on the top face as in {{setup.dividing-head-hold-1}}, `G55` kept, the sleeve level."
 instruction_detailed = "DTI out; 3D probe in (console `M6 T99`, Measure tool), MDI `G55`. Ball .40 over the axis about .75 left of the pads' axis: Y0 midway between the body's two sides (Reading a size), from −Y first, Z up, across and down between them; Z up, over Y0 on the body's top: Z zero + setter reference, `G10 L20 P2 Z<the DRO Z + Db/2>` (Db, L: {{setup.body-chucking-2-foot}}), Setter reference with current tool. `G0 Y0`, X till the ball is .15 right of the top face; Z down to `Z1.0000` (clear of the sleeve), `Z.7000`; Zero tab X, corner BR: on the top face, from the right; `G10 L20 P2 X<the DRO X + (L − 1.500)>` (top face at length L − cone axis height 1.500); X right .2, Z up clear."
 
 [[setups.operations]]
@@ -1247,7 +1247,7 @@ gauge_checks = [{ gauge = "mill-y-dro", band_width_mm = 0.1016 }]
 [[setups.operations]]
 id = "prove-crank-in-air"
 cut_kind = "other"
-instruction = "Proving dt-cone-pivot-post-03-crank in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
+instruction = "Proving dt-cone-pivot-post-03-crank in air beside the post (its drill and reamer reach under the sleeve's top by more than Z can rise): MDI `G55`, `G10 L20 P2 Y<the DRO Y − 2.5000> Z<the DRO Z − 1.0000>` (Y0 2.5 toward the column, Z0 up 1), MDI `G54`, run it, every tool clear of the post, the jack and the carrier; then MDI `G55`, `G10 L20 P2 Y<the DRO Y + 2.5000> Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
 
 [[setups.operations]]
 id = "face-sleeve-s-end"
@@ -1432,7 +1432,7 @@ gauge_checks = [{ gauge = "mill-z-dro", band_mm = "{{cad.cone_boss_north_face_st
 [[setups.operations]]
 id = "prove-journal-in-air"
 cut_kind = "other"
-instruction = "Proving dt-cone-pivot-post-06-journal in air: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, MDI `G54`, run it; then MDI `G55`, `G10 L20 P2 Z<the DRO Z + 1.0000>`, MDI `G54` (no setter reference: `G54` is untouched)."
+instruction = "Proving dt-cone-pivot-post-06-journal in air beside the post, as {{op.prove-crank-in-air}} (its drill and reamer reach under the faced pad by more than 1): Y0 2.5 toward the column and Z0 up 1 in `G55`, run it in `G54`, then both back, `G54` untouched."
 
 [[setups.operations]]
 id = "spot-journal-bore"

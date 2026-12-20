@@ -91,7 +91,7 @@
 #   Handbook lubricated μ .19), carrying the cut without loading the Ø.0375
 #   clock pin. Setup 3 grips the concentric Ø1.92 boss and Setups 4-5 stack ten
 #   blanks face to face on it, so the boss stays concentric into Setup 7;
-#   Op 370 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
+#   Op 400 caps interrupted passes at .010 a side at .0025 in/rev (300 rpm),
 #   keeping peak cut torque at the boss's R.960 worst arm about the stub to
 #   4.75 in-lb at the Machinery's Handbook Table 3a 0.50 hp*min/in^3 (198 ksi)
 #   brass bound (finish pass 1.03 in-lb). Spindle forward with the tool in
@@ -952,12 +952,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}} Y{{process.cutter_y_approach_in:.4dot}}` (over blank 5's rim, the teeth about .21 off its tips); `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`."
+instruction = "Y0 for the cutter. `G0 X{{process.x_touch_in:.4dot}} Y{{process.cutter_y_approach_in:.4dot}}` (over blank 5's rim, the teeth about .21 off its tips); `G0 Z0`. Turn a tooth to point at the gang. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the tooth's tip and blank 5's tips: `G10 L20 P2 Y<{{process.first_run_shallow_in:.4dot}} − {{process.leaf_in:.4dot}}>` (Y0 {{process.first_run_shallow_in:.4dot}} short of the tips − leaf {{process.leaf_in:.4dot}}). `G0 Y{{process.y_index_in:.4dot}}`."
 
 [[setups.operations]]
 id = "prove-teeth-in-air"
 cut_kind = "other"
-instruction = "First load only: proving dt-cylinder-gear-01-teeth in air before space 1: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.cutter_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`. The head is not indexed for it."
+instruction = "First load only: prove dt-cylinder-gear-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-trial-spaces"
@@ -1042,12 +1042,12 @@ speed_kind = "other"
 tool = "feelers"
 drilling = "none"
 sizing = "other"
-instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P2 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>`. `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
+instruction = "Y0 for the saw. Saw out toward the operator; `G0 X{{process.x_touch_in:.4dot}} Z{{process.saw_touch_z_in:.4dot}}`: half a space up, level with the tooth tip beside space 61. Jog +Y, .001 steps near, until the {{process.leaf_in:.3dot}} leaf just drags between the saw's rim and that tip (it stands {{process.saw_tip_drop_in:.4dot}} inside the tips' circle at the space): `G10 L20 P2 Y<{{process.saw_tip_drop_in:.4dot}} − {{process.leaf_in:.4dot}}>` (that drop − leaf). `G0 Y{{process.y_index_in:.4dot}}`, `G0 Z0`."
 
 [[setups.operations]]
 id = "prove-notch-in-air"
 cut_kind = "other"
-instruction = "First load only: proving dt-cylinder-gear-02-notch in air before the notch: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.saw_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`."
+instruction = "First load only: prove dt-cylinder-gear-02-notch in air before the notch (set {{process.saw_rpm:g}}); before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "saw-notch"

@@ -535,7 +535,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "X0, the tailstock still back. 3D probe in (Measure tool), `G55`. The ball .20–.25 off the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis (between the washer and the rims; under .80 its body meets the blank): Zero tab X, corner BR, on that face, from the right; then `G10 L20 P2 X<the DRO X + t>` (the face at disc t). Raise; probe out. The tailstock's centre into the arbor's end, snug, locked."
+instruction = "X0, tailstock still back. MDI `G54`, 3D probe in (Measure tool; after {{op.probe-z-y}}: none), MDI `G55`. The ball .20–.25 off the outer disc's tail-side face, at the axis by eye, its centre about 1.1 over the axis (between the washer and the rims; under .80 its body meets the blank): Zero tab X, corner BR, on that face, from the right; `G10 L20 P2 X<the DRO X + t>` (the face at disc t). Raise; probe out. Tailstock centre into the arbor's end, snug, locked."
 
 [[setups.operations]]
 id = "check-runout"
@@ -571,7 +571,7 @@ speed_kind = "other"
 tool = "probe"
 drilling = "none"
 sizing = "other"
-instruction = "MDI `G54`, 3D probe in (Measure tool; from {{op.fix-depth-drift}}: none), MDI `G55`. Z0 on the block's top, mid-block: Z zero + setter reference. X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (lower, its body hits the blank). Y0 midway between the blank's front and back, the front first (Reading a size): on the axis. To cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`."
+instruction = "MDI `G54`, 3D probe in (Measure tool; from {{op.fix-depth-drift}}: none), MDI `G55`. Z0 on the block's top, mid-block: Z zero + setter reference. X and Y back over the work, the ball 1.6 in front of the blank's middle; `G0 Z<C + 1.9000>`, `G0 Z<C + .9000>` (no lower: its body meets the blank). Y0 midway between the blank's front and back, the front first (Reading a size). To cross: `G0 Z<C + 1.9000>`, `G0 Y2.9000`, `G0 Z<C + .9000>`."
 
 [[setups.operations]]
 id = "probe-rim-height"
@@ -610,7 +610,7 @@ instruction = "Y0. Z up clear; `G0 Y-2.7000` (the cutter's edge about .24 outsid
 [[setups.operations]]
 id = "prove-teeth-in-air"
 cut_kind = "other"
-instruction = "Proving pd-rack-pinion-01-teeth in air before tooth space 1: MDI `G55`, `G10 L20 P2 Z<the DRO Z − 1.0000>`, run it (set {{process.cutter_rpm:g}}); then MDI `G55` (its `M2` left `G54`), `G10 L20 P2 Z<the DRO Z + 1.0000>`. The head is not indexed for it."
+instruction = "Prove pd-rack-pinion-01-teeth in air before tooth space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
 [[setups.operations]]
 id = "cut-teeth"
