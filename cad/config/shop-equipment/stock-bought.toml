@@ -623,9 +623,9 @@ cite = ["Owner (Pedro), relayed by Main and Dechatter3052 2026-12-19: OnlineMeta
 [stock.a36-hr-flat-1-8x1-1-2]
 form = "flat_bar"
 material = "hot-rolled A36-type carbon steel"
-note = "Ordered (OnlineMetals order 1021921971, 2026-12-12, shipped): part 10001, 1/8 x 1-1/2 in hot-rolled A36-type flat bar, four 12 in lengths. No allocation is recorded: it is hot-rolled A36, not the 1018 CF of stock.1018-flat-1-8x1-1-2-spare (part 4807), so no traveler that assumes 1018 CF (the #3051 Tri Fly strap session among them) names it until the owner says what it is for."
+note = "Ordered (OnlineMetals order 1021921971, 2026-12-12, shipped): part 10001, 1/8 x 1-1/2 in hot-rolled A36-type flat bar, four 12 in lengths. Allocation: an owner trial of MHA-CH-13 rocker strap blanks (owner, 2026-12-19: \"hot-rolled bar is attempt to minimize rocker strap warping after releasing internal stresses from facing op\"). On 2026-12-11 one Tri Fly rough pass (.0095 in, 2300 rpm, Anchorlube) on face 1 of a 1018 CF 1/8 x 1-1/2 x 12 in blank bowed it .040 in at mid-length, from under .005 (relayed by Main). The trial rough-faces one hot-rolled blank on the same setup and records the bow after face 1 and after face 2 against that .040. This is not a plan stock change: cad/process/ch_rocker_strap and the registry material stay 1018 CF (the plan's stock.1018-flat-1-8x1-1-2, OnlineMetals 4807), and so does the #3051 Tri Fly session. Switching the strap's stock is an owner ruling after the trial."
 section_mm = [38.1, 3.175]
 length_mm = 304.8
 pieces = 4
 status = "not_received"
-cite = ["Owner (Pedro), relayed by Main and Dechatter3052 2026-12-19: OnlineMetals order 1021921971, placed 2026-12-12, shipped: 4 x 12 in of part 10001"]
+cite = ["Owner (Pedro), relayed by Main and Dechatter3052 2026-12-19: OnlineMetals order 1021921971, placed 2026-12-12, shipped: 4 x 12 in of part 10001", "Owner (Pedro) 2026-12-19, relayed by Main: \"hot-rolled bar is attempt to minimize rocker strap warping after releasing internal stresses from facing op\"", "Main, 2026-12-19: 1018 CF ch_rocker_strap blank bowed .040 in at mid-length after one Tri Fly rough pass on face 1 (2026-12-11); agreed test: rough-face one hot-rolled blank on the current setup and measure the bow against that .040"]
