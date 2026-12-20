@@ -92,9 +92,11 @@ end_stickout_in = 0.5
 dome_form_radius_in = 0.1875
 dome_form_radius_min_in = 0.18
 dome_form_radius_max_in = 0.20
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .1875 + .1875.
+# The bit set as the standing page's Ball turner row says (LittleMachineShop
+# 2569 instructions: the inner frame swung 90°, a straightedge across its two
+# edges, the reading to the bit's end the radius plus 3/16), the 1-2-3 block
+# the straightedge and the calipers' depth rod the reading: .1875 + .1875.
+# A longer reading is a larger radius and a flatter crown.
 ball_turner_rule_in = 0.375
 # A trial offcut of the same bar, sawn with the blank, for setting the
 # radius: the .50 stickout plus 1.25 (31.75 mm) in the collet, over the
@@ -119,6 +121,10 @@ crown_feeler_end_in = 0.002
 crown_feeler_middle_in = 0.003
 crown_feeler_r_min_in = 0.1801
 crown_feeler_r_max_in = 0.1971
+# A failed trial moves the reading .005 (#3463: R moves with it): under the
+# feelers' .017-wide R.1801-.1971 window, so a retry cannot jump across it
+# and the loop settles; the rod itself is accepted on the band (Op 220's
+# height reading), never on the feelers.
 # That check sets the ball turner on the trial offcut (a setting, not the
 # rod's acceptance). The rod's crown is judged in Op 220 by its height, the
 # apex reading less the root reading, over the drawing's R.18–.20 spanning the
@@ -163,7 +169,7 @@ s4_collet_grip_mm = 40.0
 # .145 (3.67 mm, under vise_grip_min_mm's 6 mm). Neither can both flats lie
 # off the jaws: their inner ends are 155.2 mm apart, under the 158.7 mm jaw
 # width, so the front flat is cut at the jaws' right end, between their faces
-# (cam.py's jaw_side_clearance). cam.py leaves ENFORCE_GRIP off for it.
+# (cam.py's jaw_side_clearance). cam.py's GRIP_WAIVERS waives the mill-flats setup (Setup 5).
 riser_height_mm = 25.4
 parallel_thickness_mm = 3.175
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
@@ -341,7 +347,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, inner frame parallel to axis, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.4dot}}: depth rod from 1-2-3 block across inner frame edges = {{process.ball_turner_rule_in:.4dot}} (R + 3/16 pivot offset); tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.4dot}} per the standing page's Ball turner row, the 1-2-3 block and depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "trial-crown-offcut"
@@ -359,7 +365,7 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "{{op.trial-crown-offcut}}:
 id = "check-trial-radius"
 cut_kind = "other"
 instruction = "Spindle stopped: hold the {{cad.dome_far_form_radius_in:fraction}} concave radius leaf across the crown 90° apart, trying {{process.crown_feeler_end_in:.4dot}} feeler at ends and {{process.crown_feeler_middle_in:.3dot}} at middle. Retry (after adjusting bit or on apex ring/point): face crown off, reset stickout {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check (bit untouched), repeat Ops {{op.trial-crown-offcut:d}}–{{op.check-trial-radius:d}} (under 1.05 left in collet: new offcut). Once passed, leave bit's set screw alone until rod is crowned."
-inspection = "Setting ({{op.check-crown-height}} judges rod): neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}); no pip, flat or ring. End enters (too round): depth rod .005 longer; middle (too flat): .005 shorter, then retry. Apex flat: one more sweep .001 in & re-check; ring/point: retry."
+inspection = "Setting ({{op.check-crown-height}} judges rod): neither feeler enters (R{{process.crown_feeler_r_min_in:.4dot}}–{{process.crown_feeler_r_max_in:.4dot}}, inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}); no pip, flat or ring. End enters (too round): reading .005 larger ({{op.set-ball-radius}}); middle (too flat): .005 smaller, then retry. Apex flat: one more sweep .001 in & re-check; ring/point: retry."
 gauge_checks = [
   { gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" },
   { gauge = "feeler-gauges", nogo_mm = 0.0508 },
@@ -495,9 +501,9 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "check-flat-lengths"
-instruction = "Calipers: each flat's length; back flat = crown apex to its nearer end less crown height ({{op.check-crown-height}} apex − root); front flat = {{op.check-crown-height}} root less front face to its end toward the crown. Check O.D. under loupe and fingernail for collet/jaw marks."
+instruction = "Calipers: each flat's length; back flat = crown apex to its nearer end less crown height ({{op.check-crown-height}} apex − root). Front flat: rod upright on the front face against the 1-2-3 block; lower the height gauge's scriber, its underside, onto the flat's end nearer the front face; station = {{op.check-crown-height}} root − that reading − the flat's length. Check O.D. under loupe and fingernail for collet/jaw marks."
 inspection = "From crown root: back flat {{cad.flat_back_station_min_in:.2dot}}–{{cad.flat_back_station_max_in:.2dot}}, front flat {{cad.flat_front_station_min_in:.2dot}}–{{cad.flat_front_station_max_in:.2dot}}; each {{cad.flat_back_length_min_in:.2dot}}–{{cad.flat_back_length_max_in:.2dot}} long. No raised collet/jaw mark on O.D. (raised: stone flat along O.D. and re-check)."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_back_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.flat_front_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_back_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_front_length_band_mm}}" }]
 
 [[setups.operations]]
 id = "oil-rod"

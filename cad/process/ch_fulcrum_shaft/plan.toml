@@ -30,13 +30,14 @@
 # hemisphere, ball Ø.25 under the tool's .75; each end free (no centre); the
 # .50 stickout holds the dome's centre .50 - .125 = .375 out of the collet (the
 # frame's arms need .25) and stays under 3 x Ø.25 = .75; nothing over Ø.75 on
-# the shaft. Reachable. The radius is set once on a trial offcut and checked
-# with the radius gauges' 1/8 leaf (the hemisphere's REF radius is the bar's;
+# the shaft. Reachable. The radius is set once on a trial offcut to the
+# bar's own radius and accepted as a tangent hemisphere, no step or ridge
+# where it meets the O.D. (the hemisphere's SR.125 is REF, the bar's radius;
 # a tangent hemisphere has no rim to read a height at). The corner is roughed
 # off first with a 45° chamfer that stays outside the sphere.
 #
 # Flagged: the ball turner (shop/lathe.toml tools.ball-radius-turner-lms-2569)
-# and the radius gauges (gauges.radius-gauges) are to order; 1/4 in 12L14
+# is to order; 1/4 in 12L14
 # ground round (stock-to-order.toml 12l14-ground-round-1-4, McMaster 5227T232;
 # owner rulings 2026-11-24 and 2026-12-11 A2, #3561) is to order. 12L14 turns
 # faster than 1018: the lathe-*-12l14 settings use the conservative 1018 rows
@@ -63,7 +64,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Route", "{{setup.datum-end-face}} faces the datum end. {{setup.trial-offcut-set-ball}} sets the ball turner's radius once, on the trial offcut; its set screw then stays untouched for both domes. {{setup.far-end-face-length}} faces the far end to length and domes it, {{setup.datum-end-form-dome}} domes the datum end, {{setup.mill-flats}} mills both flats (ch-fulcrum-shaft-01-flats)."],
+  ["Route", "{{setup.datum-end-face}} faces the datum end. {{setup.trial-offcut-set-ball}} sets the ball turner's radius once, on the trial offcut. {{setup.far-end-face-length}} faces the far end to length and domes it, {{setup.datum-end-form-dome}} domes the datum end, {{setup.mill-flats}} mills both flats (ch-fulcrum-shaft-01-flats)."],
 ]
 
 [cad]
@@ -88,18 +89,35 @@ s5_collet_grip_mm = 40.0
 stock_dia_in = 0.25
 # Sawn a little over the faced length: about .03 in to face off each end.
 blank_length_in = 7.07
+# The incoming length gate (#4020, [trv.spec.stock-gates]): the shortest
+# blank that still cleans up is the 7.000 shortest tip-to-tip length plus
+# the .030 Op 20 faces off the datum end plus .010 to clean the far end's
+# saw marks, 7.040; ordinary sawing (±1/16 from the 7.07 scribe, 7.008 at
+# worst) can come under it, and a short blank would only show at the length
+# reading after Setups 2-4. The gauge band runs to the scribe + 1/16.
+blank_length_min_in = 7.04
+blank_length_min_mm = 178.816
+blank_length_max_mm = 181.1782
 # Out of the collet's nose while an end is faced and domed: under 4 × Ø.
 end_stickout_in = 0.5
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the domes' height, the faced length and the
 # sweep from it): the bar's radius, so each dome is a full hemisphere .125
-# high (cad.dome_*_form_height), its tip on the faced plane, checked with the
-# radius gauges' 1/8 leaf.
+# high (cad.dome_*_form_height), its tip on the faced plane, accepted as
+# tangent on the trial offcut.
 dome_form_radius_in = 0.125
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .125 + .1875.
+# The bit set as the standing page's Ball turner row says for a full
+# hemisphere (LittleMachineShop 2569 instructions: the inner frame swung 90°,
+# a straightedge across its two edges, the reading to the bit's end the bar's
+# radius plus 3/16), the 1-2-3 block the straightedge and the calipers' depth
+# rod the reading: .125 + .1875. The ground bar's radius is .1246-.1250, so
+# its nominal is the miked radius to under the depth rod's .001.
 ball_turner_rule_in = 0.3125
+# The trial loop (#3463): a step where the dome meets the O.D. (radius under
+# the bar's) moves the reading .002 larger, a ridge (over) .002 smaller; a
+# reversal halves the step (the standing page's rule), so the loop settles in
+# a step or two from a setting already within the depth rod's .001.
+trial_step_in = 0.002
 # A trial offcut of the same bar, sawn with the blank, for setting the radius:
 # the .50 stick-out, the .02 facing and 1.38 in the collet: its 1.07 least
 # grip (27 mm, trial_grip_min_in) plus two retries' face-offs of about .15
@@ -112,6 +130,14 @@ trial_grip_min_in = 1.07
 # least Ø.2492 bar) that would touch the sphere (cad.dome_*_form_chamfer_max;
 # the adapter refuses more).
 dome_chamfer_in = 0.069
+# The roughing chamfer by DRO (the three chamfer ops), as MHA-CH-05's: the
+# compound at 45°, parallel to the chamfer, the AR's 1/64 (.0156) nose zeroed
+# by a touch on the faced end (DRO Z) and one on the O.D. (DRO X), the
+# compound not moved between them. A 45° pass tangent to the nose leaves the
+# leg L at a cross-slide move of L + .0156 × (2 − √2) = .069 + .009 = .078
+# in, radius: DRO X −.156 in diameter mode, .004 inside the leg that would
+# touch the dome.
+dome_chamfer_dro_x_in = 0.156
 # Mill (shop workholding.vise-pm-6 and fixtures.parallels-lms-1232, the 6 in
 # long set, 1/8 in thick): one 1 in parallel standing on edge, centred between the
 # jaws, 1/16 in clear of each (two parallels would fill the 1/4 in gap and
@@ -174,11 +200,6 @@ ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps each SR.125 dome"
 
 [[tools]]
-id = "radius"
-name = "Radius gauges"
-ref = "radius-gauges"
-
-[[tools]]
 id = "file"
 name = "Files (10 in mill second-cut, 8 in smooth)"
 ref = "jig-files"
@@ -228,7 +249,9 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "From a length of the bar free of dents and rust: scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the scribe; then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr the sawn ends with the file."
+instruction = "From a length of the bar free of dents and rust: scribe {{process.blank_length_in:.2dot}} in from the bar end and saw on the waste side of the scribe; then saw a {{process.trial_offcut_in:.2dot}} in trial offcut the same way. Deburr the sawn ends with the file. Stand the blank on end on the surface plate against a 1-2-3 block and read its length with the height gauge."
+inspection = "Blank {{process.blank_length_min_in:.3dot}} or longer: {{cad.faced_length_min_in:.3dot}} shortest length + {{cad.face_stock_per_end_in:.3dot}} off the datum end ({{op.face-datum-end}}) + .010 to clean the far end. Shorter: saw another blank."
+gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 feed = "saw arm lowered by hand"
 
 [[setups]]
@@ -261,7 +284,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 id = "trial-offcut-set-ball"
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius", "collet-holder", "collets", "spanner"]
+uses = ["dead-centre", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -289,7 +312,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound swung to 45°: with the AR tool's point on the faced end's corner, feed the compound in to rough the corner off, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D. It stays outside the dome (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
+instruction = "Compound at 45°, parallel to the chamfer, not moved between the touches. Spindle running: the AR tool's nose on the faced end, zero DRO Z; carriage back, nose on the O.D., zero DRO X; carriage to Z0, locked. Light passes, cross slide in, compound through the corner, to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}} (diameter mode): a {{process.dome_chamfer_in:.3dot}} leg on the face and the O.D., outside the dome (a {{cad.dome_far_form_chamfer_max_in:.3dot}} leg would touch it)."
 settings = "lathe-ar-12l14"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -297,7 +320,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder (inner frame parallel to axis), set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: 1-2-3 block across inner frame edges, bit tip {{process.ball_turner_rule_in:.4dot}} by caliper depth rod; tighten set screw."
+instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to the bar's R{{cad.dome_far_form_radius_in:.3dot}} per the standing page's Ball turner row, the 1-2-3 block and caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
 
 [[setups.operations]]
 id = "zero-z-offcut"
@@ -321,9 +344,14 @@ diagram = { file = "diagrams/trial-dome.svg", alt = "The trial offcut, faced: th
 [[setups.operations]]
 id = "check-trial-dome"
 cut_kind = "other"
-instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the dome through the axis, at two places 90° apart, against a light."
-inspection = "SR{{cad.dome_far_radius_ref_in:.3dot}} REF hemisphere: no light under {{cad.dome_far_form_radius_in:fraction}} leaf, no O.D. ridge, no pip/flat/ring. Light at leaf ends: bit .001 longer; at middle or O.D. ridge: .001 shorter; face off ({{op.face-offcut}}), re-pull {{process.end_stickout_in:.2dot}} out (new offcut under {{process.trial_grip_min_in:.2dot}} grip) and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Once passed, leave set screw alone."
-gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" }]
+instruction = "Spindle stopped: look at the dome under the loupe all round, and draw a fingernail across where it meets the O.D."
+inspection = "SR{{cad.dome_far_radius_ref_in:.3dot}} REF tangent hemisphere: no step or ridge at the O.D.; no pip, flat or ring. Once passed, leave the set screw alone until both domes are swept."
+gauge_checks = "other"
+
+[[setups.operations]]
+id = "fix-trial-dome"
+cut_kind = "other"
+instruction = "If {{op.check-trial-dome}} fails: a step at the O.D. (radius under the bar's), reset the bit ({{op.set-ball-radius}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (over), {{process.trial_step_in:.3dot}} smaller (pip, flat or ring alone: bit unchanged). Face off ({{op.face-offcut}}), re-pull {{process.end_stickout_in:.2dot}} out and repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-z-offcut:d}}–{{op.check-trial-dome:d}}. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: a new {{process.trial_offcut_in:.2dot}} offcut through Ops {{op.face-offcut:d}}–{{op.chamfer-offcut:d}}, then on from {{op.zero-z-offcut}} (bit kept)."
 
 [[setups]]
 id = "far-end-face-length"
@@ -364,7 +392,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the far end's corner off as {{op.chamfer-offcut}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Rough the far end's corner off as {{op.chamfer-offcut}}: the two touches, then passes to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-12l14"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -415,7 +443,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Compound at 45°: rough the datum end's corner off as {{op.chamfer-offcut}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
+instruction = "Rough the datum end's corner off as {{op.chamfer-offcut}}: the two touches, then passes to DRO X −{{process.dome_chamfer_dro_x_in:.3dot}}, a 45° chamfer {{process.dome_chamfer_in:.3dot}} along the face and along the O.D."
 settings = "lathe-ar-12l14"
 feed = "compound handwheel"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -472,7 +500,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 [[setups.operations]]
 id = "probe-g54"
 instruction = "`G54` Y0 shaft axis, X0 datum tip, Z0 top of O.D.: 3D probe."
-instruction_detailed = "3D probe, ball level with axis. Y: Zero tab Y, corner BL, on the O.D. from the moving-jaw side (~.20 in from datum tip, past dome, left of jaws); then `G10 L20 P1 Y<the DRO Y − {{process.od_to_axis_mm:in.4dot}}>` (the O.D. at −{{process.od_to_axis_mm:in.4dot}}, its radius from the axis). X: at Y0, Zero tab X, corner BL, on the datum tip. Raise Z clear, MDI `G0 X.1969 Y0.0000`, ball over top of O.D.: Z zero + setter reference. Probe out."
+instruction_detailed = "3D probe, ball level with axis. Y: Zero tab Y, corner BL, on the O.D. from the moving-jaw side (~.25 in from datum tip, past dome, left of jaws); then `G10 L20 P1 Y<the DRO Y − {{process.od_to_axis_mm:in.4dot}}>` (the O.D. at −{{process.od_to_axis_mm:in.4dot}}, its radius from the axis). X: at Y0, Zero tab X, corner BL, on the datum tip. Raise Z clear, MDI `G0 X.1969 Y0.0000`, ball over top of O.D.: Z zero + setter reference. Probe out."
 
 [[setups.operations]]
 id = "mill-flats"
@@ -514,7 +542,7 @@ instruction = "Break the flats' edges with the smooth file, R{{cad.edge_break_in
 
 [[setups.operations]]
 id = "inspect-flats-od"
-instruction = "Inspect both flats (calipers from datum tip to datum flat, and from far tip to far flat using {{op.measure-tip-length}} length) and inspect the O.D. along its length for jaw marks."
+instruction = "Calipers: each flat's length; datum tip to the datum flat's end nearer it; far tip to the far flat's end nearer it, then far flat station = {{op.measure-tip-length}} length − that reading − its length. Inspect the O.D. along its length for jaw marks."
 inspection = "Datum flat {{cad.flat_datum_station_min_in:.2dot}}–{{cad.flat_datum_station_max_in:.2dot}}, far flat {{cad.flat_far_station_min_in:.2dot}}–{{cad.flat_far_station_max_in:.2dot}} from datum tip; each {{cad.flat_datum_length_min_in:.2dot}}–{{cad.flat_datum_length_max_in:.2dot}} long; no jaw marks on O.D. Any fail: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.flat_datum_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.flat_datum_length_band_mm}}" }]
 

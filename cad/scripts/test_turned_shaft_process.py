@@ -143,9 +143,6 @@ def test_each_dome_is_cut_to_the_drawn_radius(stem: str) -> None:
         else:
             assert len(forms) == 1, forms
             assert math.isclose(next(iter(forms)), radius, abs_tol=1e-6)
-    elif any(f"dome_{end[:-4]}_form_radius_in" in parameters for end in domes):
-        _each_end_takes_its_own_form_tool(features, parameters, domes, forms, turner)
-        return
     else:
         # Stepped and filed: the leaves bracket whatever radius is filed.
         assert "dome_steps" in parameters and not forms
@@ -239,49 +236,6 @@ def test_each_dome_is_cut_to_the_drawn_radius(stem: str) -> None:
             assert math.isclose(
                 parameters[f"{key}_{side}_in"] * IN, value, abs_tol=0.003
             )
-
-
-def _each_end_takes_its_own_form_tool(
-    features: dict, parameters: dict, ends: dict, forms: set, turner: bool
-) -> None:
-    """Per-end radii (``dome_<end>_form_radius_in``): each dome is cut by a
-    form tool of its radius the plan names, else by the ball turner (a ball
-    no larger than its Ø.75 in); the radius is in the drawn band, spans the
-    diameter the dome ends (the plan's per-end Ø band when it gives one), and
-    its cap there lies in a drawn height band, if one is drawn."""
-    diameters = [
-        item
-        for item in features.values()
-        if item.get("kind") == "diameter" and "span" in item
-    ]
-    used = set()
-    for end, dome in ends.items():
-        key = f"dome_{end[:-4]}_form"
-        radius = parameters[f"{key}_radius_in"] * IN
-        matched = {form for form in forms if math.isclose(radius, form, abs_tol=1e-6)}
-        if not matched:
-            assert turner, end
-            assert 2 * radius <= BALL_TURNER_MAX_DIA_IN * IN + 1e-6, end
-        used |= matched
-        if "radius" in dome:
-            assert dome["radius"][0] - 1e-6 <= radius <= dome["radius"][1] + 1e-6
-        else:
-            assert math.isclose(radius, dome["radius_ref"], abs_tol=0.005 * IN)
-        plane = dome["plane"]["value"]
-        root = min(
-            diameters, key=lambda item: min(abs(s - plane) for s in item["span"])
-        )
-        if f"{key}_dia_min_in" in parameters:
-            band = [parameters[f"{key}_dia_{side}_in"] * IN for side in ("min", "max")]
-            assert band == pytest.approx(root["dia"], abs=1e-6)
-        else:
-            band = [root.get("dia_nominal", root.get("dia_ref"))] * 2
-        for dia in band:
-            assert dia / 2 <= radius + 1e-6
-            height = radius - math.sqrt(max(radius**2 - (dia / 2) ** 2, 0.0))
-            if "height" in dome:
-                assert dome["height"][0] <= height <= dome["height"][1]
-    assert used == forms
 
 
 @pytest.mark.parametrize("stem", STEMS)
