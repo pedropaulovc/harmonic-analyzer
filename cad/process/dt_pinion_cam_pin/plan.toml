@@ -38,18 +38,20 @@
 # stickout holds the crown's centre .40 - .13 = .27 out of the split bush's
 # face, which stands .10 proud of the jaw fronts (the frame's arms need .25:
 # R.13 + .25 = .38 at the band's top) and stays under 3 x Ø.156 = .47;
-# nothing over Ø.75 near it. Reachable. The radius is set
-# once on a trial offcut and checked with the radius gauges' 1/8 leaf, the
-# one leaf inside R.11-.13. A crown .03 high or less is swept from the square
-# corner (no roughing chamfer).
+# nothing over Ø.75 near it. Reachable. The radius is set once on a trial
+# offcut (both ends faced, so it stands on the surface plate) and accepted on
+# the crown's height over the drawing's R.11-.13 band, read as the pins' are
+# (#3463: the old 1/8 leaf's "no light" held R.125 alone, far inside the
+# band, and its fixed .005 steps could not settle inside it). A crown .03
+# high or less is swept from the square corner (no roughing chamfer).
 #
 # The 5/32 O1 drill rod is on hand (cad/config/shop-equipment/
 # stock-bought.toml o1-drill-rod-5-32, McMaster 8893K162, 36 in, PO
 # 1103PCAMPOS). Flagged: the ball turner (shop/lathe.toml
 # tools.ball-radius-turner-lms-2569) is to order; the bench vise's aluminium
 # soft jaws (tools-hand.toml soft-jaws-aluminium-6) are ordered, not yet
-# received; the radius gauges (gauges.radius-gauges) and the junior hacksaw
-# that slits the bush are on hand. The O1 lathe settings in shop/dt.toml are LittleMachineShop's
+# received; the junior hacksaw that slits the bush is on hand. The O1 lathe
+# settings in shop/dt.toml are LittleMachineShop's
 # low-end O1 row.
 title = "Pinion Cam Pin"
 part = "{{cad.drawing_number}}"
@@ -77,12 +79,24 @@ saw_kerf_in = 0.094
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the crown's height, faced length and sweep
 # from it): R.125 on the 5/32 rod is .0274 high, inside the drawing's R.11-.13
-# band, and the radius gauges' 1/8 leaf checks it.
+# band; the trial offcut's crown height proves the setting.
 dome_form_radius_in = 0.125
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .125 + .1875.
+# The bit set as the standing page's Ball turner row says (LittleMachineShop
+# 2569 instructions: the inner frame swung 90°, a straightedge across its two
+# edges, the reading to the bit's end the radius plus 3/16), the 1-2-3 block
+# the straightedge and the calipers' depth rod the reading: .125 + .1875.
+# A longer reading is a larger radius and a lower crown.
 ball_turner_rule_in = 0.3125
+# The trial loop (#3463): a crown out of its height band moves the reading by
+# dome_trial_gain × (height − dome_trial_aim_in). The crown's height
+# h = R − √(R² − r²) on r .078125 falls as R grows: dh/dR =
+# 1 − R/√(R² − r²) is −.42 at R.11 (h .0325), −.28 at R.125 and −.25 at
+# R.13 (h .0261), so the reading per unit of height is 2.38-3.98; 3
+# overshoots by 26 % at worst (R.11) and falls 25 % short at worst (R.13), so
+# each retry cuts the miss to a quarter and the loop converges. The aim is
+# the band's middle, .029 (R.12); the R.125 setting's own .0274 is in band.
+dome_trial_aim_in = 0.029
+dome_trial_gain = 3.0
 # A trial offcut of the same rod, sawn with the blanks, for setting the
 # radius: the .40 stickout plus about .6 in the split bush.
 trial_offcut_in = 1.0
@@ -125,11 +139,6 @@ id = "ball"
 name = "Ball turner"  # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Ball and radius turning tool, small: a bit on an inner frame swung by hand about a vertical pivot; it sweeps the convex R.12 crown"
-
-[[tools]]
-id = "radius"
-name = "Radius gauges"
-ref = "radius-gauges"
 
 [[tools]]
 id = "centre-drill"
@@ -279,7 +288,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 id = "trial-offcut-set-ball"
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius"]
+uses = ["dead-centre"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -296,7 +305,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face the offcut's end square, about .02 off, to the centre with no pip."
+instruction = "Face the offcut's end square, about .02 off, to the centre with no pip: it stands on this end in {{op.check-trial-crown}}. Turn it round in the bush, {{process.end_stickout_in:.2dot}} in out, and face the other end the same way."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -304,7 +313,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-turner"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, inner frame parallel to axis, bit height to tailstock dead centre, then tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: depth rod from 1-2-3 block across inner frame edges = {{process.ball_turner_rule_in:.4dot}} (R + 3/16 pivot offset); tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand to verify clearance (touching: reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, then tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Frame parallel: touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand to verify clearance (touching: reset stickout to {{process.end_stickout_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "crown-offcut"
@@ -321,9 +330,14 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "To scale: the trial offcut
 [[setups.operations]]
 id = "check-trial-crown"
 cut_kind = "other"
-instruction = "Spindle stopped: hold the radius gauges' {{cad.dome_far_form_radius_in:fraction}} leaf (concave) square across the crown through the axis, at two places 90° apart, against a light. Once passed, leave the bit's set screw alone until both pins are crowned."
-inspection = "Trial crown R{{cad.dome_far_form_radius_in:.3dot}} (inside R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}): no light under {{cad.dome_far_form_radius_in:fraction}} leaf; no pip, flat or ring. Light at ends (too round): depth rod .005 longer; middle (too flat): .005 shorter; face off ({{op.face-offcut}}), reset stickout {{process.end_stickout_in:.2dot}}, re-touch & swing-check (bit untouched), repeat Ops {{op.crown-offcut:d}}–{{op.check-trial-crown:d}} (under .30 left in bush: new offcut)."
-gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_far_form_radius_mm}}" }]
+instruction = "Take the offcut out and stand it on its first faced end on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. The crown meets the O.D. at a sharp edge (about 40° to it): bring the scriber's tip level with that edge, sighted under the loupe against a light, and read the root. Crown height = apex − root."
+inspection = "Trial crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}}); no pip, flat or ring. Once passed, leave the bit's set screw alone until both pins are crowned."
+gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
+
+[[setups.operations]]
+id = "fix-trial-crown"
+cut_kind = "other"
+instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.0f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Offcut back in the bush, crowned end {{process.end_stickout_in:.2dot}} out; face the crown off, re-touch & swing-check as {{op.set-ball-turner}}, then Ops {{op.crown-offcut:d}}–{{op.check-trial-crown:d}} again (under .30 left in the bush: new offcut)."
 
 [[setups]]
 id = "end-b-face-length"
@@ -345,7 +359,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Face end B square in light skims toward {{cad.faced_length_in:.3dot}}; stop inside {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}. Between skims, spindle stopped: slack the jaws, draw the blank out and read it across both faces with the calipers, then push it back, end B {{process.end_stickout_in:.2dot}} in out, and close the jaws."
+instruction = "Face end B square in light skims toward {{cad.faced_length_in:.3dot}}; stop inside {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}. Between skims, spindle stopped: slack the jaws, draw the blank out and read it across both faces with the calipers; push it back, end B {{process.end_stickout_in:.2dot}} in out, close the jaws, touch the AR on end B and zero DRO Z; the next skim goes to Z −(the reading − {{cad.faced_length_in:.3dot}})."
 settings = "lathe-ar-o1"
 power_feed = "cross"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
@@ -374,7 +388,7 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-crown-height"
 cut_kind = "other"
-instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Height gauge: read the apex. The crown meets the O.D. at a sharp edge (about 40° to it, its break comes in {{setup.bench-break-edge-check}}): bring the scriber's tip level with that edge, sighted under the loupe against a light, and read the root. Crown height = apex − root."
+instruction = "Stand the pin on end A on the surface plate against the 1-2-3 block's face. Read the apex and the root as {{op.check-trial-crown}} (the edge's break comes in {{setup.bench-break-edge-check}}). Crown height = apex − root."
 inspection = "Root length {{cad.dome_far_root_station_min_in:.2dot}}–{{cad.dome_far_root_station_max_in:.2dot}} from end A; crown {{process.crown_height_min_in:.4dot}}–{{process.crown_height_max_in:.4dot}} high (R{{cad.dome_far_radius_min_in:.2dot}}–{{cad.dome_far_radius_max_in:.2dot}})."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_root_station_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 

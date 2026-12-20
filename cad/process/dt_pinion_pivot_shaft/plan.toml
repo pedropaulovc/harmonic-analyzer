@@ -48,12 +48,6 @@ turning_material = "steel_1018"
 
 standing = true
 
-[[notes]]
-title = "This job"
-rows = [
-  ["O.D.", "The O.D. is left as supplied: grip it in the ER-32 collet and never cut it."],
-]
-
 [cad]
 file = "../../out/features/dt_pinion_pivot_shaft/features.toml"
 adapter = "turned_shaft"
@@ -81,10 +75,22 @@ end_stickout_clear_in = 0.62
 # that reading (each apex stays on its faced plane), so the body holds
 # whatever the trial crown is. cad.faced_length_* (at .0505) is not used.
 dome_form_radius_in = 0.18
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .180 + .1875.
+# The bit set as the standing page's Ball turner row says (LittleMachineShop
+# 2569 instructions: the inner frame swung 90°, a straightedge across its two
+# edges, the reading to the bit's end the radius plus 3/16), the 1-2-3 block
+# the straightedge and the calipers' depth rod the reading: .180 + .1875.
+# A longer reading is a larger radius and a lower crown.
 ball_turner_rule_in = 0.3675
+# The trial loop (#3463): a crown out of the .040-.060 band moves the reading
+# by dome_trial_gain × (height − dome_trial_aim_in). The crown's height
+# h = R − √(R² − r²) on r .125 falls as R grows: dh/dR = 1 − R/√(R² − r²)
+# is −.60 at R.160 (h .060), −.39 at R.180 and −.23 at R.215 (h .040), so
+# the reading per unit of height is 1.67-4.38; 2.5 overshoots by 50 % at
+# worst (R.160) and falls 43 % short at worst (R.215), so each retry at least
+# halves the miss and the loop converges (a reversal then halves the step
+# again, the standing page's rule). The aim is the R.180 setting's .050.
+dome_trial_aim_in = 0.05
+dome_trial_gain = 2.5
 # A trial offcut of the same bar, sawn with the blank, for setting the
 # radius: the .50 stickout plus 1.25 (31.75 mm) in the collet, over the
 # REGO-FIX ER manual's 2/3 of the ER-32 collet's 40 mm (27 mm).
@@ -228,7 +234,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-turner"
 cut_kind = "other"
-instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, inner frame parallel to axis, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: depth rod from 1-2-3 block across inner frame edges = {{process.ball_turner_rule_in:.4dot}} (R + 3/16 pivot offset); tighten set screw. Touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
+instruction = "Set up ball turner (spindle stopped): AXA No. 1 holder, bit height to tailstock dead centre, tailstock back 4 in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw. Frame parallel: touch tip on faced end, lock carriage and zero DRO Z. Back cross slide out, swing frame and turn chuck by hand so collet/nut clear arms (touching: set stickout {{process.end_stickout_clear_in:.2dot}} and re-touch)."
 
 [[setups.operations]]
 id = "turn-trial-crown"
@@ -245,9 +251,14 @@ diagram = { file = "diagrams/trial-crown.svg", alt = "{{op.turn-trial-crown}}: t
 [[setups.operations]]
 id = "check-trial-crown"
 cut_kind = "other"
-instruction = "Stand offcut on its faced end on surface plate. Zero height gauge scriber on apex; lower .001 at a time, sliding in from outside until it catches O.D. without riding onto crown: note crown height ({{op.face-end-b-to-length}} uses it). Retry (after adjusting bit or on apex flat/ring/point): re-chuck crowned end (other end stays faced), face crown off, set stickout {{process.end_stickout_in:.2dot}} out, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check (bit untouched), repeat Ops {{op.turn-trial-crown:d}}–{{op.check-trial-crown:d}} (under 1.05 left in collet: new offcut). Once passed, leave bit's set screw alone until both crowns are cut."
-inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Under: depth rod .010 shorter; over: .010 longer (each .010 moves crown ~.004), then retry. Apex flat/ring/point: retry."
+instruction = "Stand offcut on its faced end on surface plate. Zero height gauge scriber on apex; lower .001 at a time, sliding in from outside until it catches O.D. without riding onto crown: note crown height ({{op.face-end-b-to-length}} uses it). Once passed, leave bit's set screw alone until both crowns are cut."
+inspection = "Trial crown {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
+
+[[setups.operations]]
+id = "fix-trial-crown"
+cut_kind = "other"
+instruction = "If {{op.check-trial-crown}} fails: out of band, reset the bit ({{op.set-ball-turner}}) to the reading + {{process.dome_trial_gain:.1f}} × (crown height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Re-chuck crowned end {{process.end_stickout_in:.2dot}} out (other end stays faced), face crown off, re-chamfer {{process.dome_chamfer_in:.3dot}}, re-touch & swing-check as {{op.set-ball-turner}}, then Ops {{op.turn-trial-crown:d}}–{{op.check-trial-crown:d}} again (under 1.05 left in collet: new offcut)."
 
 [[setups]]
 id = "end-b-face-length"

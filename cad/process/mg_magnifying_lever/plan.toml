@@ -64,7 +64,8 @@
 # major (micrometer), its pitch (the 40-piece set's screw pitch gauge) and a
 # hand trial in the magnifying bracket's tapped hole. The class 2A major
 # .2408-.2489 (ASME B1.1, 1/4-20 UNC-2A) is quoted in the plan; the threading
-# and the ball turner's settings in shop/mg.toml and shop/lathe.toml are authored (low range).
+# settings (70 rpm, belt A 70-380) and the ball turner's (lathe-ball-turner-c360,
+# 1000 rpm, belt B 380-2200) in shop/mg.toml and shop/lathe.toml are authored.
 title = "Magnifying Lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -93,13 +94,22 @@ stock_dia_in = 0.25
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the tip's height, the faced length and the
 # sweep from it): the rod's radius, so the tip is a full tangent hemisphere
-# .125 high, its apex on the faced plane, checked with the radius gauges'
-# 1/8 leaf.
+# .125 high, its apex on the faced plane, accepted on the trial offcut as
+# tangent (no step or ridge at the rod; its SR.125 is REF).
 dome_form_radius_in = 0.125
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .125 + .1875.
+# The bit set as the standing page's Ball turner row says for a full
+# hemisphere (LittleMachineShop 2569 instructions: the inner frame swung 90°,
+# a straightedge across its two edges, the reading to the bit's end the bar's
+# radius plus 3/16), the 1-2-3 block the straightedge and the calipers' depth
+# rod the reading: half the rod's Ø miked in Op 10 + .1875 (.3125 on a .250
+# rod; #3463: the nominal .3125 alone leaves a ridge on a .248 rod).
 ball_turner_rule_in = 0.3125
+# The trial loop (#3463): a step where the tip meets the rod (radius under
+# the rod's) moves the reading .002 larger, a ridge (over) .002 smaller; a
+# reversal halves the step (the standing page's rule), so it settles from a
+# setting already within the depth rod's .001 (the old fixed .005 could jump
+# from a step to a ridge and back forever).
+trial_step_in = 0.002
 # A trial offcut of the same bar, sawn with the blank, for setting the radius:
 # the .40 stick-out, the .02 facing and 1.38 in the collet: its 1.07 least
 # grip (27 mm, trial_grip_min_in) plus two retries' face-offs of about .15
@@ -193,11 +203,6 @@ id = "ball"
 name = "Ball turner" # LittleMachineShop 2569
 ref = "ball-radius-turner-lms-2569"
 description = "Small ball and radius turning tool, 3/8 shank in the AXA No. 1 holder: its HSS bit, on an inner frame swung by hand about a vertical pivot, sweeps the convex SR.125 tip"
-
-[[tools]]
-id = "radius"
-name = "Radius gauges" # Haas Tooling 09-0241
-ref = "radius-gauges"
 
 [[tools]]
 id = "file"
@@ -482,7 +487,7 @@ instruction = "Over {{cad.thread_length_max_in:.2dot}}: file end B back square (
 id = "trial-offcut-set-ball"
 machine_kind = "lathe"
 title = "Trial offcut: set the ball turner's radius"
-uses = ["dead-centre", "radius", "collet-holder", "collets", "spanner"]
+uses = ["dead-centre", "collet-holder", "collets", "spanner"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
@@ -519,7 +524,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "mount-ball-turner"
 cut_kind = "other"
-instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder, inner frame parallel to axis; set bit height to tailstock MT3 dead centre, then remove centre and retract tailstock 4 in+ clear. Set bit projection to {{process.ball_turner_rule_in:.4dot}} (R{{cad.dome_datum_form_radius_in:.3dot}} + 3/16 pivot offset) from a 1-2-3 block across the inner frame edges with calipers' depth rod; tighten set screw."
+instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder; set bit height to tailstock MT3 dead centre, then remove centre and retract tailstock 4 in+ clear. Set bit to the rod's radius as the standing page's Ball turner row: reading half the {{op.saw-blank}} Ø + .1875 ({{process.ball_turner_rule_in:.4dot}} on a .250 rod), 1-2-3 block across the frame's two edges, calipers' depth rod; tighten set screw."
 
 [[setups.operations]]
 id = "zero-offcut"
@@ -537,13 +542,13 @@ instruction = "Spindle on: feed cross slide in to touch corner, sweep frame from
 settings = "lathe-ball-turner-c360"
 cut_diameter_mm = "{{cad.stock_dia_mm}}"
 diagram = { file = "diagrams/trial-ball.svg", alt = "The faced trial offcut in the ER-32 collet; the ball turner, from above, its pivot on the axis one radius behind the faced end, its bit swept from the apex toward you." }
-inspection = "Spindle stopped, {{cad.dome_datum_form_radius_in:fraction}} concave radius gauge leaf square across dome at 90° apart against light: SR{{cad.dome_datum_radius_ref_in:.3dot}} REF hemisphere, no light under leaf, no step/ridge at O.D., no pip/flat/ring at apex."
-gauge_checks = [{ gauge = "radius-gauges", go_mm = "{{cad.dome_datum_form_radius_mm}}" }]
+inspection = "Spindle stopped, loupe and fingernail: SR{{cad.dome_datum_radius_ref_in:.3dot}} REF tangent hemisphere, no step or ridge at the O.D.; no pip, flat or ring at the apex."
+gauge_checks = "other"
 
 [[setups.operations]]
 id = "fix-ball-radius"
 cut_kind = "other"
-instruction = "Light at leaf ends (too round): set bit tip .005 farther out; light at middle or ridge at O.D. (too flat): .005 farther in; tighten. Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-offcut:d}}–{{op.turn-trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
+instruction = "If {{op.turn-trial-dome}} fails: a step at the O.D. (too round), reset the bit ({{op.mount-ball-turner}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge (too flat), {{process.trial_step_in:.3dot}} smaller; halved on a reversal; tighten (pip, flat or ring alone: bit unchanged). Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-offcut:d}}–{{op.turn-trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
 
 [[setups]]
 id = "end-a-face-length"

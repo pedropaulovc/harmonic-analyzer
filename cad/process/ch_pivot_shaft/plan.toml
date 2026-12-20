@@ -134,10 +134,23 @@ end_stickout_in = 0.5
 # .160 − √(.160² − .125²) = .0601 high (cad.dome_*_form_height), its apex on
 # the faced plane.
 dome_form_radius_in = 0.16
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .160 + .1875.
+# The bit set as the standing page's Ball turner row says (LittleMachineShop
+# 2569 instructions: the inner frame swung 90°, a straightedge across its two
+# edges, the reading to the bit's end the radius plus 3/16), the 1-2-3 block
+# the straightedge and the calipers' depth rod the reading: .160 + .1875.
+# A longer reading is a larger radius and a lower dome.
 ball_turner_rule_in = 0.3475
+# The trial loop (#3463, #4502): a dome out of the .050-.070 band moves the
+# reading by dome_trial_gain × (height − dome_trial_aim_in). The dome's
+# height h = R − √(R² − r²) on r .125 falls as R grows: dh/dR =
+# 1 − R/√(R² − r²) is −.91 at R.147 (h .070), −.60 at R.160 and −.38 at
+# R.181 (h .050), so the reading per unit of height is 1.09-2.63; 1.6
+# overshoots by 46 % at worst (R.147) and falls 39 % short at worst (R.181),
+# so each retry at least halves the miss and the loop converges (a reversal
+# then halves the step again, the standing page's rule). The aim is the R.160
+# setting's own .060.
+dome_trial_aim_in = 0.06
+dome_trial_gain = 1.6
 # A trial offcut of the same bar, sawn with the blank, for setting the radius:
 # the .50 stick-out, both ends faced .02 and 1.26 in the collet: its 1.07
 # least grip (27 mm, trial_grip_min_in) plus two retries' face-offs of about
@@ -362,7 +375,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "set-ball-radius"
 cut_kind = "other"
-instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder (inner frame parallel to axis), set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}}: 1-2-3 block across inner frame edges, bit tip {{process.ball_turner_rule_in:.4dot}} by caliper depth rod; tighten set screw."
+instruction = "Spindle stopped: clamp ball turner's 3/8 shank in AXA No. 1 holder, set bit height to tailstock dead centre, then retract tailstock 4+ in clear. Set bit to R{{cad.dome_far_form_radius_in:.3dot}} as the standing page's Ball turner row: 1-2-3 block across the frame's two edges, caliper depth rod reading {{process.ball_turner_rule_in:.4dot}}; tighten set screw."
 
 [[setups.operations]]
 id = "zero-ball-offcut"
@@ -386,9 +399,14 @@ diagram = { file = "diagrams/trial-dome.svg", alt = "The trial offcut's end swep
 [[setups.operations]]
 id = "check-trial-dome"
 cut_kind = "other"
-instruction = "Take the offcut out and stand it on its other faced end on the surface plate. Zero height gauge on apex; check {{cad.dome_far_height_min_in:.3dot}} below (rides on dome) and {{cad.dome_far_height_max_in:.3dot}} below (stops on O.D.)."
-inspection = "Trial dome {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Low: bit .010 shorter; high: .010 longer ({{op.set-ball-radius}}); face off ({{op.face-offcut-end-b}}), repeat Ops {{op.chamfer-offcut:d}}, {{op.zero-ball-offcut:d}}–{{op.check-trial-dome:d}} (new offcut under {{process.trial_grip_min_in:.2dot}} grip). Once passed, leave set screw alone."
+instruction = "Take the offcut out and stand it on its other faced end on the surface plate. Height gauge: read the apex; then bring the scriber's tip level with the edge where the dome meets the O.D., sighted under the loupe against a light, and read it. Dome height = apex − edge."
+inspection = "Trial dome {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high; no pip, flat or ring. Once passed, leave the set screw alone until both domes are swept."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
+
+[[setups.operations]]
+id = "fix-trial-dome"
+cut_kind = "other"
+instruction = "If {{op.check-trial-dome}} fails: out of band, reset the bit ({{op.set-ball-radius}}) to the reading + {{process.dome_trial_gain:.1f}} × (dome height − {{process.dome_trial_aim_in:.3dot}}), larger if high, smaller if low (pip, flat or ring alone: bit unchanged). Chuck the offcut again, its dome {{process.end_stickout_in:.2dot}} in out of the collet, and face the dome off; then Ops {{op.chamfer-offcut:d}}, {{op.zero-ball-offcut:d}}–{{op.check-trial-dome:d}} again. Under {{process.trial_grip_min_in:.2dot}} of the offcut left in the collet: saw a new {{process.trial_offcut_in:.2dot}} offcut and start from {{op.face-offcut-end-a}}."
 
 [[setups]]
 id = "far-end-face-length"
@@ -456,7 +474,7 @@ diagram = { file = "diagrams/end-b-dome.svg", alt = "The far end domed with the 
 [[setups.operations]]
 id = "check-far-dome"
 cut_kind = "other"
-instruction = "Take the shaft out and stand it on the datum end against the 1-2-3 block as {{op.check-length}}. Look at the far-end dome under the loupe; then the height gauge's go/no-go on it as {{op.check-trial-dome}}."
+instruction = "Take the shaft out and stand it on the datum end against the 1-2-3 block as {{op.check-length}}. Look at the far-end dome under the loupe; then read its height as {{op.check-trial-dome}}."
 inspection = "No pip, flat or ring at tip; far-end dome {{cad.dome_far_height_min_in:.3dot}}–{{cad.dome_far_height_max_in:.3dot}} high. Out of band or bad tip: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.dome_far_height_band_mm}}" }]
 
@@ -507,7 +525,7 @@ diagram = { file = "diagrams/end-a-sweep.svg", alt = "The datum end domed with t
 [[setups.operations]]
 id = "check-datum-dome"
 cut_kind = "other"
-instruction = "Take the shaft out and stand it on the far-end dome's tip on the surface plate, held upright against the 1-2-3 block's face. Read the datum-end tip with the height gauge; then the go/no-go on the datum-end dome as {{op.check-trial-dome}}."
+instruction = "Take the shaft out and stand it on the far-end dome's tip on the surface plate, held upright against the 1-2-3 block's face. Read the datum-end tip with the height gauge; then the datum-end dome's height as {{op.check-trial-dome}}."
 inspection = "Length tip to tip {{cad.faced_length_min_in:.3dot}}–{{cad.faced_length_max_in:.3dot}}; datum-end dome {{cad.dome_datum_height_min_in:.3dot}}–{{cad.dome_datum_height_max_in:.3dot}} high; no pip, flat or ring. Any fail: scrap and remake from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "height-gauge", band_mm = "{{cad.faced_length_band_mm}}" }, { gauge = "height-gauge", band_mm = "{{cad.dome_datum_height_band_mm}}" }]
 
@@ -568,7 +586,7 @@ beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], 
 
 [[setups.operations]]
 id = "indicate-flat-level"
-instruction = "Spindle stopped. Lever indicator on magnetic base on head, stylus pointing −X tipped down ~30°. Jog ball into gap from right jaw end over flat's middle (~.17 in in); Z down to mid-range. Watching dial: `G91 G1 Y-.0472 F2.0`, read; `G1 Y.0944`, read; `G1 Y-.0472`; `G90`."
+instruction = "Lever indicator on magnetic base on head, stylus pointing −X tipped down ~30°. Jog ball into gap from right jaw end over flat's middle (~.17 in in); Z down to mid-range. Watching dial: `G91 G1 Y-.0472 F2.0`, read; `G1 Y.0944`, read; `G1 Y-.0472`; `G90`."
 inspection = "Two readings within 0.025 mm (.001 in): flat level inside ±1°. Further apart: Z clear, roll shaft slightly in snug jaws to lower high side, and recheck."
 gauge_checks = [{ gauge = "dti", band_width_mm = 0.025 }]
 diagram = { file = "diagrams/level-flat.svg", alt = "{{op.indicate-flat-level}}, to scale: a section across the jaws through the datum-end flat, the lever indicator's ball on it at Y −.0472 and +.0472, clear of both jaw faces; from the front, the stylus tipped down 30° entering the jaws' right end over the datum-end tip and the full-O.D. collar, its ball on the flat's middle." }

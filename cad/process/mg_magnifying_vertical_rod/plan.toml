@@ -122,13 +122,22 @@ relief_aim_dia_in = 0.068
 # The radius the ball turner is set to (process key named for the form tool
 # it replaces; the adapter binds the dome's height, the faced length and the
 # sweep from it): the bar's radius, so the dome is a tangent hemisphere, its
-# apex on the faced plane. Set by trial to the bar in hand, R.1225-.1275 on
-# the Ø.245-.255 bar, inside the drawn R.12-.14.
+# apex on the faced plane. Set from the bar in hand, R.1225-.1275 on the
+# Ø.245-.255 bar, inside the drawn R.12-.14.
 dome_form_radius_in = 0.125
-# The bit set by depth reading from a straightedge across the inner frame's
-# edges: the radius plus the maker's 3/16 from the frame's end to the pivot
-# (LittleMachineShop 2569 instructions): .125 + .1875 on the nominal bar.
+# The bit set as the standing page's Ball turner row says for a full
+# hemisphere (LittleMachineShop 2569 instructions: the inner frame swung 90°,
+# a straightedge across its two edges, the reading to the bit's end the bar's
+# radius plus 3/16), the 1-2-3 block the straightedge and the calipers' depth
+# rod the reading: half the bar's Ø miked in Op 10 + .1875 (.3125 on a .250
+# bar; #3463: the nominal .3125 alone leaves a ridge on a .245 bar).
 ball_turner_rule_in = 0.3125
+# The trial loop (#3463): a step where the dome meets the bar (radius under
+# the bar's) moves the reading .002 larger, a ridge (over) .002 smaller; a
+# reversal halves the step (the standing page's rule), so it settles from a
+# setting already within the depth rod's .001 (the old fixed .005 could jump
+# from a step to a ridge and back forever on an off-nominal bar).
+trial_step_in = 0.002
 # A trial offcut of the same bar, sawn with the blank, for setting the radius:
 # the .45 stick-out, the .02 facing and 1.38 in the collet: its 1.07 least
 # grip (27 mm, trial_grip_min_in) plus two retries' face-offs of about .15
@@ -405,7 +414,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "mount-ball-turner"
 cut_kind = "other"
-instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder, inner frame parallel to axis; set bit height to MT3 dead centre in quill, then remove centre and retract tailstock 4 in+ clear. Set bit projection to {{process.ball_turner_rule_in:.4dot}} (bar radius ~R{{cad.dome_far_form_radius_in:.3dot}} + 3/16 pivot offset) from a 1-2-3 block across the inner frame edges with calipers' depth rod; tighten set screw."
+instruction = "Spindle stopped: mount ball turner (3/8 shank) in AXA No. 1 holder; set bit height to MT3 dead centre in quill, then remove centre and retract tailstock 4 in+ clear. Set bit to the bar's radius as the standing page's Ball turner row: reading half the {{op.saw-blank}} Ø + .1875 ({{process.ball_turner_rule_in:.4dot}} on a .250 bar), 1-2-3 block across the frame's two edges, calipers' depth rod; tighten set screw."
 
 [[setups.operations]]
 id = "zero-z-offcut"
@@ -429,7 +438,7 @@ cut_diameter_mm = "{{cad.stock_dia_mm}}"
 [[setups.operations]]
 id = "fix-ball-radius"
 cut_kind = "other"
-instruction = "Step where it meets the bar (too round): set bit tip .005 farther out; ridge there (too flat): .005 farther in; tighten. Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-z-offcut:d}}–{{op.trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
+instruction = "If {{op.trial-dome}} fails: a step where it meets the bar (too round), reset the bit ({{op.mount-ball-turner}}) to a reading {{process.trial_step_in:.3dot}} larger; a ridge there (too flat), {{process.trial_step_in:.3dot}} smaller; halved on a reversal; tighten (pip, flat or ring alone: bit unchanged). Face dome off ({{op.face-offcut}}), draw out to {{process.end_stickout_in:.2dot}}, chamfer ({{op.chamfer-offcut}}), repeat Ops {{op.zero-z-offcut:d}}–{{op.trial-dome:d}} (under {{process.trial_grip_min_in:.2dot}} left in collet: saw new trial offcut). Once passing, leave set screw untouched."
 
 [[setups]]
 id = "dome-end-face-body"
