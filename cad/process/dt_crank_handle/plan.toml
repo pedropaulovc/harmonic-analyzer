@@ -420,6 +420,15 @@ feed = "tailstock quill by hand, light and steady"
 cut_diameter_mm = 6.35
 
 [[setups.operations]]
+id = "set-bore-tool"
+cut_kind = "other"
+speed_kind = "other"
+tool = "bore-em"
+drilling = "none"
+sizing = "other"
+instruction = "Tailstock right back. Clamp the 3/16 end mill in the AXA No. 2 boring holder on centre, about .50 out, one flute toward the near wall. Spindle stopped: touch its end on the end face over a cigarette paper, DRO Z +.001; its flute on the plunged hole's wall, cross-slide DRO .250."
+
+[[setups.operations]]
 id = "bore-counterbore"
 cut_kind = "other"
 speed_kind = "spindle"
@@ -427,7 +436,7 @@ tool = "bore-em"
 fluid = "mill"
 drilling = "none"
 sizing = "other"
-instruction = "Tailstock right back. Clamp the 3/16 end mill in the AXA No. 2 boring holder on centre, about .50 out, one flute facing the near wall. Touch its end on the end face over a cigarette paper and set DRO Z to +.001; touch its flute on the plunged hole's wall and set the cross-slide DRO to .250. Bore the wall out in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z-{{process.depth_aim_in:.3dot}}, to Ø{{cad.counterbore_dia_min_in:.3dot}}–{{cad.counterbore_dia_max_in:.3dot}}; wind the last pass out across the floor to the hole. Stopped: calipers inside the counterbore, and their depth rod on the floor beside the hole: D."
+instruction = "Bore the wall out in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z-{{process.depth_aim_in:.3dot}}, to Ø{{cad.counterbore_dia_min_in:.3dot}}–{{cad.counterbore_dia_max_in:.3dot}}; wind the last pass out across the floor to the hole. Stopped: calipers inside the counterbore, and their depth rod on the floor beside the hole: D."
 diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mill in the AXA No. 2 holder, its end on the counterbore's floor at Z-{{process.depth_aim_in:.3dot}}, its near flute on the wall." }
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
@@ -573,6 +582,6 @@ speed_kind = "other"
 tool = "epoxy"
 drilling = "none"
 sizing = "other"
-instruction = "Mix a pea of the 30-minute epoxy. With a match stick, a thin film round the cup's outside only (none on its bottom, in its floor hole or in its bore) and round the counterbore's wall. Push the cup in bottom first, stand the handle on the tape and drop the drill in as in {{op.dry-fit-cup}}. Press the handle down: the rim and the end face both bear on the plate. Wipe the squeeze-out off the end face and out of the cup with a paper towel. Leave it standing 24 hours; then twist the drill out and peel the tape."
+instruction = "Mix a pea of the 30-minute epoxy; a match stick spreads a thin film round the cup's outside only (none on its bottom or inside it) and the counterbore's wall. Cup in, handle on the tape, drill in, as in {{op.dry-fit-cup}}; press down so rim and end face both bear on the plate. Wipe off the squeeze-out. Leave it 24 hours; twist the drill out, peel the tape."
 inspection = "Rim flush with the end face: a fingernail dragged across the joint catches on no step. No epoxy in the cup's bore or floor hole, none on the end face. Proud or sunk: the cup did not seat on the plate; scrape it out and glue again before the epoxy cures."
 gauge_checks = "other"

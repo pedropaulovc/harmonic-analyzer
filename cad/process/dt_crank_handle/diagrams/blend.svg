@@ -12,8 +12,8 @@
   <path class="part-rest" d="M506.39 170.00L597.50 135.36L667.50 131.40L667.50 208.60L597.50 204.64Z"/>
   <line class="datum" x1="537.50" y1="46" x2="537.50" y2="84"/>
   <text class="datum-label" x="543.50" y="58">Z0</text>
-  <line class="leader" x1="537.50" y1="137.00" x2="507.50" y2="86.00"/>
-  <text class="label" x="427.50" y="80.00">end face, Z0</text>
+  <line class="leader" x1="537.50" y1="137.00" x2="551.50" y2="104.00"/>
+  <text class="label" x="553.50" y="100.00">end face</text>
   <line class="leader" x1="447.50" y1="105.74" x2="447.50" y2="64.00"/>
   <text class="label" x="407.50" y="58.00">swell, Z-{{process.peak_z_in:.2dot}}</text>
   <path class="cutter" d="M455.00 252.00L527.50 226.00L523.50 232.00L529.50 238.00L457.00 264.00L461.00 258.00Z"/>
