@@ -511,7 +511,7 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. Unclamp (first arm: {{op.check-end-g-height}} first); repeat from {{op.clamp-arm-face-1}} for all arms."
+instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. First arm: {{op.check-end-g-height}}. Unclamp; repeat from {{op.clamp-arm-face-1}} for all arms."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 fluid = "mill"
 milling_cuts = [
@@ -523,8 +523,8 @@ gauge_checks = "other"
 [[setups.operations]]
 id = "check-end-g-height"
 steps = [
-  { kind = "action", text = "First arm, still clamped, spindle off at its switch, stopped: 3D probe in (console `M6 T99`, Measure tool), ball over end G's land at `G0 X.1500 Y0`: its place on Z, h (Reading a size, a face's place; Z0 kept). Unclamp; mic the strap beside the hub, t." },
-  { kind = "check", text = "h + t/2, the strap's mid-plane from end G, {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}} (the drawing's .004 position to G); with {{op.check-hub-length}}'s hub length it holds the other end." },
+  { kind = "action", text = "First arm, still clamped, spindle off at its switch, stopped: probe in (console `M6 T99`, Measure tool) over end G's land, `G0 X.1500 Y0`: its place on Z, h (Reading a size, a face's place)." },
+  { kind = "check", text = "h + t/2 {{process.strap_mid_min_in:.3dot}}–{{process.strap_mid_max_in:.3dot}}, t the strap beside the hub (micrometer, once unclamped): the drawing's .004 position of the strap to G." },
   { kind = "stop", text = "Out: that arm is scrap; find and fix Z0 before the second arm is clamped." },
 ]
 
@@ -635,15 +635,15 @@ steps = [
   { kind = "action", text = "First arm only, still clamped, spindle off at its switch, stopped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
-  { kind = "action", text = "Pass: unclamp, the arm to the bench for {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47; they wait with the first for {{setup.drill-ref-holes}}." },
+  { kind = "action", text = "Pass: unclamp, then {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47 for {{setup.drill-ref-holes}}." },
 ]
 
 [[setups.operations]]
 id = "check-pin-radius"
 steps = [
-  { kind = "action", text = "First arm only, before the second is clamped: the 1/4 in ground bar offcut in the bore and the #47 drill's shank in the rod-pin hole; calipers over both, pressed apart, then together; their mean takes out the slack. The program places the hole from the hub's axis; this proves its radius from the bore, the tram ({{op.tram-arm}}) its angle." },
+  { kind = "action", text = "First arm only, before the second is clamped: the 1/4 in ground bar offcut in the bore, the #47 drill's shank in the rod-pin hole; calipers over both, pressed apart, then together: their mean takes out the slack. This proves the program's radius from the bore; the tram ({{op.tram-arm}}) proves its angle." },
   { kind = "check", text = "The mean less .164 (half of .250 plus .0785): {{cad.rod_hole_from_bore_in:.4dot}} within half the drawing's Ø{{cad.rod_hole_position_dia_in:.3dot}} position, along the radius." },
-  { kind = "stop", text = "Out: that arm is scrap; before the second arm is clamped, find and fix X0, Y0 (the #47)." },
+  { kind = "stop", text = "Out: that arm is scrap; find and fix X0, Y0 (the #47) before the second arm." },
 ]
 
 # Setup 5: the two photo-matched low #47 reference holes (owner ruling

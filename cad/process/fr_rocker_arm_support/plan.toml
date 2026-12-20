@@ -130,7 +130,9 @@ plunge_feed_fraction = 0.5
 em_plunge_feed_mm = 266.7
 # It stands em_projection_mm out of the 3/8 collet: past its flutes and
 # deep enough to reach the outline's bottom from over the boss's nuts.
-em_projection_mm = 63.5
+# 2.75 in, as fr_harmonic_base and fr_top_frame (owner ruling 2026-12-19 on
+# #3052: "re-pin both plans to 69.85 mm so one session covers them").
+em_projection_mm = 69.85
 # The tools' overall lengths: the 3/8 end mill 4 in (McMaster 88815A56,
 # common.toml), the 330CH chamfer mill 2-1/2 in (common.toml's citation);
 # each keeps 2.5 diameters or more of its shank in the collet.

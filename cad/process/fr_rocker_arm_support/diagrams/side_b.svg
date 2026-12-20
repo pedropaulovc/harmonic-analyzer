@@ -71,15 +71,15 @@
     <rect class="fixture-support" x="776.11" y="742.2" width="24.0" height="9.0"/>
     <line class="datum" x1="489.6" y1="712.1" x2="810.4" y2="712.1"/>
     <text class="datum-label" x="814.4" y="716.1">Z0</text>
-    <path class="cutter" d="M507.9 659.6L507.9 564.4L522.1 564.4L522.1 659.6A7.1 1.8 0 0 1 507.9 659.6Z"/>
-    <path class="cutter" d="M482.0 564.4L548.0 564.4L548.0 534.4L531.5 529.4L498.5 539.4L482.0 534.4Z"/>
+    <path class="cutter" d="M507.9 659.6L507.9 554.9L522.1 554.9L522.1 659.6A7.1 1.8 0 0 1 507.9 659.6Z"/>
+    <path class="cutter" d="M482.0 554.9L548.0 554.9L548.0 524.9L531.5 519.9L498.5 529.9L482.0 524.9Z"/>
     <line class="arrow" x1="527.0" y1="647.6" x2="555.0" y2="647.6"/>
     <text class="label" x="620.0" y="591.2">studs, flange nuts on the boss</text>
     <line class="leader" x1="680.0" y1="597.2" x2="697.6" y2="645.9"/>
     <circle class="leader-dot" cx="697.6" cy="645.9" r="2.0"/>
   </g>
   <text class="label" x="470.0" y="410.0">section along X through the studs:</text>
-  <text class="label" x="470.0" y="426.0">3/8 in end mill, 2.50 out, on a rough level</text>
+  <text class="label" x="470.0" y="426.0">3/8 in end mill, 2.75 out, on a rough level</text>
   <text class="label" x="10.0" y="500.0">section: the boss on two blocks side by side, each on two stacked parallels (2-1/4 in up); a jack screw under each end face's</text>
   <text class="label" x="10.0" y="516.0">slant (1.43 in in front of this section); the studs in T-nuts in the middle T-slot (this section runs down it)</text>
 </svg>

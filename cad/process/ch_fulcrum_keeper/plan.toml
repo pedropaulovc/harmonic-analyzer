@@ -121,8 +121,8 @@
 #     leaves at most .195 (4.95 mm) in the jaws, under the shop's 6.0 mm
 #     vise_grip_min_mm on any support.
 #   Setup 8 (crown hole):         1 in kept; no milling at the jaws.
-# cam:ch_fulcrum_keeper reports Setups 5-7 (grip.json); the check has no
-# per-setup waiver, so cam.py leaves ENFORCE_GRIP off.
+# cam:ch_fulcrum_keeper enforces the check (ENFORCE_GRIP); GRIP_WAIVERS waives
+# Setups 5-7 on these grounds.
 #
 # NC (cam:ch_fulcrum_keeper, cad/process/ch_fulcrum_keeper/cam.py):
 # ch-fulcrum-keeper-01-far, ch-fulcrum-keeper-02-inner,

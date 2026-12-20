@@ -312,7 +312,10 @@ drill_chuck_gauge_mm = 95.0
 # screw on the shank flat fixes 1.43 in (36.32 mm) from the holder face to
 # the tip (owner, Pedro, 2026-12-09, caliper reading).
 em_half_projection_mm = 36.32
-em_projection_mm = 57.15
+# The 3/8 in carbide end mill (88815A56) 2.75 in out of its collet, as
+# fr_harmonic_base and fr_rocker_arm_support (owner ruling 2026-12-19 on
+# #3052: "re-pin both plans to 69.85 mm so one session covers them").
+em_projection_mm = 69.85
 ball_projection_mm = 31.75
 quarter_projection_mm = 31.75
 chamfer_projection_mm = 31.75
