@@ -1301,6 +1301,15 @@ def _stamp_resident_models_in_memory(
     return stamped
 
 
+# #4563: reopened after another drawing, mg_magnifier_assembly's release print
+# lost one 6.3 pt edge of its DETAIL A break-out on 3 of 12 passes, and on none
+# of 12 reopened from an empty session (SolidWorks regenerates the cut on
+# reopen; the edge it drops is where the window crosses the bar's contact face
+# with the column clamp). A drifted print is stamped once more from an empty
+# session; only a second drift fails the pass.
+PRINT_DRIFT_ATTEMPTS = 2
+
+
 def stamp_drawings(
     sw: Any,
     tree: Path,
@@ -1321,8 +1330,10 @@ def stamp_drawings(
     refreshed and each registered drawing is exported to ``pdf_dir/<stem>.pdf``
     after its save; when ``on_exported`` is supplied, it runs immediately after
     each PDF export (with a lazy COM probe factory evaluated only on print
-    drift).  Returns exported PDFs by drawing name, per-file readback records,
-    and external library residents seen.
+    drift).  A print that drifts gets one more attempt from an empty session
+    (see ``PRINT_DRIFT_ATTEMPTS``); a second drift fails the pass.  Returns
+    exported PDFs by drawing name, per-file readback records, and external
+    library residents seen.
     """
     files = sorted(path for path in tree.iterdir() if path.is_file())
     tree_names = {path.name.casefold() for path in files}
@@ -1345,59 +1356,82 @@ def stamp_drawings(
     if drawings:
         external |= _prime_tree_search_path(sw, tree, tree_names, files)
     for path in drawings:
-        with _telemetry.span(
-            "package.stamp_drawing", tree=tree.name, drawing=path.name
-        ) as sp:
-            with _telemetry.span(f"package.discard {path.name}", document=path.name):
-                _discard_open_documents(sw)
-            document = _open_document(sw, path, SW_DOC_DRAWING)
-            external |= assert_contained(sw, tree, tree_names)
-            entry = registered.get(path.name.casefold())
-            if entry is not None:
-                _require_source_resident(sw, tree, path, DRAWING_SOURCES[entry[0]])
-            resident_models = _stamp_resident_models_in_memory(sw, tree, revision)
-            stale = _stale_revisions(sw, tree, revision)
-            if stale:
-                raise RuntimeError(
-                    f"{tree.name}/{path.name} references models without Revision "
-                    f"{revision}: {', '.join(stale)}"
-                )
-            readback = set_document_property(document, BUILD_ID_PROPERTY, revision)
-            if pdf_dir is not None:
-                _flush_drawing_views(document, f"{tree.name}/{path.name}")
+        for attempt in range(1, PRINT_DRIFT_ATTEMPTS + 1):
             with _telemetry.span(
-                f"package.edit_rebuild {path.name}", document=path.name
-            ):
-                if not document.EditRebuild3():
-                    raise RuntimeError(f"EditRebuild3 failed on {tree.name}/{path.name}")
-            save_document(document, path)
-            mutated = sorted(
-                model_path.name
-                for model_path in resident_models
-                if (before := model_hashes_before.get(model_path.name.casefold()))
-                is not None
-                and _sha256(model_path) != before[1]
-            )
-            if mutated:
-                raise RuntimeError(
-                    f"saving {tree.name}/{path.name} mutated packaged model(s) on disk "
-                    f"during the drawing pass: {', '.join(mutated)}"
+                "package.stamp_drawing", tree=tree.name, drawing=path.name, attempt=attempt
+            ) as sp:
+                with _telemetry.span(f"package.discard {path.name}", document=path.name):
+                    _discard_open_documents(sw)
+                document = _open_document(sw, path, SW_DOC_DRAWING)
+                external |= assert_contained(sw, tree, tree_names)
+                entry = registered.get(path.name.casefold())
+                if entry is not None:
+                    _require_source_resident(sw, tree, path, DRAWING_SOURCES[entry[0]])
+                resident_models = _stamp_resident_models_in_memory(sw, tree, revision)
+                stale = _stale_revisions(sw, tree, revision)
+                if stale:
+                    raise RuntimeError(
+                        f"{tree.name}/{path.name} references models without Revision "
+                        f"{revision}: {', '.join(stale)}"
+                    )
+                readback = set_document_property(document, BUILD_ID_PROPERTY, revision)
+                if pdf_dir is not None:
+                    _flush_drawing_views(document, f"{tree.name}/{path.name}")
+                with _telemetry.span(
+                    f"package.edit_rebuild {path.name}", document=path.name
+                ):
+                    if not document.EditRebuild3():
+                        raise RuntimeError(f"EditRebuild3 failed on {tree.name}/{path.name}")
+                save_document(document, path)
+                mutated = sorted(
+                    model_path.name
+                    for model_path in resident_models
+                    if (before := model_hashes_before.get(model_path.name.casefold()))
+                    is not None
+                    and _sha256(model_path) != before[1]
                 )
-            readbacks[path.name] = {
-                "property": BUILD_ID_PROPERTY,
-                "value": readback,
-                "sha256": _sha256(path),
-            }
-            if pdf_dir is not None and entry is not None:
+                if mutated:
+                    raise RuntimeError(
+                        f"saving {tree.name}/{path.name} mutated packaged model(s) on disk "
+                        f"during the drawing pass: {', '.join(mutated)}"
+                    )
+                readbacks[path.name] = {
+                    "property": BUILD_ID_PROPERTY,
+                    "value": readback,
+                    "sha256": _sha256(path),
+                }
+                if pdf_dir is None or entry is None:
+                    break
                 name, outputs = entry
                 pdf = pdf_dir / outputs["pdf"].name
                 export_pdf(sw, document, pdf)
                 exported[name] = pdf
                 sp.set_attribute("pdf", pdf.name)
-                if on_exported is not None:
+                if on_exported is None:
+                    break
+                try:
                     on_exported(
                         name, pdf, lambda doc=document: _probe_drawing_state(doc)
                     )
+                except ReleasePrintDrift as drift:
+                    if attempt == PRINT_DRIFT_ATTEMPTS:
+                        raise
+                    _telemetry.event(
+                        "package.print_drift_retry",
+                        drawing=name,
+                        attempt=attempt,
+                        **drift.attrs,
+                    )
+                    _telemetry.warn(
+                        f"{name}: release print drifted on attempt {attempt}; "
+                        "closing every document and stamping it again"
+                    )
+                    continue
+                if attempt > 1:
+                    _telemetry.event(
+                        "package.print_drift_healed", drawing=name, attempt=attempt
+                    )
+                break
     _discard_open_documents(sw)
     mutated_after = sorted(
         orig_name
@@ -1682,6 +1716,50 @@ def _format_drift_summary(
     return "; ".join(parts), attrs
 
 
+class ReleasePrintDrift(RuntimeError):
+    """A stamped release print that does not match its build print.
+
+    ``attrs`` carries the flat drift record (``_format_drift_summary``, the
+    seat, and ``drift.ink``: where the ink only one print has lies).
+    """
+
+    def __init__(self, message: str, attrs: dict[str, Any]) -> None:
+        super().__init__(message)
+        self.attrs = attrs
+
+
+def _drift_ink(build_pdf: Path, release_pdf: Path) -> list[dict[str, Any]]:
+    """Per changed page, how much ink only the build print has (``removed``) and
+    only the release print has (``added``), with each one's bounding box in
+    page points (origin top left). #4563's drift was one 6.3 pt edge segment
+    on mg_magnifier_assembly's DETAIL A; a pixel count alone did not say which."""
+    import numpy as np
+
+    import _drawing_diff
+
+    old_pages = _drawing_diff.render_pages(build_pdf)
+    new_pages = _drawing_diff.render_pages(release_pdf)
+    pages: list[dict[str, Any]] = []
+    for index, (old, new) in enumerate(zip(old_pages, new_pages)):
+        _before, _after, removed, added, _text, changed = _drawing_diff._changes(old, new)
+        if not changed:
+            continue
+        scale = old.size_points[0] / old.gray.shape[1]
+        entry: dict[str, Any] = {"page": index + 1}
+        for label, mask in (("removed", removed), ("added", added)):
+            rows, cols = np.nonzero(mask)
+            entry[f"{label}_px"] = int(rows.size)
+            if rows.size:
+                entry[f"{label}_box_pt"] = [
+                    round(float(cols.min()) * scale, 2),
+                    round(float(rows.min()) * scale, 2),
+                    round(float(cols.max() + 1) * scale, 2),
+                    round(float(rows.max() + 1) * scale, 2),
+                ]
+        pages.append(entry)
+    return pages
+
+
 def verify_release_print_matches_build(
     build_pdf: Path,
     release_pdf: Path,
@@ -1711,19 +1789,16 @@ def verify_release_print_matches_build(
             name, build_pdf, release_pdf, result, probe=probe, seat=seat
         )
         detail, attrs = _format_drift_summary(result, forensics_dir, probe=probe)
+        ink = json.dumps(_drift_ink(build_pdf, release_pdf))
+        attrs["drift.ink"] = ink
+        detail += f"; ink={ink}"
         if seat:
             detail += "; seat " + ", ".join(
                 f"{key}={value}" for key, value in sorted(seat.items())
             )
-        _telemetry.error(
-            f"{name}: stamped release print drifted from build print ({detail})",
-            drawing=name,
-            **attrs,
-            **(seat or {}),
-        )
-        raise RuntimeError(
-            f"{name}: stamped release print drifted from build print ({detail})"
-        )
+        message = f"{name}: stamped release print drifted from build print ({detail})"
+        _telemetry.error(message, drawing=name, **attrs, **(seat or {}))
+        raise ReleasePrintDrift(message, {**attrs, **(seat or {})})
     return result
 
 
