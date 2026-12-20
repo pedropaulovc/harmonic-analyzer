@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- assembly tools, gauges and consumables (#2392) ------------------------
 
@@ -27,7 +27,8 @@
 # recorded only as approved to buy, as a trial assumption or as an
 # illustrative example is status = "to_order", as is every new record: nothing
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
-# one). No vendor or SKU is asserted for a tool to buy.
+# one). A tool to buy names a vendor or SKU only from a page read live (its record
+# gives the page and the date).
 
 [consumables.loctite-638]
 name = "Loctite 638 retaining compound (archived inventory)"
@@ -40,6 +41,10 @@ status = "on_hand"
 [consumables.loctite-641]
 name = "Loctite 641 retaining compound"
 kind = "retaining_compound"
+make = "Loctite"
+sku = "91458A520"
+source = "https://www.mcmaster.com/91458A520/"
+purchase = "McMaster-Carr 91458A520, Loctite 641 retaining compound for close-fitting parts, 0.34 fl oz bottle, medium strength, gap to 0.008 in, $33.78 each (product page read live 2026-12-19)."
 status = "to_order"
 
 [consumables.epoxy-30-minute]
@@ -307,8 +312,8 @@ make = "Birchwood Casey"
 sku = "15225"
 source = "Brownells 167005200"
 status = "to_order"
-purchase = "Brownells 167005200, cheaper than and in stock where Micro-Tools 15225-F was sold out (#3083 row 12, owner ruling 2026-11-20; read 2026-11-17). Micro-Tools 15225-F (MPN 15208), $9.70, read 2026-11-17, was the first source recorded."
-note = "Not owned: to buy. MHA-MG-02 magnifying clamp: chemical blackening, its last setup."
+purchase = "Brownells 167005200, cheaper than and in stock where Micro-Tools 15225-F was sold out (#3083 row 12, owner ruling 2026-11-20; read 2026-11-17). Micro-Tools 15225-F (MPN 15208), $9.70, read 2026-11-17, was the first source recorded. Price not read 2026-12-19: Brownells' page refused a browser read (Cloudflare) and its scraped copy showed no price."
+note = "Not owned: to buy. MHA-MG-02 magnifying clamp: chemical blackening, its last setup. MHA-FR-04 nameplate: blackens the etched field (cad/process/fr_nameplate)."
 cite = [
   "Birchwood Casey Deutschland, Brass Black Brünierung, Artikelnummer 15225, read 2026-11-17 (https://www.birchwoodcasey-deutschland.de/bruenierung-fuer-messing-kupfer-bronze.html), directions translated: 1. clean the parts with Birchwood Casey Cleaner-Degreaser; 3. treat the surfaces lightly with steel wool (grade 00) or abrasive paper; 4. clean again with the degreaser and rinse with clear water; 5. apply with a suitable applicator and let it act about one minute, then rinse the parts with cold water and carefully pat them dry; 6.-7. for a deeper colour polish lightly with fine steel wool (0000) and repeat steps 4-6; 8. preserve the surface with Birchwood Casey Barricade oil, leave it overnight, then wipe off excess oil. Step 2 (remove an old finish and rust) does not apply to fresh brass. 'causes no material change' (verursacht keine Materialveränderungen); FAQ: for brass, copper and bronze. Hazard: H302, H314 (severe skin burns and eye damage), H410; P280 wear protective gloves, clothing, eye and face protection.",
   "Micro-Tools 15225-F listing, read 2026-11-17: 'chemically reacts with the metal surface to create a darkened finish without dimensional change'; colour deep grey to black depending on the alloy; room temperature.",
@@ -576,7 +581,7 @@ make = "MG Chemicals"
 sku = "415-1L"
 source = "https://mgchemicals.com/products/circuit-board-design/copper-etchants/ferric-chloride-etching/"
 status = "to_order"
-purchase = "One 415-1L bottle (945 mL); the maker's page lists Digi-Key, Mouser, Micro Center and others; no price read."
+purchase = "One 415-1L bottle (945 mL). MarVac Electronics SKU 94092, $21.95, \"Only 3 units left\" (https://marvac.com/products/mgc-415-1l, read live 2026-12-19); TestEquity 484-401, $18.01 each but Out of Stock (https://www.testequity.com/product/484-401-415-1L, read live 2026-12-19)."
 note = "Not owned: to buy. MHA-FR-04 nameplate: etches the field through the toner resist, in a plastic or glass tray, never diluted, never over 131 F. Reused from its own labelled plastic bottle; spent etchant goes to hazardous waste or is neutralised as the maker says, never down the drain as it is."
 cite = [
   "MG Chemicals, 415 - Ferric Chloride product page (https://mgchemicals.com/products/circuit-board-design/copper-etchants/ferric-chloride-etching/), read 2026-12-01: 'ready to use copper etchant solution for printed circuit board and photoengraving processes'; 'Etching copper, brass, bronze, Damascus steel, stainless steel'; 'Can be stored and reused'; 'Do NOT dilute ferric chloride with water'; 'To speed up etching: Warm the ferric chloride solution between 35 to 55 °C [95 to 131 °F]'; 'Do NOT heat ferric chloride solution above 55 °C [131 °F]'; 415-1L 945 mL (1.99 pt) bottle.",
@@ -590,7 +595,7 @@ make = "Techniks"
 sku = "PNPB20"
 source = "https://www.techniks.com/"
 status = "to_order"
-purchase = "Techniks PNPB20, 20 sheets, $33.00 at the maker's store (read 2026-12-01), its smallest pack."
+purchase = "Techniks PNPB20, 20 sheets, $33.00 at the maker's store (read 2026-12-01; the same line and price again 2026-12-19), its smallest pack."
 note = "Not owned: to buy. MHA-FR-04 nameplate: the resist artwork is laser-printed (toner; never inkjet) mirrored on the film's dull side and ironed onto the polished plate. The maker warns that later Brother printers and copiers transfer poorly."
 cite = [
   "Techniks store (https://www.techniks.com/), read 2026-12-01: PNPB20, 20 SHEETS PnP BLUE, 33.00; 'Note: We are getting reports that PnP is not working well with later model Brother brand copiers and laser printers'.",

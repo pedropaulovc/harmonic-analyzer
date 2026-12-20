@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # Owner inventory, 2026-11-13 (Pedro): these are the only boring tools; there is
 # no milling boring head (the archived LMS 3662 was never owned).
@@ -54,7 +54,8 @@ center_cutting = true
 pieces = 20
 flutes = [2, 4]
 status = "on_hand"
-note = "Explicit on_hand preserves the pre-split record, which had no present key and so read as owned."
+corner_radius_in = 0.0
+note = "Explicit on_hand preserves the pre-split record, which had no present key and so read as owned. Square-cornered: LittleMachineShop's 6784 page, read live 2026-12-19 (https://littlemachineshop.com/products/end-mill-set-20-pieces-2-4-flute-tin-coated-hss-premium): \"Right-hand square, center cutting\", $169.95. Its 5/16 is tools.basebar-counterbore."
 
 [tools.endmills-lms-6784.sizes_in]
 2_and_4_flute = ["3/16", "1/4", "5/16", "3/8", "7/16", "1/2", "9/16", "5/8", "11/16", "3/4"]
@@ -129,7 +130,8 @@ note = "MHA-CH-06-TL-32 lug notch through the .96 block height"
 [tools.basebar-em-half]
 kind = "endmill"
 status = "on_hand"
-note = "In the shop: measured on the owner's PM-30MV, dechatter 0.3.0 report v11, 2026-11-12, a 1/2 in 2-flute HSS end mill (48.8 mm stickout, R8) side-milling 6061 (cad/process/dechatter/2026-11-12-pm30mv-em-half-hss-6061-v11.html; cad/process/shop/ settings.basebar-edge-6061-t6511)."
+corner_radius_in = 0.0
+note = "In the shop: measured on the owner's PM-30MV, dechatter 0.3.0 report v11, 2026-11-12, a 1/2 in 2-flute HSS end mill (48.8 mm stickout, R8) side-milling 6061 (cad/process/dechatter/2026-11-12-pm30mv-em-half-hss-6061-v11.html; cad/process/shop/ settings.basebar-edge-6061-t6511). Square-cornered: the MHA-CH-13-TL-01 fence and stop roots print R.005 MAX as its own corner (ch_rocker_strap_tl_sub_plate_spec); its make is not recorded."
 
 # The MHA-PD-07 support bar's counterbore cutter: the 5/16 in 2-flute of the
 # owned end mill set. Its description is cad/process/shop/
@@ -137,7 +139,8 @@ note = "In the shop: measured on the owner's PM-30MV, dechatter 0.3.0 report v11
 [tools.basebar-counterbore]
 kind = "endmill"
 status = "on_hand"
-note = "The 5/16 in centre-cutting 2-flute end mill of the owned 20-piece set (tools.endmills-lms-6784, sizes_in 2_and_4_flute 5/16): cad/process/pd_support_bar/plan.toml counterbores clamp holes 1 and 2 with it. No purchase (#3429)."
+corner_radius_in = 0.0
+note = "The 5/16 in centre-cutting 2-flute end mill of the owned 20-piece set (tools.endmills-lms-6784, sizes_in 2_and_4_flute 5/16, square-cornered): cad/process/pd_support_bar/plan.toml counterbores clamp holes 1 and 2 with it. No purchase (#3429). Its square corner is the MHA-PD-07 round counterbores' floor corners R.005 MAX (pd_support_bar_drawing_spec), the MHA-FR-02 cross-screw counterbores' FLOOR CORNER R.010 MAX (fr_top_frame_spec) and the MHA-FR-01 floor corners its plan interpolates within R.010 MAX."
 
 # Shrum Solutions 2 in Tri Fly face mill. Its cutting diameter (50.8 mm) and
 # 6061 setting stay in cad/process/shop/ch.toml under the same key.
@@ -279,6 +282,8 @@ pieces = 1
 flutes = 3
 oal_in = 1.5
 center_cutting = true
+corner_radius_in = 0.0
+note = "Square-cornered (McMaster square end mill): its corner is the MHA-PD-07 slot counterbores' floor corners R.005 MAX (pd_support_bar_drawing_spec) and the MHA-DT-20 hold-down counterbore's floor corner R.005 MAX (dt_cone_swing_platform_spec)."
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 10: \"Uncoated Carbide Square 3-Flute End Mill, 1/8\" Mill Diameter, 1-1/2\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster 88815A18 product page, read live 2026-12-02 (https://www.mcmaster.com/88815A18/): \"End Mill Type Center Cutting\", \"Shank Diameter 1/8\"\", \"Diameter Tolerance -0.0020\" to 0.0000\"\""]
 
 [tools.endmill-carbide-3fl-3-16]
@@ -301,6 +306,8 @@ pieces = 1
 flutes = 3
 oal_in = 3.0
 center_cutting = true
+corner_radius_in = 0.0
+note = "Square-cornered (McMaster square end mill): its corner is the MHA-DT-20 top relief's floor corners R.015 MAX (dt_cone_swing_platform_spec)."
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 14: \"Uncoated Carbide Square 3-Flute End Mill, 1/4\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "McMaster-Carr 88815A43 product page (read 2026-12-02, https://www.mcmaster.com/88815A43/): \"End Mill Type: Center Cutting\", \"Helix Angle: 30°\", \"Diameter Tolerance: -0.0020\\\" to 0.0000\\\"\", \"Manufacturer: Melin Tool\""]
 
 [tools.endmill-carbide-3fl-3-8]
@@ -324,6 +331,27 @@ flutes = 3
 oal_in = 3.0
 cite = ["McMaster-Carr packing list, PO 0803PCAMPOS (1616317-01, 08/04/2025), line 13: \"Uncoated Carbide Square 3-Flute End Mill, 1/2\" Mill Diameter, 3\" Overall Length\", 1 each", "Owner (Pedro) 2026-11-17: \"add to inventory ... already owned\"", "Owner (Pedro) 2026-11-27, Haas Tooling Order No. 1000560581 (11/27/2026 at 11:39 PM): ordered variable-pitch replacements 4x 03-0060, 2x 03-0074, and 2x 03-3674 in place of reordering 88815A45"]
 note = "Chipped on hand (owner, 2026-11-26, reported through his retune session; PR #3634 paused); status kept at not_received because the chipped piece is unusable. Its variable-pitch Haas replacements (Order No. 1000560581: tools.endmill-ferrous-1-2-var-4fl and tools.endmill-ferrous-1-2-var-5fl-long) are on hand since 2026-12-02 and, in the Weldon holder holders.end-mill-holder-r8-1-2, took over the steel and cast-iron process plans at Haas chart settings (owner, 2026-12-09, #4073); the C360 brass plans keep this key until their dechatter session (#4079), and the dechatter sessions #4074-#4078 replace the chart settings and measured-cuts.toml. Historical measurements taken with the original piece before the chip: PM-30MV, dechatter 0.4.0 reports v5 and v6, 2026-11-22, R8 collet, 27.94 mm (1.100 in) stick-out as the owner measured it (the reports' setup field reads 30.0), side-milling 1018 (cad/process/dechatter/2026-11-22-pm30mv-em-half-carbide-1018-v5.html, -v6.html; cad/process/shop/ settings.em-half-carbide-1018-v5-face and -v6-deep; limits in measured-cuts.toml). Wider faces: session 1018-3.4mm-3fl-issue3439-v1, dechatter 0.5.0, 2026-11-23, setup stick-out 28.448 mm (cad/process/dechatter/2026-11-23-pm30mv-em-half-carbide-1018-issue3439-v1.html; settings.em-half-carbide-1018-3439-face)."
+
+[tools.endmill-nonferrous-1-2-3fl]
+name = "Haas Tooling 03-0086 HSAM2 3-flute carbide end mill, uncoated, ISO N, 1/2 in, 1 in LOC, 3 in OAL, square, smooth shank"
+kind = "endmill"
+make = "Haas Tooling"
+sku = "03-0086"
+source = "https://www.haastooling.com/p/03-0086"
+purchase = "Haas Tooling 03-0086, $29.97 (list $50.95; $26.97 with the shop's Winner's Circle 10 %), 565 in stock (product page read live 2026-12-19 through Scrapfly)."
+status = "to_order"
+pieces = 1
+flutes = 3
+shank_dia_in = 0.5
+oal_in = 3.0
+corner_radius_in = 0.0
+coating = "uncoated"
+note = "To order (owner ruling 2026-12-19 on #4079: \"Haas 03-0086 in the R8 collet; re-pin the four 25.4 mm plans to 27.94 mm (flute + 10 % rule), ms_stick stays 38.1\"). The C360 brass plans' 1/2 in cutter in place of the chipped tools.endmill-carbide-3fl-1-2, held in the 1/2 in R8 collet (holders.r8-collets-south-bend-sb1280): its smooth shank does not fit the Weldon holder. Set at least 27.94 mm (1.10 in) out of the collet, its 1 in flute plus 10 %; ms_stick keeps 38.1 mm."
+cite = [
+  "Owner (Pedro) ruling 2026-12-19, decision form on #4079: \"Haas 03-0086 in the R8 collet; re-pin the four 25.4 mm plans to 27.94 mm (flute + 10 % rule), ms_stick stays 38.1\"",
+  "Haas Tooling 03-0086 product page (https://www.haastooling.com/p/03-0086), read live 2026-12-19: 1/2\" Ø Carbide End Mill, 3 Flute, Uncoated, 1/2\" Shank x 1\" LOC, Square Profile, HSAM2; $50.95 list, $29.97, $26.97 member; 565 in stock; Coating Uncoated, Corner Type Square, Shank Type Smooth, Shank Diameter 0.5 in, Length Of Cut 1.0 in, Overall Length 3.0 in, Number of Flutes 3, Helix Angle 37°",
+  "Comparison of candidates, https://github.com/pedropaulovc/harmonic-analyzer/issues/4079#issuecomment-7879107163",
+]
 
 [tools.roughing-endmill-carbide-4fl-3-8]
 name = "Roughing carbide square end mill, TiN coated, 4-flute, 3/8 in, 1/2 in length of cut"
@@ -1027,6 +1055,7 @@ width_in = 0.0625
 height_in = 0.5
 length_in = 4.5
 holder = "qctp-axa-lms-2280"
+note = "No printed inside corner relies on its corners: MHA-PD-22's pilot-root undercut corner is the sharp-nose tool's R.004 MAX (delegated ruling 2026-11-29, pd_transgear_drive_collar_spec: the blade's R.005 would leave the corner on the wheel's bore edge)."
 cite = ["Owner (Pedro) 2026-11-21: \"p1 hss and 0.252\\\"\"", "Somma Tool, T-Type Cut-Off Blades H.S.S. (https://www.sommatool.com/catalog/cutting.tools/ttype_cutoff_blades.asp, read 2026-11-21): P-1, W 1/16, H 1/2 nominal, L 4-1/2", "LittleMachineShop, Cut-Off Blade P1 (https://littlemachineshop.com/products/cut-off-blade-p1, read 2026-11-21): M2 HSS, 1/16 x 1/2 x 4-1/2, T-shaped"]
 
 # The PM-1127VF-LB's tool post: the AXA (series 100) wedge-type quick-change

@@ -1154,7 +1154,7 @@ flute_length_mm = 3.175
 # SP1007"). Noga_Deburring-2017.pdf (noga.com) p.53 lists the RD16.5
 # RotoDrive countersink in SP1007; p.27's blade table, row RD16.5 / BC1651:
 # range 1-16.5 mm, angle 90°. MHA-PD-19 chamfers K's mouth with it.
-[tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5)
+[tools.deburring-set]  # inventory tools.deburring-set (McMaster 4289A78 = Noga SP1007); MHA-MS-03 and MHA-PD-27 edges and hole mouths; MHA-PD-19 K chamfer (RD16.5); the MHA-PD-17 disc-hub bore-mouth chamfer, the MHA-MG-10 drum mouths and the MHA-SM-01 arm mouth
 description = "7-piece deburring scraper and countersink set, Noga SP1007, with the RD16.5 RotoDrive 90° countersink, 1-16.5 mm"
 short = "deburring set"
 # The 10x measuring loupe (inventory tools-hand.toml tools.loupe-10x-reticle,
@@ -1229,7 +1229,7 @@ short = "surface plate"
 [tools.grooving-tool-020]  # MHA-MG-04 thread relief, corners R.008 max.; MHA-MG-07 thread relief, corners R.008 max.
 description = "HSS lathe grooving bit, .020 in wide or less, corners R.008 max."
 short = "grooving tool"
-[tools.lathe-tool-sharp-nose]  # MHA-PD-08 R.004 max. corners, .030 neck (owner ruling 2026-11-29, #3902); MHA-PD-17 SPIGOT ROOT R.004 MAX; MHA-PD-23 R.005 MAX land-to-head corner; MHA-PN-04 R.008 max. shoulder
+[tools.lathe-tool-sharp-nose]  # the corners that rely on its nose: inventory tools-special-cutters.toml, same key (note)
 description = "Lathe turning tool, nose radius .004 in or less, tip under .016 wide, trailing flank ground 30° off the axis"
 short = "sharp-nose tool"
 [tools.reamer-0930]  # MHA-DT-11 2X .0930 +.0005/.0000 REAM .1555; MHA-PD-22 Ø.0930 2X REAM THRU, no band

@@ -11,8 +11,8 @@
 # No COM build closure reads it: it is in no leaf's cache key.
 #
 # Records moved verbatim from cad/process/shop/inventory.toml (last at
-# 45952b66bc); "#1413 placeholder" values are realistic estimates still to be
-# remeasured, as they were there.
+# 45952b66bc). Every value is used as written (owner ruling 2026-11-10,
+# AGENTS.md prechips section).
 
 # --- assembly tools, gauges and consumables (#2392) ------------------------
 
@@ -27,7 +27,8 @@
 # recorded only as approved to buy, as a trial assumption or as an
 # illustrative example is status = "to_order", as is every new record: nothing
 # recorded the shop owning it, so it is to buy (or to record, if the shop has
-# one). No vendor or SKU is asserted for a tool to buy.
+# one). A tool to buy names a vendor or SKU only from a page read live (its record
+# gives the page and the date).
 
 # Owner (Pedro) 2026-12-05, relayed by Main: he owns LittleMachineShop 1232,
 # ten pairs of thin parallels, 1/8 in thick and 6 in long, 1/2 to 1-5/8 in in
@@ -377,9 +378,12 @@ note = "Not made: sawn square from stock.1018-flat-1x2 (to order), burrs filed o
 [fixtures.shcs-3-8-16x1-1-2]
 name = "3/8-16 x 1-1/2 in socket head cap screws, nine"
 kind = "fixture"
+sku = "91251A628"
+source = "https://www.mcmaster.com/91251A628/"
+purchase = "McMaster-Carr 91251A628, black-oxide alloy steel socket head screw, 3/8\"-16 x 1-1/2\", fully threaded, class 3A, ASTM A574, $14.36 per pack of 25 (product page read live 2026-12-19); one pack covers the nine."
 status = "to_order"
 pieces = 9
-note = "Not owned (none on record): to buy (unsourced: no price read). MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate through the drilled leg from the foot's side, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear and front T-slots by one in each counterbored hole, its head below the bar's top, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
+note = "Not owned (none on record): to buy. MHA-FR-01 Setup 14: each 1 x 2 upright bolted to its angle plate through the drilled leg from the foot's side, two each (fixtures.upright-1x2), four in all; two of them, at another time, bolt MHA-FR-02 Setup 14's rail upright to its plate (fixtures.frame-rail-upright). MHA-FR-02 Setups 17-20: each outrigger bar held at the rear and front T-slots by one in each counterbored hole, its head below the bar's top, into a kit T-nut (fixtures.frame-outrigger-bars), four in all. MHA-FR-02 Setups 18 and 20: one in the stop riser, its head the crossbar's fixed stop (fixtures.frame-crossbar-risers)."
 
 # MHA-FR-02 Setups 17-20 (owner ruling 2026-12-07, relayed by Main: option
 # C2, "two front-only 1x2x13.25 in 1018 outrigger bars, flush with the
