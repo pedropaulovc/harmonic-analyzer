@@ -330,7 +330,7 @@ def test_recipe_refuses_a_cut_it_cannot_draw(cut_length, cut_end_break) -> None:
 
 def test_part_registry_and_spec_cover_the_cut_disc_screws() -> None:
     """Retained under MHA-SH-VN-59 after the four rack screws moved to
-    MHA-PD-VN-72 (91794A060, #3738): three cut-to-fit disc screws."""
+    MHA-PD-VN-72 (91794A059, #3738): three cut-to-fit disc screws."""
     metadata = discovered_recipes()[screw.SKU]
     assert metadata.module == entry.__name__
     assert metadata.callable_name == entry.build_91794A055.__name__

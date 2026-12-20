@@ -8,7 +8,7 @@ flush with the disc's rear face, modelled at CUT_LENGTH with a
 CUT_END_BREAK_MAX 45 deg break via ``build_91794A055(cut_length=...,
 cut_end_break=...)`` (the same direct profile route as
 ``build_pd_vn_transgear_arm_plate_screw``; the four stock-length rack screws
-moved to MHA-PD-VN-72, 91794A060, in #3738).
+moved to MHA-PD-VN-72, 91794A059, in #3738).
 
 Geometry source: the vendor-model replica ``diagnostics/diag_build_91794A055``
 (replica-gated against the local-only harvest; no .SLDPRT committed).

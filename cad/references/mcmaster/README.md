@@ -82,7 +82,7 @@ recipes:
 | 91792A108 | `pd-vn-guide-lock-screw` (catalogue-only; no vendor model) | 18-8 Stainless Steel Pan Head Slotted Screw |
 | 91794A112 | `dt-vn-cone-tip-pinch-screw` | 18-8 Stainless Steel Fillister Head Slotted Screw |
 | 91794A055 | `sh-vn-fillister-screw-91794a055` (MHA-SH-VN-59: cut-to-fit disc screws) | 18-8 Stainless Steel Fillister Head Slotted Screw |
-| 91794A060 | `pd-vn-feed-rack-screw` (MHA-PD-VN-72; catalogue-only; no vendor model) | 18-8 Stainless Steel Fillister Head Slotted Screw |
+| 91794A059 | `pd-vn-feed-rack-screw` (MHA-PD-VN-72; catalogue-only; no vendor model) | 18-8 Stainless Steel Fillister Head Slotted Screw |
 | 91794A078 | `mg-vn-magnifying-bracket-screw` (catalogue-only; no vendor model) | 18-8 Stainless Steel Fillister Head Slotted Screw |
 | 91794A079 | `pd-vn-transgear-knob-cup-screw` (MHA-PD-VN-71; catalogue-only; no vendor model) | 18-8 Stainless Steel Fillister Head Slotted Screw |
 | 91794A080 | `ch-vn-frame-side-screw` (catalogue-only; no vendor model) | 18-8 Stainless Steel Fillister Head Slotted Screw |
@@ -1462,18 +1462,24 @@ Catalog specifications checked on September 10, 2026:
   Its part drawing is a one-sheet altered-item sheet (#2886): the faced
   length as a reference to its fit-up note, the faced-tip chamfer and the
   thread length, with the purchased note naming the unaltered head.
-- [91794A060](https://www.mcmaster.com/91794A060/) (`pd-vn-feed-rack-screw`,
+- [91794A059](https://www.mcmaster.com/91794A059/) (`pd-vn-feed-rack-screw`,
   MHA-PD-VN-72, four) is the #0-80 x 1/2 18-8 stainless slotted fillister that
   screws the MHA-PD-26 feed rack to the MHA-PD-27 bottom guide rail on .219
   deep Ø.125 counterbores (owner ruling 2026-11-26, #3738, replacing the 1/4 in
   `RackScrew` member of 91794A055). Same #0-80 head (Ø0.096 x 0.055 in) and
-  ASME B18.6.3 length band as 91794A055; `diagnostics.diag_build_91794A060`
-  models a plain shank at the basic major (#2886).
+  ASME B18.6.3 length band as 91794A055; `diagnostics.diag_build_91794A059`
+  models a plain shank at the basic major (#2886). The product page was read
+  live on December 19, 2026 (#3769): 18-8 stainless, passivated, #0-80 UNF
+  class 2A, flat tip, fully threaded, high narrow fillister head 0.055 in x
+  Ø0.096 in, 1/2 in under the head, $9.22 per pack of 50. The record named
+  91794A060 until then, which is the same screw 5/8 in long; the 1/2 in
+  length is the design value (`pd_feed_rack_spec.SCREW_TIP_MARGIN` is 0 at
+  .500).
 - [91794A055](https://www.mcmaster.com/91794A055/) (`sh-vn-fillister-screw-91794a055`,
   MHA-SH-VN-59, three): joins the brass disc hub's
   flange to the 150T disc, each head on the flange and the thread in one of
   the disc's through taps, cut to fit (MHA-PD-VN-55 until 2026-11-14; the four
-  feed-rack screws moved to 1/2 in 91794A060, MHA-PD-VN-72, on 2026-11-26,
+  feed-rack screws moved to 1/2 in 91794A059, MHA-PD-VN-72, on 2026-11-26,
   #3738). The product page was read on September 30, 2026: 18-8 stainless
   steel slotted fillister head, #0-80 UNF class 2A, 1/4 in under the head,
   fully threaded, high narrow head Ø0.096 in x 0.055 in. The user supplied

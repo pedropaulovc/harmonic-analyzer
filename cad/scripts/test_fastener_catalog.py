@@ -46,7 +46,7 @@ _STOCK_REQUIREMENTS = {
     "pd-vn-transgear-hub-set-screw": (("91375A053",), "MHA-PD-VN-73", 2),
     "dt-vn-pinion-cam-set-screw": (("94355A085",), "MHA-DT-VN-72", 2),
     "dt-vn-cone-pivot-shim": (("25100",), "MHA-DT-VN-73", 1),
-    "pd-vn-feed-rack-screw": (("91794A060",), "MHA-PD-VN-72", 4),
+    "pd-vn-feed-rack-screw": (("91794A059",), "MHA-PD-VN-72", 4),
     "pd-vn-transgear-knob-cup-screw": (("91794A079",), "MHA-PD-VN-71", 1),
     "sh-vn-fillister-screw-91794a055": (("91794A055",), "MHA-SH-VN-59", 3),
     "pd-vn-transgear-latch-pin": (("98381A474",), "MHA-PD-VN-58", 1),

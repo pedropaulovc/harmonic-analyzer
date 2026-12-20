@@ -31,7 +31,7 @@ from _hole_spec import (
     HoleSpec,
     blind_cut_dia_mm,
 )
-import _mcmaster_91794a060 as _screw
+import _mcmaster_91794a059 as _screw
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
@@ -315,7 +315,7 @@ if not all(0.0 < x < BAR_LENGTH for x in TAP_X):
     raise AssertionError("a rack tap is off the strip")
 
 # --- The rack screws' engagement (rule 18; RV-02) ----------------------------
-# Four stock 91794A060 #0-80 x 1/2 fillisters, untrimmed (owner ruling
+# Four stock 91794A059 #0-80 x 1/2 fillisters, untrimmed (owner ruling
 # 2026-11-26, #3738), their heads on the floor of the MHA-PD-27 rail's
 # counterbores. The floor (rail underside to counterbore floor) is the rail's
 # .XXX height less the native callout's counterbore depth from its top, which

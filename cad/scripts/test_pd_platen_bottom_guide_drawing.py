@@ -19,7 +19,7 @@ from _gtol_face import FaceGeometry
 from _external_thread_limits import THREAD_MAJOR_MIN_2A_MM
 from _hole_spec import THREAD_MAJOR_MM
 from _inch_wall_limits import WALL_FLOOR_MM
-from _mcmaster_91794a060 import HEAD_DIA, SHANK_DIA, THREAD
+from _mcmaster_91794a059 import HEAD_DIA, SHANK_DIA, THREAD
 from pd_platen_spec import GUIDE_HOLE_X, GUIDE_HOLE_Y, PLATE_WIDTH
 
 
@@ -343,7 +343,7 @@ def test_rail_feature_bands_are_the_printed_ones() -> None:
 
 
 def test_rack_screw_heads_seat_flat_clear_of_the_floor_corners() -> None:
-    # Owner audit 2026-11-29 (inside-corner seats): the stock 91794A060 head
+    # Owner audit 2026-11-29 (inside-corner seats): the stock 91794A059 head
     # has no catalogue edge break, so it seats flat only when the corner's
     # fillet ends short of its rim with the shank pushed its full float
     # toward the narrowest counterbore's wall (edge break 0 + gap >= R +

@@ -48,7 +48,7 @@ class ExplodeStep:
     instances: tuple[str, ...] = ()
 
 
-# The four rack screws (MHA-PD-VN-72, 91794A060) hold the MHA-PD-26 feed rack
+# The four rack screws (MHA-PD-VN-72, 91794A059) hold the MHA-PD-26 feed rack
 # to the MHA-PD-27 bottom guide (platen sheet); the three disc screws
 # (MHA-SH-VN-59, 91794A055) hold the MHA-PD-06 disc to its hub (transgear sheet).
 RACK_SCREW = _rack_screw.STEM

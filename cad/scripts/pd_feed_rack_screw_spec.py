@@ -1,8 +1,8 @@
 r"""Pure stock specification for the MHA-PD-VN-72 feed-rack screws.
 
-PURE DATA, no SolidWorks/COM imports. McMaster-Carr 91794A060 #0-80 x 1/2
+PURE DATA, no SolidWorks/COM imports. McMaster-Carr 91794A059 #0-80 x 1/2
 18-8 stainless slotted fillisters, ASME B18.6.3 (owner ruling 2026-11-26,
-#3738; ``_mcmaster_91794a060``), used at stock length, untrimmed (x4): each
+#3738; ``_mcmaster_91794a059``), used at stock length, untrimmed (x4): each
 head sits on a MHA-PD-27 counterbore floor and the thread enters one of the
 MHA-PD-26 strip's taps. Four more spare screws are cut and filed to a point
 as MHA-PD-00's transfer screws. The engagement, floor and tip-reach facts
@@ -15,7 +15,7 @@ Front Plane x Right Plane.
 
 from __future__ import annotations
 
-from _mcmaster_91794a060 import FILLISTER_SIZE, SKU, THREAD
+from _mcmaster_91794a059 import FILLISTER_SIZE, SKU, THREAD
 
 STEM = "pd-vn-feed-rack-screw"
 CONFIGURATION = None
