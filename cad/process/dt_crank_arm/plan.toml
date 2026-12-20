@@ -432,7 +432,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-arm-02-anchor-tap: `M6 T6`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over the anchor hole."
+instruction = "Run dt-crank-arm-02-anchor-tap: `M6 T6`, the tap guide, pointed end out; the file ends Idle at the machine top over the anchor hole."
 
 [[setups.operations]]
 id = "tap-anchor"
@@ -441,7 +441,7 @@ tool = "tap-2-56"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #2-56 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for {{setup.handle-end-round-pivot}}."
+instruction = "Tap #2-56 through by hand under the tap guide, backing off a half turn each turn until full threads clear underside (stop at any rise in effort — #2 breaks easily). Jog Z up clear, back tap out, blow clean, and unclamp; keep the spacer for {{setup.handle-end-round-pivot}}."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through the anchor hole: the #2-56 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, its spring point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -530,7 +530,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-crank-arm-04-pivot-tap: `M6 T6`, the tap guide in the 1/2 in collet, spindle off; the file ends Idle at the machine top over the pivot hole."
+instruction = "Run dt-crank-arm-04-pivot-tap: `M6 T6`, the tap guide; the file ends Idle at the machine top over the pivot hole."
 
 [[setups.operations]]
 id = "tap-pivot"
@@ -539,7 +539,7 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Tap #4-40 through by hand under tap guide (spindle off), backing off a half turn each turn until full threads clear underside. Jog Z up clear, back tap out, blow clean, and unclamp."
+instruction = "Tap #4-40 through by hand under the tap guide, backing off a half turn each turn until full threads clear underside. Jog Z up clear, back tap out, blow clean, and unclamp."
 diagram = { file = "diagrams/handle-tap.svg", alt = "To scale across, a section through the pivot: the #4-40 tap in the T-handle wrench through the hole into air, the tap guide in the 1/2 collet, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -583,7 +583,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_seat_mouth_chamfer_ba
 
 [[setups.operations]]
 id = "check-anchor-position"
-instruction = "Anchor hole position: #50 shank in anchor hole; calipers from T edge to shank's far side minus shank/2 (edge offset), and from hub end's tip to shank's far side minus .500 and shank/2 (station from seat axis)."
+instruction = "Anchor hole position, #50 shank in the anchor hole. Edge offset e: calipers from the T edge to the shank's far side, minus shank/2. Station: outside jaws from the hub end's R.50 tip to the shank's far side, rocked about the tip to the largest reading (the shank sits .39 off the tip's line); minus .500 and shank/2 that is s, the slant from the seat's axis: station = √(s² − (.500 − e)²)."
 inspection = "Edge offset {{cad.anchor_tap_edge_offset_min_in:.3dot}}–{{cad.anchor_tap_edge_offset_max_in:.3dot}} from T edge; station {{cad.anchor_tap_station_min_in:.2dot}}–{{cad.anchor_tap_station_max_in:.2dot}} from seat axis. Out: scrap and restart from {{setup.saw-blank-spacer}}."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.anchor_tap_edge_offset_band_mm}}" },

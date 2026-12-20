@@ -10,6 +10,8 @@
   <path class="stop-rod" d="M56 145.25L93 145.25A7 28.575 0 0 1 93 202.4L56 202.4L51 192.88L61 183.35L51 173.83L61 164.3L51 154.78Z"/>
   <text class="label" x="4" y="222">work stop</text>
   <text class="label" x="4" y="238">rod on B</text>
+  <line class="leader" x1="34" y1="212" x2="72" y2="196"/>
+  <circle class="leader-dot" cx="72" cy="196" r="2"/>
   <rect class="part-kept" x="100" y="90" width="150.9" height="239.3"/>
   <rect class="hidden" x="100" y="90" width="150.9" height="19.1"/>
   <rect class="hidden" x="100" y="310.2" width="150.9" height="19.1"/>
@@ -49,8 +51,8 @@
   <line class="arrow" x1="495.9" y1="130" x2="495.9" y2="170"/>
   <text class="label" x="40" y="382">.2510 reamer, its end at Z {{process.ream_tip_height_mm:in.4dot}} (lead schematic),</text>
   <text class="label" x="40" y="398">fed in, then fed out with the spindle running;</text>
-  <text class="label" x="40" y="414">no rapid leaves the bore</text>
-  <text class="label" x="40" y="430">Parallels under W and E (dashed): the bore falls between them.</text>
+  <text class="label" x="40" y="414">no rapid leaves the bore. Parallels under W and E</text>
+  <text class="label" x="40" y="430">(dashed): the bore falls between them.</text>
   <line class="leader" x1="380" y1="378" x2="522.9" y2="200"/>
   <circle class="leader-dot" cx="522.9" cy="200" r="2"/>
 </svg>

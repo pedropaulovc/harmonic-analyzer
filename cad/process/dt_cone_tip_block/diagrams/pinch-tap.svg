@@ -18,9 +18,9 @@
   <rect class="cutter" x="382.06" y="118.16" width="20" height="26"/>
   <path class="cutter" d="M380.15 80.06L403.97 80.06L403.97 106.25L392.06 118.16L380.15 106.25Z"/>
   <path class="cutter" d="M423.81 80.06L423.81 63.75L416.75 60.75L409.7 63.75L402.64 60.75L395.59 63.75L388.53 60.75L381.48 63.75L374.42 60.75L367.37 63.75L360.31 63.75L360.31 80.06Z"/>
-  <text class="label" x="530" y="50">Fisher tap guide in the 1/2 in</text>
-  <text class="label" x="530" y="66">collet, spindle off: its spring</text>
-  <text class="label" x="530" y="82">point in the wrench's centre hole</text>
+  <text class="label" x="530" y="50">Fisher tap guide: its spring</text>
+  <text class="label" x="530" y="66">point in the wrench's centre</text>
+  <text class="label" x="530" y="82">hole</text>
   <line class="leader" x1="526" y1="66" x2="398.06" y2="97.75"/>
   <circle class="leader-dot" cx="398.06" cy="97.75" r="2"/>
   <text class="label" x="530" y="130">T-handle wrench (schematic)</text>

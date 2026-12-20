@@ -6,7 +6,7 @@
   <rect class="hidden" x="30" y="244.89" width="410" height="95"/>
   <line class="hidden" x1="64.98" y1="306" x2="64.98" y2="340"/>
   <line class="hidden" x1="416.5" y1="306" x2="416.5" y2="340"/>
-  <text class="label" x="446" y="248.89">jaw tops</text>
+  <text class="label" x="32" y="241">jaw tops</text>
   <text class="label" x="446" y="270">moving jaw in front (outline);</text>
   <text class="label" x="446" y="286">the 1-3/8 in parallels, 1/8 in thick,</text>
   <text class="label" x="446" y="302">under F at each jaw (top shown)</text>
@@ -19,7 +19,7 @@
   <path class="part-kept" d="M400 300L84.28 300L84.28 235.74L372.06 235.74L372.06 137.95L400 137.95Z"/>
   <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 52.39 px at 5.5 px/mm) from the right, between the jaws behind the moving jaw, its top 16.83 over the parallels (inside stop_rod_top_min/max_mm 15.875-17.78), its end on the seat at X0; drawn short to a break line. -->
   <path class="stop-rod" d="M455 207.45L405.5 207.45A5.5 26.2 0 0 0 405.5 259.84L455 259.84L460 253.3L450 246.75L460 240.2L450 233.65L460 227.1L450 220.55L460 214Z"/>
-  <text class="label" x="464" y="236">work stop rod on the seat</text>
+  <text class="label" x="470" y="238">work stop rod on the seat</text>
   <rect class="part-removed" x="84.28" y="137.95" width="287.78" height="97.79"/>
   <line class="active-face" x1="84.28" y1="235.74" x2="372.06" y2="235.74"/>
   <line class="active-face" x1="372.06" y1="235.74" x2="372.06" y2="137.95"/>
@@ -31,13 +31,13 @@
   <text class="label" x="150" y="102">passes {{process.step_station_mm:in.3dot}} apart toward the seat, the last with its edge on the foot top</text>
   <line class="leader" x1="146" y1="80" x2="94" y2="110"/>
   <circle class="leader-dot" cx="94" cy="110" r="2"/>
-  <line class="leader" x1="474" y1="217.74" x2="235" y2="235.74"/>
+  <line class="leader" x1="474" y1="186" x2="235" y2="235.74"/>
   <circle class="leader-dot" cx="235" cy="235.74" r="2"/>
-  <text class="label" x="478" y="221.74">floor Z {{process.step_floor_mm:in.4dot}}: the strap and F's stock</text>
+  <text class="label" x="478" y="190">floor Z {{process.step_floor_mm:in.4dot}}: the strap and F's stock</text>
   <line class="leader" x1="474" y1="142.5" x2="372.06" y2="162.5"/>
   <circle class="leader-dot" cx="372.06" cy="162.5" r="2"/>
   <text class="label" x="478" y="146.5">foot top X −{{cad.foot_top_height_mm:in.3dot}}: the last pass's edge</text>
-  <line class="leader" x1="474" y1="190.84" x2="383.5" y2="186.84"/>
+  <line class="leader" x1="474" y1="164" x2="383.5" y2="186.84"/>
   <circle class="leader-dot" cx="383.5" cy="186.84" r="2"/>
-  <text class="label" x="478" y="194.84">hold-down hole (opened by the step)</text>
+  <text class="label" x="478" y="168">hold-down hole (opened by the step)</text>
 </svg>

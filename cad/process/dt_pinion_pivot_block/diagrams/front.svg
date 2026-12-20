@@ -10,6 +10,8 @@
   <path class="stop-rod" d="M56 145.25L93 145.25A7 28.575 0 0 1 93 202.4L56 202.4L51 192.88L61 183.35L51 173.83L61 164.3L51 154.78Z"/>
   <text class="label" x="4" y="222">work stop</text>
   <text class="label" x="4" y="238">rod on B</text>
+  <line class="leader" x1="34" y1="212" x2="72" y2="196"/>
+  <circle class="leader-dot" cx="72" cy="196" r="2"/>
   <rect class="part-kept" x="100" y="90" width="150.9" height="239.3"/>
   <rect class="hidden" x="100" y="90" width="150.9" height="19.1"/>
   <rect class="hidden" x="100" y="310.2" width="150.9" height="19.1"/>
@@ -21,8 +23,9 @@
   <text class="label-halo" x="94" y="128" text-anchor="end">B</text>
   <text class="label-halo" x="256" y="220">top</text>
   <circle class="cutter" cx="100" cy="242.4" r="38.1"/>
-  <line class="arrow" x1="112" y1="300" x2="190" y2="300"/>
-  <text class="label" x="196" y="304">+X, pass Y -1.0000</text>
+  <line class="arrow" x1="144" y1="242.4" x2="204" y2="242.4"/>
+  <text class="label-halo" x="146" y="262">1/2 in end mill:</text>
+  <text class="label-halo" x="146" y="278">+X, pass Y -1.0000</text>
   <rect class="fixture-vise" x="400" y="420" width="300" height="14"/>
   <rect class="clamp" x="420" y="240.2" width="50" height="179.8"/>
   <rect class="clamp" x="629.5" y="240.2" width="50" height="179.8"/>
@@ -46,6 +49,6 @@
   <text class="label" x="570" y="112">out of the page</text>
   <line class="leader" x1="566" y1="100" x2="551" y2="140"/>
   <circle class="leader-dot" cx="551" cy="140" r="2"/>
-  <text class="label" x="104" y="380">Parallels under W and E (dashed). Spot, C drill,</text>
-  <text class="label" x="104" y="396">F drill, .2510 reamer: each its own picture.</text>
+  <text class="label" x="104" y="380">Parallels under W and E (dashed). C drill, F drill,</text>
+  <text class="label" x="104" y="396">.2510 reamer: each its own picture.</text>
 </svg>
