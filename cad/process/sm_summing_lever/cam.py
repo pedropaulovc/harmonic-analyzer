@@ -553,7 +553,9 @@ class _Surface:
         on_plate = (x >= 0.0) & (x <= g["plate_w"])
         on_web = (x <= 0.0) & (x >= self.side_x(z))
         on_face = on_plate | on_web
-        h = np.array(np.broadcast_to(np.where(on_face, t2, AIR), shape))
+        h = np.where(on_face, t2, AIR)
+        if h.shape != shape:
+            h = np.array(np.broadcast_to(h, shape))
 
         def lift(mask: Any, height, *operands: Any) -> None:
             """h = max(h, height(*operands)) where ``mask`` holds (a mask
