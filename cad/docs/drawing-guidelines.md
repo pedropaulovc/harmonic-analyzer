@@ -188,8 +188,8 @@ HOLES row.
   pockets toleranced by the `.XX` grade, not over-specification. The sheet
   states that band in one note naming the sizes it covers
   (`CBORE DIA AND DEPTH ±.01`); a pocket size that prints its own band, or
-  two places, is not in the note. The build adds the note from the callouts
-  the sheet carries, so its absence is not a finding. Tap and
+  two places, is not in the note, and a sheet with no unbanded three-place
+  pocket size carries no such note. Tap and
   tap-drill depths and routine locations normally use two places.
 - On unconverted millimetre sheets, the existing one-, two- and three-place
   grades remain in force; drill diameters normally use two places.

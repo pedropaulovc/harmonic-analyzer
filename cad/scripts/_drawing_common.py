@@ -1193,6 +1193,12 @@ def finalize_drawing(
             f"sheet scale mapping must cover every sheet exactly; "
             f"missing={missing!r}, unknown={unknown!r}"
         )
+    stray_notes = sorted(set(wizard_pocket_note_xy or ()) - set(sheet_names))
+    if stray_notes:
+        raise ValueError(
+            f"wizard_pocket_note_xy names no sheet of this drawing: {stray_notes!r} "
+            f"(sheets {sheet_names!r})"
+        )
 
     # Every sheet owns its own $PRPSHEET link. Point each at that sheet's first
     # real view after all views exist, validate the linked model's tolerance,
@@ -1286,7 +1292,13 @@ def finalize_drawing(
                 adapter,
                 views,
                 sheet_name=sheet_name,
+                band=linked_properties["TOL_LIN_XX"],
                 note_xy=(wizard_pocket_note_xy or {}).get(sheet_name),
+            )
+        elif sheet_name in (wizard_pocket_note_xy or ()):
+            raise ValueError(
+                f"sheet {sheet_name!r} is a millimetre sheet: the Hole Wizard pocket "
+                "band note belongs to inch sheets only"
             )
         configuration = str(
             adapter._get_attr_or_call(first_view, "ReferencedConfiguration") or ""

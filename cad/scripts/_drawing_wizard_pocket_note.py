@@ -5,8 +5,8 @@ wizard's standard three-place form. By the title block three places read
 ``.XXX ±.005``, while every guard, the feature export and the traveler hold
 those pockets to the ``.XX`` grade (``_wizard_pocket_band``; owner rulings
 2026-11-25). The print says so itself: a sheet that carries such a callout
-carries one note naming the band (owner ruling 2026-12-19: a note on the
-sheet, not a title-block row).
+carries one note naming the band, the sheet's own ``.XX`` row (owner ruling
+2026-12-19: a note on the sheet, not a title-block row).
 
 The note is derived from the callouts the finished sheet carries: a pocket
 variable that prints its own band, or prints at another place count, needs no
@@ -17,13 +17,10 @@ from __future__ import annotations
 
 from typing import Any, Iterable
 
+import _telemetry
+from _com import _early_bound
 from solidworks_mcp.adapters.solidworks.drawing import add_note
 
-from _com import _early_bound
-import _telemetry
-from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
-
-_INCH_MM = 25.4
 _TOL_NONE = 0  # swTolType_e.swTolNONE
 # The wizard's standard place count, the one the title block reads as ±.005:
 # set outright, or left at the callout's default (Precision reads -1).
@@ -40,24 +37,24 @@ _POCKET_VARIABLES = {
 }
 
 
-def wizard_pocket_note_text(variables: Iterable[str]) -> str:
+def wizard_pocket_note_text(variables: Iterable[str], band: str) -> str:
     """The note for a sheet whose unbanded pocket variables are ``variables``:
-    it names exactly the sizes the sheet leaves to the band."""
+    it names exactly the sizes the sheet leaves to ``band``, the title block's
+    ``.XX`` row as printed (``±.01``)."""
     sizes: dict[str, set[str]] = {}
     for name in variables:
         word, size = _POCKET_VARIABLES[name]
         sizes.setdefault(word, set()).add(size)
     if not sizes:
         raise ValueError("no Hole Wizard pocket variable to note")
-    band = f"{WIZARD_POCKET_BAND_MM / _INCH_MM:.2f}".lstrip("0")
 
     def sized(found: set[str]) -> str:
         return " AND ".join(size for size in ("DIA", "DEPTH") if size in found)
 
     words = sorted(sizes)
     if len({frozenset(found) for found in sizes.values()}) == 1:
-        return f"{' / '.join(words)} {sized(sizes[words[0]])} ±{band}"
-    return ", ".join(f"{word} {sized(sizes[word])}" for word in words) + f" ±{band}"
+        return f"{' / '.join(words)} {sized(sizes[words[0]])} {band}"
+    return ", ".join(f"{word} {sized(sizes[word])}" for word in words) + f" {band}"
 
 
 def _callout_variable(raw: Any) -> Any:
@@ -121,11 +118,13 @@ def note_wizard_pocket_band(
     views: Iterable[Any],
     *,
     sheet_name: str,
+    band: str,
     note_xy: tuple[float, float] | None,
 ) -> Any | None:
     """Add the band note to the active sheet when its callouts need one.
 
-    ``note_xy`` is the recipe's place for it (sheet metres, the note's upper
+    ``band`` is the sheet's ``.XX`` row as its title block prints it;
+    ``note_xy`` is the recipe's place for the note (sheet metres, its upper
     left). A sheet with unbanded pockets and no place, or a place and no
     unbanded pocket, fails: the note follows the callouts, never the recipe.
     """
@@ -142,14 +141,28 @@ def note_wizard_pocket_band(
                 "counterbore or countersink callout printing an unbanded three-place size"
             )
         return None
-    text = wizard_pocket_note_text(name for _view, name in pockets)
+    text = wizard_pocket_note_text((name for _view, name in pockets), band)
     if note_xy is None:
         raise RuntimeError(
             f"sheet {sheet_name!r} prints Hole Wizard pocket sizes at three places with "
             f"no band ({pockets!r}) and has no place for the note {text!r}: pass "
             "wizard_pocket_note_xy to finalize_drawing"
         )
+    # The note belongs to the sheet, not to the last view a callout used.
+    drawing = _early_bound(adapter.currentModel, "IDrawingDoc")
+    drawing.ActivateView("")
+    if drawing.ActiveDrawingView is not None:
+        raise RuntimeError(
+            f"sheet {sheet_name!r}: cannot leave view context to add the note {text!r}"
+        )
     note = add_note(adapter, text, note_xy[0], note_xy[1])
     if note is None:
         raise RuntimeError(f"sheet {sheet_name!r}: failed to add the note {text!r}")
+    # add_note only warns when the position does not take.
+    annotation = _early_bound(note.GetAnnotation(), "IAnnotation")
+    placed = annotation.GetPosition()
+    if placed is None or max(abs(placed[0] - note_xy[0]), abs(placed[1] - note_xy[1])) > 1e-6:
+        raise RuntimeError(
+            f"sheet {sheet_name!r}: the note {text!r} is at {placed!r}, not {note_xy!r}"
+        )
     return note
