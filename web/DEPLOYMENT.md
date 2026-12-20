@@ -144,7 +144,7 @@ production resource settings. It enables Preview console logs for structured
 disabled. Wrangler 4.148.0 retains `assets` (including `ASSETS` and
 `run_worker_first`) at the top level, not under `previews`.
 
-The optimized v49 model is about **47 MB**, over the
+The optimized v57 model is about **31 MB**, over the
 [25 MiB per-file Workers Assets limit](https://developers.cloudflare.com/workers/platform/limits/#static-assets)
 on both Free and Paid plans. `build:deploy` runs `fetch-model` (the release zip
 on GitHub is a **build-time input only**; the deployed site makes no requests to

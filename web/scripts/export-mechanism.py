@@ -22,6 +22,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "cad/scripts"))
 
+import _channel_spring_seats as channel_seats  # noqa: E402
 import _config as config  # noqa: E402
 import _rocker_interface as arm  # noqa: E402
 import ch_amplitude_bar_spec as bar  # noqa: E402
@@ -200,8 +201,8 @@ def build() -> tuple[dict, list]:
         },
         "spring": {
             "anchorMm": list(mount.CHANNEL_ANCHOR_XY),
-            "lowerSeatOffsetMm": mount._CHANNEL_LOWER_OFFSET,
-            "upperSeatDropMm": mount._CHANNEL_UPPER_DROP,
+            "lowerSeatOffsetMm": channel_seats._CHANNEL_LOWER_OFFSET,
+            "upperSeatDropMm": channel_seats._CHANNEL_UPPER_DROP,
             "insideDiameterMm": stock.COIL_ID_MM,
             "coilOutsideDiameterMm": stock.COIL_OD_MM,
             "wireDiameterMm": stock.WIRE_DIA_MM,

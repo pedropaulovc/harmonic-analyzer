@@ -6,7 +6,7 @@
  *   node scripts/deployment.mjs preview   # PPE preview named after the branch
  */
 import { execFileSync } from 'node:child_process'
-import { readFile, readdir, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, stat, writeFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { fetchModel } from './fetch-model.mjs'
@@ -55,6 +55,8 @@ try {
     await fetchModel()
     run('npm', ['run', 'build'])
     const assets = await splitOversizedAssets(DIST)
+    // Vite does not create web/.vite; a fresh Workers Builds checkout has none.
+    await mkdir(dirname(ASSET_MANIFEST), { recursive: true })
     await writeFile(ASSET_MANIFEST, `${JSON.stringify({ ...expected, assets }, null, 2)}\n`)
     await writeFile(join(DIST, 'deployment.json'), `${JSON.stringify(expected)}\n`)
     await assertDeployable(expected)
