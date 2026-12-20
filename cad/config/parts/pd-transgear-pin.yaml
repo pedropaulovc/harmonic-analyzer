@@ -2,8 +2,10 @@ pd-transgear-pin:
   title: Transgear Pin
   number: MHA-PD-23
   material: Plain Carbon Steel
-  material_specification: 12L14 or 1215 cold-finished steel bar, 1/4 in
-  material_title: 12L14 or 1215 CF steel bar
+  # Owner stock ruling 2026-11-19 (plan.toml): the owned 1018 bar; delegated
+  # ruling on #4664 admits it alongside the free-machining grades.
+  material_specification: 1018, 12L14 or 1215 cold-finished steel bar, 1/4 in
+  material_title: 1018, 12L14 or 1215 CF steel bar
   finish: oiled
   quantity: 1
   tolerance_class: machined_block

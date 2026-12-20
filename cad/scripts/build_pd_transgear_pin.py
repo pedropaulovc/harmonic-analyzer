@@ -77,7 +77,7 @@ from pd_transgear_pin_spec import (
 )
 
 PART_NAME = "pd-transgear-pin"
-MATERIAL = "Plain Carbon Steel"  # 12L14/1215 (the registry row names it)
+MATERIAL = "Plain Carbon Steel"  # 1018/12L14/1215 (the registry row names it)
 
 R_HEAD = HEAD_DIA / 2.0
 R_SHANK = DIA / 2.0
