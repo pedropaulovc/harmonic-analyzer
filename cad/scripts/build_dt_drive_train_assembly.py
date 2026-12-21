@@ -2139,8 +2139,12 @@ for _i in range(_SPR_STEPS):
     _spr_deflection.append(SPR_PRESET + SPR_PARKED_AIR - (_n - STRAP_R_END))
     _spr_station.append(_t)
 SPRING_DEFLECTION = (_spr_deflection[0], _spr_deflection[-1])  # parked, engaged
-# Walk all 32 formed-profile sign corners (FootLen, BendR, FreeKinkH, FreeKinkV,
-# KinkR; #859) across thin/narrow (preload) and thick (root stress) stock limits.
+# Gates on the nominal leaf (Main, 2026-12-20, #4712): the fitter sets the
+# preset by hand at assembly (MHA-DT-00 check 7A), so the leaf must hold the
+# cam pins on their cams (spring moment over gravity) and stay under yield at
+# full swing as drawn.  The 32 formed-profile sign corners (FootLen, BendR,
+# FreeKinkH, FreeKinkV, KinkR; #859) across thin/narrow (preload) and thick
+# (stress) stock limits are reported as information: the fit-up absorbs them.
 _SPR_FREE_NOM = spr_formed_contact()
 _SPR_SWING_DEFLECTION = SPRING_DEFLECTION[1] - SPRING_DEFLECTION[0]
 _SPR_SWING_STATION = _spr_station[-1] - _spr_station[0]
@@ -2159,6 +2163,16 @@ def _spring_corner(deviations: dict[str, float], thick: float):
     )
 
 
+SPRING_PRELOAD_RATIO = tuple(
+    spr_contact_force(_d) * _t / _m
+    for _d, _t, _m in zip(
+        SPRING_DEFLECTION,
+        (_spr_station[0], _spr_station[-1]),
+        SWING_GRAVITY_NMM,
+        strict=True,
+    )
+)  # parked, engaged: nominal spring-to-gravity moment ratio
+SPRING_STRESS_SF = SPR_YIELD_MPA / spr_root_stress(SPRING_DEFLECTION[1])
 _spr_ratios = []
 for _dev in SPR_FORMED_CORNERS:
     _defl, _arm, _stations = _spring_corner(_dev, _SPR_T_LO)
@@ -2168,15 +2182,15 @@ for _dev in SPR_FORMED_CORNERS:
             for _d, _t, _m in zip(_defl, _stations, SWING_GRAVITY_CORNER_NMM, strict=True)
         )
     )
-SPRING_PRELOAD_RATIO = tuple(
+SPRING_PRELOAD_RATIO_WORST = tuple(
     min(_r[_k] for _r in _spr_ratios) for _k in range(2)
-)  # parked, engaged: minimum spring-to-gravity moment ratio
-SPRING_STRESS_SF = min(
+)  # information: the soft corner before fit-up
+SPRING_STRESS_SF_WORST = min(
     SPR_YIELD_MPA / spr_root_stress(_defl[1], _SPR_T_HI, _arm)
     for _defl, _arm, _ in (
         _spring_corner(_dev, _SPR_T_HI) for _dev in SPR_FORMED_CORNERS
     )
-)
+)  # information: the stiff corner before fit-up
 
 # --- full-rotation clearance envelopes ---------------------------------------
 # Sweep envelopes for the rotating grip crossrod and lift lever against nearby

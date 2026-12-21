@@ -682,7 +682,7 @@ def test_key_parts_preserve_full_spec_and_emit_short_material_title(no_git) -> N
     expected = {
         "dt-cone-tip-gear": "C67500 manganese bronze",
         "sm-knife-mount": "AISI 4140/4142 HT, pre-hardened",
-        "dt-pinion-spring": "17-7 PH Cond C, .015 in, ASTM A693",
+        "dt-pinion-spring": "C26000 H02 brass, .032 in, ASTM B36",
         "dt-alignment-pinion": "C36000 free-machining brass",
         "sm-summing-lever": "Gray iron A48-40C; 4140 HT inserts",
     }

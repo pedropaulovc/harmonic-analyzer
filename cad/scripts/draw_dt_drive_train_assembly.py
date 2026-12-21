@@ -2690,7 +2690,11 @@ CHECKS = _note_text(
         "6F. RETURN MHA-DT-16 TO PARK.",
         "6G. RE-SET THE CONE SET SWING AS 5-5E.",
         "6H. TURN THE CRANK ON UNTIL EVERY NOTCH IS BACK AS 6D OR 6E.",
-        "7. PARKED, MHA-DT-24 HOLDS MHA-DT-01 CLEAR OF EVERY MHA-DT-12.",
+        # #4712: the brass leaf's preset is set here by hand (Main, 2026-12-20):
+        # it must hold the cam pins on their cams against the swing group's
+        # gravity moment, which turns it into mesh.
+        "7. PARKED AND ENGAGED, MHA-DT-24 HOLDS BOTH MHA-DT-25 PINS ON THEIR CAMS.",
+        "7A. IF ONE LIFTS, BEND THE MHA-DT-24 BLADE BY HAND TOWARD MHA-DT-14.",
         f"8. PARKED, PINS ON THE CAMS: A {TIP_GAP.TIP_GAP_ROD_TEXT} IS SNUG TIP TO TIP",
         f"   AT GEAR 0 AND AT GEAR 19 ({acceptance_ref('tip-gap')}, SET AT SHEET",
         f"   {CONTINUATION_SHEET}, STEP {steps.step_number('rig-located')}E).",

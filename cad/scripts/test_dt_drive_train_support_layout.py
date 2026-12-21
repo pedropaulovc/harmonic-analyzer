@@ -110,13 +110,15 @@ def test_return_spring_foot_is_outboard_east_of_the_strap_and_block() -> None:
     assert rocker_near_face - drive.SPRING_FOOT_TAN_X >= 0.25
 
 
-def test_return_spring_preload_and_stress_hold_at_the_stock_corners() -> None:
-    # #859 (Codex l4dOj; Main's rulings 1-4): the gates hold at the CORNERS of
-    # the stock and formed bands, not at the nominal.  The leaf is formed to
-    # the nominal inside profile, so a thicker strip shifts the contact face
-    # into the flank by its excess.  Soft corner: thinnest, narrowest strip at
-    # the formed band's low end, against the heavier (brass 8800) gravity.
-    # Stiff corner: thickest strip at the band's high end, engaged.
+def test_return_spring_holds_the_cam_pins_and_stays_under_yield() -> None:
+    # #4712 (Main, 2026-12-20): the fitter sets the brass leaf's preset by hand
+    # at assembly, so the gates hold on the NOMINAL leaf: its moment over the
+    # swing group's gravity moment (which turns it into mesh, lifting the cam
+    # pins off their cams) at 1.25x, and its stress at full swing under the
+    # H02 minimum yield.  #859's stock-and-formed-band corners (soft: thinnest,
+    # narrowest strip at the formed band's low end, against the brass 8800
+    # gravity; stiff: thickest strip at the band's high end, engaged) are
+    # reported, not gated: the fit-up absorbs them.
     import dt_pinion_spring_geometry as leaf
     import dt_pinion_spring_spec as spring_spec
     import dt_pinion_spring_section as section
@@ -198,28 +200,35 @@ def test_return_spring_preload_and_stress_hold_at_the_stock_corners() -> None:
         stiff_factors.append(
             leaf.YIELD_MPA / leaf.root_stress(stiff_deflections[1], t_hi, stiff_arm)
         )
-    assert drive.SPRING_PRELOAD_RATIO == pytest.approx(
+    assert drive.SPRING_PRELOAD_RATIO_WORST == pytest.approx(
         tuple(min(ratios[pose] for ratios in soft_ratios) for pose in range(2)),
         rel=0.0,
         abs=1e-12,
     )
-    assert drive.SPRING_STRESS_SF == pytest.approx(
+    assert drive.SPRING_STRESS_SF_WORST == pytest.approx(
         min(stiff_factors), rel=0.0, abs=1e-12
     )
-    assert min(drive.SPRING_PRELOAD_RATIO) >= 1.5
-    assert drive.SPRING_STRESS_SF >= 1.5
-    # Positive control: the one-band gate this replaced read higher on both.
-    for deflection, station, moment, walked in zip(
-        drive.SPRING_DEFLECTION,
-        (drive._spr_station[0], drive._spr_station[-1]),
-        gravity,
-        drive.SPRING_PRELOAD_RATIO,
-        strict=True,
-    ):
-        soft = deflection - band + (t_lo - section.THICK)
-        assert leaf.contact_force(soft, t_lo, w_lo) * station / moment > walked
-    stiff = engaged + band + (t_hi - section.THICK)
-    assert leaf.YIELD_MPA / leaf.root_stress(stiff, t_hi) > drive.SPRING_STRESS_SF
+    nominal_ratio = tuple(
+        leaf.contact_force(deflection) * station / moment
+        for deflection, station, moment in zip(
+            drive.SPRING_DEFLECTION,
+            (drive._spr_station[0], drive._spr_station[-1]),
+            drive.SWING_GRAVITY_NMM,
+            strict=True,
+        )
+    )
+    assert drive.SPRING_PRELOAD_RATIO == pytest.approx(nominal_ratio, abs=1e-12)
+    assert drive.SPRING_STRESS_SF == pytest.approx(
+        leaf.YIELD_MPA / leaf.root_stress(engaged), abs=1e-12
+    )
+    assert min(drive.SPRING_PRELOAD_RATIO) >= 1.25
+    assert drive.SPRING_STRESS_SF >= 1.0
+    # The corners read lower than the nominal on both: that spread is what
+    # the fitter takes out.
+    assert all(
+        w < n for w, n in zip(drive.SPRING_PRELOAD_RATIO_WORST, drive.SPRING_PRELOAD_RATIO)
+    )
+    assert drive.SPRING_STRESS_SF_WORST < drive.SPRING_STRESS_SF
 
 
 def test_swing_gravity_basis_is_the_current_parts() -> None:
@@ -1543,92 +1552,6 @@ def test_rig_anchors_are_named_not_literal() -> None:
     # -0.66 inch-snapped face).
     assert math.isclose(arbor.DRUM_FRONT_Z_AS_BUILT, 60.0, abs_tol=1e-12)
     assert math.isclose(arbor.DRUM_STATION_AS_BUILT, 60.66, abs_tol=1e-12)
-
-
-def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> None:
-    # Codex #859 (review body, P1): the base seat is spotted through the pad,
-    # so the pad's east-west station is where the fitter holds it.  An east
-    # shift s cuts the crest's penetration by s cos(lean), a west one adds it.
-    # The window is what the worst formed corners leave: east until the soft
-    # corner reaches the 1.5x preload floor, west until the stiff corner
-    # reaches the 1.5 stress floor.  Owner ruling 2026-11-20 (#1037, "B"):
-    # the blade is re-formed with less preset so the window is centred on the
-    # foot hole's station, about +/-0.67 mm, and the stop's stack fits it.
-    from _external_thread_limits import shank_float_max_mm
-    from _hole_spec import blind_cut_dia_mm
-    from _printed_tolerance import drilled_oversize_mm, printed_deviations
-    from dt_pinion_spring_section import SCREW_EAST_OF_PIVOT
-
-    cos_lean = math.cos(math.radians(drive.STRAP_LEAN_DEG))
-    east_room = []
-    for dev in drive.SPR_FORMED_CORNERS:
-        deflection, arm, stations = drive._spring_corner(dev, drive._SPR_T_LO)
-        for pose in range(2):
-            ratio = (
-                drive.spr_contact_force(
-                    deflection[pose], drive._SPR_T_LO, drive._SPR_W_LO, arm
-                )
-                * stations[pose]
-                / drive.SWING_GRAVITY_CORNER_NMM[pose]
-            )
-            east_room.append(deflection[pose] * (1.0 - 1.5 / ratio) / cos_lean)
-    west_room = []
-    for dev in drive.SPR_FORMED_CORNERS:
-        deflection, arm, _ = drive._spring_corner(dev, drive._SPR_T_HI)
-        sf = drive.SPR_YIELD_MPA / drive.spr_root_stress(
-            deflection[1], drive._SPR_T_HI, arm
-        )
-        west_room.append(deflection[1] * (sf / 1.5 - 1.0) / cos_lean)
-    # Re-deriving the installed solid from the unchanged 52.319 mm FREE form
-    # (#3778, owner ruling 2026-12-12, Q3 Option A; physical as-formed blade
-    # root cantilever arm) lowers CONTACT_T from 23.0 to 22.543 mm, shifting
-    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.  #4713's
-    # shorter, domed MHA-DT-22 lightened the swing (corner gravity moments
-    # 15.08 / 25.64 N.mm, were 15.28 / 25.98), so the east room opened to
-    # ~0.648.
-    east = min(east_room)
-    west = min(west_room)
-    assert east == pytest.approx(0.6484, abs=0.005)
-    assert west == pytest.approx(0.7192, abs=0.005)
-    window = min(east, west)
-
-    screw_float = shank_float_max_mm(
-        blind_cut_dia_mm(drive.SPR_HOLE_SPEC) + drilled_oversize_mm(unit=drive.SPR_UNIT),
-        drive.FSCREW_THREAD,
-    )
-    # Actual MHA-DT-00 step rig-located A (sheet 16 row spring-foot): prints
-    # .79 in from the MHA-DT-19 axis at the inch title block's .XX (+/-.01 in =
-    # +/-0.254 mm) row via printed_deviations (-0.188 / +0.320 mm from 20.0 mm,
-    # deterministic +0.066 mm east rounding bias plus +/-0.254 mm band).
-    # Evaluated on the after_setting RSS basis (tolerance-policy.md, owner
-    # rulings 2026-11-11 and 2026-11-24; check register
-    # cad/config/checks/test-dt-drive-train-support-layout.yaml):
-    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6484,
-    #   +0.162 mm / +.0064 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
-    #   +.0144 in margin).
-    # - Plain arithmetic sum (reported beside RSS): east 0.6553 mm (+0.320 +
-    #   0.33533), west 0.5233 mm (+0.188 + 0.33533).
-    station_lo, station_hi = printed_deviations(SCREW_EAST_OF_PIVOT, 2, unit="in")
-    station_east_bias = (station_hi + station_lo) / 2.0
-    station_band = (station_hi - station_lo) / 2.0
-    caliper_rss = math.hypot(station_band, screw_float)
-    assert station_east_bias + caliper_rss <= east
-    assert -station_east_bias + caliper_rss <= west
-
-    # Legacy #1037 gage-leaf-against-MHA-DT-18-east-end stop stack
-    # (after_setting basis, tolerance-policy.md owner rulings 2026-11-11 and
-    # 2026-11-24: combine independent residuals by RSS, with the plain sum
-    # beside it). RSS = 0.4209 mm (+0.228 mm / +.0090 in margin); plain sum =
-    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6484 mm.
-    placement = {
-        "gage leaf tolerance": _LEAF_TOL,
-        "MHA-DT-18 east end from its pivot bore, .XX": printed_deviations(
-            BLOCK_EAST, 2, unit="in"
-        )[1],
-        "#4 screw float in the pad's clearance hole": screw_float,
-    }
-    assert math.hypot(*placement.values()) <= window
-    assert sum(placement.values()) <= window
 
 
 def test_spring_pad_books_its_printed_bands() -> None:

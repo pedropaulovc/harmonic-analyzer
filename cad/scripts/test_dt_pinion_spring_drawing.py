@@ -226,19 +226,22 @@ def test_screw_stands_outboard_east_of_the_back_strap() -> None:
 def test_blade_leans_in_to_its_flank_contact() -> None:
     # img04: the crest bears on the east flank about 5 mm below the arbor; img01
     # reads the blade about 11-13 deg to the flank, leaning in from the foot.
-    # Re-derived from the 52.319 mm FREE form (#3778), CONTACT_T settles at
-    # ~22.543 mm while holding PARKED_AIR = 0.15 mm off the parked flank.
-    assert geometry.CONTACT_T == pytest.approx(22.543297, abs=1e-5)
-    assert 9.0 <= geometry.BLADE_TO_FLANK_DEG <= 13.0
+    # Re-derived from the FREE form at equal developed length (#3778), the
+    # brass leaf's 1.5 deg preset (#4712) settles CONTACT_T at ~22.903 mm while
+    # holding PARKED_AIR = 0.15 mm off the parked flank.  The .032 leaf stands
+    # its crest's face .017 further out than the .015 one did, which turns the
+    # blade from O5's 9 deg low end to 8.3 deg to the flank.
+    assert geometry.CONTACT_T == pytest.approx(22.903437, abs=1e-5)
+    assert 8.0 <= geometry.BLADE_TO_FLANK_DEG <= 13.0
     assert geometry.BLADE_LEAN_DEG > 0.0  # west of vertical, toward the strap
     assert geometry.KINK_START[0] < geometry.BEND_EXIT[0]
 
 
 def test_installed_and_free_developed_lengths_match() -> None:
     # #3778 (owner ruling 2026-12-12, Q3 Option A): the installed solid is
-    # re-derived from the unchanged 52.319 mm FREE form so both mid-surface
-    # developed lengths match, while preserving the printed FREE dimensions
-    # (.522 / 1.444 / 155 deg / R.130 / .08) and R.010 MAX / PadLen .15.
+    # re-derived from the FREE form so both mid-surface developed lengths
+    # match; the .032 brass leaf's 1.5 deg preset (#4712) prints the FREE
+    # crest at .365 / 1.453 (155 deg / R.130 / .08, R.010 MAX / PadLen .15).
     mid = geometry.THICK / 2.0
     installed_blade_heading = math.degrees(
         math.atan2(
@@ -274,10 +277,10 @@ def test_installed_and_free_developed_lengths_match() -> None:
     assert free_developed_length_mm == pytest.approx(
         geometry.FREE_DEVELOPED_LENGTH, abs=1e-9
     )
-    assert free_developed_length_mm == pytest.approx(52.318913, abs=1e-5)
+    assert free_developed_length_mm == pytest.approx(52.659596, abs=1e-5)
     # Preserved FREE printed dimensions and RV-01 pad relief geometry.
-    assert round(geometry.FREE_KINK_H / 25.4, 3) == 0.522
-    assert round(geometry.FREE_KINK_V / 25.4, 3) == 1.444
+    assert round(geometry.FREE_KINK_H / 25.4, 3) == 0.365
+    assert round(geometry.FREE_KINK_V / 25.4, 3) == 1.453
     assert geometry.KINK_INCLUDED_DEG == 155.0
     assert round(geometry.R_BEND / 25.4, 3) == 0.130
     assert round(geometry.R_KINK / 25.4, 3) == 0.130
@@ -288,9 +291,9 @@ def test_installed_and_free_developed_lengths_match() -> None:
 
 def test_free_form_presets_the_crest_into_the_flank() -> None:
     # O2: the part is the installed shape; the maker forms the free shape,
-    # whose crest stands PRESET into the parked flank.  The band's low end
-    # still leaves a preset.
-    assert geometry.PRESET - geometry.FORMED_BAND_MM > 1.0
+    # whose crest stands PRESET into the parked flank, and the fitter sets it
+    # at assembly (#4712).  The band's low end still leaves a preset.
+    assert geometry.PRESET - geometry.FORMED_BAND_MM > 0.1
     assert geometry.FREE_KINK_START[0] < geometry.KINK_START[0]
     assert dt_pinion_spring_spec.FORMED_TOLERANCE_MM == geometry.FORMED_BAND_MM
 
@@ -510,25 +513,13 @@ def test_views_are_projected_and_hidden_lines_removed() -> None:
     assert geometry.HOLE_DIA == pytest.approx(0.1285 * 25.4, abs=1e-3)  # No. 30 drill
 
 
-def test_bend_coupon_qualifies_the_tightest_accepted_radius() -> None:
-    # Codex #859 (PRRT_kwDOPHDy386mTao0): both R3.3 bends may be formed at
-    # R3.3 - band, so the mandatory coupon bends over that low limit or under
-    # it, never the nominal.  The mandrel is a 7/32 in drill rod.
-    mandrel_r = 7.0 / 32.0 * 25.4 / 2.0
-    assert round(mandrel_r, 2) == 2.78
-    low_limit = min(geometry.R_BEND, geometry.R_KINK) - geometry.FORMED_BAND_MM
-    assert mandrel_r <= low_limit
-    # Positive control: the nominal R3.3 mandrel the coupon used to name misses it.
-    assert geometry.MIN_INSIDE_BEND_R > low_limit
-
-
 def test_notes_carry_no_dimension_and_stay_short() -> None:
     notes = dt_pinion_spring_spec.DRAWING_NOTES
     assert len(notes.splitlines()) <= 4
     assert "FORM" in notes
     assert "COIL" not in notes
-    # The blank's orientation is the coupon's (Codex #859, PRRT_kwDOPHDy386mTtoA).
-    assert "ALONG ROLL LENGTH (BENDS ACROSS ROLLING DIRECTION)" in notes
+    # The fitter sets the preset by hand at assembly (#4712).
+    assert "RESET BY HAND AT ASSEMBLY" in notes
     assert max(len(line) for line in notes.splitlines()) <= 63
     assert not any(ch.isdigit() for ch in notes)
     assert "+/-" not in "\n".join(drawing.DIMENSION_CALLOUTS.values())
@@ -539,40 +530,35 @@ def test_part_stamps_make_critical_drawing_properties() -> None:
     # The title-block cell holds one line (<= 30 characters); the full
     # stock callout stays in the material specification.
     assert len(spec["material"]) <= 30
-    assert "17-7 PH" in spec["material"] and "Cond C" in spec["material"]
-    assert "0.015 in +/-0.00075 in" in spec["material_specification"]
+    assert "C26000" in spec["material"] and "H02" in spec["material"]
+    assert "0.032 in +/-0.002 in" in spec["material_specification"]
     assert spec["finish"]
     assert int(spec["quantity"]) == 1
 
 
 def test_registry_names_the_stock_the_section_models() -> None:
-    # #859 ruling 4: 17-7 PH Condition C, 0.015 in, McMaster-Carr 2325K19
-    # (+/-0.00075 in on the vendor page), cut from the 6 in roll.  The width is
-    # a .XX-printed dimension, so its band is the title block's.
+    # #4712: C26000 H02, .032 in +/-.002, the MHA-PD-03 clips' sheet
+    # (McMaster-Carr 8956K425).  The width is a .XX-printed dimension, so its
+    # band is the title block's.
     spec = _config.parts("dt-pinion-spring")["material_specification"]
-    assert "McMaster-Carr 2325K19" in spec and "ASTM A693" in spec
-    assert "Condition C" in spec and "+/-0.00075 in" in spec
-    assert section.THICK == pytest.approx(0.015 * 25.4)
-    assert section.THICK_BAND == pytest.approx((0.00075 * 25.4, -0.00075 * 25.4))
+    assert "McMaster-Carr 8956K425" in spec and "ASTM B36" in spec
+    assert "H02" in spec and "+/-0.002 in" in spec
+    assert section.THICK == pytest.approx(0.032 * 25.4)
+    assert section.THICK_BAND == pytest.approx((0.002 * 25.4, -0.002 * 25.4))
     assert section.WIDTH == pytest.approx(0.25 * 25.4)
     assert printed_deviations(
         section.WIDTH, section.WIDTH_PLACES, unit=section.UNIT
     ) == pytest.approx(
         (-_XX_BAND, _XX_BAND), abs=0.005
     )
-    assert spring.MATERIAL == "AISI 304"  # the library's stainless stand-in
+    assert spring.MATERIAL == "Brass"
 
 
-def test_every_inside_radius_meets_the_17_7_ph_bend_minimum() -> None:
-    # No 17-7 PH source publishes a Condition C bend radius; the proxy is NASA
-    # SP-5089 (1968) Table XXXI, 17-7 PH (STA) 0.012-0.016 in: R 0.13 in.
-    # Condition C is less ductile than STA, so the bend trial is still due
-    # (cad/docs/tolerance-policy.md).
-    proxy = 0.13 * 25.4
-    assert min(geometry.R_BEND, geometry.R_KINK) >= proxy - 1e-9
-    assert geometry.MIN_INSIDE_BEND_R == pytest.approx(proxy)
-    # The larger bend keeps the blade inside O5's 9-13 deg only with the bend
-    # starting at the pad's edge.
+def test_both_bends_keep_the_formed_radius() -> None:
+    # C26000 H02 bends to R/t 0 (#4712), so both bends keep the .130 outline;
+    # the larger bend keeps the blade's lean only with the bend starting at the
+    # pad's edge.
+    assert geometry.R_BEND == geometry.R_KINK == pytest.approx(0.13 * 25.4)
     assert geometry.FOOT_FLAT == 0.0
 
 

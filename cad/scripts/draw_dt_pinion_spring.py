@@ -1,6 +1,6 @@
 r"""Create the curated machinist drawing for the pinion return leaf spring.
 
-NOT a coil spring: a bent 17-7 PH stainless leaf.  A .015 blank -- a 1/4 in
+NOT a coil spring: a bent C26000 H02 brass leaf.  A .032 blank -- a 1/4 in
 strip with a square screw pad at its free end -- formed as a flat screw-down
 foot, an R.130 bend up to a blade leaning back over the foot's bend, then an
 R.130 crest turning 25 deg out to a short free flat.  The solid is the installed shape;
@@ -154,7 +154,7 @@ DETAIL_FOCUS = (
     (FREE_KINK_VERTEX[0] + KINK_C[0]) / 2.0,
     (FREE_KINK_VERTEX[1] + KINK_C[1]) / 2.0,
 )
-DETAIL_RADIUS_MM = 5.0
+DETAIL_RADIUS_MM = 4.0  # #4712: the brass leaf's 1.5 deg preset brings the crests closer
 DETAIL_CROP_RADIUS = DETAIL_RATIO * DETAIL_RADIUS_MM / 1000.0
 DETAIL_LETTER = "A"
 # Cropped model views have no native detail label, so place a view-owned note
@@ -418,7 +418,6 @@ requirement(
                 (_SECTION, "THICK"),
             ),
         ),
-        "note": (_NOTE_LINES[0], ((_SPEC, "DRAWING_NOTES"),)),
     },
 )
 requirement(
@@ -588,7 +587,7 @@ requirement(
         ),
         "foot_len_nominal": (FOOT_FROM_HOLE, _g("FOOT_FROM_HOLE")),
         "foot_len_from": ("hole", ((_SELF, "FRONT_ROW_EXTENSION_X"),)),
-        "note": (_NOTE_LINES[1], ((_SPEC, "DRAWING_NOTES"),)),
+        "note": (_NOTE_LINES[0], ((_SPEC, "DRAWING_NOTES"),)),
     },
     precision={"radius": _P["BendR"], "foot_len": _P["FootLen"]},
 )
@@ -638,7 +637,7 @@ requirement(
         "free_v_nominal": (FREE_KINK_V, _g("FREE_KINK_V")),
         "free_v_from": ("strip", ((_SELF, "FRONT_KEEP"),)),
         "callout": (DIMENSION_CALLOUTS["FreeKinkH"], ((_SELF, "DIMENSION_CALLOUTS"),)),
-        "note": (_NOTE_LINES[2], ((_SPEC, "DRAWING_NOTES"),)),
+        "note": (_NOTE_LINES[1], ((_SPEC, "DRAWING_NOTES"),)),
     },
     precision={
         "radius": _P["KinkR"],
@@ -1416,7 +1415,7 @@ def build(adapter: Any) -> dict[str, str]:
             0: "Pinion Return Leaf Spring Manufacturing Drawing",
             1: "Harmonic Analyzer hobby-machinist book drawing",
             2: "Harmonic Analyzer Project",
-            3: "pinion return spring; bent stainless leaf; formed blank",
+            3: "pinion return spring; bent brass leaf; formed blank",
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )

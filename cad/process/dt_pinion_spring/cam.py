@@ -15,12 +15,12 @@ the #2 mandrel's diameters from ``shop/``. Every path is written here
 drill's 118° point, the safe and clearance heights and the vise jaws' depth
 (keep-out shapes only).
 
-Route (``plan.toml``): a .60 x 2.50 in piece hacksawed off the 17-7 PH roll
+Route (``plan.toml``): a .60 x 2.50 in piece hacksawed off the .032 C26000 H02 sheet
 is bonded on blue tape and CA glue to the spoil plate on 1 in parallels
 across the vise jaws, and a 1 in length of the 1/2 x 3/4 in 6061 bar is
 bonded over it on its 1/2 in face, the same way. dt-pinion-spring-01-hole pecks the #30 through
 the cover, the strip and both tape stacks into the plate, so the drill meets
-the .015 strip backed on both faces (no breakthrough grab, no lobing). The
+the .032 brass backed on both faces (no breakthrough grab, no lobing). The
 outline is then filed from the hole at the bench, and the two bends formed
 over the #2 drill's shank in the bench vise.
 
@@ -285,7 +285,7 @@ def _forming(
     _agree(plan, "formed_radius_min_mm", low, 0.001)
     _agree(plan, "formed_radius_max_mm", high, 0.001)
     _agree(plan, "formed_radius_nominal_mm", nominal, 0.001)
-    # The yield is a minimum (ASTM A693): the radius grows with it, so the
+    # The yield is a minimum (ASTM B888): the radius grows with it, so the
     # thinnest strip reaches the band's top first.
     limit = _yield_limit(ri, modulus, g["thick_band"][0], band[1])
     _agree(plan, "strip_yield_limit_mpa", limit, 1.0)
@@ -617,7 +617,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
 # program with the part: it drills a flat strip, and the STEP is the formed,
 # installed spring.
 AS_MACHINED_NOT_COVERED = (
-    "dt-pinion-spring-01-hole drills the flat .015 strip piece on the spoil plate; MHA-DT-24's STEP is"
+    "dt-pinion-spring-01-hole drills the flat .032 sheet piece on the spoil plate; MHA-DT-24's STEP is"
     " the spring formed and installed (two bends at the bench afterwards), so no"
     " blank-and-moves comparison with it exists"
 )

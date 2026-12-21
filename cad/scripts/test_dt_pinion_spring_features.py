@@ -134,8 +134,8 @@ def test_the_blank_is_the_rolled_strip_and_its_free_mid_surface() -> None:
     assert strip["kind"] == "blank"
     assert strip["section"] == "strip"
     assert round(strip["width"] / IN, 4) == 0.25
-    # McMaster-Carr 2325K19: .015 +/-.00075 as bought.
-    assert _inch(strip["thickness"], 5) == [0.01425, 0.01575]
+    # C26000 H02 sheet: .032 +/-.002 as bought (#4712).
+    assert _inch(strip["thickness"], 5) == [0.03, 0.034]
     # The FREE profile walked piece by piece on the mid-surface: the foot, the
     # formed bend, the straight blade between the FREE tangents, the kink and
     # the flat.  The installed solid is re-derived from it (#3778) and shares
@@ -160,7 +160,6 @@ def test_the_blank_is_the_rolled_strip_and_its_free_mid_surface() -> None:
     assert abs(walked_installed - walked_free) < 1e-6
     assert strip["developed_length"] == pytest.approx(walked_free)
     assert strip["developed_length"] == pytest.approx(walked_installed)
-    assert strip["note"].startswith("CUT BLANK ALONG ROLL LENGTH")
 
 
 @pytest.mark.parametrize(
@@ -175,8 +174,8 @@ def test_the_blank_is_the_rolled_strip_and_its_free_mid_surface() -> None:
         ("bend", "radius", [0.110, 0.150], 3),
         ("bend", "foot_len", [0.177, 0.217], 3),
         ("kink", "radius", [0.110, 0.150], 3),
-        ("kink", "free_h", [0.502, 0.542], 3),
-        ("kink", "free_v", [1.424, 1.464], 3),
+        ("kink", "free_h", [0.345, 0.385], 3),
+        ("kink", "free_v", [1.433, 1.473], 3),
         ("flat", "length", [0.07, 0.09], 2),
     ],
 )
@@ -217,7 +216,7 @@ def test_the_formed_angles_are_the_free_forms() -> None:
     assert features["bend"]["angle"] == pytest.approx(
         features["bend"]["installed_angle_deg"] - geom.PRESET_DEG
     )
-    assert round(features["bend"]["angle"], 2) == 81.60
+    assert round(features["bend"]["angle"], 2) == 88.33
     assert features["kink"]["angle"] == pytest.approx(free_blade - free_flat)
     assert features["kink"]["included_angle_deg"] == [154.0, 156.0]
     assert features["kink"]["nominal_included_angle_deg"] == 155.0
