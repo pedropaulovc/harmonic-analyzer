@@ -1246,8 +1246,17 @@ def test_stamp_slddrw_fails_fast_on_first_drifted_drawing_before_opening_second(
     )
     monkeypatch.setattr(package_native, "attach_solidworks", lambda: (session, "35.0"))
 
-    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]"):
+    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]") as drift:
         package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
+    # #4563: the drift names where the ink only one print has lies, in page
+    # points, beside the pixel count.
+    ink = json.loads(str(drift.value).split("; ink=", 1)[1].split("; ", 1)[0])
+    assert [page["page"] for page in ink] == [1]
+    assert ink[0]["removed_px"] > 0 and ink[0]["added_px"] > 0
+    left, top, right, bottom = ink[0]["removed_box_pt"]
+    assert 0 <= left < right <= 1224 and 0 <= top < bottom <= 792
+    (bundle,) = failures_dir.glob("aa_first/*/comparison.json")
+    assert json.loads(bundle.read_text(encoding="utf-8"))["ink"] == ink
 
     assert native_drw_a in session.opened
     assert native_drw_b not in session.opened

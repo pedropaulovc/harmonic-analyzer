@@ -1594,6 +1594,7 @@ def _capture_drift_forensics(
     *,
     probe: dict[str, Any] | None = None,
     seat: dict[str, Any] | None = None,
+    ink: list[dict[str, Any]] | None = None,
 ) -> Path | None:
     """Write failing release PDF, comparison JSON and diff overlays under FAILURES_DIR.
 
@@ -1605,6 +1606,11 @@ def _capture_drift_forensics(
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     bundle_dir = FAILURES_DIR / name / stamp
     try:
+        # Two drifts within the same second must not share a bundle.
+        suffix = 1
+        while bundle_dir.exists():
+            suffix += 1
+            bundle_dir = FAILURES_DIR / name / f"{stamp}-{suffix}"
         bundle_dir.mkdir(parents=True, exist_ok=True)
         payload: dict[str, Any] = {
             "drawing": name,
@@ -1616,6 +1622,8 @@ def _capture_drift_forensics(
             payload["probe"] = probe
         if seat:
             payload["seat"] = seat
+        if ink is not None:
+            payload["ink"] = ink
         (bundle_dir / "comparison.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8"
         )
@@ -1682,6 +1690,41 @@ def _format_drift_summary(
     return "; ".join(parts), attrs
 
 
+def _drift_ink(build_pdf: Path, release_pdf: Path) -> list[dict[str, Any]]:
+    """Per changed page, how much ink only the build print has (``removed``) and
+    only the release print has (``added``), with each one's bounding box in
+    page points (origin top left). #4563's drift was one 6.3 pt edge segment
+    on mg_magnifier_assembly's DETAIL A; a pixel count alone did not say which."""
+    import numpy as np
+
+    import _drawing_diff
+
+    old_pages = _drawing_diff.render_pages(build_pdf)
+    new_pages = _drawing_diff.render_pages(release_pdf)
+    pages: list[dict[str, Any]] = []
+    for index in range(max(len(old_pages), len(new_pages))):
+        old = old_pages[index] if index < len(old_pages) else None
+        new = new_pages[index] if index < len(new_pages) else None
+        _before, _after, removed, added, _text, changed = _drawing_diff._changes(old, new)
+        if not changed:
+            continue
+        page = old or new
+        scale = page.size_points[0] / page.gray.shape[1]
+        entry: dict[str, Any] = {"page": index + 1}
+        for label, mask in (("removed", removed), ("added", added)):
+            rows, cols = np.nonzero(mask)
+            entry[f"{label}_px"] = int(rows.size)
+            if rows.size:
+                entry[f"{label}_box_pt"] = [
+                    round(float(cols.min()) * scale, 2),
+                    round(float(rows.min()) * scale, 2),
+                    round(float(cols.max() + 1) * scale, 2),
+                    round(float(rows.max() + 1) * scale, 2),
+                ]
+        pages.append(entry)
+    return pages
+
+
 def verify_release_print_matches_build(
     build_pdf: Path,
     release_pdf: Path,
@@ -1707,23 +1750,25 @@ def verify_release_print_matches_build(
     if not result["unchanged"]:
         if probe is None and probe_factory is not None:
             probe = probe_factory()
+        try:
+            ink: list[dict[str, Any]] | None = _drift_ink(build_pdf, release_pdf)
+        except Exception as exc:  # noqa: BLE001 - diagnostics never mask the drift
+            _telemetry.warn(f"[forensics] {name}: could not locate the drifted ink: {exc}")
+            ink = None
         forensics_dir = _capture_drift_forensics(
-            name, build_pdf, release_pdf, result, probe=probe, seat=seat
+            name, build_pdf, release_pdf, result, probe=probe, seat=seat, ink=ink
         )
         detail, attrs = _format_drift_summary(result, forensics_dir, probe=probe)
+        if ink is not None:
+            attrs["drift.ink"] = json.dumps(ink)
+            detail += f"; ink={attrs['drift.ink']}"
         if seat:
             detail += "; seat " + ", ".join(
                 f"{key}={value}" for key, value in sorted(seat.items())
             )
-        _telemetry.error(
-            f"{name}: stamped release print drifted from build print ({detail})",
-            drawing=name,
-            **attrs,
-            **(seat or {}),
-        )
-        raise RuntimeError(
-            f"{name}: stamped release print drifted from build print ({detail})"
-        )
+        message = f"{name}: stamped release print drifted from build print ({detail})"
+        _telemetry.error(message, drawing=name, **attrs, **(seat or {}))
+        raise RuntimeError(message)
     return result
 
 
