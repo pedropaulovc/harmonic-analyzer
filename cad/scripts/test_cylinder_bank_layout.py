@@ -155,7 +155,7 @@ def test_the_datum_chain_is_mic_compensated() -> None:
     # A thick south disc moves its datum strap south by the excess.
     # Mic compensation leaves only the reading's residual in the chain.
     assert bank.DATUM_CHAIN_STACK == pytest.approx(
-        {"south strap DRO locate": 0.10, "south disc, mic-compensated": 0.013}
+        {"south strap DRO locate": 0.1143, "south disc, mic-compensated": 0.013}
     )
 
 

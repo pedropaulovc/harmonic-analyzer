@@ -381,13 +381,13 @@ if IN_SERVICE_CLEARANCES & INDEPENDENT_TOLERANCES:
 # after it (23E-23N): AFTER_LOOK_SOURCES, the three pivot-transfer terms.
 # With the screw floats at the thread class minimum and MHA-DT-21's
 # FootTapX at .XXX (owner ruling 2026-11-29 (Pedro)), the least in-print
-# air before the look at the working pose is 0.291 mm (tooth face) against
-# the .010 leaf plus its tolerance, 0.267 mm (margin 0.024 mm); the
+# air before the look at the working pose is 0.276 mm (tooth face) against
+# the .010 leaf plus its tolerance, 0.267 mm (margin 0.010 mm); the
 # transfer terms total 0.249 mm, so a build that just passes the nominal
 # leaf keeps 0.005 mm after the transfer.  Known residual: a leaf .0005
 # thin (still in LEAF_TOLERANCE) passes a build that is left -0.008 mm
 # after the transfer; the look does not cover that, the arithmetic gate
-# does (the bushing's air over every source, least 0.036 mm: check
+# does (the bushing's air over every source, least 0.022 mm: check
 # register C-01, with the look's own guard C-02).
 LOOK_LEAF_MM = 0.010 * 25.4
 LOOK_TIER = "bushing"

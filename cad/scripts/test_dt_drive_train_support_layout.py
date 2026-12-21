@@ -1017,7 +1017,7 @@ def test_worst_stack_sizes_the_torque_shaft_and_the_lift_rod() -> None:
     assert math.isclose(
         bearing_min, sum(RIG.TORQUE_SHAFT_BEARING_STACK.values()), abs_tol=1e-9
     )
-    assert math.isclose(bearing_min, 10.035, abs_tol=5e-3)  # 10.114 before C7's ranges
+    assert math.isclose(bearing_min, 10.008, abs_tol=5e-3)  # flush ±.005 (R23); 10.035 at ±.003, 10.114 before C7's ranges
     assert hub_margin_min >= RIG.HUB_STOP_MARGIN - 1e-9
     assert math.isclose(
         hub_margin_min,
@@ -1056,7 +1056,7 @@ def test_lever_station_clears_at_both_rod_extremes() -> None:
     row = drive.RIG_MARGINS["lever throw plane to the torque shaft's front end"]
     assert math.isclose(row[0], air, abs_tol=1e-9)
     assert air >= RIG.LEVER_THROW_MIN_AIR + RIG.RIG_MARGIN_SPARE - 1e-9
-    assert math.isclose(air, 2.288, abs_tol=5e-3)  # 2.469 before C7's ranges
+    assert math.isclose(air, 2.261, abs_tol=5e-3)  # flush ±.005 (R23); 2.288 at ±.003, 2.469 before C7's ranges
     south = sum(RIG.LEVER_SOUTH_TRAVEL_STACK.values())
     assert drive._LEV_Z[0] - south >= drive._GRIP_HEAD_Z[1] + 0.25
     hub_lo = drive.LEVER_Z - drive.LEVER_HUB_LEN / 2.0 - drive.LEVER_CAP_SAG
@@ -1123,7 +1123,7 @@ def test_pinned_torque_shaft_bears_the_back_block_at_the_worst_stack() -> None:
     assert math.isclose(
         sum(RIG.TORQUE_SHAFT_BACK_BEARING_STACK.values()), bearing, abs_tol=1e-9
     )
-    assert math.isclose(bearing, 10.301, abs_tol=5e-3)  # 10.455 before C7's ranges
+    assert math.isclose(bearing, 10.274, abs_tol=5e-3)  # flush ±.005 (R23); 10.301 at ±.003, 10.455 before C7's ranges
     # The drilling station: the shaft's back end flush with that outer face.
     assert math.isclose(
         drive.PIVOT_SHAFT_Z0 + RIG.TORQUE_SHAFT_LEN,

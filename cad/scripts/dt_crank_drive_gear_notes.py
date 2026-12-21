@@ -34,7 +34,10 @@ from dt_crank_drive_gear_spec import inch_text
 # title block's .XX (#2314: -.010 short, not -.016) raises the crank's
 # shortest north support by .006 and shortens its overhang by as much, so
 # the float at rest falls and the range moves by under .00001 in: unchanged.
-MESH_BACKLASH_REF_MM = (0.087943, 0.957366)
+# MHA-DT-04's end play at the title block, .002-.012 (owner direction
+# 2026-12-20, #2144 R23), widens the cone set's north float, so the widest
+# backlash rises to 0.958619 mm: it prints .0035 TO .0377.
+MESH_BACKLASH_REF_MM = (0.087943, 0.958619)
 BACKLASH_LABEL = "TRANSVERSE BACKLASH WITH MHA-DT-10 (REF)"
 
 

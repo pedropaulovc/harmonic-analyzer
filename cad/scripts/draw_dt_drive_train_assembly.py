@@ -1026,14 +1026,14 @@ def _plus_w_window(low: float, high: float, nominal_w: float, sign: int) -> str:
 _BANK_X = cone_line.X_DRUM + base.BOTTOM_LENGTH / 2.0
 # Row 3 is only the pedestals' starting position: check 4E re-sets each
 # MHA-DT-02 in X by feel and check 4G records the X readings against .015 MAX.
-# Its window is opened to the shop's DRO row for a location more than 6 in from
-# its datum (drawing-guidelines, ±.004): .0045 either way off the 6.6223
-# nominal prints 6.618-6.626, and the 4G tripwire keeps .0007 in of margin.
-# D42: delegated ruling 2026-11-26 (Main), precedent: the fit-necessity rule
-# of the owner-approved fit policy (drawing-simplicity-policy.md; owner ruling
-# 2026-11-24); owner review #2144. Row 2 keeps cylinder_bank_layout's
-# FRONT_STRAP_LOCATE_BAND (necessity N-01).
-BANK_X_LOCATE_BAND = 0.1143  # +/-.0045
+# Its window is the title block's ±.005 about the 6.6223 nominal (owner
+# direction 2026-12-20, #2144 R23: open every row unless it breaks), printed
+# inward as 6.618-6.627; the 4G tripwire keeps .0002 in of margin (-.0003 at
+# ±.0055, so the off-grid nominal's window is not widened past the band;
+# accept DT-13). Row 2 uses cylinder_bank_layout's FRONT_STRAP_LOCATE_BAND,
+# the shop's .008 DRO row (necessity N-01: step 23's look fails at the title
+# block).
+BANK_X_LOCATE_BAND = 0.127  # +/-.005
 BANK_X_LIMITS = _inward_limits(_BANK_X - BANK_X_LOCATE_BAND, _BANK_X + BANK_X_LOCATE_BAND)
 # A thick front disc moves its strap to the front, hence PLUS its measured
 # excess in the base's rear-face Y coordinate (cylinder_bank_layout).
@@ -1136,8 +1136,9 @@ SETTING_TABLE_ROWS = (
         "INDICATOR ON BLOCKS",
     ),
     # DT-00 machinist round 1: delegated ruling 2026-11-25 (Main), no
-    # precedent; owner review #2144 (D36; accept DT-15, necessity N-01): the
-    # .007 window stays and the row names the route 8T sets it by: the
+    # precedent; owner review #2144 (D36; necessity N-01): the row names the
+    # route 8T sets its .008 window by (owner direction 2026-12-20, #2144
+    # R23: the shop's DRO row, opened from .007): the
     # mill's Y DRO (MagXact MX-100M, cad/config/shop-equipment/dro.toml) from
     # its zero on the MHA-FR-01 Y datum face at 8R, the face found with the
     # edge finder (tools.edge-finder).
@@ -2429,7 +2430,7 @@ def rig_steps(*, pivot_blocks: int, cams: int, slotted: int) -> str:
         # replaces D18's .020; owner review #2144 (Codjiflo 3549-r4-13): at
         # that pose, before the clamp, the bushing's air to gear 19 is looked
         # at with a .010 feeler leaf, which every build with its parts in
-        # print passes, the leaf's own tolerance charged (0.291 mm least
+        # print passes, the leaf's own tolerance charged (0.276 mm least
         # against 0.267, dt_cone_tip_air.look_in_print_air_mm, every source
         # present at the look booked); the 3/64 drill shank (1.191 mm) and
         # the .020 leaf rejected some.  The bushing keeps the full arithmetic
@@ -2562,10 +2563,10 @@ CHECKS = _note_text(
         # the lift-off: 4G records what each reads at the 4E set.  The X
         # readings show how far 4E moved each pedestal: following
         # the transfer-punched cone pivot seat takes at most its whole error
-        # (0.249 mm, cone_set_stack) plus the DRO set band (0.10), 0.349 mm,
+        # (0.249 mm, cone_set_stack) plus the DRO set band (0.127), 0.376 mm,
         # under the .015 (0.381) tripwire, which sends the fitter to that seat
         # (step 23F-23J).  Y is never adjusted in 4E: the front pedestal is
-        # snugged at its Y zero (N-01 row 2: 0.036 mm of bushing air).
+        # snugged at its Y zero (N-01 row 2: 0.022 mm of bushing air).
         "4C. EASE EACH MHA-DT-02'S HOLD-DOWN UNTIL IT MOVES UNDER LIGHT TAPS.",
         "4D. HOLD THE CONE SET SWUNG IN AT THE FIRST BIND.",
         "4E. TAP EACH MHA-DT-02 IN OR OUT UNTIL THE GEARS AT ITS END JUST BIND.",
