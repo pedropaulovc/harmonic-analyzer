@@ -176,18 +176,6 @@ def _spread_balloons(
     attachment angle (the last xyz triple of ``GetLeaderPointsAtIndex(0)``) so
     straight leaders do not cross (verified by ``find_leader_leader_crossings``).
     """
-    # Right after its balloons are inserted, a view can still answer GetOutline
-    # with a provisional box: ch_channel_assembly DETAIL C read 24.1 x 56.5 mm
-    # centred on the view position in two of three passes, and 24.1 x 44.1 mm
-    # (what every layout audit reads) in the third (#4687). The display-geometry
-    # barrier alone left the provisional box in place, so the view is rebuilt
-    # first. Both earlier reads stay on the record.
-    unrefreshed = adapter._attempt(lambda: view.GetOutline())
-    native_view = _early_bound(view, "IView")
-    native_view.UpdateViewDisplayGeometry()
-    barriered = adapter._attempt(lambda: view.GetOutline())
-    rebuild_drawing(adapter, label="balloon spread outline")
-    native_view.UpdateViewDisplayGeometry()
     outline = adapter._attempt(lambda: view.GetOutline())
     if not outline:
         raise RuntimeError("balloon spread: view has no outline")
@@ -246,19 +234,15 @@ def _spread_balloons(
     order = sorted(range(len(items)), key=lambda i: items[i][:4])
     items = [items[i] for i in order]
     radii = [radii[i] for i in order]
-    # The ring is fixed by the attachments, the radii and the outline, so all
-    # are on the record, with the two outline reads taken before the rebuild.
-    def box(values: Any) -> str:
-        return ",".join(f"{float(v):.7f}" for v in list(values or ())[:4])
-
+    # The ring is fixed by the attachments, the radii and the outline read
+    # above; #4687's bistable DETAIL C ring had equal attachments, so the
+    # outline and the ellipse it gives are on the record too.
     _telemetry.event(
         "drawing.balloon_ring",
         count=len(items),
         attachments=[f"{x:.6f},{y:.6f}" for _t, x, y, _i, _a in items],
         items=[str(item) for _t, _x, _y, item, _a in items],
-        unrefreshed_outline_m=box(unrefreshed),
-        barriered_outline_m=box(barriered),
-        outline_m=box(outline),
+        outline_m=f"{vxmin:.7f},{vymin:.7f},{vxmax:.7f},{vymax:.7f}",
         ring_m=f"{center_x:.7f},{center_y:.7f},{radius_x:.7f},{radius_y:.7f}",
     )
 
