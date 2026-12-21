@@ -13,7 +13,7 @@
   <line class="datum" x1="420.00" y1="60" x2="420.00" y2="96"/>
   <text class="datum-label" x="426.00" y="72">Z0 the rim</text>
   <path class="cutter" d="M304.00 251.50L334.00 267.50L334.00 360L326.00 357L318.00 360L310.00 360L310.00 281.50Z"/>
-  <line class="arrow" x1="364.00" y1="330" x2="444.00" y2="330"/>
+  <line class="arrow" x1="444.00" y1="330" x2="364.00" y2="330"/>
   <text class="label" x="460.00" y="300">AR tool: passes of .025 a side or less,</text>
   <text class="label" x="460.00" y="316">to Ø{{cad.outer_dia_min_in:.3dot}}–{{cad.outer_dia_max_in:.3dot}}</text>
   <text class="label" x="130.00" y="325.00">3-jaw on the rod, .50 out</text>

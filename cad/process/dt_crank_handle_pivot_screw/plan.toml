@@ -478,7 +478,7 @@ machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
-holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the head's trial fit, the screw out of the vise: MHA-DT-08 (its cup glued in, cup end first) then MHA-DT-34 slid onto the shoulder from the thread end; the screw stood thread down between the soft jaws opened about 1/8, its seat face and MHA-DT-34 on the jaw tops. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
+holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the head's trial fit, the screw out of the vise: MHA-DT-08 (MHA-DT-40 bonded in, MHA-DT-40 end first) then MHA-DT-34 slid onto the shoulder from the thread end; the screw stood thread down between the soft jaws opened about 1/8, its seat face and MHA-DT-34 on the jaw tops. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
@@ -491,7 +491,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "File the part-off pip flat with the smooth file, flat across the head face. Trial fit: stand the screw thread down between the open soft jaws with MHA-DT-08 and MHA-DT-34 on the shoulder, press MHA-DT-08 down onto MHA-DT-34 and that onto the jaw tops, and read the calipers' depth rod from the cup's rim to the head face. File the face flat and repeat until it reads {{cad.head_recess_min_in:.3dot}}–{{cad.head_recess_max_in:.3dot}} below the rim."
+instruction = "File the part-off pip flat with the smooth file, flat across the head face. Trial fit: stand the screw thread down between the open soft jaws with MHA-DT-08 and MHA-DT-34 on the shoulder, press MHA-DT-08 down onto MHA-DT-34 and that onto the jaw tops, and read the calipers' depth rod from MHA-DT-40's rim to the head face. File the face flat and repeat until it reads {{cad.head_recess_min_in:.3dot}}–{{cad.head_recess_max_in:.3dot}} below the rim."
 inspection = "Head face {{cad.head_recess_min_in:.3dot}}–{{cad.head_recess_max_in:.3dot}} below MHA-DT-40's rim, MHA-DT-08 pressed onto MHA-DT-34; never proud.\nStop: Proud, or less than {{cad.head_recess_min_in:.3dot}} below: file flat again and recheck. More than {{cad.head_recess_max_in:.3dot}} below: scrap; restart from {{setup.saw-blank}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_recess_band_mm}}" }]
 
