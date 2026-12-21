@@ -21,7 +21,7 @@ PIVOT_BORE_CALLOUT = f"{PIVOT_BORE_DRILL} DRILL THRU"
 OVERALL_LENGTH_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
 # The counterbore's three places are the glue clearance round the MHA-DT-40
 # cup (rule 4); the cup's rim is glued flush with the end face.
-COUNTERBORE_CALLOUT = f"{CUP_NUMBER} GLUED IN\nRIM FLUSH"
+COUNTERBORE_CALLOUT = f"{CUP_NUMBER}\nGLUED IN\nRIM FLUSH"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""
