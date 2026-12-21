@@ -224,10 +224,11 @@ def _cone_tip_radius_max(teeth: int) -> float:
     return (cone_gear_outside_dia_mm(teeth) + cone_gear_blank_dia_band(teeth)[0]) / 2.0
 
 # Solid stack (owner decision C1 keyed, 2026-11-09, PR #1992): collar -> 64T ->
-# T120..T030 keyed, then T024 bonded one STACK_FEELER off T030 with T018, T012,
-# and T006 (MHA-DT-37) butting it. FACE_WIDTH (6.8887) grows south only from the
-# 6.5 reference face (0.19435 south offset), keeping north faces fixed (tip set
-# shifted north by TIP_SET_SHIFT).
+# T120..T030 keyed, then T024 bonded one STACK_FEELER off T030 at fit-up with
+# T018, T012, and T006 (MHA-DT-37) butting it. FACE_WIDTH (6.8887) grows south
+# only from the 6.5 reference face (0.19435 south offset), keeping north faces
+# fixed. The model draws the tip set TIP_SET_SHIFT and the floating stack
+# STACK_POSE_SHIFT north of layout (cone_gear_model_shift).
 CONE_FACE = CONE_GEAR_FACE_WIDTH
 from dt_crank_drive_gear_spec import (  # noqa: E402
     FACE_WIDTH as GEAR64_FACE,
@@ -1027,7 +1028,8 @@ TIP_PRINT_WORST_CONTAINMENT_MM = tip_block_print_worst_containment_mm(
 )
 # Axial capture (#914): end screw pushes shaft south so CollarFace bears on
 # BossNorth (mated by name because point-pick SelectByID2 is view-dependent and
-# picked the collar OD on some seats, #916) and 64T seats on the collar north face.
+# picked the collar OD on some seats, #916); the 64T rides STACK_POSE_SHIFT
+# north of the collar's north face (CollarEndPlane) in the model.
 _POST_NORTH_STATION = POST_STATION + POST_CONE_BOSS_LENGTH / 2.0
 _GEAR64_SOUTH_STATION = GEAR64_CENTRE_STATION - GEAR64_FACE / 2.0
 # MHA-DT-VN-71 key (owner decision C1 keyed, 2026-11-09, PR #1992): sits in
@@ -1044,6 +1046,27 @@ CONE_KEY_SOUTH_LOCAL_Z = SHAFT_COLLAR_END + cone_key.END_SET_MM
 # 1/4-28 end screw in MHA-DT-21 locked by 91794A112 pinch screw. T024..T006,
 # bushing, and end screw shift TIP_SET_SHIFT_MM north of cone_line stations.
 TIP_SET_SHIFT = tip_cluster.TIP_SET_SHIFT_MM
+# Owner ruling 2026-12-20 (Pedro, #4710, option 1): the saved model draws the
+# floating stack (MHA-DT-07 and T120..T030 on the land-1 key) at the NORTH end
+# of its float, T030's north face on T024's south face, so the fit-up leaf's
+# gap shows between MHA-DT-07 and MHA-DT-04's thrust collar instead of between
+# T030 and T024.  T024 sits TIP_SET_SHIFT north of layout, so the stack rides
+# the same shift.  Placement only: the key stays at its keyseat's collar end
+# (step 1), and every station and check in this module books the stack from
+# the collar (the layout stations) with its whole float on top
+# (CONE_FLOAT_NORTH), which this pose lies inside, so none of them moves.
+STACK_POSE_SHIFT = TIP_SET_SHIFT
+
+
+def cone_gear_model_shift(j: int) -> float:
+    """How far north of its layout station cone gear ``j`` (T120 = 0) is
+    modelled: the feeler-set tip gears (T024 north) TIP_SET_SHIFT, the
+    floating stack STACK_POSE_SHIFT (its north limit, on T024)."""
+    if j >= dt_cone_gear_stack.TIP_SET_FIRST_INDEX:
+        return TIP_SET_SHIFT
+    return STACK_POSE_SHIFT
+
+
 TIP_GEAR_SOUTH_STATION = T006_NORTH_FACE + TIP_SET_SHIFT - CONE_FACE  # MHA-DT-37 origin
 BUSHING_SOUTH_STATION = T006_NORTH_FACE + TIP_SET_SHIFT
 BUSHING_NORTH_STATION = BUSHING_SOUTH_STATION + tip_cluster.BUSHING_LENGTH_MM
@@ -2844,8 +2867,6 @@ def _key_to_shaft(
     shaft_o,
     axis_dir,
     label,
-    *,
-    seat_plane: str = "",
 ) -> None:
     """Mate a gear rigidly onto the cone shaft in the order
     ``[coaxial, axial seat, parallel anti-spin]`` (required by the cone-gear
@@ -2853,8 +2874,7 @@ def _key_to_shaft(
 
     The Right-plane parallel mate pins spin along local +X (keyway/keyseat on
     land 1 for MHA-DT-VN-71 per owner decision C1 keyed, 2026-11-09, PR #1992;
-    cured bond phase on land 2 and MHA-DT-37's spigot). Passing ``seat_plane``
-    mates Front Plane coincident with that shaft datum instead of a distance."""
+    cured bond phase on land 2 and MHA-DT-37's spigot)."""
     p_o = _org(adapter, part)
     coincident_mate(
         adapter,
@@ -2863,7 +2883,7 @@ def _key_to_shaft(
         label=f"{label} coaxial",
         verify=(part, p_o),
     )
-    _axial_seat(adapter, part, shaft, shaft_o, axis_dir, p_o, label, seat_plane)
+    _axial_seat(adapter, part, shaft, shaft_o, axis_dir, p_o, label)
     parallel_mate(
         adapter,
         named_ref(f"Right Plane@{part}", "PLANE"),
@@ -2873,20 +2893,9 @@ def _key_to_shaft(
     )
 
 
-def _axial_seat(
-    adapter, part, shaft, shaft_o, axis_dir, p_o, label, seat_plane
-) -> None:
-    """Seat a gear axially on ``seat_plane`` (coincident, e.g. 64T on thrust
-    collar, #914) or by live Front-plane distance along ``axis_dir``."""
-    if seat_plane:
-        coincident_mate(
-            adapter,
-            named_ref(f"Front Plane@{part}", "PLANE"),
-            named_ref(f"{seat_plane}@{shaft}", "PLANE"),
-            label=f"{label} axial seat on {seat_plane}",
-            verify=(part, p_o),
-        )
-        return
+def _axial_seat(adapter, part, shaft, shaft_o, axis_dir, p_o, label) -> None:
+    """Seat a part axially by its live Front-plane distance along ``axis_dir``
+    off the shaft's Front plane."""
     d_axial = sum((p_o[k] - shaft_o[k]) * axis_dir[k] for k in range(3))
     distance_driver(
         adapter,
@@ -3487,12 +3496,13 @@ def build(adapter) -> dict[str, str]:
         ground=False,
         label="cone-shaft-key (MHA-DT-VN-71 in the land 1 keyseat)",
     )
+    # The floating stack sits STACK_POSE_SHIFT north of layout (#4710).
     gear64 = _place_on_shaft(
         adapter,
         "dt-crank-drive-gear",
-        GEAR64_CENTRE_STATION,
+        GEAR64_CENTRE_STATION + STACK_POSE_SHIFT,
         GEAR64_FACE,
-        label="crank-drive-gear (perpendicular, journal seat)",
+        label="crank-drive-gear (perpendicular, stack at its north limit)",
     )
     # Insert T120 seed here; stations 1..18 (T114..T012) are replicated via
     # CopyWithMates2 below (#228). T006 is a separate part (MHA-DT-37, owner
@@ -3501,7 +3511,10 @@ def build(adapter) -> dict[str, str]:
     seed_cg = _place_on_shaft(
         adapter,
         "dt-cone-gear",
-        SHAFT_T120_STATION + GEAR_AXIS_SHIFT + (CONE_FACE_STATION_REFERENCE - CONE_FACE) / 2.0,
+        SHAFT_T120_STATION
+        + GEAR_AXIS_SHIFT
+        + (CONE_FACE_STATION_REFERENCE - CONE_FACE) / 2.0
+        + cone_gear_model_shift(0),
         CONE_FACE,
         configuration=f"T{seed_teeth:03d}",
         label=f"cone-gear T{seed_teeth:03d}",
@@ -4145,9 +4158,7 @@ def build(adapter) -> dict[str, str]:
         label=f"cone key on the keyseat floor d={d_floor:.4f}",
         verify=(cone_key_part, key_o),
     )
-    _axial_seat(
-        adapter, cone_key_part, cone_shaft, cone_o, cone_axis_dir, key_o, "cone key", ""
-    )
+    _axial_seat(adapter, cone_key_part, cone_shaft, cone_o, cone_axis_dir, key_o, "cone key")
     _key_live = _org(adapter, cone_key_part)
     _key_local = [
         sum((_key_live[k] - cone_o[k]) * row[k] for k in range(3))
@@ -4159,7 +4170,9 @@ def build(adapter) -> dict[str, str]:
             f"cone key origin at shaft (x, y, z) {_key_local}, not on the keyseat "
             f"floor at its collar end {_key_want}"
         )
-    # 64T keyed to cone shaft with Front Plane on CollarEndPlane (#914).
+    # 64T keyed to cone shaft, its Front Plane (south face) a live distance off
+    # the shaft's Front Plane like the cone gears': STACK_POSE_SHIFT north of
+    # CollarEndPlane, the fit-up leaf's gap at the collar (#4710).
     cone_axis = named_ref(f"Axis1@{cone_shaft}", "AXIS")
     _key_to_shaft(
         adapter,
@@ -4170,7 +4183,6 @@ def build(adapter) -> dict[str, str]:
         cone_o,
         cone_axis_dir,
         "64T",
-        seat_plane="CollarEndPlane",
     )
     # Key T120 seed, then replicate T114..T012 via CopyWithMates2 (#228;
     # ~0.7 s/copy vs ~8.7 s authored).
@@ -4226,9 +4238,8 @@ def build(adapter) -> dict[str, str]:
     seed_status = component_constrained_status(adapter, seed_cg)
 
     def _ladder_offset(j: int) -> float:
-        """Axial offset from seed for station ``j`` (includes TIP_SET_SHIFT from T024 north)."""
-        shift = TIP_SET_SHIFT if j >= dt_cone_gear_stack.TIP_SET_FIRST_INDEX else 0.0
-        return j * SEAT_PITCH + shift
+        """Axial offset from seed for station ``j`` (cone_gear_model_shift)."""
+        return j * SEAT_PITCH + cone_gear_model_shift(j) - cone_gear_model_shift(0)
 
     copies = dt_cone_gear_stack.COUNT - 2  # T114..T012; T006 is MHA-DT-37
     with _telemetry.span("cone.replicate", copies=copies):
@@ -4343,6 +4354,26 @@ def build(adapter) -> dict[str, str]:
                 " over-defining"
             )
         reledger_to_solved(adapter, cg)
+    # The floating stack at its north limit (#4710): T030's north face on
+    # T024's south face, MHA-DT-07's south face STACK_POSE_SHIFT off the
+    # thrust collar (CollarEndPlane, SHAFT_COLLAR_END along the shaft).
+    def _shaft_z(comp: str) -> float:
+        t = component_transform(adapter, comp)
+        return sum((t[9 + k] * 1000.0 - cone_o[k]) * cone_axis_dir[k] for k in range(3))
+
+    _t030 = cone_gears[dt_cone_gear_stack.TIP_SET_FIRST_INDEX - 1][1]
+    _t024 = cone_gears[dt_cone_gear_stack.TIP_SET_FIRST_INDEX][1]
+    _stack_gap = _shaft_z(_t024) - (_shaft_z(_t030) + CONE_FACE)
+    _collar_gap = _shaft_z(gear64) - SHAFT_COLLAR_END
+    log(
+        f"cone stack at its north limit: T030 to T024 {_stack_gap:+.5f} mm, "
+        f"MHA-DT-07 off the collar {_collar_gap:.4f} mm"
+    )
+    if abs(_stack_gap) > 1e-4 or abs(_collar_gap - STACK_POSE_SHIFT) > 1e-4:
+        raise AssertionError(
+            f"cone stack pose: T030 to T024 {_stack_gap:+.5f} mm (want 0), MHA-DT-07 "
+            f"off the collar {_collar_gap:.5f} mm (want {STACK_POSE_SHIFT:.5f})"
+        )
     # T006 (MHA-DT-37, owner decision C1 keyed, 2026-11-09, PR #1992) and
     # bonded bushing MHA-DT-38.
     _key_to_shaft(
@@ -5092,7 +5123,10 @@ def build(adapter) -> dict[str, str]:
             allowed_pairs=ALLOWED_PAIRS,
         )
         gear64_post_measure.measure(
-            solved_adapter, post_origin=tuple(_PPOST), gear_offset=GEAR64_POST_OFFSET
+            solved_adapter,
+            post_origin=tuple(_PPOST),
+            gear_offset=GEAR64_POST_OFFSET,
+            stack_air=STACK_POSE_SHIFT,
         )
 
     for settings in (bank_settings, drum_station_setting):

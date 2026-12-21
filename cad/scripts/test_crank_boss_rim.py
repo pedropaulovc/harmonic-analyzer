@@ -55,6 +55,18 @@ def test_the_64t_station_is_the_collar_stack() -> None:
         rim.clearances(gear_offset=SEATED + 0.1)
 
 
+def test_the_model_pose_books_the_stack_air_off_the_collar() -> None:
+    """#4710: the saved model draws the floating stack off the collar; the
+    nominal envelope there stands the cone boss end that much farther, and
+    a gear offset that does not match its stated air is refused."""
+    air = 0.4826
+    seated = rim.clearances(gear_offset=SEATED, worst=False)
+    posed = rim.clearances(gear_offset=SEATED + air, worst=False, stack_air=air)
+    assert posed["cone boss end"] == pytest.approx(seated["cone boss end"] + air, abs=1e-3)
+    with pytest.raises(ValueError, match="butts are open"):
+        rim.clearances(gear_offset=SEATED, worst=False, stack_air=air)
+
+
 def test_the_face_width_band_never_moves_the_seated_south_face(monkeypatch) -> None:
     """The face-width band extends north; the entire post proof is invariant."""
     before = rim.clearances(gear_offset=SEATED)
