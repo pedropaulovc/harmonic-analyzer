@@ -612,12 +612,13 @@ def on_shaft(station, face):
 expect(
     DT,
     "dt-crank-drive-gear-1",
-    on_shaft(d.GEAR64_CENTRE_STATION, d.GEAR64_FACE),
+    on_shaft(d.GEAR64_CENTRE_STATION + d.STACK_POSE_SHIFT, d.GEAR64_FACE),
     d.ROT_Y_INCLINE,
     "crank-drive-gear 64T",
 )
-# The MHA-DT-03 family is T120..T012 (COUNT - 1 instances); from T024 north
-# the feeler-set stations sit TIP_SET_SHIFT further on (_ladder_offset).
+# The MHA-DT-03 family is T120..T012 (COUNT - 1 instances), each its modelled
+# shift north of layout (cone_gear_model_shift: the floating stack at its north
+# limit, the feeler-set tip gears from T024 north).
 for j in range(d.dt_cone_gear_stack.COUNT - 1):
     expect(
         DT,
@@ -628,7 +629,7 @@ for j in range(d.dt_cone_gear_stack.COUNT - 1):
             + d.GEAR_AXIS_SHIFT
             + (d.CONE_FACE_STATION_REFERENCE - d.CONE_FACE) / 2.0
             + j * d.SEAT_PITCH
-            + (d.TIP_SET_SHIFT if j >= d.dt_cone_gear_stack.TIP_SET_FIRST_INDEX else 0.0),
+            + d.cone_gear_model_shift(j),
             d.CONE_FACE,
         ),
         d.ROT_Y_INCLINE,
