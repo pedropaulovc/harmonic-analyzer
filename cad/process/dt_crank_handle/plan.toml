@@ -92,7 +92,7 @@ title = "This job"
 rows = [
   ["Ends", "The handle's end (it takes the cup) is out of the chuck; the nose is parted off beside the chuck."],
   ["Oak", "Dry cuts only: no oil or coolant touches the oak, and the hands stay clean of oil; it would spoil the ink, the varnish and the epoxy."],
-  ["Cup", "MHA-DT-40, the steel cup, is made first (its own traveler); Setup 5 epoxies it in."],
+  ["Cup", "MHA-DT-40, the steel cup, is made first (its own traveler); {{setup.bench-glue-cup}} epoxies it in."],
 ]
 
 [cad]

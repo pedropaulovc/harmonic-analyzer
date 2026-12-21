@@ -14,7 +14,7 @@
   <line class="datum" x1="420.00" y1="60" x2="420.00" y2="96"/>
   <text class="datum-label" x="426.00" y="72">Z0 the rim</text>
   <path class="cutter" d="M367.50 185.50L500.00 185.50L500.00 241.75L367.50 241.75Z"/>
-  <rect class="cutter" x="500.00" y="165.50" width="140" height="96.25"/>
+  <rect class="cutter" x="500.00" y="175.50" width="140" height="76.00"/>
   <text class="label" x="508.00" y="215.50">boring holder</text>
   <text class="label" x="300" y="340">3/16 end mill: end on the floor at Z−{{process.depth_aim_in:.3dot}}, near flute on the wall</text>
 </svg>
