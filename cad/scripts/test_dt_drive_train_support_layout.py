@@ -1582,10 +1582,13 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Re-deriving the installed solid from the unchanged 52.319 mm FREE form
     # (#3778, owner ruling 2026-12-12, Q3 Option A; physical as-formed blade
     # root cantilever arm) lowers CONTACT_T from 23.0 to 22.543 mm, shifting
-    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.
+    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.  #4713's
+    # shorter, domed MHA-DT-22 lightened the swing (corner gravity moments
+    # 15.08 / 25.64 N.mm, were 15.28 / 25.98), so the east room opened to
+    # ~0.648.
     east = min(east_room)
     west = min(west_room)
-    assert east == pytest.approx(0.6073, abs=0.005)
+    assert east == pytest.approx(0.6484, abs=0.005)
     assert west == pytest.approx(0.7192, abs=0.005)
     window = min(east, west)
 
@@ -1600,8 +1603,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Evaluated on the after_setting RSS basis (tolerance-policy.md, owner
     # rulings 2026-11-11 and 2026-11-24; check register
     # cad/config/checks/test-dt-drive-train-support-layout.yaml):
-    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6073,
-    #   +0.121 mm / +.0047 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
+    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6484,
+    #   +0.162 mm / +.0064 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
     #   +.0144 in margin).
     # - Plain arithmetic sum (reported beside RSS): east 0.6553 mm (+0.320 +
     #   0.33533), west 0.5233 mm (+0.188 + 0.33533).
@@ -1615,8 +1618,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Legacy #1037 gage-leaf-against-MHA-DT-18-east-end stop stack
     # (after_setting basis, tolerance-policy.md owner rulings 2026-11-11 and
     # 2026-11-24: combine independent residuals by RSS, with the plain sum
-    # beside it). RSS = 0.4209 mm (+0.186 mm / +.0073 in margin); plain sum =
-    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6073 mm.
+    # beside it). RSS = 0.4209 mm (+0.228 mm / +.0090 in margin); plain sum =
+    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6484 mm.
     placement = {
         "gage leaf tolerance": _LEAF_TOL,
         "MHA-DT-18 east end from its pivot bore, .XX": printed_deviations(
