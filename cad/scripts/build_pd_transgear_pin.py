@@ -52,6 +52,7 @@ from _drawing_marks import (
     clear_dimensions_for_drawing,
     mark_dimensions_for_drawing,
 )
+from _limit_tolerance import set_limits
 from _part_pmi import author_part_pmi
 import pd_transgear_pin_callouts as callouts
 from pd_transgear_pin_callouts import DRAWING_NOTES
@@ -72,8 +73,10 @@ from pd_transgear_pin_spec import (
     TAIL_THREAD,
     TAIL_THREAD_RUNOUT,
     TIP_DOME_R,
+    TIP_DOME_R_LIMITS,
     TIP_DOME_SAG,
     TIP_STATION,
+    UNIT,
 )
 
 PART_NAME = "pd-transgear-pin"
@@ -462,11 +465,21 @@ def build(adapter) -> dict[str, str]:
     )
     volume_check(adapter, "cosmetic thread cuts nothing", V_TOTAL, 0.005 * V_TOTAL)
 
-    # No model-owned bands (drawing-simplicity-policy.md `How the repository
-    # implements the guidelines`): the shank's Ø and the tail's are
+    # No other model-owned bands (drawing-simplicity-policy.md `How the
+    # repository implements the guidelines`): the shank's Ø and the tail's are
     # references (the shank made to fit its mates, note 1; the tail the
     # thread's blank), and every station prints its places under the title
-    # block.
+    # block. The tip dome's R prints the Haas leaves' 1/16 and 3/32 about its
+    # 5/64 model (pd_transgear_pin_spec.TIP_DOME_R_LIMITS; R52 option B after
+    # the owner's 2026-12-20 ask to fit the Haas gauge, #4171/#2144).
+    set_limits(
+        adapter,
+        "TipDomeProfile",
+        "TipDomeR",
+        limits=TIP_DOME_R_LIMITS,
+        places=DRAWING_PRECISION["TipDomeProfile"]["TipDomeR"],
+        display_unit=UNIT,
+    )
 
     apply_material(adapter, MATERIAL)
     apply_color(adapter, POLISHED_STEEL)

@@ -51,6 +51,7 @@ from _drawing_common import (
 from _drawing_detail_crop import native_circle_geometry
 from _drawing_dimension_import import curate_view_dimensions, import_cosmetic_threads
 from _drawing_dimensions import assert_imported_precision
+from _imported_limits import assert_imported_limits
 from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_attached_note
 from _drawing_projection import model_point_in_view
@@ -70,6 +71,7 @@ from mg_wheel_axle_spec import (
     BACK_Y,
     DOME_H,
     DOME_R,
+    DOME_R_LIMITS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     LIMIT_PAIRS,
@@ -102,7 +104,7 @@ from _printed_limits import limits
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (axis +Y: back end at BACK_Y is the length datum, shank to STEP_Y,
-# relief, #4-40 blank to THREAD_END_Y, R.07 dome to TIP_Y). Shank is stock Ø3/16
+# relief, #4-40 blank to THREAD_END_Y, R 5/64 dome to TIP_Y). Shank is stock Ø3/16
 # drill rod (REF, callouts.PIN_LIMITS); thread blank carries ASME B1.1 #4-40
 # UNC-2A major limits; relief root rounds print R.008 MAX.
 _P = DRAWING_PRECISION["PinProfile"]
@@ -151,7 +153,7 @@ requirement(
         "outward": ([0.0, 1.0, 0.0], ("TIP_Y",)),
         "length_ref": (PIN_LEN, ("PIN_LEN",)),
         "length_from": ("datum_end", ("PIN_LEN",)),
-        "radius": (limits(DOME_R, _P["DomeR"], unit=UNIT), ("DOME_R", "UNIT")),
+        "radius": (list(DOME_R_LIMITS), ("DOME_R_LIMITS",)),
         "radius_nominal": (DOME_R, ("DOME_R",)),
         "height_ref": (DOME_H, ("DOME_H",)),
     },
@@ -833,9 +835,10 @@ def _pin_stock_reference(adapter: Any, named: dict[str, Any]) -> None:
     )
 
 
-def _assert_relief_limits(named: dict[str, Any]) -> None:
+def _assert_relief_limits(adapter: Any, named: dict[str, Any]) -> None:
     """Each relief size imported with its part's native tolerance: the root
-    radius's single limit, the width's LIMIT pair."""
+    radius's single limit, the width's LIMIT pair; and the dome R's LIMIT
+    pair (DOME_R_LIMITS) at its authored tolerance places."""
     for (_feature, name), (limit, tol_type) in SINGLE_LIMITS.items():
         dimension = _early_bound(_display(named[name]).GetDimension2(0), "IDimension")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
@@ -860,6 +863,9 @@ def _assert_relief_limits(named: dict[str, Any]) -> None:
             raise RuntimeError(
                 f"{name} lost its part's pair: type {int(tolerance.Type)}, {read!r} m"
             )
+    assert_imported_limits(
+        adapter, named.values(), {"DomeR": DOME_R_LIMITS}, DRAWING_PRECISION_BY_NAME
+    )
 
 
 @_telemetry.traced("wheel_axle.relief_roots_leader")
@@ -935,7 +941,7 @@ def _assert_detail_settled(adapter: Any, detail: Any, named: dict[str, Any]) -> 
         raise RuntimeError(
             f"settled wheel-axle dimensions hidden {hidden}, dangling {dangling}"
         )
-    _assert_relief_limits(named)
+    _assert_relief_limits(adapter, named)
     _assert_part_authored_text(named)
     _assert_relief_root_landing(adapter, detail, named)
 
@@ -1056,7 +1062,7 @@ def build(adapter: Any) -> dict[str, str]:
     named = _by_name(adapter, annotations)
     _pin_stock_reference(adapter, named)
     _assert_part_authored_text(named)
-    _assert_relief_limits(named)
+    _assert_relief_limits(adapter, named)
     _dress_relief_roots(adapter, named)
     _assert_relief_root_landing(adapter, detail, named)
     for name in BROKEN_LINE_DIMENSIONS:

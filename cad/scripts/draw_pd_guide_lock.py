@@ -49,6 +49,7 @@ from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
+from _imported_limits import assert_imported_limits
 from _gtol_cylinder import CylinderFace
 from _gtol_planar import PlanarFace
 from _hole_spec import blind_cut_dia_mm
@@ -60,6 +61,7 @@ from _session import run_build
 import _telemetry
 from pd_guide_lock_spec import (
     CORNER_R,
+    CORNER_R_LIMITS,
     DRAWING_PRECISION_BY_NAME,
     HOLE_LOCATION_PLACES,
     HOLE_SPEC,
@@ -266,8 +268,8 @@ requirement(
     requirements=("radius",),
     fields={
         "radius": (
-            limits(CORNER_R, _P["CornerR"], unit=UNIT),
-            ("CORNER_R", "UNIT", (_SELF, "FRONT_KEEP")),
+            list(CORNER_R_LIMITS),
+            ("CORNER_R_LIMITS", (_SELF, "FRONT_KEEP")),
         ),
         "radius_nominal": (CORNER_R, ("CORNER_R",)),
         "count": (4, ((_SELF, "DIMENSION_PREFIXES"),)),
@@ -517,6 +519,9 @@ def build(adapter: Any) -> dict[str, str]:
         *curate_view_dimensions(adapter, right, keep=RIGHT_KEEP, view_label="right"),
     ]
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_limits(
+        adapter, annotations, {"CornerR": CORNER_R_LIMITS}, DRAWING_PRECISION_BY_NAME
+    )
     _set_dimension_prefixes(adapter, annotations, DIMENSION_PREFIXES)
     _thickness_reference(adapter, annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS, location="above")

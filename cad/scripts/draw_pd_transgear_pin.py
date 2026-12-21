@@ -52,6 +52,7 @@ from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _feature_requirements import part_metadata, requirement
+from _imported_limits import assert_imported_limits
 from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
 from _gtol_planar import PlanarFace
@@ -90,6 +91,7 @@ from pd_transgear_pin_spec import (
     TAIL_THREAD_RUNOUT,
     TAIL_THREAD_RUNOUT_PLACES,
     TIP_DOME_R,
+    TIP_DOME_R_LIMITS,
     TIP_DOME_SAG,
     TIP_STATION,
     TIP_STATION_BAND,
@@ -257,10 +259,7 @@ requirement(
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": LENGTH}, ("LENGTH",)),
         "outward": ([0.0, 0.0, 1.0], ("LENGTH",)),
-        "radius": (
-            limits(TIP_DOME_R, _P["TipDomeR"], unit=UNIT),
-            ("TIP_DOME_R", "UNIT", _KEEP),
-        ),
+        "radius": (list(TIP_DOME_R_LIMITS), ("TIP_DOME_R_LIMITS", _KEEP)),
         "radius_nominal": (TIP_DOME_R, ("TIP_DOME_R",)),
         "height_ref": (TIP_DOME_SAG, ("TIP_DOME_SAG", _KEEP)),
         "length_ref": (
@@ -625,6 +624,9 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_limits(
+        adapter, annotations, {"TipDomeR": TIP_DOME_R_LIMITS}, DRAWING_PRECISION_BY_NAME
+    )
     _assert_part_authored_text(adapter, annotations)
     _dress_seat_radius(adapter, annotations)
     _overall_reference(adapter, side)

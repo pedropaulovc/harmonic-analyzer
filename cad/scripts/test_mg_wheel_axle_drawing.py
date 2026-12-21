@@ -48,19 +48,22 @@ def test_spec_values_are_the_drill_rod_pin() -> None:
     assert spec.RELIEF_WIDTH >= spec.DIE_RUNOUT >= spec.THREAD_PITCH
     assert spec.FULL_THREAD_START_Y == pytest.approx(spec.STEP_Y + spec.RELIEF_WIDTH)
     assert spec.FULL_THREAD_END_Y == pytest.approx(spec.THREAD_END_Y - 0.635)
-    # The dome's R prints .07 exactly; its height follows through the thread
-    # major's edge.
-    assert spec.DOME_R == pytest.approx(0.07 * 25.4)
+    # The dome's R is 5/64 and prints as the Haas leaves' 1/16 and 3/32
+    # (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20
+    # ask to fit the Haas gauge, #4171/#2144); its height follows through the
+    # thread major's edge.
+    assert spec.DOME_R == pytest.approx(5.0 / 64.0 * 25.4)
+    assert [x / 25.4 for x in spec.DOME_R_LIMITS] == pytest.approx([0.0625, 0.0938])
     assert (spec.DOME_R - spec.DOME_H) ** 2 + (spec.THREAD_MAJOR / 2.0) ** 2 == (
         pytest.approx(spec.DOME_R**2)
     )
     # Owner ruling 2026-12-01, traveler campaign Q7: the thread prints to the
-    # dome's apex, the model's .324 plus the dome's .028, at -.010 and an
+    # dome's apex, the model's .324 plus the dome's .024, at -.010 and an
     # upper limit derived from the trial's flush start (Q7c option 2:
-    # .114 past the locknut at R.08 on the Ø.1061 blank, floored to .001);
-    # the tangent follows over the dome R's .06-.08 and the 2A blank.
+    # .114 past the locknut at the largest R on the Ø.1061 blank, floored to
+    # .001); the tangent follows over the dome R's limits and the 2A blank.
     assert spec.APEX_LEN == pytest.approx(spec.THREAD_LEN + spec.DOME_H)
-    assert round(spec.APEX_LEN / 25.4, 3) == 0.352
+    assert round(spec.APEX_LEN / 25.4, 3) == 0.348
     assert spec.APEX_LEN_BAND == pytest.approx((0.008 * 25.4, -0.010 * 25.4))
     assert spec.FLUSH_LOCKNUT_FACE_MIN == pytest.approx(0.226 * 25.4, abs=1e-6)
     assert spec._APEX_MAX == pytest.approx(
@@ -75,10 +78,10 @@ def test_spec_values_are_the_drill_rod_pin() -> None:
     )
     assert spec.dome_cap(spec.DOME_R, spec.THREAD_MAJOR) == spec.DOME_H
     assert [x / 25.4 for x in spec.DOME_H_LIMITS] == pytest.approx(
-        [0.0201, 0.0385], abs=5e-5
+        [0.0164, 0.0348], abs=5e-5
     )
     assert [x / 25.4 for x in spec.THREAD_END_LIMITS] == pytest.approx(
-        [0.3035, 0.3399], abs=5e-5
+        [0.3029, 0.3392], abs=5e-5
     )
     # Pressed to the gauge past the spacer's outer face (owner ruling
     # 2026-11-21), the spacer on the bar's front face (the origin), the gauge
@@ -306,12 +309,12 @@ def test_wheel_group_stack_fits_the_pin() -> None:
     # The first nut on FULL thread, clear of the step's relief.
     assert group.NUT_RUNOUT_MARGIN == pytest.approx(0.009 * 25.4, abs=1e-6)
     # The ruled 2.9 floored to .114; the apex band's upper limit is derived
-    # so the flush start's long corner (R.08 on the Ø.1061 blank) closes
+    # so the flush start's long corner (R.0938 on the Ø.1061 blank) closes
     # under it (owner ruling 2026-12-01, traveler campaign Q7c option 2).
     assert spec.THREAD_PAST_LOCKNUT_LIMIT == pytest.approx(0.114 * 25.4)
     assert spec.THREAD_PAST_LOCKNUT_LIMIT <= 2.9
     assert group.THREAD_PAST_LOCKNUT_MAX == pytest.approx(
-        0.1139 * 25.4, abs=5e-5 * 25.4
+        0.1132 * 25.4, abs=5e-5 * 25.4
     )
     assert group.THREAD_PAST_LOCKNUT_MAX <= spec.THREAD_PAST_LOCKNUT_LIMIT
     assert not hasattr(group, "THREAD_PAST_LOCKNUT_ACCEPTED")

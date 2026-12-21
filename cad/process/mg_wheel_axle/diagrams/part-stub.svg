@@ -4,9 +4,9 @@
   <text class="title" x="20" y="22">{{setup.tip-end-thread-blank}}, {{op.part-off-stub}}: the grooving tool parts the stub off at Z0 (detail, 1200 px/in)</text>
   <line class="centre-line" x1="20" y1="200" x2="740" y2="200"/>
   <rect class="part-waste" x="404" y="135.2" width="156" height="129.6"/>
-  <rect class="part-removed" x="380" y="163.4" width="24" height="36.6"/>
-  <rect class="part-removed" x="380" y="200" width="24" height="36.6"/>
-  <path class="part-kept" d="M140 135.2L354.8 135.2L354.8 140L363.2 140L363.2 149.6L371.6 149.6L371.6 163.4L380 163.4L380 236.6L371.6 236.6L371.6 250.4L363.2 250.4L363.2 260L354.8 260L354.8 264.8L140 264.8L132 232.4L140 200L132 167.6Z"/>
+  <rect class="part-removed" x="380" y="164.2" width="24" height="35.8"/>
+  <rect class="part-removed" x="380" y="200" width="24" height="35.8"/>
+  <path class="part-kept" d="M140 135.2L358.8 135.2L358.8 140.5L365.8 140.5L365.8 150.4L372.9 150.4L372.9 164.2L380 164.2L380 235.8L372.9 235.8L372.9 249.6L365.8 249.6L365.8 259.5L358.8 259.5L358.8 264.8L140 264.8L132 232.4L140 200L132 167.6Z"/>
   <path class="part-rest" d="M476.9 200L632.7 110L740 110L736 155L740 200L736 245L740 290L632.7 290Z"/>
   <path class="cutter" d="M380 204L404 204L404 385L392 381L380 385Z"/>
   <line class="arrow" x1="422" y1="370" x2="422" y2="260"/>
@@ -17,7 +17,7 @@
   <text class="label" x="560" y="60">the stub stays on the dead centre</text>
   <line class="leader" x1="600" y1="64" x2="640" y2="110"/>
   <circle class="leader-dot" cx="640" cy="110" r="2"/>
-  <path class="datum" d="M373.5 163.9L380.5 163.9L380.5 170.4Z"/>
+  <path class="datum" d="M373.5 164.7L380.5 164.7L380.5 171.2Z"/>
   <text class="datum-label" x="340" y="100">Z0</text>
   <line class="leader" x1="356" y1="104" x2="376" y2="162"/>
 </svg>

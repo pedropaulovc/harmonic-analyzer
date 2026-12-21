@@ -125,11 +125,15 @@ def dome_cap(radius: float, major: float) -> float:
     return radius - math.sqrt(radius**2 - (major / 2.0) ** 2)
 
 
-# The spherical tip through the thread-major edge: its R prints .XX, the
-# height follows from it.
-DOME_R = 1.778  # .07
-DOME_R_PLACES = 2
-DOME_H = dome_cap(DOME_R, THREAD_MAJOR)  # .028
+# The spherical tip through the thread-major edge: R 5/64, printed as the LIMIT
+# pair R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32 leaves
+# (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask
+# to fit the Haas gauge, #4171/#2144: no .XX band can be read end to end on
+# 1/64 leaves); the height follows from it.
+DOME_R = 1.984375  # 5/64
+DOME_R_PLACES = 4
+DOME_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
+DOME_H = dome_cap(DOME_R, THREAD_MAJOR)  # .0237
 PIN_LEN = SHANK_LEN + THREAD_LEN + DOME_H  # a reference: the dome sets it
 # Step to the dome's APEX, the printed thread length (owner ruling
 # 2026-12-01, Q7 option a: "derive the value from the model"). The step is
@@ -138,19 +142,18 @@ PIN_LEN = SHANK_LEN + THREAD_LEN + DOME_H  # a reference: the dome sets it
 # datum) and the shank's band stays out of the thread's stack; the apex is
 # the end a caliper depth rod finds. Its band follows the trial's flush
 # start below.
-APEX_LEN = THREAD_LEN + DOME_H  # .352
+APEX_LEN = THREAD_LEN + DOME_H  # .3477, prints .348
 APEX_LEN_PLACES = 3
 
 # The thread end follows the apex less the dome's cap, over the dome R's
-# printed .XX limits and the turned blank (the #4-40 UNC-2A major, ASME B1.1
+# printed limits and the turned blank (the #4-40 UNC-2A major, ASME B1.1
 # .1061 MIN; the basic major the model turns, never under the class's
-# largest): deepest at R.06 on the basic major, shallowest at R.08 on the 2A
-# minimum. mg_wheel_group sizes the stack at these limits.
-_DOME_R_DEV = printed_deviations(DOME_R, DOME_R_PLACES, unit=UNIT)
+# largest): deepest at R.0625 on the basic major, shallowest at R.0938 on the
+# 2A minimum. mg_wheel_group sizes the stack at these limits.
 DOME_H_LIMITS = (
-    dome_cap(DOME_R + _DOME_R_DEV[1], THREAD_MAJOR_MIN_2A_MM[THREAD]),
-    dome_cap(DOME_R + _DOME_R_DEV[0], THREAD_MAJOR),
-)  # .0201 .. .0385
+    dome_cap(DOME_R_LIMITS[1], THREAD_MAJOR_MIN_2A_MM[THREAD]),
+    dome_cap(DOME_R_LIMITS[0], THREAD_MAJOR),
+)  # .0164 .. .0348
 if not DOME_H_LIMITS[0] < DOME_H < DOME_H_LIMITS[1]:
     raise AssertionError("wheel-axle dome cap limits do not hold the model's cap")
 
@@ -214,7 +217,7 @@ FLUSH_LOCKNUT_FACE_MIN = (
 # the upper limit derived from the honest worst case (owner ruling
 # 2026-12-01 (Pedro), traveler campaign Q7c option 2: "Tighten the apex's
 # upper limit so THREAD_PAST_LOCKNUT_MAX closes at DETAIL B's printed .114
-# in the honest worst case (R.08 on the Ø.1061 blank)"): the longest apex
+# in the honest worst case (R.08 on the Ø.1061 blank)"; R.0938 since R52):
 # whose shallowest cap leaves at most .114 of thread past the locknut at the
 # flush start, floored to the printed .001. The trial can only slide the
 # axle out, so a longer thread end has no remedy.
@@ -226,7 +229,7 @@ APEX_LEN_BAND = (round(_APEX_UPPER_IN * MM_PER_IN, 6), -0.254)  # +.008/-.010
 THREAD_END_LIMITS = (
     APEX_LEN + APEX_LEN_BAND[1] - DOME_H_LIMITS[1],
     APEX_LEN + APEX_LEN_BAND[0] - DOME_H_LIMITS[0],
-)  # .3035 .. .3399
+)  # .3029 .. .3392
 
 STEP_Y = STEP_STATION
 BACK_Y = STEP_Y - SHANK_LEN  # -8.91: 0.59 inside the 9.5 bar's back face
@@ -254,15 +257,17 @@ DRAWING_BANDS: dict[tuple[str, str], tuple[float, float]] = {
 }
 # The relief's root radius prints as a single MAX limit (model value =
 # limit); its width as a LIMIT pair, (MIN, MAX) mm, the model at the MAX; its
-# Ø on the title block.
+# Ø on the title block. The dome R prints DOME_R_LIMITS about its 5/64 model
+# (_limit_tolerance.set_limits).
 SINGLE_LIMITS: dict[tuple[str, str], tuple[float, int]] = {
     ("ReliefRoots", "ReliefRootR"): (RELIEF_ROOT_R, TOL_TYPE_MAX),
 }
 LIMIT_PAIRS: dict[tuple[str, str], tuple[float, float]] = {
     ("PinProfile", "ReliefWidth"): (RELIEF_WIDTH_MIN, RELIEF_WIDTH),
 }
-# Inch places; the overall reference and the dome R .XX. The sheet dresses the
-# stock Ø as its exact fraction (draw_mg_wheel_axle._pin_stock_reference).
+# Inch places; the overall reference .XX and the dome R's .XXXX limits. The
+# sheet dresses the stock Ø as its exact fraction
+# (draw_mg_wheel_axle._pin_stock_reference).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinProfile": {
         "PinDia": 2,

@@ -289,14 +289,14 @@ def test_printed_bands_are_the_sheets() -> None:
     # Owner ruling 2026-12-01, traveler campaign Q7: printed to the dome's
     # apex, its upper limit derived (Q7c); the run on the Ø to the tangent
     # follows over the dome's R and the blank.
-    assert _inch(pin["step"]["thread_apex_length"]) == [0.342, 0.360]
-    assert _inch(pin["step"]["thread_length"]) == [0.3035, 0.3399]
+    assert _inch(pin["step"]["thread_apex_length"]) == [0.3377, 0.3557]
+    assert _inch(pin["step"]["thread_length"]) == [0.3029, 0.3392]
     assert pin["step"]["thread_length_nominal"] / IN == pytest.approx(0.324)
     assert pin["step"]["thread"] == "#4-40 UNC"
     assert _inch(pin["step"]["dia"]) == [0.1061, 0.1112]
     assert _inch(pin["groove"]["dia"]) == [0.066, 0.076]
     assert _inch(pin["groove"]["width"]) == [0.028, 0.043]
-    assert _inch(pin["far_end"]["radius"]) == [0.06, 0.08]
+    assert _inch(pin["far_end"]["radius"]) == [0.0625, 0.0938]
     assert pin["outer"]["dia_ref"] == pytest.approx(3 / 16 * IN)
 
 

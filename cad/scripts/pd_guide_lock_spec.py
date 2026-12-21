@@ -64,10 +64,14 @@ LOCK_STOCK_SKU = "7702N136"
 LOCK_STOCK_CALLOUT = "SHEET AS SUPPLIED"
 # 2026-10-11 (user): rounded plan corners matching the ch22 back photo
 # (page001_img01; at 3.60 px/mm platen scale, 269.64 mm = 970 px, corner arcs
-# span ~6.3 px, R ~1.75 mm upper bound). R.07 prints .XX; since R is smaller
-# than every hole's edge offset, each hole sits outside its corner's R x R
-# square and edge distances measure to straight edges.
-CORNER_R = 1.778  # .07
+# span ~6.3 px, R ~1.75 mm upper bound). R 5/64, printed as the LIMIT pair
+# R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32 leaves (delegated
+# ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask to fit the
+# Haas gauge, #4171/#2144: no .XX band can be read end to end on 1/64 leaves);
+# since R is smaller than every hole's edge offset, each hole sits outside its
+# corner's R x R square and edge distances measure to straight edges.
+CORNER_R = 1.984375  # 5/64
+CORNER_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
 # Screw-hole layout matching guide pitch: two stations at x +/-.276 about the
 # hole pattern's centre on the rail tap row. R9-49: 1/8 DRILL (.125) over #4-40
 # major absorbs transfer error (pd_vn_guide_lock_screw_spec.LOCK_SET_OFFSET).
@@ -117,13 +121,14 @@ HOLE_LOCATION_DIMENSIONS = DRAWING_DIMENSIONS["ScrewHoles"]
 # to keep bar overlap (_assert_lock_retention) and latch-hook/spacer clearance.
 # Width prints .XX so right-end wall stays above target (.X +/-.1 would drop
 # below target) and skew overhang stays bounded
-# (pd_vn_guide_lock_screw_spec.CORNER_OVERHANG_MAX). CornerR prints .XX (4X) so
-# corner arcs stay clear of holes.
+# (pd_vn_guide_lock_screw_spec.CORNER_OVERHANG_MAX). CornerR prints its
+# CORNER_R_LIMITS at .XXXX (4X); their upper keeps the corner arcs clear of
+# the holes.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "LockProfile": {"Width": 2, "Height": 2},
     "Lock": {"Depth": 4},
     "ScrewHoles": {name: HOLE_LOCATION_PLACES for name in HOLE_LOCATION_DIMENSIONS},
-    "Corners": {"CornerR": 2},
+    "Corners": {"CornerR": 4},
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: places
@@ -189,10 +194,7 @@ HOLE_WALL_TEXT = f"WALL {_HOLE_WALL_IN:.3f}".replace(" 0.", " .") + " MIN TO EDG
 # outside its corner's R x R square at the largest printed radius, the
 # nearest boundary to every hole is a straight edge, so the ligaments above
 # hold unchanged.
-_, _CORNER_R_UPPER = printed_deviations(
-    CORNER_R, DRAWING_PRECISION["Corners"]["CornerR"], unit=UNIT
-)
-_CORNER_R_MAX = CORNER_R + _CORNER_R_UPPER
+_CORNER_R_MAX = CORNER_R_LIMITS[1]
 _HOLE_EDGE_OFFSETS_MIN = (
     min(x for x, _ in HOLE_XY) - HOLE_PLACEMENT_BAND,
     _WIDTH_MIN - max(x for x, _ in HOLE_XY) - HOLE_PLACEMENT_BAND,

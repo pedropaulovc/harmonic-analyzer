@@ -76,7 +76,8 @@ def test_the_tail_is_a_die_cut_4_40_under_the_shank() -> None:
     assert spec.TAIL_DIA < spec.DIA_MIN
     assert spec.TAIL_SHOULDER_STATION == pytest.approx(1.52 * 25.4)
     assert spec.TIP_STATION == pytest.approx(1.85 * 25.4)
-    assert spec.TIP_DOME_R == pytest.approx(0.07 * 25.4)
+    assert spec.TIP_DOME_R == pytest.approx(5.0 / 64.0 * 25.4)
+    assert [x / 25.4 for x in spec.TIP_DOME_R_LIMITS] == pytest.approx([0.0625, 0.0938])
     assert spec.TAIL_THREAD_RUNOUT >= 1.5 * spec.TAIL_THREAD_PITCH - 1e-9
     low, high = spec.TAIL_FULL_THREAD_RANGE
     assert high - low >= spec.TAIL_THREAD_RUNOUT

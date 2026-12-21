@@ -66,7 +66,7 @@ _FRONT = (_front.THICKNESS_MIN, _front.THICKNESS_MAX)
 # ruling 2026-12-01, traveler campaign Q7), so the thread end (the tangent)
 # is the apex's band less the dome's cap over its printed R and the turned
 # blank (mg_wheel_axle_spec.THREAD_END_LIMITS).
-_THREAD = _pin.THREAD_END_LIMITS  # .3035 .. .3399
+_THREAD = _pin.THREAD_END_LIMITS  # .3029 .. .3392
 _NUTS = (2.0 * _nut.THICKNESS_MIN, 2.0 * _nut.THICKNESS_MAX)
 
 # The trial (C11) accepts on things to see, at the go leaf's endshake
@@ -100,7 +100,7 @@ _FLUSH_INSIDE_MIN = _pin.FLUSH_INSIDE_MIN  # .032
 TRIAL_SLIDE_TARGET = _pin.TIP_INCOMPLETE  # .025, DETAIL B's low limit
 _SLID_INSIDE_MIN = (
     _THREAD[0] - TRIAL_SLIDE_TARGET - ENDSHAKE_MIN - _FRONT[1] - _NUTS[1]
-)  # .0485
+)  # .0479
 TRIAL_STEP_INSIDE_HUB_MIN = min(_FLUSH_INSIDE_MIN, _SLID_INSIDE_MIN)  # .032
 TRIAL_ENDSHAKE_DROP = ENDSHAKE_MAX - ENDSHAKE_MIN
 if TRIAL_STEP_INSIDE_HUB_MIN <= 0.0:
@@ -132,9 +132,9 @@ if NUT_RUNOUT_MARGIN < 0.0:
 # (TIP_INCOMPLETE), read at the trial and again once the endshake is set,
 # each with its remedy. The apex band's upper limit is derived from this
 # corner (mg_wheel_axle_spec.APEX_LEN_BAND; owner ruling 2026-12-01,
-# traveler campaign Q7c option 2), the shallowest cap (R.08 on the Ø.1061
+# traveler campaign Q7c option 2), the shallowest cap (R.0938 on the Ø.1061
 # blank) on the longest apex.
-THREAD_PAST_LOCKNUT_MAX = _THREAD[1] - _pin.FLUSH_LOCKNUT_FACE_MIN  # .1139
+THREAD_PAST_LOCKNUT_MAX = _THREAD[1] - _pin.FLUSH_LOCKNUT_FACE_MIN  # .1132
 THREAD_PAST_LOCKNUT_NOMINAL = _pin.THREAD_END_Y - LOCKNUT_FACE_D  # .067
 if THREAD_PAST_LOCKNUT_MAX > _pin.THREAD_PAST_LOCKNUT_LIMIT:
     raise AssertionError(

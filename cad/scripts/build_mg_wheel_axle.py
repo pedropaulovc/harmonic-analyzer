@@ -63,6 +63,7 @@ from _drawing_precision import (
     apply_drawing_precision,
 )
 from _drawing_tolerances import set_dimension_bilateral_tolerance
+from _limit_tolerance import set_limits
 from _fit_deviations import deviations
 from _part_pmi import author_part_pmi
 import _telemetry
@@ -73,6 +74,7 @@ from mg_wheel_axle_spec import (
     BACK_Y,
     DOME_H,
     DOME_R,
+    DOME_R_LIMITS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     PIN_DIA,
@@ -426,6 +428,17 @@ def build(adapter) -> dict[str, str]:
     )
     _single_limits(adapter)
     _limit_pairs(adapter)
+    # The dome R: the Haas leaves' 1/16 and 3/32 about its 5/64 model
+    # (mg_wheel_axle_spec.DOME_R_LIMITS; delegated ruling 2026-12-21, R52 B
+    # after the owner's 2026-12-20 ask to fit the Haas gauge, #4171/#2144).
+    set_limits(
+        adapter,
+        "PinProfile",
+        "DomeR",
+        limits=DOME_R_LIMITS,
+        places=DRAWING_PRECISION["PinProfile"]["DomeR"],
+        display_unit=UNIT,
+    )
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)
