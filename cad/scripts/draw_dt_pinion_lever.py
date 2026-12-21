@@ -46,6 +46,7 @@ from _drawing_common import (
     stamp_drawing_summary,
 )
 from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
+from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
 from _drawing_hidden_sketches import curate_view_dimensions, part_sketches_shown
 from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import set_near_side_diameter
@@ -74,6 +75,7 @@ from dt_pinion_lever_spec import (
     DRAWING_PRECISION_BY_NAME,
     HUB_LEN,
     HUB_OD,
+    HUB_OD_PLACES,
     LIFT_ROD_NUMBER,
     OVERALL_FROM_B,
     PIN_HOLE_CALLOUT,
@@ -148,16 +150,18 @@ def _front_y(model_y_mm: float) -> float:
 
 
 FRONT_KEEP = {
-    # Up-right of the hub between the root's callout and section A-A's
-    # letter, keeping the leader clear of the section line's lower arrowhead.
-    "HubOd": (0.100, _front_y(0.0) + 0.0095),
     # Right of the bore axis so the leader climbs up-left away from its own
     # text and stays below DETAIL B's fence.
     "HubBore": (0.1225, _front_y(-HUB_OD / 2.0) - 0.024),
     "RodTipY": (0.035, FRONT_CENTER[1] + 0.010),
 }
 TOP_KEEP = {"CapR": (0.105, TOP_CENTER[1] + 0.012)}
-NEAR_SIDE_DIAMETERS = ("HubOd", "HubBore")
+NEAR_SIDE_DIAMETERS = ("HubBore",)
+# The barrel's Ø.51 on DETAIL B's side profile ([dwg.views.lathe]): picked on
+# the O.D.'s two section edges between face B and the rod's flank, its text
+# left of face B, outside the fence beside the .16/.32 stations.
+HUB_OD_PICK_Z_MM = (HUB_LEN / 2.0 + GRIP_ROD_DIA / 2.0) / 2.0
+HUB_OD_TEXT_MODEL_MM = (13.0, 0.0)
 # Section A-A and 3:1 detail map model (z, y) to DETAIL_CENTER + (-z, y) * 3:1
 # (mouth face B at z = +5 on the left, crown right, grip up). Pin-hole callout
 # sits right of the detail at hole height with a near-horizontal leader. Axial
@@ -528,6 +532,32 @@ def _detail_seams(adapter: Any, detail: Any) -> None:
     rebuild_drawing(adapter, label="lever detail rod seams")
 
 
+def _hub_od_side(adapter: Any, detail: Any) -> None:
+    """The barrel's Ø.51 across its O.D. on DETAIL B's side profile
+    ([dwg.views.lathe]: diameters on the side view, not leadered onto the
+    end view): the two section edges picked between face B and the rod's
+    flank, proved to measure the model's O.D., the Ø and the .XX read back."""
+    label = "barrel O.D."
+    dimension = add_edge_dimension(
+        adapter,
+        detail,
+        p0=_detail_xy(HUB_OD_PICK_Z_MM, HUB_OD / 2.0),
+        p1=_detail_xy(HUB_OD_PICK_Z_MM, -HUB_OD / 2.0),
+        text_xy=_detail_xy(*HUB_OD_TEXT_MODEL_MM),
+        label=label,
+        orientation="vertical",
+    )
+    assert_dimension_measures(adapter, dimension, expected_mm=HUB_OD, label=label)
+    display = _early_bound(dimension, "IDisplayDimension")
+    display.SetText(1, "<MOD-DIAM>")  # swDimensionTextPrefix
+    if str(display.GetText(1) or "") != "<MOD-DIAM>":
+        raise RuntimeError(f"{label}: the Ø prefix did not persist")
+    if int(display.SetPrecision3(HUB_OD_PLACES, -1, -1, -1)) < 0:
+        raise RuntimeError(f"{label}: failed to set {HUB_OD_PLACES}-place precision")
+    if int(display.GetPrimaryPrecision2()) != HUB_OD_PLACES:
+        raise RuntimeError(f"{label} did not keep {HUB_OD_PLACES} places")
+
+
 def _joint_annotations(adapter: Any, detail: Any) -> None:
     """The seat's callout and the two item labels, pointer notes owned by
     DETAIL B."""
@@ -586,7 +616,7 @@ requirement(
     requirements=("plane",),
     fields={"plane": (_plane("z", _MOUTH_Z), (_FRAME, (_GEOM, "HUB_LEN")))},
 )
-# The hub, Ø.51 at .XX (FRONT_KEEP "HubOd").
+# The hub, Ø.51 at .XX (DETAIL B's side profile, _hub_od_side).
 requirement(
     "hub",
     kind="boss",
@@ -596,8 +626,8 @@ requirement(
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 0.0, 1.0), (_FRAME,)),
         "dia": (
-            limits(HUB_OD, _P["HubOd"], unit=UNIT),
-            ((_GEOM, "HUB_OD"), _UNIT, (_SELF, "FRONT_KEEP")),
+            limits(HUB_OD, HUB_OD_PLACES, unit=UNIT),
+            ((_GEOM, "HUB_OD"), _UNIT, (_SELF, "HUB_OD_TEXT_MODEL_MM")),
         ),
         "dia_nominal": (HUB_OD, ((_GEOM, "HUB_OD"),)),
         "extent_x": ([-HUB_OD / 2.0, HUB_OD / 2.0], ((_GEOM, "HUB_OD"),)),
@@ -605,7 +635,7 @@ requirement(
         "extent_y": ([-HUB_OD / 2.0, HUB_OD / 2.0], ((_GEOM, "HUB_OD"),)),
         "extent_z": ([_APEX_Z, _MOUTH_Z], ((_GEOM, "HUB_LEN"), (_GEOM, "OVERALL_FROM_B"))),
     },
-    precision={"dia": _P["HubOd"]},
+    precision={"dia": HUB_OD_PLACES},
 )
 # The domed crown, SR.41 (TOP_KEEP "CapR"), its apex .49 from B (DETAIL_KEEP
 # "OverallFromB"); the end wall behind the bore reads from those two baselines.
@@ -876,6 +906,7 @@ def build(adapter: Any) -> dict[str, str]:
     if not auto_center_marks(adapter, detail, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the pin hole")
     _detail_seams(adapter, detail)
+    _hub_od_side(adapter, detail)
     _joint_annotations(adapter, detail)
 
     return finalize_drawing(

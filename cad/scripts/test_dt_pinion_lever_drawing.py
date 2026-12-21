@@ -272,7 +272,7 @@ def test_station_references_are_points_and_hub_diameters_near_side() -> None:
     # while it was dimensioned, and they read as hidden edges across the cut;
     # and both hub diameters crossed at the hub centre.
 
-    assert drawing.NEAR_SIDE_DIAMETERS == ("HubOd", "HubBore")
+    assert drawing.NEAR_SIDE_DIAMETERS == ("HubBore",)
     assert set(drawing.NEAR_SIDE_DIAMETERS) <= set(drawing.FRONT_KEEP)
 
 

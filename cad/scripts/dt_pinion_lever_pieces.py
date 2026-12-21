@@ -235,8 +235,8 @@ if PIN_HOLE_WEB_NOMINAL <= 0.0:
 # reaches .005 past the bore's .32 floor plane at nominal, .027 at the
 # printed limits: inside the bore the floor cuts flush through item 2 and its
 # bond, and the drill point's sliver past the rod's end (at most .016 along
-# item 2, .027 deep) stays under the floor.  The floor carries no fit
-# (MHA-DT-17 is held by the MHA-DT-30 pin, not stopped on it).
+# item 2, .027 deep) stays under the floor: a pit beside the axis, the
+# floor round it flat where MHA-DT-17's front end bottoms.
 SEAM_SEGMENTS = tuple(
     ((side * SEAT_DIA / 2.0, BORE / 2.0), (side * SEAT_DIA / 2.0, HUB_OD / 2.0))
     for side in (1.0, -1.0)

@@ -70,8 +70,12 @@ if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
         f"{END_WALL_AT_FLOOR_CORNER_WORST:.2f} at the floor corner: rule 17"
     )
 
+# The barrel's Ø.51 is not imported: its sketch circle would print on the end
+# view, so the sheet dimensions it across the O.D. on DETAIL B's side profile
+# ([dwg.views.lathe]; draw_dt_pinion_lever._hub_od_side), HUB_OD_PLACES.
+HUB_OD_PLACES = 2
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "BarrelProfile": {"HubOd", "HubBore"},
+    "BarrelProfile": {"HubBore"},
     # The grip rod prints its 3.39 height only: item 2 is the 1/4 round as
     # supplied, which its item-table row names ([dwg.spec.fit-necessity]: a
     # diameter bought to size prints the stock, not limits of size).
@@ -102,7 +106,7 @@ REFERENCE_SKETCHES = (
 # title block's DRILLED HOLES row). Two places (.XX) everywhere else: rig
 # stacks read the grip stations, and no feature is routine enough for .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "BarrelProfile": {"HubOd": 2, "HubBore": 3},
+    "BarrelProfile": {"HubBore": 3},
     "RodProfile": {"RodTipY": 2},
     "CapProfile": {"CapR": 2},
     "PinHoleProfile": {"PinHoleDia": 4},

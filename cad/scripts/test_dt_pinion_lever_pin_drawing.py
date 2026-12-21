@@ -52,7 +52,7 @@ def test_pin_fills_the_match_drilled_hole_and_spans_the_hub() -> None:
     xx_band = printed_band_mm(2, unit="in")
     shortest_pin = spec.PIN_LEN - xx_band
     largest_hub = lever.HUB_OD + xx_band
-    assert dt_pinion_lever_spec.DRAWING_PRECISION_BY_NAME["HubOd"] == 2
+    assert dt_pinion_lever_spec.HUB_OD_PLACES == 2
     assert spec.DRAWING_PRECISION_BY_NAME["PinLen"] == 2
     assert (shortest_pin - largest_hub) / 2.0 >= PEEN_ALLOWANCE >= 0.5
     assert "TRIM BOTH ENDS AND PEEN FLUSH" in spec.ASSEMBLY_STEP
