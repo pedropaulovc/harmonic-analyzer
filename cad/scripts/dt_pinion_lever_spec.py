@@ -30,7 +30,6 @@ from dt_pinion_lever_geometry import (
     PIN_HOLE_FROM_MOUTH as PIN_HOLE_FROM_MOUTH,
     PIN_HOLE_Z as PIN_HOLE_Z,
     ROD_DIA as ROD_DIA,
-    ROD_DIA_PLACES as ROD_DIA_PLACES,
     ROD_LEN as ROD_LEN,
     ROD_Y0 as ROD_Y0,
     UNIT as UNIT,
@@ -73,8 +72,10 @@ if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BarrelProfile": {"HubOd", "HubBore"},
-    # The straight grip rod prints its one diameter and its 3.39 height.
-    "RodProfile": {"RodTipY", "RodDia"},
+    # The grip rod prints its 3.39 height only: item 2 is the 1/4 round as
+    # supplied, which its item-table row names ([dwg.spec.fit-necessity]: a
+    # diameter bought to size prints the stock, not limits of size).
+    "RodProfile": {"RodTipY"},
     "CapProfile": {"CapR"},
     "PinHoleProfile": {"PinHoleDia"},
     # Reference sketches (drawing-simplicity-policy.md): every axial station
@@ -102,7 +103,7 @@ REFERENCE_SKETCHES = (
 # stacks read the grip stations, and no feature is routine enough for .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "BarrelProfile": {"HubOd": 2, "HubBore": 3},
-    "RodProfile": {"RodTipY": 2, "RodDia": ROD_DIA_PLACES},
+    "RodProfile": {"RodTipY": 2},
     "CapProfile": {"CapR": 2},
     "PinHoleProfile": {"PinHoleDia": 4},
     "GripStationReference": {"GripFromB": GRIP_FROM_B_PLACES},

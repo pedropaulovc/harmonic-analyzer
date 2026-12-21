@@ -145,7 +145,6 @@ def _front_y(model_y_mm: float) -> float:
 
 
 # The rod's Ø.24 rides up the rod, below the 3.39's text.
-ROD_DIA_TEXT_Y = 40.0  # model height of the rod-diameter text
 
 
 FRONT_KEEP = {
@@ -156,8 +155,6 @@ FRONT_KEEP = {
     # text and stays below DETAIL B's fence.
     "HubBore": (0.1225, _front_y(-HUB_OD / 2.0) - 0.024),
     "RodTipY": (0.035, FRONT_CENTER[1] + 0.010),
-    # Left of the rod, between it and the 3.39's dimension line.
-    "RodDia": (0.047, _front_y(ROD_DIA_TEXT_Y)),
 }
 TOP_KEEP = {"CapR": (0.105, TOP_CENTER[1] + 0.012)}
 NEAR_SIDE_DIAMETERS = ("HubOd", "HubBore")
@@ -634,7 +631,8 @@ requirement(
     },
     precision={"radius": _P["CapR"], "overall": _P["OverallFromB"]},
 )
-# The grip rod, Ø.24 (FRONT_KEEP "RodDia"), its tip 3.39 from the hub axis
+# The grip rod, item 2: the 1/4 round as supplied (ITEM_TABLE_ROWS prints the
+# stock, no diameter on the views), its tip 3.39 from the hub axis
 # (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). It is
 # item 2, bonded into a Ø.251 seat in the barrel (SEAT_CALLOUT in DETAIL B;
 # note 1 gives the clearance, the grade and the cure); the seat's walls print
@@ -646,15 +644,12 @@ requirement(
         CylinderFace(GRIP_ROD_DIA, contains_y_mm=ROD_LEN / 2.0),
         PlanarFace((0.0, 1.0, 0.0), ROD_LEN),
     ),
-    requirements=("dia", "length", "station", "seat_dia", "bond_clearance", "piece_length_ref"),
+    requirements=("dia_ref", "length", "station", "seat_dia", "bond_clearance", "piece_length_ref"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 1.0, 0.0), (_FRAME,)),
-        "dia": (
-            limits(GRIP_ROD_DIA, _P["RodDia"], unit=UNIT),
-            ((_GEOM, "ROD_DIA"), _UNIT, (_SELF, "FRONT_KEEP")),
-        ),
-        "dia_nominal": (GRIP_ROD_DIA, ((_GEOM, "ROD_DIA"),)),
+        "dia_ref": (pieces.ROD_STOCK_REF, ((_PIECES, "ROD_STOCK_REF"), (_PIECES, "ITEM_TABLE_ROWS"))),
+        "stock_form": (pieces.ROD_STOCK_FORM, ((_PIECES, "ROD_STOCK_FORM"), (_PIECES, "ITEM_TABLE_ROWS"))),
         "length": (
             limits(ROD_LEN, _P["RodTipY"], unit=UNIT),
             ((_GEOM, "ROD_LEN"), _UNIT, (_SELF, "FRONT_KEEP")),
@@ -685,7 +680,6 @@ requirement(
         "bond_cure_h": (pieces.BOND_CURE_HOURS, ((_PIECES, "BOND_CURE_HOURS"), (_PIECES, "BUILT_UP_PERMISSION_NOTE"))),
     },
     precision={
-        "dia": _P["RodDia"],
         "length": _P["RodTipY"],
         "station": _P["GripFromB"],
         "seat_dia": pieces.SEAT_PLACES,

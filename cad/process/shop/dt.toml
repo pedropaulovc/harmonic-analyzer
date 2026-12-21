@@ -454,12 +454,13 @@ feed = "5 in/min"
 # --- MHA-DT-16 pinion engage lever (cad/process/dt_pinion_lever/plan.toml) -----
 # The owned 1/4 in 2-flute carbide ball end mill (common.toml
 # tools.ball-endmill-carbide-2fl-1-4, McMaster 8878A17) on 1018 cold-finished
-# at the PM-30MV: the lever's SR crown (its plan authors these speeds). The square 1/4 in carbide end
-# mill's setting (common.toml settings.endmill-carbide-3fl-1-4-1018-cf: 2800
-# rpm, 183 ft/min, under the 6G table's 350 SFM; .0017 in/tooth, the 6G
-# Mild - 1018 row for 1/4 in), on its two flutes. The author's choice: no
-# ball row is on record; the ball's light finishing passes cut at a smaller
-# effective diameter, so the speed only falls further under the ceiling.
+# at the PM-30MV: the lever's SR crown (its plan authors these speeds). The
+# square 1/4 in carbide end mill's setting (common.toml
+# settings.endmill-carbide-3fl-1-4-1018-cf: 2800 rpm, 183 ft/min, under the 6G
+# table's 350 SFM; .0017 in/tooth, the 6G Mild - 1018 row for 1/4 in), on its
+# two flutes. The author's choice: no ball row is on record; the ball's light
+# finishing passes cut at a smaller effective diameter, so the speed only
+# falls further under the ceiling.
 [settings.ball-endmill-carbide-2fl-1-4-1018-cf]
 fluid = "mill"
 tool = "ball-endmill-carbide-2fl-1-4"

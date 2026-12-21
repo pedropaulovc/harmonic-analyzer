@@ -60,16 +60,20 @@ def _limits(model: float, places: int) -> tuple[float, float]:
 
 # Item 2, the grip rod: the shop's 1/4 in 1018 cold-finished round
 # (stock.1018-round-1-4), used as supplied on its diameter: ASTM A108's
-# cold-drawn size tolerance for rounds to 1-1/2 in, +0/-.002.  That lies
-# inside the finished sheet's Ø.24 (.23-.25), so the rod is never turned.
+# cold-drawn size tolerance for rounds to 1-1/2 in, +0/-.002.  The sheet
+# prints the stock in the item table, no diameter ([dwg.spec.fit-necessity]);
+# the stock lies inside the model's Ø.24 at .XX (.23-.25) that the pinion
+# rig's stacks read (pinion_rig_layout), so the rod is never turned.
 ROD_STOCK_DIA = (0.248 * MM_PER_IN, 0.250 * MM_PER_IN)
+ROD_STOCK_REF = 0.250 * MM_PER_IN
+ROD_STOCK_FORM = "1/4 ROUND AS SUPPLIED"
 if (
     not _limits(ROD_DIA, ROD_DIA_PLACES)[0]
     <= ROD_STOCK_DIA[0]
     < ROD_STOCK_DIA[1]
     <= _limits(ROD_DIA, ROD_DIA_PLACES)[1]
 ):
-    raise AssertionError("the 1/4 round as supplied leaves the sheet's Ø.24")
+    raise AssertionError("the 1/4 round as supplied leaves the rig's Ø.24")
 
 # The bond (drawing-guidelines [dwg.assembly.retention]): the rod in its seat
 # with a diametral clearance of .001-.004 in, inside LOCTITE 638's 0.25 mm
@@ -260,14 +264,14 @@ ITEM_TABLE_ROWS = (
     (
         "2",
         "1",
-        f"GRIP ROD, 1/4 ROUND AS SUPPLIED X {inch_text(ROD_PIECE_LEN, ROD_PIECE_LEN_PLACES)} REF, "
+        f"GRIP ROD, {ROD_STOCK_FORM} X {inch_text(ROD_PIECE_LEN, ROD_PIECE_LEN_PLACES)} REF, "
         f"NOTE {BOND_NOTE_NUMBER}",
     ),
 )
 SEAT_CALLOUT = "\n".join(
     (
         f"Ø{inch_text(SEAT_DIA, SEAT_PLACES)} INTO BORE FOR ITEM 2",
-        SEAT_WALL_NOTE,
+        f"{SEAT_WALL_NOTE}, SEE NOTE {BOND_NOTE_NUMBER}",
     )
 )
 ITEM_LABELS = {1: "ITEM 1", 2: "ITEM 2"}

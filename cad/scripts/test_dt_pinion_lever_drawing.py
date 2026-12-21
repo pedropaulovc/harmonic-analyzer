@@ -93,8 +93,9 @@ def test_grip_rod_is_a_straight_six() -> None:
     assert dt_pinion_lever_geometry.ROD_DIA == pytest.approx(0.24 * 25.4)  # #290 .XX
     assert not hasattr(dt_pinion_lever_geometry, "ROD_ROOT_DIA")
     assert not hasattr(dt_pinion_lever_geometry, "ROD_TIP_DIA")
-    assert dt_pinion_lever_spec.DRAWING_DIMENSIONS["RodProfile"] == {"RodTipY", "RodDia"}
-    assert dt_pinion_lever_spec.DRAWING_PRECISION_BY_NAME["RodDia"] == 2
+    # Item 2 is bought to size: the sheet prints the stock, not Ø.24's limits.
+    assert dt_pinion_lever_spec.DRAWING_DIMENSIONS["RodProfile"] == {"RodTipY"}
+    assert "RodDia" not in dt_pinion_lever_spec.DRAWING_PRECISION_BY_NAME
     # The rod's base stays clear of the bore and the pin hole it rises over.
     assert dt_pinion_lever_geometry.ROD_Y0 > dt_pinion_lever_geometry.BORE / 2.0
     assert dt_pinion_lever_geometry.ROD_Y0 > dt_pinion_lever_geometry.PIN_HOLE_DIA / 2.0
@@ -214,7 +215,7 @@ def test_the_rod_is_bonded_into_a_seat_the_sheet_prints() -> None:
     assert not any("Root" in name for name in dt_pinion_lever_spec.DRAWING_DIMENSIONS)
     assert pieces.SEAT_CALLOUT.splitlines() == [
         "Ø.251 INTO BORE FOR ITEM 2",
-        "WALL .045 MIN",
+        "WALL .045 MIN, SEE NOTE 1",
     ]
     assert pieces.SEAT_WALL_MIN <= min(
         pieces.SEAT_WALL_FACE_B_WORST, pieces.SEAT_WALL_CROWN_WORST
@@ -356,7 +357,10 @@ def test_lever_feature_bands_are_the_printed_ones() -> None:
     assert crown["overall_from"] == "mouth_face_b"
     assert crown["radius"][1] - crown["radius"][0] == pytest.approx(_in(0.02))
     rod = features["grip_rod"]
-    assert rod["dia"] == pytest.approx([_in(0.23), _in(0.25)])
+    assert "dia" not in rod["requirements"]
+    assert rod["dia_ref"] == pytest.approx(_in(0.25))
+    assert rod["stock_form"] == "1/4 ROUND AS SUPPLIED"
+    assert "GRIP ROD, 1/4 ROUND AS SUPPLIED X 3.39 REF" in dt_pinion_lever_pieces.ITEM_TABLE_ROWS[1][2]
     assert rod["length"] == pytest.approx([_in(3.38), _in(3.40)])
     assert rod["length_from"] == "hub"
     assert rod["station"] == pytest.approx([_in(0.19), _in(0.21)])
