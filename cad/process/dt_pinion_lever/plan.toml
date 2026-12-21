@@ -361,6 +361,11 @@ name = "Deburring scraper set"
 ref = "deburring-set"
 
 [[tools]]
+id = "square"
+name = "12 in combination square: its blade as straightedge"
+ref = "combination-square-starrett-c11h-12"
+
+[[tools]]
 id = "soft-jaws"
 name = "Aluminium soft jaws for the bench vise, magnetic, 6 in"
 ref = "soft-jaws-aluminium-6"
@@ -517,7 +522,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough to Ø{{process.rough_dia_in:.3dot}}, then one finish pass to Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}, aiming {{cad.hub_dia_in:.3dot}} (the seat's floor and the bore's walls are set from it). Spindle stopped: mike it by the faced end and at Z-.6000."
+instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough to Ø{{process.rough_dia_in:.3dot}}, then one finish pass to Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}, aiming {{cad.hub_dia_in:.3dot}} (the seat's floor and the bore's walls are set from it). Spindle stopped: mike it by the faced end and at Z-.6000; write the smaller reading on the job's tag, which goes with the barrel (Setups 9 and 10 read from it)."
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.hub_dia_mm}}"
@@ -552,7 +557,6 @@ tool = "ball"
 drilling = "none"
 sizing = "other"
 instruction = "Run dt-pinion-lever-01-crown (`M6 T1`, 1/4 in ball end mill, 1.00 in out of the collet; set 2800): the crown in rings from the apex out to its rim, {{process.semi_step_deg:.0f}}° apart, first well over size, then at {{process.stock_mm:in.3dot}} over size; then on size {{process.dome_step_deg:.1f}}° apart. Unclamp; blow the chips off."
-diagram = { file = "diagrams/crown.svg", alt = "dt-pinion-lever-01-crown T1, to scale: the ball on the last finishing ring at the rim, the crown's SR from the apex at Z0." }
 rpm = 2800
 feed = "{{process.crown_feed_per_min_mm:in.1f}} in/min"
 fluid = "mill"
@@ -650,7 +654,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_overall_band_mm}}" 
 id = "bench-bond-rod"
 machine_kind = "other"
 title = "Bench: bond item 2 in its seat, then cure"
-uses = ["soft-jaws", "acetone", "loctite"]
+uses = ["soft-jaws", "acetone", "loctite", "square"]
 machine = "Bench"
 holding = "The bench vise with the aluminium soft jaws, over a rag: item 1 lying along the jaws, gripped lightly across its O.D., the seat straight up (square it by eye to the jaws' top)."
 indexing = "none"
@@ -670,7 +674,7 @@ instruction = "Before gripping: file the parting burr off face B's edge flat on 
 [[setups.operations]]
 id = "bond-rod"
 instruction = "Degrease the seat and item 2 with acetone on a clean rag; let them dry; touch the bonded faces no more. A thin ring of LOCTITE 638 round item 2's side near its seated end (not the T end), none in the seat and none on the end. Push it into the seat with a quarter turn, slowly (the air gets out), until it stops hard on the floor; hold it down a minute. Wipe off what squeezed out at the mouth."
-inspection = "Item 2 stands down on the floor (it stopped hard), square to the barrel by eye from two sides."
+inspection = "Item 2 stands down on the floor (it stopped hard). While the 638 is wet, square to the hub's axis: the combination square's blade (its head off) held flat on face B, standing up beside item 2; the gap from the blade to item 2 (calipers' jaw tips) at its tip is within .05 of the gap next to the barrel, about .075 (1° at the 3.39 tip). Out: lean item 2 by hand until it is, and re-check."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -702,7 +706,7 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bore_face_b
 [[setups.operations]]
 id = "probe-bore"
 instruction = "`G54` X0 Y0 the hub's axis, Z0 face B: 3D probe; face B level along X."
-instruction_detailed = "3D probe in. Y0: the ball down in the gap between the jaws .3 in left of the barrel, midway between the two jaws' faces (they grip the O.D.: midway between them is its axis), as Reading a size says. X0: the ball at Y0, .10 under face B, left of the barrel: Zero tab X, corner BL, on the O.D.'s −X side, then `G10 L20 P1 X<the DRO X − half the O.D. miked in {{op.turn-od}}>` (that side at minus half the O.D.: X0 on the axis). Raise Z clear of face B, then MDI `G0 X-.1500 Y0`: Z zero + setter reference on face B; then the ball on face B at X.1500: it reads within .003 of zero (face B level, item 2 down on the parallel). Probe out."
+instruction_detailed = "3D probe in. Y0: the ball down in the gap between the jaws .3 in left of the barrel, midway between the two jaws' faces (they grip the O.D.: midway between them is its axis), as Reading a size says. X0: the ball at Y0, .10 under face B, left of the barrel: Zero tab X, corner BL, on the O.D.'s −X side, then `G10 L20 P1 X<the DRO X − half the O.D. on the job's tag ({{op.turn-od}})>` (that side at minus half the O.D.: X0 on the axis). Raise Z clear of face B, then MDI `G0 X-.1500 Y0`: Z zero + setter reference on face B; then the ball on face B at X.1500: it reads within .003 of zero (face B level, item 2 down on the parallel). Probe out."
 inspection = "Face B at X.1500 within .003 of Z0. Out: unclamp, press item 2 onto the parallel, close the vise again and probe again."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0762, 0.0762] }]
 
@@ -781,7 +785,7 @@ instruction = "Break face B's outer edge, the bore's mouth and the crown's rim R
 [[setups.operations]]
 id = "inspect-lever"
 instruction = "Calipers from item 2's tip to the hub's back (across the hub's O.D. opposite item 2); calipers' depth rod from face B to item 2's near side, beside the barrel."
-inspection = "Tip-to-back {{process.tip_to_back_min_mm:in.3dot}}–{{process.tip_to_back_max_mm:in.3dot}}, and that reading less half the O.D. miked in {{op.turn-od}} {{cad.grip_rod_length_min_in:.2dot}}–{{cad.grip_rod_length_max_in:.2dot}}. Face B to item 2's near side {{process.station_side_min_mm:in.3dot}}–{{process.station_side_max_mm:in.3dot}} (the station {{cad.grip_rod_station_min_in:.2dot}}–{{cad.grip_rod_station_max_in:.2dot}} less the rod's radius). Outside either: scrap."
+inspection = "Tip-to-back {{process.tip_to_back_min_mm:in.3dot}}–{{process.tip_to_back_max_mm:in.3dot}}, and that reading less half the O.D. on the job's tag ({{op.turn-od}}) {{cad.grip_rod_length_min_in:.2dot}}–{{cad.grip_rod_length_max_in:.2dot}}. Face B to item 2's near side {{process.station_side_min_mm:in.3dot}}–{{process.station_side_max_mm:in.3dot}} (the station {{cad.grip_rod_station_min_in:.2dot}}–{{cad.grip_rod_station_max_in:.2dot}} less the rod's radius). Outside either: scrap."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.tip_to_back_min_mm}}", "{{process.tip_to_back_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.station_side_min_mm}}", "{{process.station_side_max_mm}}"] },

@@ -23,7 +23,9 @@
   <text class="label" x="200" y="350">1 in x 6 in parallel on edge, centred, its left end flush with the jaws</text>
   <line class="leader" x1="330" y1="338" x2="353.5" y2="290"/>
   <circle class="leader-dot" cx="353.5" cy="290" r="2"/>
-  <text class="label-on-clamp" x="740" y="128" text-anchor="end">1 in offcut on the parallel's right end</text>
+  <text class="label" x="745" y="112" text-anchor="end">1 in offcut</text>
+  <line class="leader" x1="700" y1="117" x2="700" y2="150"/>
+  <circle class="leader-dot" cx="700" cy="150" r="2"/>
   <text class="label" x="470" y="86">fixed jaw (behind); the moving jaw,</text>
   <text class="label" x="470" y="102">in front, not drawn</text>
   <text class="label" x="20" y="300">the shoulder at</text>

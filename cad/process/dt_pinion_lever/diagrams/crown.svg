@@ -11,7 +11,9 @@
   <path class="part-kept" d="M341.75 168L341.75 61.5A60.94 60.94 0 0 1 418.25 61.5L418.25 168Z"/>
   <path class="part-removed" d="M341.75 48L418.25 48L418.25 61.5A60.94 60.94 0 0 0 341.75 61.5Z"/>
   <line class="centre-line" x1="380" y1="36" x2="380" y2="440"/>
-  <text class="datum-label" x="386" y="300">X0 Y0 the axis</text>
+  <text class="datum-label" x="560" y="300">X0 Y0 the axis</text>
+  <line class="leader" x1="556" y1="296" x2="382" y2="296"/>
+  <circle class="leader-dot" cx="382" cy="296" r="2"/>
   <path class="cutter" d="M411.25 46.9L411.25 36L420.6 30L430 36L439.4 30L448.75 36L448.75 46.9Z"/>
   <circle class="cutter" cx="430" cy="46.9" r="18.75"/>
   <line class="arrow" x1="470" y1="70" x2="470" y2="100"/>

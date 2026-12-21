@@ -8,12 +8,12 @@
   <path class="part-kept" d="M174.1 150L225.9 150L225.9 190.64A41.275 41.275 0 0 1 174.1 190.64Z"/>
   <rect class="part-kept" x="225.9" y="157.62" width="318.5" height="25.4"/>
   <rect class="holes" x="186.84" y="150" width="26.32" height="32.51"/>
-  <path class="cutter" d="M187.76 40L187.76 182.51L213.16 182.51L213.16 40Z"/>
+  <path class="cutter" d="M187.76 40L187.76 179.5Q200.46 185.52 213.16 179.5L213.16 40Z"/>
   <line class="arrow" x1="222" y1="60" x2="222" y2="100"/>
   <line class="datum" x1="120" y1="150" x2="174.1" y2="150"/>
   <text class="datum-label" x="116" y="154" text-anchor="end">Z0 face B</text>
   <line class="datum" x1="200" y1="110" x2="200" y2="215"/>
-  <text class="datum-label" x="20" y="236">X0 Y0 the hub's axis</text>
+  <text class="datum-label" x="20" y="236">X0 Y0 the axis</text>
   <line class="leader" x1="172" y1="232" x2="200" y2="208"/>
   <circle class="leader-dot" cx="200" cy="208" r="2"/>
   <text class="label" x="240" y="56">1/4 in HSS end mill at the floor, {{cad.bore_depth_in:.3dot}} under face B,</text>
