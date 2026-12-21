@@ -155,6 +155,7 @@ METRIC_MARKINGS: dict[str, dict[str, str]] = {
     "dt_pinion_bracket": _CHAMFER,
     "dt_pinion_pivot_block": _CHAMFER,
     "dt_pinion_handle": _er32(7),
+    "dt_pinion_lever": _er32(7),
     "dt_pinion_lift_rod": _er32(7),
     "dt_pinion_pivot_shaft": _er32(7),
     "mg_magnifying_bracket": _CHAMFER,

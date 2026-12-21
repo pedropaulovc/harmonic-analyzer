@@ -80,8 +80,8 @@ reason = "The two seat readings (telescoping gauge on the micrometer) go on the 
 
 [[micrometer]]
 plan = "dt_pinion_lever"
-where = "op.inspect-lever"
-reason = "Both readings feed into op.inspect-lever's derived limits: half the hub's larger reading is subtracted from the tip-to-back reading for the rod's length (3.38-3.40), and half the rod's top-bottom reading at the side stubs is added to op.probe-rod-top's reading for the rod's station (.190-.210)."
+where = "op.turn-od"
+reason = "The O.D. reading is written down and fed into offsets: half of it sets the bore setup's X0 on the hub's axis (op.probe-bore's G10 from the O.D.'s side), and is subtracted from the tip-to-back reading for the rod's length in op.inspect-lever (3.38-3.40)."
 
 [[micrometer]]
 plan = "mg_magnifying_wheel"

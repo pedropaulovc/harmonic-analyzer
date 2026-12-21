@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the vise from the front (looking +Y), a section along item 2 through the hub's axis, to scale at 4 px/mm: +X to the right along item 2, +Z up. The barrel face B up (Z0), its O.D. (cad.hub_dia_in) between the jaws .60 in from their left face (process.bore_jaw_inset_mm); the fixed jaw behind (its top 1.410 mm under face B, process.bore_jaw_top_mm), the moving jaw in front not drawn. Item 2 (Ø.250 as supplied) along the gap, its bottom on the 1-1/2 in parallel on edge (process.bore_parallel_mm), the parallel's left end .30 from the hub's axis (process.bore_parallel_from_axis_mm). The jaws and the parallel run on past the picture's right edge (drawn short). The spacer S (gauge blocks wrung .001 under the barrel's O.D., .35 in tall) stands on the parallel at the jaws' right end, 4.875-6.25 in from their left face, cut off at the picture's edge. The F drill (cutter, jig-drill-f Ø.257) at its full depth on the hub's axis, its point .310 under face B (process.drill_tip_mm), short of the bore's floor, through item 2's end. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">{{setup.mill-bore}}, dt-pinion-lever-03-bore T4: the F drill drills the bore through item 2's end, from the front (4 px/mm)</text>
+  <rect class="clamp" x="139.04" y="155.64" width="605.96" height="179.78"/>
+  <rect class="fixture-vise" x="139.04" y="335.42" width="605.96" height="12"/>
+  <rect class="fixture-support" x="230.48" y="183.02" width="514.52" height="152.4"/>
+  <rect class="part-rest" x="634.3" y="147.46" width="110.7" height="35.56"/>
+  <path class="part-kept" d="M174.1 150L225.9 150L225.9 190.64A41.275 41.275 0 0 1 174.1 190.64Z"/>
+  <rect class="part-kept" x="225.9" y="157.62" width="318.5" height="25.4"/>
+  <path class="cutter" d="M186.94 40L186.94 173.66L200 181.5L213.06 173.66L213.06 40Z"/>
+  <line class="arrow" x1="222" y1="60" x2="222" y2="100"/>
+  <line class="datum" x1="120" y1="150" x2="174.1" y2="150"/>
+  <text class="datum-label" x="116" y="154" text-anchor="end">Z0 face B</text>
+  <line class="datum" x1="200" y1="110" x2="200" y2="215"/>
+  <text class="datum-label" x="20" y="236">X0 Y0 the axis</text>
+  <line class="leader" x1="172" y1="232" x2="200" y2="208"/>
+  <circle class="leader-dot" cx="200" cy="208" r="2"/>
+  <text class="label" x="240" y="56">F drill, its point {{process.drill_tip_mm:in.3dot}} under face B,</text>
+  <text class="label" x="240" y="72">short of the floor, through item 2's end</text>
+  <line class="leader" x1="238" y1="60" x2="212" y2="110"/>
+  <circle class="leader-dot" cx="212" cy="110" r="2"/>
+  <text class="label" x="560" y="120">item 2 on the 1-1/2 in</text>
+  <text class="label" x="560" y="136">parallel on edge</text>
+  <line class="leader" x1="580" y1="140" x2="520" y2="183"/>
+  <circle class="leader-dot" cx="520" cy="183" r="2"/>
+  <text class="label" x="300" y="360">fixed jaw (behind), its top {{process.bore_jaw_top_mm:in.3dot}} under face B; the moving jaw not drawn</text>
+  <text class="label-halo" x="745" y="80" text-anchor="end">spacer S: gauge blocks, .001</text>
+  <text class="label-halo" x="745" y="96" text-anchor="end">under the O.D., at the jaws' right end</text>
+  <line class="leader" x1="735" y1="100" x2="735" y2="147.46"/>
+  <circle class="leader-dot" cx="735" cy="147.46" r="2"/>
+</svg>

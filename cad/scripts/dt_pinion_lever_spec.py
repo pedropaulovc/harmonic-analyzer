@@ -1,7 +1,8 @@
 r"""Pure-data dimensional contract for the pinion engage lever and its drawing.
 
 No SolidWorks/COM imports. The part is a turned steel hub slipped over the
-front end of the lift rod with a straight Ø6 grip rod rising from it. The
+front end of the lift rod with a straight Ø6 grip rod bonded into it (owner
+ruling 2026-12-20, #4711; the joint is ``dt_pinion_lever_pieces``). The
 MHA-DT-30 pin (U36), match-drilled through hub and rod at assembly, carries
 the drive torque, so the bore is a plain slip fit. Nominals drive the part's
 named equation globals and the drawing's coordinate math; ``DRAWING_DIMENSIONS``
@@ -29,13 +30,11 @@ from dt_pinion_lever_geometry import (
     PIN_HOLE_FROM_MOUTH as PIN_HOLE_FROM_MOUTH,
     PIN_HOLE_Z as PIN_HOLE_Z,
     ROD_DIA as ROD_DIA,
-    ROD_DIA_PLACES as ROD_DIA_PLACES,
     ROD_LEN as ROD_LEN,
     ROD_Y0 as ROD_Y0,
     UNIT as UNIT,
     WALL_T as WALL_T,
 )
-from dt_pinion_lever_root import ROOT_CORNER_PLACES, ROOT_CORNER_SKETCH
 
 LIFT_ROD_NUMBER = "MHA-DT-17"
 
@@ -72,9 +71,11 @@ if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
     )
 
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
-    "BarrelProfile": {"HubOd", "HubBore"},
-    # The straight grip rod prints its one diameter and its 3.39 height.
-    "RodProfile": {"RodTipY", "RodDia"},
+    "BarrelProfile": {"HubBore"},
+    # The grip rod prints its 3.39 height only: item 2 is the 1/4 round as
+    # supplied, which its item-table row names ([dwg.spec.fit-necessity]: a
+    # diameter bought to size prints the stock, not limits of size).
+    "RodProfile": {"RodTipY"},
     "CapProfile": {"CapR"},
     "PinHoleProfile": {"PinHoleDia"},
     # Reference sketches (drawing-simplicity-policy.md): every axial station
@@ -85,10 +86,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PinHoleStationReference": {"PinHoleFromB"},
     "BoreDepthReference": {"BoreDepthFromB"},
     "OverallLengthReference": {"OverallFromB"},
-    # The root's 2X R.065 (dt_pinion_lever_root): the hidden reference arc
-    # on the fillet's section in the rod's axis plane, printed in the front
-    # view.
-    ROOT_CORNER_SKETCH: {"RootCornerR"},
+    # The barrel's Ø.51 on DETAIL B's side profile ([dwg.views.lathe]), not
+    # the barrel sketch's circle, which would print on the end view.
+    "HubOdReference": {"HubOdSide"},
 }
 # All saved hidden (#880); the drawing's hub detail is created and dimensioned
 # while the part shows them (_drawing_hidden_sketches.part_sketches_shown).
@@ -97,24 +97,24 @@ REFERENCE_SKETCHES = (
     "PinHoleStationReference",
     "BoreDepthReference",
     "OverallLengthReference",
+    "HubOdReference",
 )
 
 # Decimal places state the tolerance (drawing-simplicity-policy.md); the part
 # authors them and the drawing reads them back. Three places on the F drilled
 # bore (.257, fit audit F23) and the drilled pin hole (Ø.064, +.004/0 under the
-# title block's DRILLED HOLES row). Three on the root's R.065, the ruled
-# .060-.070 (dt_pinion_lever_root). Two places (.XX) everywhere else: rig
+# title block's DRILLED HOLES row). Two places (.XX) everywhere else: rig
 # stacks read the grip stations, and no feature is routine enough for .X.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
-    "BarrelProfile": {"HubOd": 2, "HubBore": 3},
-    "RodProfile": {"RodTipY": 2, "RodDia": ROD_DIA_PLACES},
+    "BarrelProfile": {"HubBore": 3},
+    "RodProfile": {"RodTipY": 2},
     "CapProfile": {"CapR": 2},
     "PinHoleProfile": {"PinHoleDia": 4},
     "GripStationReference": {"GripFromB": GRIP_FROM_B_PLACES},
     "PinHoleStationReference": {"PinHoleFromB": 2},
     "BoreDepthReference": {"BoreDepthFromB": BORE_DEPTH_PLACES},
     "OverallLengthReference": {"OverallFromB": OVERALL_FROM_B_PLACES},
-    ROOT_CORNER_SKETCH: {"RootCornerR": ROOT_CORNER_PLACES},
+    "HubOdReference": {"HubOdSide": 2},
 }
 _PRECISION_NAMES = [
     (feature, name) for feature, names in DRAWING_PRECISION.items() for name in names
@@ -132,9 +132,9 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 SURFACE_FINISHES = ()
 
 # The match-drill requirement rides the pin hole's own callout (drawing-guidelines.md
-# rule 7: notes belong on the feature). The root's two corners print their own
-# limit, 2X R.065 (dt_pinion_lever_root, RV-01); every other inside corner
-# takes the title block's ceiling.
+# rule 7: notes belong on the feature). Every inside corner takes the title
+# block's ceiling: the rod meets the hub sharp (owner ruling 2026-12-20,
+# #4711, superseding Q17 b's R.065 root).
 # The grip-parked pose and the drive and peen belong to
 # dt_pinion_lever_pin_spec.ASSEMBLY_STEP (LEVER PIN SET).
 PIN_HOLE_CALLOUT = f"{PIN_HOLE_DRILL} MATCH-DRILL THRU AT ASSEMBLY ON {LIFT_ROD_NUMBER}"

@@ -20,7 +20,7 @@ PIN_DIA = 25.4 / 16.0
 # A pin cut to the hub's own length could be short of each face with nothing
 # left to peen.  Both lengths print at .XX, so the shortest pin still stands
 # PEEN_ALLOWANCE proud of each face of the largest hub.
-HUB_OD_BAND = printed_band_mm(2, unit=LEVER_UNIT)  # MHA-DT-16 HubOd prints .XX
+HUB_OD_BAND = printed_band_mm(2, unit=LEVER_UNIT)  # MHA-DT-16's Ø.51 prints .XX (HubOdSide)
 PIN_LEN_BAND = printed_band_mm(2, unit=UNIT)  # the cut length prints .XX
 PEEN_ALLOWANCE = 0.5  # minimum stock proud of each hub face, per end
 PIN_LEN = 16.002  # .63
