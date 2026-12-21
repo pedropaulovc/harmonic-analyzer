@@ -30,8 +30,8 @@ checks:
     source: "HEAD_BORE_CLEARANCE_MIN = .340 - .305 - 2 x (.0085 float in the #15 hole + .002 bore wander) = .014 on diameter; coordinator ruling 2026-12-20 (#4694: at least ~.010 diametral worst case)"
     basis: worst_case
   - id: C-06
-    check: "the head stands proud of the cup's rim at its limits"
+    check: "the head's fit lets it stand proud of the cup's rim"
     kind: gap
     reason: "the head breaks the smooth end of the grip"
-    source: "HEAD_RECESS_MIN = (.280 + 1.900) - (2.035 + .110) - 4 x .005 = .015 below the rim with the handle pushed to the arm; owner ruling 2026-12-20 (#4694: \"countersunk so entire body is smooth\")"
+    source: "HEAD_FIT_RECESS = .000-.015 below the rim with the handle pushed onto MHA-DT-34: the head is parted .155 and filed to the stack (.280 + 1.900 - 2.035 = .145 ±.015) at the bench; owner ruling 2026-12-20 (#4694: \"countersunk so entire body is smooth\") and owner feedback 2026-12-20 (head too sunk)"
     basis: worst_case
