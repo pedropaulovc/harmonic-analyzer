@@ -13,8 +13,8 @@
   <line class="datum" x1="120" y1="150" x2="174.1" y2="150"/>
   <text class="datum-label" x="116" y="154" text-anchor="end">Z0 face B</text>
   <line class="datum" x1="200" y1="110" x2="200" y2="215"/>
-  <text class="datum-label" x="20" y="236">X0 the hub's axis</text>
-  <line class="leader" x1="130" y1="236" x2="200" y2="208"/>
+  <text class="datum-label" x="20" y="236">X0 Y0 the hub's axis</text>
+  <line class="leader" x1="172" y1="232" x2="200" y2="208"/>
   <circle class="leader-dot" cx="200" cy="208" r="2"/>
   <text class="label" x="240" y="56">1/4 in HSS end mill at the floor, {{cad.bore_depth_in:.3dot}} under face B,</text>
   <text class="label" x="240" y="72">on its Ø{{process.floor_dia_mm:in.3dot}} circle; item 2's end is gone</text>

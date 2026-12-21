@@ -11,6 +11,7 @@
   <path class="part-kept" d="M341.75 168L341.75 61.5A60.94 60.94 0 0 1 418.25 61.5L418.25 168Z"/>
   <path class="part-removed" d="M341.75 48L418.25 48L418.25 61.5A60.94 60.94 0 0 0 341.75 61.5Z"/>
   <line class="centre-line" x1="380" y1="36" x2="380" y2="440"/>
+  <text class="datum-label" x="386" y="300">X0 Y0 the axis</text>
   <rect class="cutter" x="411.25" y="30" width="37.5" height="16.9"/>
   <circle class="cutter" cx="430" cy="46.9" r="18.75"/>
   <line class="arrow" x1="470" y1="70" x2="470" y2="100"/>
