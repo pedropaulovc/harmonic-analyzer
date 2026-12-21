@@ -62,7 +62,6 @@ from pd_transgear_pin_spec import PIN_NUMBER
 from pd_transgear_rear_bushing_spec import (
     BORE_CALLOUT,
     BORE_DIA,
-    BORE_DIA_BAND,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     ISOMETRIC_VIEW_SCALE,
@@ -146,7 +145,8 @@ ISO_NOTE_XY = (0.315, 0.145)
 # part frame (single extrusion along +Z). Sleeve thrust face at z = LENGTH is
 # the datum end carrying the surface finish; arm face is z = 0. O.D. uses .XX,
 # length uses .XXX, and bore prints the reamer size, REAM, and MHA-PD-23 pin
-# acceptance (``dia`` carries the spec analysis band for the traveler adapter).
+# acceptance: it exports that size as ``dia_ref`` with its mate, no band
+# (prechips 0.11.94's no-band hole; BORE_DIA_BAND stays the spec's analysis).
 # Each ``span`` is a diameter's model-Z extent. No sheet notes are printed.
 DRAWING_NOTES = ""
 _P = DRAWING_PRECISION_BY_NAME
@@ -204,27 +204,22 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    # ``dia`` stays a traveler requirement, as MHA-PD-18's pin bore keeps
-    # it: prechips' turned-bush adapter refuses a bore without one
-    # ("bore.dia: missing drawing requirement"; the fit stack had dropped
-    # it with the printed band, so the traveler no longer rendered).
-    requirements=("dia", "thru", "mate"),
+    # The reamer's size, no band: the sheet prints none, and the bore is
+    # accepted by MHA-PD-23 (turned to it), so it exports the size and the
+    # mate it is tried on.
+    requirements=("dia_ref", "thru", "mate"),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("BORE_DIA",)),
         "at": ([0.0, 0.0, 0.0], ("BORE_DIA",)),
         "span": ([0.0, LENGTH], ("LENGTH",)),
-        "dia": (
-            limits(BORE_DIA, _P["BoreDia"], BORE_DIA_BAND, unit=UNIT),
-            ("BORE_DIA", "BORE_DIA_BAND", "UNIT", (_SELF, "END_KEEP")),
-        ),
-        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "dia_ref": (BORE_DIA, ("BORE_DIA", "UNIT", (_SELF, "END_KEEP"))),
         "thru": (True, ("BORE_CALLOUT",)),
         "process": ("ream", ("BORE_CALLOUT",)),
         "wall_min": (WALL_WORST, ("WALL_WORST",)),
         "mate": (PIN_NUMBER, (("pd_transgear_pin_spec", "PIN_NUMBER"), "BORE_CALLOUT")),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
-    precision={"dia": _P["BoreDia"]},
+    precision={"dia_ref": _P["BoreDia"]},
 )
 
 

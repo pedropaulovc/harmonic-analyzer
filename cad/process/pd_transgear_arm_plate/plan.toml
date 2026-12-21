@@ -573,7 +573,7 @@ id = "ream-k"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.press_hole_dia_band_mm}}", depth_mm = "{{process.thickness_target_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.press_hole_dia_ref_mm}}", depth_mm = "{{process.thickness_target_mm}}" }
 instruction = "Same file, `M6 T5` (the set's .4385 reamer in the drill chuck; set 400, a drop on the reamer only, wiped so none runs to the tape): ream K through, fed in and fed out, spindle running, {{process.ream_past_mm:in.3dot}} under face A. The file ends there. MHA-PD-28's bush is turned to fit this hole."
 fluid = "ream"
 diagram = { file = "diagrams/bond-ream.svg", alt = "To scale, the same section at K: the .4385 reamer through K, its end {{process.ream_past_mm:in.3dot}} under face A; its lead chamfer drawn schematic (its length an estimate; the end goes over three times it under face A)." }

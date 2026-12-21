@@ -102,11 +102,13 @@ def test_plan_binds_the_part_from_its_feature_export(stem: str) -> None:
 
 
 # The adapter binding a twist drill's sizing band names, and the feature
-# whose hole band that is: the bore, or the tap's drill.
+# whose hole band that is: the bore, or the tap's drill.  A bore the sheet
+# prints at its reamer's size, no band (sizing kind "ref"), names that size.
 SIZED = {
     "{{cad.bore_dia_band_mm}}": "bore",
     "{{cad.tap_drill_dia_band_mm}}": "tap",
 }
+SIZED_REF = {"{{cad.bore_dia_mm}}": "bore"}
 
 
 @pytest.mark.parametrize("stem", DRILLED)
@@ -118,7 +120,12 @@ def test_the_drill_lands_in_the_drawings_hole_band(stem: str) -> None:
     # unmapped band fails on SIZED); a pre-drill (sizing "other", under a
     # reamer) is not the finished hole.
     drills = [
-        (tools[op["tool"]]["ref"], SIZED[op["sizing"]["band_mm"]])
+        (
+            tools[op["tool"]]["ref"],
+            SIZED_REF[op["sizing"]["ref_mm"]]
+            if op["sizing"]["kind"] == "ref"
+            else SIZED[op["sizing"]["band_mm"]],
+        )
         for setup in plan["setups"]
         for op in setup.get("operations", ())
         if isinstance(op.get("sizing"), dict)
@@ -129,15 +136,20 @@ def test_the_drill_lands_in_the_drawings_hole_band(stem: str) -> None:
     ]
     assert drills
     for ref, feature in drills:
+        tool = SHOP["tools"][ref]["diameter_mm"]
+        if "dia_ref" in features[feature]:
+            assert tool == pytest.approx(features[feature]["dia_ref"], abs=1e-3), ref
+            continue
         band = features[feature]["dia"]
-        assert band[0] <= SHOP["tools"][ref]["diameter_mm"] <= band[1], ref
+        assert band[0] <= tool <= band[1], ref
 
 
 @pytest.mark.parametrize("stem", ASSEMBLY_BORED)
 def test_an_assembly_bore_is_drilled_under_its_band(stem: str) -> None:
-    band = export_features.requirement_manifest(stem)["features"]["bore"]["dia"]
+    bore = export_features.requirement_manifest(stem)["features"]["bore"]
+    least = bore["dia_ref"] if "dia_ref" in bore else bore["dia"][0]
     for ref in _drills(_plan(stem)):
-        assert SHOP["tools"][ref]["diameter_mm"] < band[0], ref
+        assert SHOP["tools"][ref]["diameter_mm"] < least, ref
 
 
 # A plan turns its part from round bar (stock_dia_in) or from a squared blank

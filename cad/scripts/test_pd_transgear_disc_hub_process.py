@@ -216,9 +216,15 @@ def test_the_bore_is_hand_reamed_with_the_owned_adjustable_set() -> None:
     assert "settings" not in ream
     assert "the set's .314 minus NO-GO does not enter" in ream["inspection"]
     assert "the bore cannot be accepted" in ream["inspection"]
+    # The ruling's GO and NO-GO, never an unprinted cad band.
     assert ream["gauge_checks"] == [
-        {"gauge": "zz-pins-3135-3140", "band_mm": "{{cad.bore_dia_band_mm}}"}
+        {
+            "gauge": "zz-pins-3135-3140",
+            "band_mm": ["{{process.bore_go_mm}}", "{{process.bore_nogo_mm}}"],
+        }
     ]
+    assert PLAN["parameters"]["bore_go_mm"] == pytest.approx(0.3135 * 25.4)
+    assert PLAN["parameters"]["bore_nogo_mm"] == pytest.approx(0.3140 * 25.4)
     assert _statuses()["zz-pins-3135-3140"] == "to_order"
     params = PLAN["parameters"]
     go_top, nogo_least = 0.3137, 0.3138

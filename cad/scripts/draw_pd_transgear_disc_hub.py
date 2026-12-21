@@ -612,32 +612,23 @@ requirement(
     precision={"dia": _P["StepDia"]},
 )
 # The bore, datum A: reamed through, a sliding fit on the MHA-PD-10 boss.
-# The sheet prints the reamer's size and no band: ``dia`` and the clearance
-# are the ANALYSIS bands (what the reamer is taken to cut, and the boss
-# turned to it), which ``dia_basis`` says so no consumer reads them as
-# printed limits; a hole's manifest record needs the band.
+# The sheet prints the reamer's size and no band: it exports that size and
+# the mate it is accepted on (prechips 0.11.94's no-band hole).  The
+# ANALYSIS bands (what the reamer is taken to cut, and the boss turned to
+# it) stay in the spec.
 requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "wall_min"),
+    requirements=("dia_ref", "mate", "wall_min"),
     fields={
         "at": ([0.0, 0.0, SPIGOT_LENGTH], ((_GEOM, "SPIGOT_LENGTH"),)),
         "axis": ([0.0, 0.0, -1.0], ("__frame__",)),
-        "dia": (
-            limits(BORE_DIA, _P["BoreDia"], _spec.BORE_BAND, unit=_UNIT),
-            ("BORE_DIA", "BORE_BAND", (_SELF, "END_KEEP")),
-        ),
-        "dia_basis": ("analysis", ("BORE_BAND", "BORE_CALLOUT_BELOW")),
-        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "dia_ref": (BORE_DIA, ("BORE_DIA", (_SELF, "END_KEEP"))),
         "thru": (True, ("BORE_CALLOUT_BELOW",)),
         "process": ("ream", ("BORE_CALLOUT_BELOW",)),
         "mate": ("MHA-PD-10", ("SLEEVE_NUMBER", "BORE_NOTE_TEXT")),
         "fit": ("sliding", ("BORE_NOTE_TEXT",)),
-        "diametral_clearance": (
-            list(_spec.BOSS_CLEARANCE_LIMITS),
-            ("BOSS_CLEARANCE_LIMITS",),
-        ),
         "wall_min": (
             _spec.DISC.inch_floor_mm(_spec.BORE_WALL_FINISHED_MIN, 3),
             ("BORE_WALL_FINISHED_MIN", "BORE_WALL_TEXT"),
@@ -646,7 +637,7 @@ requirement(
         "callout": (BORE_CALLOUT_BELOW, ("BORE_CALLOUT_BELOW",)),
         "note": (_spec.BORE_NOTE_TEXT, ("BORE_NOTE_TEXT", (_SELF, "DRAWING_NOTES"))),
     },
-    precision={"dia": _P["BoreDia"]},
+    precision={"dia_ref": _P["BoreDia"]},
 )
 # Both bore mouths: 2X .006-.010 X 45° (the bore's callout row), clearing
 # the MHA-PD-10 boss's root at the step the spigot seats on; the title

@@ -279,8 +279,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "top_right": (half, outline["top_right_y_nominal"]),
         "top_left_band": outline["top_left_y"],
         "top_right_band": outline["top_right_y"],
-        "k_dia": k["nominal_dia"],
-        "k_band": k["dia"],
+        "k_dia": k["dia_ref"],
         "chamfer_band": k["chamfer_leg"],
         "chamfer_leg": k["chamfer_leg_nominal"],
         "chamfer_angle": k["chamfer_angle_deg"],
@@ -628,13 +627,13 @@ def context(
     _agree_band(
         plan, "chamfer_rim", tuple(g["k_dia"] + 2 * leg for leg in g["chamfer_band"])
     )
-    # The check: a pin between K's top limit and the smallest rim stands in
-    # the chamfer; its end sits half the rim-less-pin below face A. The band
-    # is the sheet's leg band on the printed K, no tighter (rule T15): a K
-    # at the reamer's modelled top limit moves a reading by a quarter thou,
-    # under what the calipers' depth rod resolves.
+    # The check: a pin between K (the reamer's size; the sheet prints no
+    # band) and the smallest rim stands in the chamfer; its end sits half the
+    # rim-less-pin below face A. The band is the sheet's leg band on the
+    # printed K, no tighter (rule T15): a K reamed a few tenths over moves a
+    # reading by a quarter thou, under what the calipers' depth rod resolves.
     pin = p["chamfer_pin_dia_mm"]
-    if not g["k_band"][1] < pin < g["k_dia"] + 2 * g["chamfer_band"][0]:
+    if not g["k_dia"] < pin < g["k_dia"] + 2 * g["chamfer_band"][0]:
         raise ValueError("the chamfer pin does not seat on the chamfer")
     _agree_band(
         plan,

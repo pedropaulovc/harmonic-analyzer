@@ -264,10 +264,13 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
             raise ValueError(
                 f"{name}: expected through along Z on the Y axis, from the bore"
             )
-        low, high = hole["offset"]
-        if not low <= abs(hole["at"][1]) <= high:
-            raise ValueError(f"{name}: its centre lies outside its exported offset")
-        dowels.append((hole["at"][1], hole["dia"], (low, high)))
+        # Each centre at its REF target, the hole at its reamer's size: the
+        # sheet prints no band for either (the pin is the hole's gauge, the
+        # wheels' trial accepts the centres).
+        target = hole["offset_nominal"]
+        if not math.isclose(abs(hole["at"][1]), target, abs_tol=1e-6):
+            raise ValueError(f"{name}: its centre is not at its exported offset")
+        dowels.append((hole["at"][1], hole["dia_ref"], target))
     if dowels[0][0] * dowels[1][0] >= 0:
         raise ValueError("dowels: expected either side of the axis")
     return {
@@ -318,17 +321,16 @@ def context(
     bar_r = p["bar_dia_in"] * IN / 2
     pilot_top = pilot_max * IN
 
-    # The exported limits of the reamed size and the dowel centres are the
-    # spec's ANALYSIS bands (the sheet prints neither: the pins are the
-    # holes' gauges and the wheels' trial accepts the centres); they bound
-    # this recipe's own consistency checks only.
-    # Tools: the drill under its reamer, the reamer inside its band, the spot
-    # under the drill.
+    # The holes print their reamer's size and no band, the centres their REF
+    # targets: the pins are the holes' gauges and the wheels' trial accepts
+    # the centres.
+    # Tools: the drill under its reamer, the reamer the printed size, the
+    # spot under the drill.
     d43 = _shop_tool(plan, shop, "drill-43")["diameter_mm"]
     r93 = _shop_tool(plan, shop, "reamer-0930")["diameter_mm"]
-    dowel_band = g["dowels"][0][1]
-    if not dowel_band[0] <= r93 <= dowel_band[1]:
-        raise ValueError(f"reamer-0930 Ø{r93} is outside its hole band {dowel_band}")
+    dowel_ref = g["dowels"][0][1]
+    if not math.isclose(r93, dowel_ref, abs_tol=1e-3):
+        raise ValueError(f"reamer-0930 Ø{r93} is not the printed Ø{dowel_ref}")
     if not d43 < r93:
         raise ValueError("a drill is not under its reamer")
     for cut, dia in (("dowel drill", d43), ("dowel ream", r93)):
@@ -364,6 +366,8 @@ def context(
     rear = -body_max
     dowel_ream_tip = rear - p["ream_past_mm"]
     _agree(plan, "dowel_ream_tip_mm", dowel_ream_tip)
+    _agree(plan, "dowel_ream_depth_mm", -dowel_ream_tip)
+    _agree(plan, "bore_ream_run_mm", p["bore_ream_run_in"] * IN)
     drill_full = rear - p["drill_past_mm"]
     dowel_drill_tip = drill_full - _point(d43)
     _agree(plan, "dowel_drill_tip_mm", dowel_drill_tip)
@@ -381,9 +385,7 @@ def context(
         raise ValueError("the dowel reamer is not full size through the body")
     if dowel_drill_tip <= slug_bottom:
         raise ValueError("a dowel drill runs out of the slug")
-    for y, _dia, band in g["dowels"]:
-        if not band[0] <= abs(y) <= band[1]:
-            raise ValueError("a dowel centre lies outside its band")
+    for y, _dia, _target in g["dowels"]:
         if abs(y) - CENTRE_DRILL["body_mm"] / 2 <= g["pilot_max"] / 2:
             raise ValueError("the centre drill's body reaches the pilot beside a dowel")
         if abs(y) - max(d43, r93) / 2 <= g["pilot_max"] / 2:

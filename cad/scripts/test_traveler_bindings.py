@@ -215,7 +215,7 @@ def cad_binding_findings(
             reqs = set(outer.get("requirements", ()))
             if (
                 "dia" not in reqs
-                and reqs & {"stock", "diametral_clearance"}
+                and reqs & {"stock", "diametral_clearance", "fit_feel"}
                 and not _is_finite_positive(outer.get("dia_ref"))
             ):
                 findings.append(

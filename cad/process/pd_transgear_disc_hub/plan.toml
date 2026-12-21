@@ -96,8 +96,9 @@
 # Rule 4, form 2 for the bore (the owner, 2026-11-23: "why do we need single
 # micron level tolerance x class plug gauges for a hobby machining
 # project"): it prints the reamer's size and no band; the bore takes the
-# Class ZZ GO by the 2026-11-26 ruling above, and cad.bore_dia_band_mm is
-# the spec's analysis band.
+# Class ZZ GO by the 2026-11-26 ruling above. The feature export binds the
+# reamer's size and no band (prechips 0.11.94's no-band hole); the GO and
+# NO-GO sizes are the ruling's, process.bore_go_mm and bore_nogo_mm.
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner,
@@ -226,6 +227,11 @@ drill_run_in = 0.75
 ream_first_set_in = 0.308
 ream_second_set_in = 0.3132
 ream_open_step_in = 0.0001
+# The ruling's pins (2026-11-26, above): the bore passes the ZZ .3135 plus
+# GO and does not take the .314 minus NO-GO (common.toml zz-pins-3135-3140).
+# The NC recipe reads them as the least and largest bore.
+bore_go_mm = 7.9629
+bore_nogo_mm = 7.9756
 # Mill (shop records, as pd_transgear_drive_collar): the PM 6 in vise.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
@@ -657,8 +663,8 @@ sizing = "other"
 instruction = "Spindle stopped. Set the reamer to {{process.ream_first_set_in:.3dot}} by the micrometer over two opposite blades; its centre on the tailstock centre, a tap wrench on its square, turn it clockwise only, winding the tailstock in to keep the centre seated, until the blades' back ends reach the spigot's end; draw it out still turning clockwise. Set it to {{process.ream_second_set_in:.4dot}}; ream again. Leave it set: {{op.clear-bore-burr}} uses it."
 feed = "by hand, T-handle tap wrench"
 diagram = { file = "diagrams/regrip-ream.svg", alt = "To scale across: the hub in the jaws as Holding, the bore drilled N; the adjustable reamer through it from the tailstock, turned by hand, spindle stopped." }
-inspection = "From the spigot's end, the Class ZZ .3135 plus GO passes through, the set's .314 minus NO-GO does not enter: bore Ø{{cad.bore_dia_min_in:.4dot}} to under {{cad.bore_dia_max_in:.4dot}}. Without the GO in hand, stop here: the bore cannot be accepted."
-gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = "{{cad.bore_dia_band_mm}}" }]
+inspection = "From the spigot's end, the Class ZZ .3135 plus GO passes through, the set's .314 minus NO-GO does not enter: bore Ø{{process.bore_go_mm:in.4dot}} to under {{process.bore_nogo_mm:in.4dot}}. Without the GO in hand, stop here: the bore cannot be accepted."
+gauge_checks = [{ gauge = "zz-pins-3135-3140", band_mm = ["{{process.bore_go_mm}}", "{{process.bore_nogo_mm}}"] }]
 
 [[setups.operations]]
 id = "rework-bore"

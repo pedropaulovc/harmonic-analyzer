@@ -68,7 +68,6 @@ from pd_transgear_drive_collar_spec import (
     BODY_SUPPLY_NOTE,
     BORE_CALLOUT,
     BORE_DIA,
-    BORE_DIA_BAND,
     DOWEL_NUMBER,
     DRAWING_DIMENSIONS,
     DRAWING_NOTES,
@@ -90,10 +89,8 @@ from pd_transgear_drive_collar_spec import (
     PILOT_LENGTH_CALLOUT,
     PILOT_SUPPLY_NOTE,
     PIN_CIRCLE_RADIUS,
-    PIN_HOLE_BAND,
     PIN_HOLE_CALLOUT,
     PIN_HOLE_DIA,
-    PIN_CENTRE_SHIFT_MAX,
     SHAFT_NUMBER,
     SPROCKET_NUMBER,
     TRIAL_NOTE,
@@ -358,14 +355,15 @@ NOTES_TEXT = f"{property_link('Manufacturing Notes')}\n{FIT_NOTES}"
 # pilot to z = -PILOT_LENGTH).  The body and the pilot are supplied long and
 # faced to fit at assembly (the two fitted-length notes): each end face
 # carries its supply minimum, the fitted band its note prints and the note.
-# The bore's and the two reamed holes' "dia" and the dowels' "offset" are
-# the spec's ANALYSIS bands (what the reamers are taken to cut and the
-# scatter about the REF targets), bound for the traveler adapter only: the
-# sheet prints none of them, and the acceptances are the mates (notes
-# REAM_NOTE and TRIAL_NOTE; the bore's knurl, MHA-PD-08's callout).  The 2X
-# dowel reams run through the body beside the pilot, entered here from the
-# seat face; both bore mouths take the title block's edge break.  The
-# declarations print nothing.
+# The bore and the two reamed holes print their reamer's size and no band
+# (`[dwg.spec.fit-necessity]`: a named reamer, accepted by trying the mate),
+# so each exports that size as "dia_ref" with its mate (prechips 0.11.94's
+# no-band hole); the dowels' centres export their REF targets
+# ("offset_nominal").  The spec's ANALYSIS bands (what the reamers are taken
+# to cut, the scatter about the targets) stay in the spec for its walls and
+# bind nothing here.  The 2X dowel reams run through the body beside the
+# pilot, entered here from the seat face; both bore mouths take the title
+# block's edge break.  The declarations print nothing.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_drive_collar"
 part_metadata(
@@ -534,21 +532,17 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia",),
+    requirements=("dia_ref", "mate"),
     fields={
         "at": ([0.0, 0.0, -PILOT_LENGTH], ("PILOT_LENGTH",)),
         "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-        "dia": (
-            limits(BORE_DIA, _P["BoreDia"], BORE_DIA_BAND, unit=UNIT),
-            ("BORE_DIA", "BORE_DIA_BAND", "UNIT", (_SELF, "END_KEEP")),
-        ),
-        "nominal_dia": (BORE_DIA, ("BORE_DIA",)),
+        "dia_ref": (BORE_DIA, ("BORE_DIA", "UNIT", (_SELF, "END_KEEP"))),
         "thru": (True, ("BORE_CALLOUT",)),
         "process": ("ream", ("BORE_CALLOUT",)),
         "mate": (SHAFT_NUMBER, ("SHAFT_NUMBER", "BORE_CALLOUT")),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
-    precision={"dia": _P["BoreDia"]},
+    precision={"dia_ref": _P["BoreDia"]},
 )
 # The 2X dowel reams on the +Y and -Y radius lines, each centre stationed
 # from the bore's axis (the sheet's PinPosY and PinNegY), through the body.
@@ -560,27 +554,14 @@ for _name, _sign, _station in (
         _name,
         kind="hole",
         faces=(CylinderFace(PIN_HOLE_DIA, contains_y_mm=_sign * PIN_CIRCLE_RADIUS),),
-        requirements=("dia", "offset"),
+        requirements=("dia_ref", "mate"),
         fields={
             "at": ([0.0, _sign * PIN_CIRCLE_RADIUS, 0.0], ("PIN_CIRCLE_RADIUS",)),
             "axis": ([0.0, 0.0, 1.0], ("__frame__",)),
-            "dia": (
-                limits(PIN_HOLE_DIA, _P["PinPosDia"], PIN_HOLE_BAND, unit=UNIT),
-                ("PIN_HOLE_DIA", "PIN_HOLE_BAND", "UNIT", (_SELF, "END_KEEP")),
-            ),
-            "nominal_dia": (PIN_HOLE_DIA, ("PIN_HOLE_DIA",)),
+            "dia_ref": (PIN_HOLE_DIA, ("PIN_HOLE_DIA", "UNIT", (_SELF, "END_KEEP"))),
             "thru": (True, ((_SELF, "DIMENSION_CALLOUTS_BELOW"),)),
             "process": ("ream", ((_SELF, "DIMENSION_CALLOUTS_BELOW"),)),
-            "offset": (
-                limits(
-                    PIN_CIRCLE_RADIUS,
-                    _P[_station],
-                    (PIN_CENTRE_SHIFT_MAX, -PIN_CENTRE_SHIFT_MAX),
-                    unit=UNIT,
-                ),
-                ("PIN_CIRCLE_RADIUS", "PIN_CENTRE_SHIFT_MAX", "UNIT", (_SELF, "END_KEEP")),
-            ),
-            "offset_nominal": (PIN_CIRCLE_RADIUS, ("PIN_CIRCLE_RADIUS",)),
+            "offset_nominal": (PIN_CIRCLE_RADIUS, ("PIN_CIRCLE_RADIUS", (_SELF, "END_KEEP"))),
             "offset_from": ("bore", ((_SELF, "END_KEEP"),)),
             "offset_axis": ("y", ((_SELF, "END_KEEP"),)),
             "mate": (
@@ -593,7 +574,7 @@ for _name, _sign, _station in (
                 ((_SELF, "DIMENSION_CALLOUTS_BELOW"),),
             ),
         },
-        precision={"dia": _P["PinPosDia"], "offset": _P[_station]},
+        precision={"dia_ref": _P["PinPosDia"], "offset_nominal": _P[_station]},
     )
 
 

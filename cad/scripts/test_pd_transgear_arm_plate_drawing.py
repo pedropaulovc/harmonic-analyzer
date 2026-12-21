@@ -969,7 +969,10 @@ def test_the_plate_feature_bands_are_the_printed_ones() -> None:
 
     f = export_features.requirement_manifest("pd_transgear_arm_plate")["features"]
     assert f["rear_face"]["thickness"] == pytest.approx([_in(0.192), _in(0.202)], abs=1e-3)
-    assert f["press_hole"]["dia"] == pytest.approx([_in(0.4385), _in(0.4390)], abs=1e-4)
+    # The reamed holes print the reamer's size and no band: so they export
+    # (prechips' no-band hole), each with the mate it is accepted on.
+    assert f["press_hole"]["dia_ref"] == pytest.approx(_in(0.4385), abs=1e-4)
+    assert "dia" not in f["press_hole"] and f["press_hole"]["mate"] == "MHA-PD-28"
     assert f["press_hole"]["chamfer_leg"] == pytest.approx([_in(0.010), _in(0.030)])
     assert f["press_hole"]["chamfer_at"] == "face_a" and f["press_hole"]["thru"] is True
     assert f["outline"]["end_r"] == pytest.approx([_in(0.48), _in(0.50)], abs=1e-3)
@@ -985,5 +988,6 @@ def test_the_plate_feature_bands_are_the_printed_ones() -> None:
         assert hole["position_dia"] == pytest.approx(_in(0.014))
         locator = f[f"locator_{index}"]
         assert locator["made_at"] == "assembly"
-        assert locator["dia"] == pytest.approx([_in(0.1260), _in(0.1265)], abs=1e-4)
+        assert locator["dia_ref"] == pytest.approx(_in(0.1260), abs=1e-4)
+        assert "dia" not in locator and locator["mate"].startswith("MHA-PD-VN-")
         assert locator["position_dia"] == pytest.approx(_in(0.004))
