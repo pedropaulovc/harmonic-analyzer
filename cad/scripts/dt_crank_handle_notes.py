@@ -39,18 +39,23 @@ OVERALL_LENGTH_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
 # the seat names its mate, and the printed bands being the requirement, the
 # diametral clearance they give prints REF, as on the cup's sheet
 # ([dwg.spec.fit-necessity], [dwg.assembly.retention]).  The rim's flush
-# setting is an assembly step (MHA-DT-00), not this sheet's.
+# setting is an assembly step (MHA-DT-00), not this sheet's.  The end face's
+# two edges (the counterbore's mouth and the Ø.440's corner) take no break:
+# the title block's R.010 would eat the ring between them and the flat face
+# the overall length and the flush cup read from; only the burr comes off.
+# The block under the end view carries it: over the Ø.440 the above-callout
+# lane prints one line, and a second one ran its shoulder across section
+# line A (farm run 20261221T085802558Z).
 COUNTERBORE_CALLOUT = (
     f"{CUP_NUMBER} EPOXIED IN\n"
-    f"(CLEARANCE {_inch(GLUE_CLEARANCE[0])}-{_inch(GLUE_CLEARANCE[1])})"
+    f"(CLEARANCE {_inch(GLUE_CLEARANCE[0])}-{_inch(GLUE_CLEARANCE[1])})\n"
+    "END EDGES SHARP, NO BURR"
 )
 # The oak between the Ø.440 end and the counterbore, at the end face, is
 # under the .060 floor: stated as a fact over the end's diameter
 # ([dwg.dfm.shortfalls]; exception RV-01 in
-# cad/config/exceptions/dt-crank-handle.yaml).  The ring's two edges take no
-# break (the title block's R.010 would eat the ring and the flat face the
-# overall length and the flush cup read from), only the burr off.
-END_WALL_CALLOUT = f"WALL {_inch_down(END_LIP_MIN)} MIN\nEDGES SHARP, NO BURR"
+# cad/config/exceptions/dt-crank-handle.yaml).
+END_WALL_CALLOUT = f"WALL {_inch_down(END_LIP_MIN)} MIN"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""

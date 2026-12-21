@@ -51,5 +51,5 @@ checks:
     check: "the end turned small leaves the cup's rim outside the oak"
     kind: wall
     reason: "the cup's rim stands past the oak's end"
-    source: "END_LIP_MIN = ((.440 - .005) - .425) / 2 - .002 = .003 (the end at the title block's .XXX; .002 for the dead centre's offset from the spindle's axis, the end's edge filed to size after the counterbore); delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle.yaml, stated on the sheet as WALL .003 MIN, its edges SHARP, NO BURR"
+    source: "END_LIP_MIN = ((.440 - .005) - .425) / 2 - .002 = .003 (the end at the title block's .XXX; .002 for the dead centre's offset from the spindle's axis, the end's edge filed to size after the counterbore); delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle.yaml, stated on the sheet as WALL .003 MIN, its edges END EDGES SHARP, NO BURR under the counterbore's callout"
     basis: worst_case
