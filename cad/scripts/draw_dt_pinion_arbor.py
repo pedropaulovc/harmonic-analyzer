@@ -168,13 +168,13 @@ CROSS_HOLE_CALLOUT = (
 # journal callout, on the view.
 # #4713: the back end is cut to fit and domed at assembly, as MHA-DT-13's
 # ends (dt_cylinder_gear_shaft_notes: the supply note, its link on the length
-# and dome callouts): note 4 carries the supply length, the dome root's
-# (8.82) REF carries the cut-to-fit rule, and it and the SR.27 link note 4.
+# and dome callouts): note 4 carries the supply length and where the dome
+# root goes; the dome root's (8.82) REF and the SR.27 link note 4 only
+# (machinist review r1 of #4713, [dwg.spec.notes]: a location carries no
+# fit-up words).
 SUPPLY_NOTE_NUMBER = 4
 SUPPLY_NOTE_LINK = f"SEE NOTE {SUPPLY_NOTE_NUMBER}"
-LENGTH_CALLOUT = (
-    f"CUT TO FIT: DOME ROOT AT BACK\n{STRAP_NUMBER} OUTER FACE, {SUPPLY_NOTE_LINK}"
-)
+LENGTH_CALLOUT = SUPPLY_NOTE_LINK
 DOME_CALLOUT = SUPPLY_NOTE_LINK
 SHEET_NOTES = (
     f"1. JOURNALS (2X): TURN LAST TO THE MEASURED {STRAP_NUMBER} STRAP BORES,\n"
@@ -183,8 +183,8 @@ SHEET_NOTES = (
     f"2. SPAN: TURN TO {COLLAR_NUMBER} COLLAR BORE: SLIDES ON BY HAND.\n"
     f"3. LANDS: TURN TO {DRUM_NUMBER} DRUM, {RETAINING_COMPOUND}, CLEARANCE "
     f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])}.\n"
-    f"{SUPPLY_NOTE_NUMBER}. SUPPLY {SUPPLY_LEN / 25.4:.2f} MIN LONG; "
-    "CUT TO FIT AND DOME AT ASSEMBLY."
+    f"{SUPPLY_NOTE_NUMBER}. SUPPLY {SUPPLY_LEN / 25.4:.2f} MIN LONG; CUT TO FIT AND DOME AT ASSEMBLY,\n"
+    f"   DOME ROOT AT BACK {STRAP_NUMBER} OUTER FACE."
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
@@ -450,7 +450,6 @@ requirement(
         "radius_nominal": (BACK_CAP_R, ((_GEOM, "BACK_CAP_R"),)),
         "height_ref": (BACK_CAP_SAG, ((_GEOM, "BACK_CAP_SAG"),)),
         "rim_station_ref": (BACK_RIM_FROM_HEAD_REAR, ((_GEOM, "BACK_RIM_FROM_HEAD_REAR"),)),
-        "rim_station_from": ("head_rear", _REAR),
         "supply_length_min": (
             SUPPLY_LEN,
             ((_GEOM, "SUPPLY_LEN"), (_SELF, "SHEET_NOTES")),
@@ -803,8 +802,7 @@ PRINCIPAL_KEEP = {
     # #4713: the cut-to-fit dome root's (8.82) REF, its one-row callout under
     # it, left of the overall's text so the two never stack.
     "BackRimFromHeadRear": (0.150, 0.095),
-    # Under the (8.82)'s two-row cut-to-fit callout, above the notes block.
-    "OverallLen": (0.205, 0.074),
+    "OverallLen": (0.205, 0.080),
     "BackCapSagDim": BACK_CAP_SAG_TEXT_XY,
     # Radial leader down-left from the back dome, below the shaft axis and
     # clear of the (.05) height reference above it and the overall witnesses.

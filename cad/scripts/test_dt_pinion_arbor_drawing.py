@@ -237,9 +237,9 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     assert "STRAP" in _config.parts("dt-pinion-bracket")["title"].upper()
     assert "DRUM" in _config.parts("dt-alignment-pinion")["title"].upper()
     assert "BACK" not in note_1
-    # Rule 7: five short rows at most (notes 1-4), left of the title block (x 0.216).
+    # Rule 7: six short rows at most (notes 1-4), left of the title block (x 0.216).
     rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows) <= 5
+    assert len(rows) <= 6
     assert drawing.NOTES_XY[0] + max(map(len, rows)) * 0.0026 < 0.216 - 0.010
     assert "MHA-DT-14" not in spec.DRAWING_NOTES
     assert not hasattr(spec, "PART_DATUMS")
@@ -905,7 +905,7 @@ def test_the_collar_span_carries_its_own_diameter_and_mate() -> None:
     assert shaft_bottom - (y * 1000.0 + half) >= 1.5
     assert (y * 1000.0 - half) - row_text_top >= 1.5
     rows_printed = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows_printed) <= 5
+    assert len(rows_printed) <= 6
     assert max(map(len, rows_printed)) <= 70
 
 
@@ -1137,20 +1137,21 @@ def test_drum_station_is_the_assembly_setting_not_printed_here() -> None:
 def test_lengths_carry_their_value_and_band_only() -> None:
     """Rule 7 (screen f21dfcdd C4, C5, C7): a length or location carries its
     value and band, no words; the extension lines show the end points.  The
-    one exception is the cut-to-fit dome root's REF, whose callout is the
-    fit-up rule (#4713, the MHA-DT-13 precedent)."""
+    cut-to-fit dome root's REF links note 4, which says where the root goes
+    (machinist review r1 of #4713, [dwg.spec.notes]; the MHA-DT-13 precedent)."""
     for name in (
         "OverallLen", "BackCapSagDim",
         "PinStationFromHeadRear", "FrontJournalFromHeadRear",
         "FrontJournalEndFromHeadRear", "BackJournalFromHeadRear",
     ):
         assert name not in drawing.DIMENSION_CALLOUTS, name
-    assert drawing.DIMENSION_CALLOUTS["BackRimFromHeadRear"] == (
-        "CUT TO FIT: DOME ROOT AT BACK\nMHA-DT-14 OUTER FACE, SEE NOTE 4"
-    )
+    assert drawing.DIMENSION_CALLOUTS["BackRimFromHeadRear"] == "SEE NOTE 4"
     assert "BackRimFromHeadRear" in drawing.REFERENCE_LENGTHS
     note_4 = drawing.SHEET_NOTES.split("\n4. ")[1]
-    assert note_4 == "SUPPLY 9.60 MIN LONG; CUT TO FIT AND DOME AT ASSEMBLY."
+    assert note_4 == (
+        "SUPPLY 9.60 MIN LONG; CUT TO FIT AND DOME AT ASSEMBLY,\n"
+        "   DOME ROOT AT BACK MHA-DT-14 OUTER FACE."
+    )
     assert spec.SUPPLY_LEN == pytest.approx(9.60 * 25.4)
 
 
