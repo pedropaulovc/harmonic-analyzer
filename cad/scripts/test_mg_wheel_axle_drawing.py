@@ -49,8 +49,9 @@ def test_spec_values_are_the_drill_rod_pin() -> None:
     assert spec.FULL_THREAD_START_Y == pytest.approx(spec.STEP_Y + spec.RELIEF_WIDTH)
     assert spec.FULL_THREAD_END_Y == pytest.approx(spec.THREAD_END_Y - 0.635)
     # The dome's R is 5/64 and prints as the Haas leaves' 1/16 and 3/32
-    # (delegated ruling 2026-12-21, R52 option B); its height follows through
-    # the thread major's edge.
+    # (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20
+    # ask to fit the Haas gauge, #4171/#2144); its height follows through the
+    # thread major's edge.
     assert spec.DOME_R == pytest.approx(5.0 / 64.0 * 25.4)
     assert [x / 25.4 for x in spec.DOME_R_LIMITS] == pytest.approx([0.0625, 0.0938])
     assert (spec.DOME_R - spec.DOME_H) ** 2 + (spec.THREAD_MAJOR / 2.0) ** 2 == (

@@ -429,7 +429,8 @@ def build(adapter) -> dict[str, str]:
     _single_limits(adapter)
     _limit_pairs(adapter)
     # The dome R: the Haas leaves' 1/16 and 3/32 about its 5/64 model
-    # (mg_wheel_axle_spec.DOME_R_LIMITS; delegated ruling 2026-12-21, R52 B).
+    # (mg_wheel_axle_spec.DOME_R_LIMITS; delegated ruling 2026-12-21, R52 B
+    # after the owner's 2026-12-20 ask to fit the Haas gauge, #4171/#2144).
     set_limits(
         adapter,
         "PinProfile",

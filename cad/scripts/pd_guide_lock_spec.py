@@ -65,11 +65,11 @@ LOCK_STOCK_CALLOUT = "SHEET AS SUPPLIED"
 # 2026-10-11 (user): rounded plan corners matching the ch22 back photo
 # (page001_img01; at 3.60 px/mm platen scale, 269.64 mm = 970 px, corner arcs
 # span ~6.3 px, R ~1.75 mm upper bound). R 5/64, printed as the LIMIT pair
-# R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32 leaves
-# (delegated ruling 2026-12-21, R52 option B, #4171/#2144: no .XX band can be
-# read end to end on 1/64 leaves); since R is smaller than every hole's edge
-# offset, each hole sits outside its corner's R x R square and edge distances
-# measure to straight edges.
+# R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32 leaves (delegated
+# ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask to fit the
+# Haas gauge, #4171/#2144: no .XX band can be read end to end on 1/64 leaves);
+# since R is smaller than every hole's edge offset, each hole sits outside its
+# corner's R x R square and edge distances measure to straight edges.
 CORNER_R = 1.984375  # 5/64
 CORNER_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
 # Screw-hole layout matching guide pitch: two stations at x +/-.276 about the

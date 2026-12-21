@@ -125,14 +125,15 @@ def dome_cap(radius: float, major: float) -> float:
     return radius - math.sqrt(radius**2 - (major / 2.0) ** 2)
 
 
-# The spherical tip through the thread-major edge: R 5/64, printed as the
-# LIMIT pair R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32
-# leaves (delegated ruling 2026-12-21, R52 option B, #4171/#2144: no .XX
-# band can be read end to end on 1/64 leaves); the height follows from it.
+# The spherical tip through the thread-major edge: R 5/64, printed as the LIMIT
+# pair R.0625-.0938, the owned Haas 09-0241 gauge's 1/16 and 3/32 leaves
+# (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask
+# to fit the Haas gauge, #4171/#2144: no .XX band can be read end to end on
+# 1/64 leaves); the height follows from it.
 DOME_R = 1.984375  # 5/64
 DOME_R_PLACES = 4
 DOME_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
-DOME_H = dome_cap(DOME_R, THREAD_MAJOR)  # .0233
+DOME_H = dome_cap(DOME_R, THREAD_MAJOR)  # .0237
 PIN_LEN = SHANK_LEN + THREAD_LEN + DOME_H  # a reference: the dome sets it
 # Step to the dome's APEX, the printed thread length (owner ruling
 # 2026-12-01, Q7 option a: "derive the value from the model"). The step is
@@ -141,7 +142,7 @@ PIN_LEN = SHANK_LEN + THREAD_LEN + DOME_H  # a reference: the dome sets it
 # datum) and the shank's band stays out of the thread's stack; the apex is
 # the end a caliper depth rod finds. Its band follows the trial's flush
 # start below.
-APEX_LEN = THREAD_LEN + DOME_H  # .347
+APEX_LEN = THREAD_LEN + DOME_H  # .3477, prints .348
 APEX_LEN_PLACES = 3
 
 # The thread end follows the apex less the dome's cap, over the dome R's
@@ -152,7 +153,7 @@ APEX_LEN_PLACES = 3
 DOME_H_LIMITS = (
     dome_cap(DOME_R_LIMITS[1], THREAD_MAJOR_MIN_2A_MM[THREAD]),
     dome_cap(DOME_R_LIMITS[0], THREAD_MAJOR),
-)  # .0164 .. .0346
+)  # .0164 .. .0348
 if not DOME_H_LIMITS[0] < DOME_H < DOME_H_LIMITS[1]:
     raise AssertionError("wheel-axle dome cap limits do not hold the model's cap")
 

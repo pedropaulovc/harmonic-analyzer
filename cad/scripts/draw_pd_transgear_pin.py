@@ -52,6 +52,7 @@ from _drawing_hidden_sketches import curate_view_dimensions
 from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_points_in_view
 from _feature_requirements import part_metadata, requirement
+from _imported_limits import assert_imported_limits
 from _gtol_cylinder import CylinderFace
 from _gtol_face_resolve import resolve_faces
 from _gtol_planar import PlanarFace
@@ -623,6 +624,9 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
+    assert_imported_limits(
+        adapter, annotations, {"TipDomeR": TIP_DOME_R_LIMITS}, DRAWING_PRECISION_BY_NAME
+    )
     _assert_part_authored_text(adapter, annotations)
     _dress_seat_radius(adapter, annotations)
     _overall_reference(adapter, side)

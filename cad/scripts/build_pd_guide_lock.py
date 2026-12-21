@@ -181,7 +181,8 @@ def build(adapter) -> dict[str, str]:
     # coordinates use title-block .XXX (transferred from guide taps,
     # pd_guide_lock_spec.HOLE_PLACEMENT_BAND); sheet thickness prints as stock
     # REF (#290); the 4X corner R its Haas-leaf limits about the 5/64 model
-    # (pd_guide_lock_spec.CORNER_R_LIMITS; R52 option B).
+    # (pd_guide_lock_spec.CORNER_R_LIMITS; R52 option B after the owner's
+    # 2026-12-20 ask to fit the Haas gauge, #4171/#2144).
     set_limits(
         adapter,
         "Corners",

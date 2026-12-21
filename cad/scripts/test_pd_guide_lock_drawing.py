@@ -273,10 +273,11 @@ def test_the_views_sit_centred_between_the_border_and_title_block() -> None:
 
 def test_the_four_rounded_corners_print_once_4x_clear_of_the_holes() -> None:
     """2026-10-11 (user): the plate's corners are rounded per the ch22 back
-    photo; R 5/64 printed once 4X as the Haas leaves' R.0625-.0938 (R52
-    option B), and the holes stay outside every corner's R x R square at the
-    largest printed radius, so their edge ligaments still run to straight
-    edges."""
+    photo; R 5/64 printed once 4X as the Haas leaves' R.0625-.0938 (delegated
+    ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask to fit
+    the Haas gauge, #4171/#2144), and the holes stay outside every corner's
+    R x R square at the largest printed radius, so their edge ligaments still
+    run to straight edges."""
 
     r = pd_guide_lock_spec.CORNER_R
     assert r == pytest.approx(5.0 / 64.0 * 25.4)

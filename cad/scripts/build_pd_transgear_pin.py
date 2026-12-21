@@ -470,7 +470,8 @@ def build(adapter) -> dict[str, str]:
     # references (the shank made to fit its mates, note 1; the tail the
     # thread's blank), and every station prints its places under the title
     # block. The tip dome's R prints the Haas leaves' 1/16 and 3/32 about its
-    # 5/64 model (pd_transgear_pin_spec.TIP_DOME_R_LIMITS; R52 option B).
+    # 5/64 model (pd_transgear_pin_spec.TIP_DOME_R_LIMITS; R52 option B after
+    # the owner's 2026-12-20 ask to fit the Haas gauge, #4171/#2144).
     set_limits(
         adapter,
         "TipDomeProfile",

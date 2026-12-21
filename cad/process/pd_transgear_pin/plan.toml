@@ -128,9 +128,10 @@
 # 11/64 and 3/16 leaves, the tip read at both drawn limits with its 1/16 and
 # 3/32 leaves. The tip was R.07 (.XX, R.060-.080), which no pair of the set's
 # 1/64 leaves reads end to end; the drawing now prints those two leaves as
-# its limits (delegated ruling 2026-12-21, R52 option B, #4171/#2144), so no
-# gauge is bought. They replace the R.180 and R.070 form tools
-# (form-tool-r180, form-tool-r070).
+# its limits (delegated ruling 2026-12-21, R52 option B after the owner's
+# 2026-12-20 ask to fit the Haas gauge, #4171/#2144), so no gauge is bought.
+# They replace the R.180 and R.070 form tools (form-tool-r180,
+# form-tool-r070).
 #
 # Flagged: to order: the sharp-nose turning tool
 # (cad/config/shop-equipment/tools-special-cutters.toml); to make: the .020
@@ -242,12 +243,13 @@ bush_stickout_mm = 6.35
 dome_steps = 3
 # The radius gauges that read each filed dome: a concave leaf larger than the
 # dome touches it at the apex, a smaller one rests on its rim. Head R.17-.19,
-# the Haas set's 11/64 (R.1719) and 3/16 (R.1875) leaves: the lesser resting
-# on the rim, the greater touching at the apex, the dome lies between them,
-# inside the drawn band. Tip R.0625-.0938, the set's 1/16 and 3/32 leaves
-# themselves (R52 option B): the 1/16 resting on the rim (or touching all
-# over) holds it at R.0625 or over, the 3/32 touching at the apex (or all
-# over) at R.0938 or under.
+# the Haas set's 11/64 (R.1719) and 3/16 (R.1875) leaves: the lesser resting on
+# the rim, the greater touching at the apex, the dome lies between them, inside
+# the drawn band. Tip R.0625-.0938, the set's 1/16 and 3/32 leaves themselves
+# (R52 option B after the owner's 2026-12-20 ask to fit the Haas gauge,
+# #4171/#2144): the 1/16 resting on the rim (or touching all over) holds it at
+# R.0625 or over, the 3/32 touching at the apex (or all over) at R.0938 or
+# under.
 dome_datum_leaf_radius_min_in = 0.171875
 dome_datum_leaf_radius_max_in = 0.1875
 dome_far_leaf_radius_min_in = 0.0625

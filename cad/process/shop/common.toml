@@ -1253,7 +1253,7 @@ flute_length_mm = 12.7  # McMaster 8803A139 (Alvord-Polk) / ASME B94.2, 1/2 in f
 # leaves, 1/32 to 1/4 in by 1/64 in (k/64 * 25.4 mm, k = 2..16).
 [gauges.radius-gauges]
 sizes_mm = [0.79375, 1.190625, 1.5875, 1.984375, 2.38125, 2.778125, 3.175, 3.571875, 3.96875, 4.365625, 4.7625, 5.159375, 5.55625, 5.953125, 6.35]
-[tools.radius-gauges]  # inventory gauges.radius-gauges (on hand since 2026-12-03); MHA-PD-23 R.18 head dome; R 5/64 at R.0625-.0938 on the 1/16 and 3/32 leaves (delegated ruling 2026-12-21, R52 option B): MHA-MG-07 dome, MHA-PD-23 tip dome, MHA-PD-12 4X corners
+[tools.radius-gauges]  # inventory gauges.radius-gauges (on hand since 2026-12-03); MHA-PD-23 R.18 head dome; R 5/64 at R.0625-.0938 on the 1/16 and 3/32 leaves (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask to fit the Haas gauge, #4171/#2144): MHA-MG-07 dome, MHA-PD-23 tip dome, MHA-PD-12 4X corners
 description = "Radius gauge set, 1/32-1/4 in by 64ths, 15 convex and 15 concave leaves"
 short = "radius gauges"
 # Owned 10 ft tape measure (cad/config/shop-equipment/tools-hand.toml

@@ -51,6 +51,7 @@ from _drawing_common import (
 from _drawing_detail_crop import native_circle_geometry
 from _drawing_dimension_import import curate_view_dimensions, import_cosmetic_threads
 from _drawing_dimensions import assert_imported_precision
+from _imported_limits import assert_imported_limits
 from _drawing_finish import add_surface_finish
 from _drawing_leader_notes import add_attached_note
 from _drawing_projection import model_point_in_view
@@ -834,10 +835,10 @@ def _pin_stock_reference(adapter: Any, named: dict[str, Any]) -> None:
     )
 
 
-def _assert_relief_limits(named: dict[str, Any]) -> None:
+def _assert_relief_limits(adapter: Any, named: dict[str, Any]) -> None:
     """Each relief size imported with its part's native tolerance: the root
     radius's single limit, the width's LIMIT pair; and the dome R's LIMIT
-    pair (DOME_R_LIMITS)."""
+    pair (DOME_R_LIMITS) at its authored tolerance places."""
     for (_feature, name), (limit, tol_type) in SINGLE_LIMITS.items():
         dimension = _early_bound(_display(named[name]).GetDimension2(0), "IDimension")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
@@ -847,8 +848,7 @@ def _assert_relief_limits(named: dict[str, Any]) -> None:
             )
         if not math.isclose(float(dimension.SystemValue), limit / 1000.0, abs_tol=1e-9):
             raise RuntimeError(f"{name} does not measure its part's limit {limit}")
-    pairs = {**LIMIT_PAIRS, ("PinProfile", "DomeR"): DOME_R_LIMITS}
-    for (_feature, name), (low, high) in pairs.items():
+    for (_feature, name), (low, high) in LIMIT_PAIRS.items():
         dimension = _early_bound(_display(named[name]).GetDimension2(0), "IDimension")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
         value = float(dimension.SystemValue)
@@ -863,6 +863,9 @@ def _assert_relief_limits(named: dict[str, Any]) -> None:
             raise RuntimeError(
                 f"{name} lost its part's pair: type {int(tolerance.Type)}, {read!r} m"
             )
+    assert_imported_limits(
+        adapter, named.values(), {"DomeR": DOME_R_LIMITS}, DRAWING_PRECISION_BY_NAME
+    )
 
 
 @_telemetry.traced("wheel_axle.relief_roots_leader")
@@ -938,7 +941,7 @@ def _assert_detail_settled(adapter: Any, detail: Any, named: dict[str, Any]) -> 
         raise RuntimeError(
             f"settled wheel-axle dimensions hidden {hidden}, dangling {dangling}"
         )
-    _assert_relief_limits(named)
+    _assert_relief_limits(adapter, named)
     _assert_part_authored_text(named)
     _assert_relief_root_landing(adapter, detail, named)
 
@@ -1059,7 +1062,7 @@ def build(adapter: Any) -> dict[str, str]:
     named = _by_name(adapter, annotations)
     _pin_stock_reference(adapter, named)
     _assert_part_authored_text(named)
-    _assert_relief_limits(named)
+    _assert_relief_limits(adapter, named)
     _dress_relief_roots(adapter, named)
     _assert_relief_root_landing(adapter, detail, named)
     for name in BROKEN_LINE_DIMENSIONS:

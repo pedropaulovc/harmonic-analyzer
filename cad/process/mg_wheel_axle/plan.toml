@@ -26,23 +26,24 @@
 # fallback for any dome it cannot reach. Confirm each dome is convex and
 # reachable before buying."). Reach test, from the spec (dome-pattern,
 # 2026-11-23): convex, R 5/64 (printed R.0625-.0938, delegated ruling
-# 2026-12-21, R52 option B) through the #4-40 blank's
-# Ø.1061-.1112 major edge, ball Ø.16 under the tool's .75; but the die starts
-# on the dome, so the dome is cut before the thread and the relief, on the
-# slender end (the ball turner would sweep it with no centre): the
-# Ø.11 blank stands .348 out of the Ø.1875 shoulder (.324 thread + .024
-# dome) even with the shoulder at the collet's nose, over the shop's 3 × Ø
-# unsupported rule (lathe_holding) on its least Ø, 3 × .1061 = .318, which
-# the dome pattern (tool-travelers, 2026-11-23) makes part of the ball
-# turner's reach test. Not reachable by that test: step-and-file, as the pattern's
-# fallback (precedent dt_pinion_arbor's crowns), from the turned_shaft
-# stepped-turning table (process.dome_steps), filed with the smooth file and
-# read at both drawn limits with the owned Haas 09-0241 radius gauges'
-# 1/16 and 3/32 leaves (gauges.radius-gauges). The dome was R.07 (.XX,
-# R.060-.080), which no pair of the set's 1/64 leaves reads end to end
-# (#4171); the drawing now prints the two leaves as its limits (delegated
-# ruling 2026-12-21, R52 option B, #2144), so no gauge is bought. It
-# replaces the R.070 form tool (form-tool-r070).
+# 2026-12-21, R52 option B after the owner's 2026-12-20 ask to fit the Haas
+# gauge, #4171/#2144) through the #4-40 blank's Ø.1061-.1112 major edge, ball
+# Ø.16 under the tool's .75; but the die starts on the dome, so the dome is cut
+# before the thread and the relief, on the slender end (the ball turner would
+# sweep it with no centre): the Ø.11 blank stands .348 out of the Ø.1875
+# shoulder (.324 thread + .024 dome) even with the shoulder at the collet's
+# nose, over the shop's 3 × Ø unsupported rule (lathe_holding) on its least Ø,
+# 3 × .1061 = .318, which the dome pattern (tool-travelers, 2026-11-23) makes
+# part of the ball turner's reach test. Not reachable by that test:
+# step-and-file, as the pattern's fallback (precedent dt_pinion_arbor's
+# crowns), from the turned_shaft stepped-turning table (process.dome_steps),
+# filed with the smooth file and read at both drawn limits with the owned Haas
+# 09-0241 radius gauges' 1/16 and 3/32 leaves (gauges.radius-gauges). The dome
+# was R.07 (.XX, R.060-.080), which no pair of the set's 1/64 leaves reads end
+# to end (#4171); the drawing now prints the two leaves as its limits
+# (delegated ruling 2026-12-21, R52 option B after the owner's 2026-12-20 ask
+# to fit the Haas gauge, #4171/#2144), so no gauge is bought. It replaces the
+# R.070 form tool (form-tool-r070).
 #
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
 # 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020)
@@ -135,12 +136,13 @@ turn_feed_mm_rev = 0.1016
 # a .024 high dome leave a Ø.06 face at the apex and corners a file takes
 # off (dt_pinion_arbor's precedent steps at .05 Ø).
 dome_steps = 3
-# The radius gauge leaves that read the filed dome at the drawing's two
-# limits, R.0625-.0938 (the leaves themselves; R52 option B): a concave leaf
-# larger than the dome touches it at the apex, a smaller one rests on its
-# rim. The 1/16 resting on the rim (or touching all over) holds the dome at
-# R.0625 or over; the 3/32 touching at the apex (or all over) holds it at
-# R.0938 or under.
+# The radius gauge leaves that read the filed dome at the drawing's two limits,
+# R.0625-.0938 (the leaves themselves; R52 option B after the owner's
+# 2026-12-20 ask to fit the Haas gauge, #4171/#2144): a concave leaf larger
+# than the dome touches it at the apex, a smaller one rests on its rim. The
+# 1/16 resting on the rim (or touching all over) holds the dome at R.0625 or
+# over; the 3/32 touching at the apex (or all over) holds it at R.0938 or
+# under.
 leaf_radius_min_in = 0.0625
 leaf_radius_max_in = 0.09375
 

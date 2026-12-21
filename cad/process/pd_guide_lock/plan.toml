@@ -60,9 +60,10 @@ blank_thickness_in = 0.0625
 # two long edges, about half from each.
 edge_stock_in = 0.175
 # The radius gauge leaves that read each corner at the drawing's two limits,
-# R.0625-.0938 (the leaves themselves; R52 option B): the 1/16 resting on
-# both ends holds the corner at R.0625 or over, the 3/32 touching at its
-# middle at R.0938 or under.
+# R.0625-.0938 (the leaves themselves; R52 option B after the owner's
+# 2026-12-20 ask to fit the Haas gauge, #4171/#2144): the 1/16 resting on both
+# ends holds the corner at R.0625 or over, the 3/32 touching at its middle at
+# R.0938 or under.
 leaf_radius_min_in = 0.0625
 leaf_radius_max_in = 0.09375
 

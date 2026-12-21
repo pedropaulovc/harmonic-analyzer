@@ -253,7 +253,8 @@ TIP_STATION_PLACES = 2
 TIP_STATION_BAND = printed_band_mm(TIP_STATION_PLACES, unit=UNIT)
 # The tip dome: R 5/64, printed as the LIMIT pair R.0625-.0938, the owned
 # Haas 09-0241 gauge's 1/16 and 3/32 leaves (delegated ruling 2026-12-21, R52
-# option B, #4171/#2144: no .XX band can be read end to end on 1/64 leaves).
+# option B after the owner's 2026-12-20 ask to fit the Haas gauge,
+# #4171/#2144: no .XX band can be read end to end on 1/64 leaves).
 TIP_DOME_R = 1.984375  # 5/64
 TIP_DOME_R_PLACES = 4
 TIP_DOME_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
