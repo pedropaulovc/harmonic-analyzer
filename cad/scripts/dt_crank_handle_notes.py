@@ -47,8 +47,10 @@ COUNTERBORE_CALLOUT = (
 # The oak between the Ø.440 end and the counterbore, at the end face, is
 # under the .060 floor: stated as a fact over the end's diameter
 # ([dwg.dfm.shortfalls]; exception RV-01 in
-# cad/config/exceptions/dt-crank-handle.yaml).
-END_WALL_CALLOUT = f"WALL {_inch_down(END_LIP_MIN)} MIN"
+# cad/config/exceptions/dt-crank-handle.yaml).  The ring's two edges take no
+# break (the title block's R.010 would eat the ring and the flat face the
+# overall length and the flush cup read from), only the burr off.
+END_WALL_CALLOUT = f"WALL {_inch_down(END_LIP_MIN)} MIN\nEDGES SHARP, NO BURR"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""

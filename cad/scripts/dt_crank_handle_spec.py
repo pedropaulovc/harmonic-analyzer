@@ -267,8 +267,8 @@ WAIST_WALL_MIN = round(
 # the .060 floor: an exception (cad/config/exceptions/dt-crank-handle.yaml,
 # #2144); the sheet states it ([dwg.dfm.shortfalls]).  The end prints the
 # title block's .XXX band, not the outline's +/-.010: the lip is what it
-# holds.  The title block's edge break takes the face's two corners, not the
-# wall under them.
+# holds.  The ring's edges print SHARP, NO BURR (dt_crank_handle_notes), so
+# no edge break comes off it.
 END_TOL = printed_band_mm(OD_PLACES, unit=UNIT)  # +/-.005
 # The end is turned on the dead centre and the counterbore bored after it
 # with the tailstock back, both on the spindle's axis in one chucking: the
