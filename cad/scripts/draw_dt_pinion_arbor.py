@@ -66,7 +66,6 @@ from dt_pinion_arbor_pin_spec import (
 from dt_pinion_arbor_geometry import (
     BACK_CAP_R,
     BACK_CAP_SAG,
-    BACK_JOURNAL_END_FROM_HEAD_REAR,
     BACK_JOURNAL_FROM_HEAD_REAR,
     BACK_RIM_FROM_HEAD_REAR,
     BOND_RELIEF_BACK_FROM_HEAD_REAR,
@@ -84,6 +83,7 @@ from dt_pinion_arbor_geometry import (
     NECK_END_Z,
     NECK_LEN,
     PIN_STATION_FROM_HEAD_REAR,
+    SUPPLY_LEN,
     UNIT,
 )
 from dt_pinion_arbor_spec import (
@@ -111,7 +111,7 @@ from dt_pinion_arbor_spec import (
 )
 from dt_pinion_arbor_notes import (
     BACK_BOND_DIA_Z,
-    BACK_STUB_DIA_Z,
+    COLLAR_SPAN_DIA_Z,
     BOND_ZONE_WITNESS_LEN,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
@@ -141,8 +141,8 @@ JOURNAL_CLEARANCE = JOURNAL_FIT_CLEARANCE
 JOURNAL_CALLOUT = "SEE NOTE 1"
 # Drum bond lands (#2360) are made to fit the 5/16 drilled MHA-DT-01 bore
 # (owner ruling 2026-11-24, fit audit Q13): size prints REF, note 3 states
-# acceptance. Collar span and back stub are made to fit MHA-DT-33 (size REF,
-# 2X on back stub, note 2). COLLAR_CLEARANCE is analysis data, not printed.
+# acceptance. The collar span is made to fit MHA-DT-33 (size REF, note 2).
+# COLLAR_CLEARANCE is analysis data, not printed.
 COLLAR_CLEARANCE = (
     COLLAR_BORE + COLLAR_BORE_BAND[1] - (SHAFT_DIA + SHAFT_DIA_BAND[0]),
     COLLAR_BORE + COLLAR_BORE_BAND[0] - (SHAFT_DIA + SHAFT_DIA_BAND[1]),
@@ -150,7 +150,9 @@ COLLAR_CLEARANCE = (
 # Both bond lands reference note 3 so the LOCTITE grade and clearance stay in
 # one place rather than crowding the back land's narrow pocket.
 BOND_CALLOUT = "SEE NOTE 3"
-SPAN_CALLOUT = "SEE NOTE 2"
+# The collar span's block is a narrow "(Ø.3125)" over the front journal tag's
+# two-row "SEE / NOTE n", so it fits between the pin hole and the neck.
+SPAN_CALLOUT = "SEE\nNOTE 2"
 # Bonded joints state diametral clearance on the sheet (rule 23): bond lands
 # via note 3 (BOND_FIT_CLEARANCE), and head cross bore via callout (.2510
 # reamed with no band, fit audit F14, clearance .0010-.0035 for Loctite 638).
@@ -161,15 +163,28 @@ CROSS_HOLE_CALLOUT = (
     f"BOND {RETAINING_COMPOUND}, CLEARANCE "
     f"{_inch(CROSSROD_CLEARANCE[0])}-{_inch(CROSSROD_CLEARANCE[1])}"
 )
-# Four-row notes block ending ~14 mm left of the title block (x=0.216);
-# leadered SPAN_TAGS identify the second span of each 2X callout on the view.
+# Notes block ending ~14 mm left of the title block (x=0.216); a leadered
+# SPAN_TAGS tag identifies the front journal, the second span of the 2X
+# journal callout, on the view.
+# #4713: the back end is cut to fit and domed at assembly, as MHA-DT-13's
+# ends (dt_cylinder_gear_shaft_notes: the supply note, its link on the length
+# and dome callouts): note 4 carries the supply length, the dome root's
+# (8.82) REF carries the cut-to-fit rule, and it and the SR.27 link note 4.
+SUPPLY_NOTE_NUMBER = 4
+SUPPLY_NOTE_LINK = f"SEE NOTE {SUPPLY_NOTE_NUMBER}"
+LENGTH_CALLOUT = (
+    f"CUT TO FIT: DOME ROOT AT BACK\n{STRAP_NUMBER} OUTER FACE, {SUPPLY_NOTE_LINK}"
+)
+DOME_CALLOUT = SUPPLY_NOTE_LINK
 SHEET_NOTES = (
     f"1. JOURNALS (2X): TURN LAST TO THE MEASURED {STRAP_NUMBER} STRAP BORES,\n"
     f"   CLEARANCE {_inch(JOURNAL_CLEARANCE[0])}-{_inch(JOURNAL_CLEARANCE[1])}; "
     f"{DRUM_NUMBER} DRUM SLIDES OVER BOTH.\n"
-    f"2. SPANS (2X): TURN TO {COLLAR_NUMBER} COLLAR BORE: SLIDES ON BY HAND.\n"
+    f"2. SPAN: TURN TO {COLLAR_NUMBER} COLLAR BORE: SLIDES ON BY HAND.\n"
     f"3. LANDS: TURN TO {DRUM_NUMBER} DRUM, {RETAINING_COMPOUND}, CLEARANCE "
-    f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])}."
+    f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])}.\n"
+    f"{SUPPLY_NOTE_NUMBER}. SUPPLY {SUPPLY_LEN / 25.4:.2f} MIN LONG; "
+    "CUT TO FIT AND DOME AT ASSEMBLY."
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
@@ -270,13 +285,13 @@ requirement(
     },
     precision={"dia": _P["NeckDia"], "length": _P["NeckLen"]},
 )
-# Non-journal, non-bond-land Ø5/16 spans (collar span and back stub, note 2,
-# made to fit MHA-DT-33). ``dia`` holds the analysis band (SHAFT_DIA_BAND)
-# for the traveler; bond-land clearance data (note 3) is recorded here too.
+# The non-journal, non-bond-land Ø5/16 span (the collar span, note 2, made
+# to fit MHA-DT-33). ``dia`` holds the analysis band (SHAFT_DIA_BAND) for the
+# traveler; bond-land clearance data (note 3) is recorded here too.
 requirement(
     "shaft",
     kind="outside_cylinder",
-    faces=(CylinderFace(SHAFT_DIA, contains_z_mm=BACK_STUB_DIA_Z),),
+    faces=(CylinderFace(SHAFT_DIA, contains_z_mm=COLLAR_SPAN_DIA_Z),),
     requirements=("dia", "collar_acceptance"),
     fields={
         "at": ([0.0, 0.0, NECK_END_Z], ((_GEOM, "NECK_END_Z"),)),
@@ -302,7 +317,8 @@ requirement(
     precision={"dia": _P["BondZoneDia"]},
 )
 # Journals: made-to-fit acceptance in MHA-DT-14 strap bores (note 1); ``dia``
-# holds the modeled analysis band, ends at .XX stations from head rear face.
+# holds the modeled analysis band, stations at .XX from head rear face.  The
+# back land runs out at the cut-to-fit dome root (#4713, back_crown).
 requirement(
     "front_journal",
     kind="journal",
@@ -351,7 +367,7 @@ requirement(
     "back_journal",
     kind="journal",
     faces=(surface_finish_by_key(SURFACE_FINISHES, "back_journal").face,),
-    requirements=("diametral_clearance", "station", "end_station", "finish_ra"),
+    requirements=("diametral_clearance", "station", "finish_ra"),
     fields={
         "at": ([0.0, 0.0, BACK_JOURNAL_Z], ((_GEOM, "BACK_JOURNAL_Z"),)),
         "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
@@ -369,14 +385,8 @@ requirement(
             ((_GEOM, "BACK_JOURNAL_FROM_HEAD_REAR"),),
         ),
         "station_from": ("head_rear", _REAR),
-        "end_station": (
-            _xx(BACK_JOURNAL_END_FROM_HEAD_REAR, "BackJournalEndFromHeadRear"),
-            ((_GEOM, "BACK_JOURNAL_END_FROM_HEAD_REAR"), *_PRINT),
-        ),
-        "end_station_nominal": (
-            BACK_JOURNAL_END_FROM_HEAD_REAR,
-            ((_GEOM, "BACK_JOURNAL_END_FROM_HEAD_REAR"),),
-        ),
+        "runs_out_at": ("back_crown", ((_GEOM, "SHAFT_LEN"),)),
+        "end_station_ref": (BACK_RIM_FROM_HEAD_REAR, ((_GEOM, "BACK_RIM_FROM_HEAD_REAR"),)),
         "finish_ra": (
             surface_finish_by_key(SURFACE_FINISHES, "back_journal").roughness_um,
             (("dt_pinion_arbor_spec", "SURFACE_FINISHES"),),
@@ -387,7 +397,6 @@ requirement(
     precision={
         "dia": _P["BackJournalDia"],
         "station": _P["BackJournalFromHeadRear"],
-        "end_station": _P["BackJournalEndFromHeadRear"],
         "finish_ra": 1,
     },
 )
@@ -422,13 +431,14 @@ requirement(
         "end_station": _P["BondReliefBackFromHeadRear"],
     },
 )
-# The SR.28 back crown: its root (the back rim) a .XX station from the head
-# rear face, its sag a reference.
+# The SR.27 back dome (#4713): turned at assembly once the back end is cut to
+# fit, its root at the back MHA-DT-14's outer face.  The root's station from
+# the head rear face prints as a REF; the supply length is note 4's.
 requirement(
     "back_crown",
     kind="arc",
     faces=(SphereFace(2.0 * BACK_CAP_R, (0.0, 0.0, _BACK_CAP_CENTER_Z)),),
-    requirements=("radius", "rim_station"),
+    requirements=("radius", "supply_length_min"),
     fields={
         "center": (
             [0.0, 0.0, _BACK_CAP_CENTER_Z],
@@ -439,14 +449,18 @@ requirement(
         "radius": (_xx(BACK_CAP_R, "BackCapR"), ((_GEOM, "BACK_CAP_R"), *_PRINT)),
         "radius_nominal": (BACK_CAP_R, ((_GEOM, "BACK_CAP_R"),)),
         "height_ref": (BACK_CAP_SAG, ((_GEOM, "BACK_CAP_SAG"),)),
-        "rim_station": (
-            _xx(BACK_RIM_FROM_HEAD_REAR, "BackRimFromHeadRear"),
-            ((_GEOM, "BACK_RIM_FROM_HEAD_REAR"), *_PRINT),
+        "rim_station_ref": (BACK_RIM_FROM_HEAD_REAR, ((_GEOM, "BACK_RIM_FROM_HEAD_REAR"),)),
+        "rim_station_from": ("head_rear", _REAR),
+        "supply_length_min": (
+            SUPPLY_LEN,
+            ((_GEOM, "SUPPLY_LEN"), (_SELF, "SHEET_NOTES")),
         ),
-        "rim_station_nominal": (BACK_RIM_FROM_HEAD_REAR, ((_GEOM, "BACK_RIM_FROM_HEAD_REAR"),)),
+        "made_at": ("assembly", ((_SELF, "SHEET_NOTES"),)),
+        "length_callout": (LENGTH_CALLOUT, ((_SELF, "LENGTH_CALLOUT"),)),
+        "callout": (DOME_CALLOUT, ((_SELF, "DOME_CALLOUT"),)),
         "overall_ref": (OVERALL_LEN, ((_GEOM, "OVERALL_LEN"),)),
     },
-    precision={"radius": _P["BackCapR"], "rim_station": _P["BackRimFromHeadRear"]},
+    precision={"radius": _P["BackCapR"], "supply_length_min": 2},
 )
 # Reamed head crossrod bore along model Y (.2510 reamer, no band, fit audit
 # F14; bonded to MHA-DT-15 with clearance on callout). ``dia`` holds the
@@ -529,8 +543,10 @@ OUTPUTS = DrawingOutputs(
 SLDDRW, PDF, PNG = OUTPUTS.slddrw, OUTPUTS.pdf, OUTPUTS.png
 SHEET_SCALE = (1.0, 1.0)
 # #1038 re-pitch: shifted left by 5.334 mm so the head end and detail A fence
-# stay fixed while the longer shaft extends further left.
-PRINCIPAL_CENTER = (0.19467, 0.170)
+# stay fixed while the longer shaft extends further left.  #4713: shifted
+# right by half the 13.41 mm the cut-to-fit back end shortened the arbor
+# (253.868 -> 240.461 overall), so the head end and detail A stay put again.
+PRINCIPAL_CENTER = (0.201374, 0.170)
 ISO_CENTER = (0.365, 0.225)
 DETAIL_CENTER = (0.165, 0.235)
 DETAIL_SCALE = (2, 1)
@@ -620,9 +636,9 @@ BACK_RA_XY = (
 # Rendered extent of Ra 1.6 symbol about insertion point (left, right, top).
 RA_SYMBOL_EXTENT = (-0.0019, 0.0151, 0.0062)
 FLANK_SIGN = {"lower": -1.0, "upper": 1.0}
-# Leadered SEE NOTE tags identify the second span of each 2X diameter (front
-# journal and collar span) in their open pockets below the shaft; leader lands
-# just right of the text so it attaches cleanly on the right side.
+# A leadered SEE NOTE tag identifies the second span of the 2X journal
+# diameter (the front journal) in its open pocket below the shaft; leader
+# lands just right of the text so it attaches cleanly on the right side.
 # key -> (landing z, text, top-left xy).
 SPAN_TAG_ROW_WIDTH = 0.0147  # "NOTE n", six capitals at ~2.45 mm
 SPAN_TAG_TOP_Y = 0.158
@@ -644,22 +660,17 @@ def _span_tag(crown_side_z: float, text: str) -> tuple[float, str, tuple[float, 
 
 SPAN_TAGS = {
     "front_journal": _span_tag(FRONT_JOURNAL_Z + JOURNAL_LEN, "SEE\nNOTE 1"),
-    # Placed head side of the collar-pin station witness so tag and leader clear it.
-    "collar_span": _span_tag(PIN_Z, "SEE\nNOTE 2"),
 }
-# The collar span's face: the shaft cylinder whose span holds the tag's
-# landing, head side of the pin hole.
-COLLAR_SPAN_FACE = CylinderFace(SHAFT_DIA, contains_z_mm=SPAN_TAGS["collar_span"][0])
 # Back journal's 2X diameter (#1038) is measured at a short witness inset from
-# the crown end, line 1 mm off so extensions stay short; text hangs right of
-# the line. Covers both journals since the front journal pocket is too tight.
+# the land's crown end, now the dome root (#4713), line 1 mm off so extensions
+# stay short; text hangs right of the line. Covers both journals since the
+# front journal pocket is too tight.
 JOURNAL_DIA_POINT_FROM_CROWN_END = 2.0
 JOURNAL_DIA_LINE_OFFSET = 0.001
-BACK_JOURNAL_DIA_POINT_X = _sheet_x(
-    BACK_JOURNAL_Z + JOURNAL_LEN - JOURNAL_DIA_POINT_FROM_CROWN_END
-)
-# Back journal diameter sits above the shaft (clear of lower witnesses and the
-# back-crown sag witnesses), high enough for the back Ra symbol beneath it.
+BACK_JOURNAL_DIA_POINT_X = _sheet_x(SHAFT_LEN - JOURNAL_DIA_POINT_FROM_CROWN_END)
+# Back journal diameter sits above the shaft (clear of the lower witnesses;
+# nothing else rises from the back end), high enough for the back Ra symbol
+# beneath it.
 BACK_JOURNAL_TEXT_X = BACK_JOURNAL_DIA_POINT_X + JOURNAL_DIA_LINE_OFFSET
 BACK_JOURNAL_DIA_Y = 0.1953
 # Callout text metrics (m): 5.6 mm line pitch, ~2.75 mm char width; each added
@@ -696,23 +707,32 @@ BOND_ZONE_BLOCK_LEFT_X = BOND_ZONE_LINE_X - DIA_VALUE_ROW_WIDTH
 # witnesses, text hung left of its line, arrows inside.
 BACK_BOND_LINE_X = _sheet_x(BACK_BOND_DIA_Z) - JOURNAL_DIA_LINE_OFFSET
 BACK_BOND_TEXT_XY = (BACK_BOND_LINE_X, 0.1545)
-# Reference sketches for the bond zone and back stub end on short construction
-# witnesses on the lower Ø5/16 outline. Recolor them black in the view so gray
-# construction ink does not read as a break in the silhouette. Drum station
-# sketch stays hidden (UNPRINTED_DIMENSIONS).
+# The collar span's diameter hangs below the shaft, text right of its line
+# (SolidWorks hangs a diameter's text on the side of its line away from the
+# measured point: rounds 4 and 5 of fan-out dt-fab-3, the bond lands'
+# left-hung and the back land's right-hung blocks), head side of the collar
+# pin hole and short of the neck-end witness.  #4713: the back stub that
+# carried its 2X diameter went with the cut-to-fit back end; the REF
+# "(Ø.3125)" over "SEE / NOTE 2" block, ~20 mm, fits where round 4's banded
+# 32 mm one did not.
+COLLAR_SPAN_LINE_X = _sheet_x(COLLAR_SPAN_DIA_Z) + JOURNAL_DIA_LINE_OFFSET
+COLLAR_SPAN_TEXT_XY = (COLLAR_SPAN_LINE_X, 0.1545)
+# Reference sketches for the bond zone, back bond land and collar span end on
+# short construction witnesses on the lower Ø5/16 outline. Recolor them black
+# in the view so gray construction ink does not read as a break in the
+# silhouette. Drum station sketch stays hidden (UNPRINTED_DIMENSIONS).
 REFERENCE_WITNESS_COLOR = 0  # COLORREF black, the outline's colour.
 REFERENCE_WITNESSES = {
     "BondZoneReference": (BOND_ZONE_DIA_Z, BOND_ZONE_DIA_Z + BOND_ZONE_WITNESS_LEN),
     "BackBondReference": (BACK_BOND_DIA_Z, BACK_BOND_DIA_Z + BOND_ZONE_WITNESS_LEN),
-    "BackStubReference": (BACK_STUB_DIA_Z, BACK_STUB_DIA_Z + SPAN_WITNESS_LEN),
+    "CollarSpanReference": (COLLAR_SPAN_DIA_Z, COLLAR_SPAN_DIA_Z + SPAN_WITNESS_LEN),
 }
-# Back stub 2X diameter rises above the back journal block into open sheet;
-# SolidWorks places its text right of its line.
-BACK_STUB_TEXT_XY = (_sheet_x(BACK_STUB_DIA_Z), 0.2360)
-# Back-crown sag reference (.05) sits above the 2X back-stub block (text left
-# of back rim) so its right arrow tail clears the 2X vertical leader.
+# Back-dome height reference (.05) hangs below the back end, its witnesses on
+# the dome root's and apex's own (the (8.82) and overall rows'), text left of
+# the root and under the SR.27 and its note link, so nothing rises beside the
+# 2X journal diameter's line 2 mm inside the root.
 BACK_RIM_X = _sheet_x(SHAFT_LEN)
-BACK_CAP_SAG_TEXT_XY = (BACK_RIM_X - 0.0253, 0.253)
+BACK_CAP_SAG_TEXT_XY = (BACK_RIM_X - 0.0253, 0.120)
 SW_SEL_EXT_SKETCH_SEGS = 24  # swSelectType_e.swSelEXTSKETCHSEGS
 REFERENCE_WITNESS_LEN_TOL = 0.01  # mm; the witnesses are fully defined sketch lengths
 # Raster check threshold: verify the black silhouette stays unbroken over each
@@ -747,6 +767,7 @@ ARROWS_INSIDE = (
     "PinStationFromHeadRear",
     "BondZoneDia",
     "BackBondDia",
+    "CollarSpanDia",
     # Keep BondReliefDia arrows inside (#2360, #2613) so tails stay clear of
     # station rows; the two 3.6 mm arrowheads meet nose-to-nose across 7.1 mm.
     "BondReliefDia",
@@ -766,11 +787,9 @@ RELIEF_DIA_XY = (RELIEF_FRONT_X - RELIEF_DIA_LINE_OFFSET, 0.127)
 PRINCIPAL_KEEP = {
     # #1038 delegated ruling (a): front journal crown-end station below shaft.
     "FrontJournalEndFromHeadRear": (0.273, 0.1306),
-    # #1038 delegated ruling (a): back journal crown-end station below 8.25 row.
-    "BackJournalEndFromHeadRear": (0.125, 0.1024),
     "BondZoneDia": BOND_ZONE_TEXT_XY,
     "BackBondDia": BACK_BOND_TEXT_XY,
-    "BackStubDia": BACK_STUB_TEXT_XY,
+    "CollarSpanDia": COLLAR_SPAN_TEXT_XY,
     "BackJournalDia": (BACK_JOURNAL_TEXT_X, BACK_JOURNAL_DIA_Y),
     "BondReliefFromHeadRear": RELIEF_STATION_TEXT_XY,
     "BondReliefBackFromHeadRear": RELIEF_BACK_STATION_TEXT_XY,
@@ -781,11 +800,14 @@ PRINCIPAL_KEEP = {
     "BackJournalFromHeadRear": (0.160, 0.1087),
     # Right of the overall-length witness at the front crown apex (x 0.3215).
     "NeckLen": (0.340, 0.100),
-    "BackRimFromHeadRear": (0.205, 0.095),
-    "OverallLen": (0.205, 0.080),
+    # #4713: the cut-to-fit dome root's (8.82) REF, its one-row callout under
+    # it, left of the overall's text so the two never stack.
+    "BackRimFromHeadRear": (0.150, 0.095),
+    # Under the (8.82)'s two-row cut-to-fit callout, above the notes block.
+    "OverallLen": (0.205, 0.074),
     "BackCapSagDim": BACK_CAP_SAG_TEXT_XY,
-    # Radial leader down-left from the back crown, below the shaft axis and
-    # clear of the (1.2) sag reference above it and the overall witnesses.
+    # Radial leader down-left from the back dome, below the shaft axis and
+    # clear of the (.05) height reference above it and the overall witnesses.
     "BackCapR": (BACK_RIM_X - 0.0353, 0.140),
     # Collar pin station and hole callout sit above the shaft (clear of lower
     # station spans); 2-row pin callout sits at y=0.2255 between detail A's
@@ -844,17 +866,22 @@ DIMENSION_CALLOUTS = {
     "BackJournalDia": JOURNAL_CALLOUT,
     "BondZoneDia": BOND_CALLOUT,
     "BackBondDia": BOND_CALLOUT,
-    "BackStubDia": SPAN_CALLOUT,
+    "CollarSpanDia": SPAN_CALLOUT,
+    "BackRimFromHeadRear": LENGTH_CALLOUT,
+    "BackCapR": DOME_CALLOUT,
     "PinHoleDia": PIN_HOLE_CALLOUT,
 }
 # Printed in parentheses as references (dimension name -> native label).
 # Rule 7: a length carries its value and band only, so none of these (nor
-# the stations) carries words.  The drum station (2.40) no longer prints: it
-# ends on no feature of this part and is MHA-DT-00's drum-station setting
+# the stations) carries words, but for the cut-to-fit dome root's link to
+# note 4 (the dt_cylinder_gear_shaft precedent: its REF length carries its
+# CUT TO FIT callout).  The drum station (2.40) no longer prints: it ends on
+# no feature of this part and is MHA-DT-00's drum-station setting
 # (dt_drum_station_setting_spec), an assembly instruction here.
 REFERENCE_LENGTHS = {
     "HeadCapSagDim": "front-crown height reference",
-    "BackCapSagDim": "back-crown descriptive reference",
+    "BackCapSagDim": "back-dome height reference",
+    "BackRimFromHeadRear": "cut-to-fit dome root reference",
     "OverallLen": "overall length reference",
 }
 # DrumStationFromHeadRear is an assembly setting (MHA-DT-00), not imported on
@@ -876,27 +903,21 @@ JOURNAL_FINISHES = {
 
 
 def _arbor_faces(view: Any) -> dict[str, Any]:
-    """The Ra-controlled land faces and the collar span's face, resolved in one
-    traversal of the part the view references.
+    """The Ra-controlled land faces, resolved in one traversal of the part the
+    view references.
 
     Each key is exactly one model face (:func:`_gtol_face_resolve.resolve_faces`,
     as the part build's own PMI pass resolved it): a land's face is the one its
-    part-owned control (``SURFACE_FINISHES``) names, and the collar span's is
-    ``COLLAR_SPAN_FACE``.  The front journal's face carries both its Ra symbol
-    and its SPAN_TAGS tag (#2637: one lookup, not one per caller).
+    part-owned control (``SURFACE_FINISHES``) names.  The front journal's face
+    carries both its Ra symbol and its SPAN_TAGS tag (#2637: one lookup, not
+    one per caller).
     """
     document = _early_bound(
         _early_bound(view, "IView").ReferencedDocument, "IModelDoc2"
     )
     return resolve_faces(
         document,
-        {
-            **{
-                key: surface_finish_by_key(SURFACE_FINISHES, key).face
-                for key in JOURNAL_FINISHES
-            },
-            "collar_span": COLLAR_SPAN_FACE,
-        },
+        {key: surface_finish_by_key(SURFACE_FINISHES, key).face for key in JOURNAL_FINISHES},
     )
 
 

@@ -10,7 +10,6 @@ drawing's bands, and the bench's pin gauges and caliper readings too.
 from __future__ import annotations
 
 import math
-import re
 import tomllib
 
 import pytest
@@ -75,16 +74,15 @@ def test_the_lathe_stations_match_the_model():
     assert p["crown_height_in"] == pytest.approx(
         crown - math.sqrt(crown**2 - half**2), abs=1e-4
     )
+    # #4713: the back end is cut to fit and domed at assembly; the shop faces
+    # the supply to length, never under the drawing's SUPPLY MIN (note 4).
     back = f["back_crown"]
-    rim = back["rim_station_nominal"] / IN
-    r = back["radius_nominal"] / IN
-    shaft = f["shaft"]["nominal_dia"] / IN / 2
-    assert p["back_crown_height_in"] == pytest.approx(
-        r - math.sqrt(r**2 - shaft**2), abs=1e-4
-    )
-    assert p["overall_in"] == pytest.approx(
-        p["head_rear_z_in"] + rim + p["back_crown_height_in"], abs=1e-4
-    )
+    assert back["made_at"] == "assembly"
+    assert p["overall_min_in"] == pytest.approx(back["supply_length_min"] / IN, abs=1e-4)
+    assert p["overall_min_in"] < p["overall_in"] < p["overall_max_in"]
+    # The faced back end stands past the dome root at its longest, the dome
+    # and the saw cut's facing on it.
+    assert (p["overall_min_in"] - p["head_rear_max_in"]) * IN > back["rim_station_ref"]
     assert p["overall_min_mm"] == pytest.approx(p["overall_min_in"] * IN, abs=1e-3)
     assert p["overall_max_mm"] == pytest.approx(p["overall_max_in"] * IN, abs=1e-3)
 
@@ -187,17 +185,6 @@ def test_the_bench_gauges_read_inside_the_drawings_bands():
     assert f["pin_hole"]["made_at"] == "assembly"
 
 
-def _crown_steps(plan: dict) -> list[tuple[float, float]]:
-    """Setup 7's back-crown step table, (station Z, Ø) from the op's text."""
-    text = next(
-        op["instruction"]
-        for setup in plan["setups"]
-        for op in setup.get("operations", [])
-        if "Step the SR.28 back crown" in op.get("instruction", "")
-    )
-    return [(float(z), float(d)) for z, d in re.findall(r"Z\+(\d*\.\d+) (?:from )?Ø(\d*\.\d+)", text)]
-
-
 # The AR's 3/8 holder under a 60° TCMT (insert-tcmt-21-51-hfp): its body runs
 # 3/8 toward the tailstock past the point, its trailing edge rising 30°.
 AR_WIDTH_IN, AR_RISE_DEG = 3 / 8, 30.0
@@ -218,26 +205,9 @@ def test_the_back_end_passes_swap_to_the_dead_centre():
     assert room < 0.03
 
 
-def test_the_back_crowns_last_step_needs_the_dead_centre():
-    """The crown's steps (Op 530) close in on the centre hole: at the last,
-    Ø.12, the AR tool's point stands beside the centre's point, and the live
-    centre of record would leave it under .03, so the dead centre stays in to
-    the end of Setup 7."""
-    plan = _plan()
-    p = plan["parameters"]
-    steps = _crown_steps(plan)
-    assert len(steps) == 5
-    back_end = p["overall_in"] - p["head_rear_z_in"]  # the crown's apex from Z0
-    z, dia = max(steps)
-    room = _live_centre.load().tool_clearance_in(
-        z - back_end, dia / 2, AR_WIDTH_IN, AR_RISE_DEG, p["centre_mouth_in"]
-    )
-    assert room < 0.03
-
-
 def test_setup_7_steady_rest_and_follow_rest_geometry():
     """Setup 7 turns the Z+.41..1.00 stub with the steady rest at Z+4.0, turns
-    the full-length shaft (Z+9.40..1.00) with a trailing follow rest (T <= .40
+    the full-length shaft (Z+9.02..1.00) with a trailing follow rest (T <= .40
     behind the AR edge, never dropping off Z+1.00), and uses a leading follow
     rest (L <= .50) on mid-shaft skims and the Ø.28 relief once the shaft is
     uniform A; every lathe turning and facing op is screened by
@@ -278,7 +248,7 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     assert sup7["engage_z_mm"] + trail_mm <= min_back_apex_mm
 
     # Walk all lathe ops: verify Stage 7a steady-rest overrides + shoulder alignment,
-    # Stage 7b trailing minimum_diameter_mm, leading-mode clearance, Op 530 shallowest-first order,
+    # Stage 7b trailing minimum_diameter_mm, leading-mode clearance,
     # and complete turning_deflection coverage across Setups 2, 3, 6 and 7.
     op_num = 0
     screened_ops: dict[int, dict] = {}
@@ -320,10 +290,10 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
         for cut in screened_ops[op_id]["turning_cuts"]:
             assert cut["minimum_diameter_mm"] <= shaft_min_mm + 1e-4
 
-    # Mid-shaft & back-crown leading-follower ops (390, 410, 420, 430, 440, 450, 470):
+    # Mid-shaft leading-follower ops (390, 410, 420, 430, 440, 450):
     # L <= .50 in, never crossing Z+1.00.
     lead_mm = p["rest_lead_max_in"] * IN
-    for op_id in (390, 410, 420, 430, 440, 450, 470):
+    for op_id in (390, 410, 420, 430, 440, 450):
         sup = screened_ops[op_id]["turning_support"]
         assert sup["kind"] == "follower" and sup["side"] == "leading"
         assert sup["offset_mm"] + sup["pad_width_mm"] / 2 == pytest.approx(lead_mm, abs=1e-3)
@@ -333,19 +303,12 @@ def test_setup_7_steady_rest_and_follow_rest_geometry():
     sup510 = screened_ops[450]["turning_support"]
     assert sup510["disengage_z_mm"] - lead_mm > f["bond_relief"]["station_nominal"] + 1.0
 
-    # Op 470 back crown steps run shallowest-first (descending Z) and screen worst-case first-step depth.
-    steps = _crown_steps(plan)
-    assert [z for z, _ in steps] == sorted((z for z, _ in steps), reverse=True)
-    first_step_max_mm = max_back_apex_mm - steps[0][0] * IN
-    assert screened_ops[470]["turning_cuts"][0]["max_axial_doc_mm"] >= first_step_max_mm - 1e-3
-
     # Zero turning or facing spindle ops remain at cut_kind = "other": only centre-drilling
-    # (Op 50) and lathe-file ops (Ops 220, 250, 480, 500).
+    # (Op 50) and lathe-file ops (Ops 220, 250, 460).
     assert unscreened_spindle_ops == {
         50: "centre-1",
         220: "lathe-file",
         250: "lathe-file",
-        480: "lathe-file",
-        500: "lathe-file",
+        460: "lathe-file",
     }
 
