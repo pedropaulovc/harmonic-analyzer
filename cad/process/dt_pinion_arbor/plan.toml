@@ -99,7 +99,7 @@ standing = true
 [[notes]]
 title = "This job"
 rows = [
-  ["Not made here", "Made at assembly: the 1/16 collar spring-pin hole, match-drilled through MHA-DT-33 at the 1.50 station (MHA-DT-00, step 11); the back end, cut to fit and domed SR.27 (MHA-DT-00, step 12; note 4)."],
+  ["Not made here", "Made at assembly (MHA-DT-00, step 11): the 1/16 collar spring-pin hole, match-drilled through MHA-DT-33 at the 1.50 station; the back end, cut to fit and domed SR.27 (note 4)."],
 ]
 
 [cad]
