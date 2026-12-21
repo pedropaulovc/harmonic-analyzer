@@ -5109,7 +5109,10 @@ def build(adapter) -> dict[str, str]:
             allowed_pairs=ALLOWED_PAIRS,
         )
         gear64_post_measure.measure(
-            solved_adapter, post_origin=tuple(_PPOST), gear_offset=GEAR64_POST_OFFSET
+            solved_adapter,
+            post_origin=tuple(_PPOST),
+            gear_offset=GEAR64_POST_OFFSET,
+            stack_air=STACK_POSE_SHIFT,
         )
 
     for settings in (bank_settings, drum_station_setting):

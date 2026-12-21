@@ -54,8 +54,9 @@ def _spin_off_u(rows: list[float]) -> float:
     ))
 
 
-# The assembly's physical gear centre and restored fixed crank axis.
-GEAR64_CENTRE_STATION = dta.GEAR64_CENTRE_STATION
+# The assembly's physical gear centre (the floating stack at its north limit,
+# #4710) and restored fixed crank axis.
+GEAR64_CENTRE_STATION = dta.GEAR64_CENTRE_STATION + dta.STACK_POSE_SHIFT
 X16, Y16 = dta.X_CRANK, dta.Y_CRANK
 
 

@@ -175,16 +175,23 @@ def collar_contacts(
 def clearances(
     *, gear_offset: float, worst: bool = True,
     collar_thickness: float = shaft.COLLAR_THICKNESS,
+    stack_air: float = 0.0,
 ) -> dict[str, float]:
     """Least clearance from the 64T to each feature on MHA-DT-05's north side.
 
-    ``gear_offset`` must seat the south face on ``collar_thickness``. ``worst``
-    moves each published boss/collar/gear-tip band toward its opposing surface;
-    FaceWidth's ±0.025 shifts only the north face and cannot move this seat.
+    ``gear_offset`` must stand the south face ``stack_air`` off
+    ``collar_thickness`` (0, seated, for the print-worst proof; the floating
+    stack's model pose for a nominal cross-check of the saved model).
+    ``worst`` moves each published boss/collar/gear-tip band toward its
+    opposing surface; FaceWidth's ±0.025 shifts only the north face and cannot
+    move this seat.
     """
     air = collar_contacts(gear_offset, collar_thickness=collar_thickness)
-    if abs(air) > 1e-6:
-        raise ValueError(f"the 64T stands {air:+.4f} off the collar stack; its butts are open")
+    if abs(air - stack_air) > 1e-6:
+        raise ValueError(
+            f"the 64T stands {air:+.4f} off the collar stack, not {stack_air:+.4f}; "
+            "its butts are open"
+        )
     grow = 1.0 if worst else 0.0
     south = gear_offset - gear64.FACE_WIDTH / 2.0 - grow * GEAR64_STATION_TOWARD_POST
     gear = Gear(
@@ -198,7 +205,7 @@ def clearances(
     head_r = post.HEAD_DIA / 2.0 + grow * HEAD_GROWTH
     head_low = HEAD_Y[0] - grow * HEAD_EDGE_LOW
     body_r = post.BODY_DIA / 2.0 + grow * BODY_GROWTH
-    boss_end = gear.south - (collar_thickness - grow * COLLAR_WIDTH_SHORT)
+    boss_end = gear.south - stack_air - (collar_thickness - grow * COLLAR_WIDTH_SHORT)
     cone_r = post.CONE_BOSS_DIA / 2.0 + grow * CONE_BOSS_GROWTH
     measures: dict[str, Callable[[Point], float]] = {
         "crank boss": lambda p: min(_crank_boss(p, boss_r, boss_z, y) for y in axes),

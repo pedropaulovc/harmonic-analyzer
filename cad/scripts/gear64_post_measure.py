@@ -64,11 +64,20 @@ def post_features_at(point: tuple[float, float, float]) -> tuple[str, ...]:
     return tuple(name for name, hit in features.items() if hit) or ("unclassified",)
 
 
-def measure(adapter: Any, *, post_origin: tuple[float, float, float], gear_offset: float) -> dict[str, Any]:
+def measure(
+    adapter: Any,
+    *,
+    post_origin: tuple[float, float, float],
+    gear_offset: float,
+    stack_air: float = 0.0,
+) -> dict[str, Any]:
     """Measure, log, and fail if the real gear comes nearer than the envelope.
 
     ``post_origin`` is where the cone axis crosses the post axis in machine
-    mm (build_drive_train_assembly's _PPOST).
+    mm (build_drive_train_assembly's _PPOST). ``gear_offset`` is the 64T
+    seated on the collar, where the print-worst numbers are booked;
+    ``stack_air`` is how far off the collar the saved model draws it, where
+    the nominal envelope is compared with SolidWorks.
     """
     with _telemetry.span("verify.gear64_post_distance") as sp:
         model = _early_bound(adapter.currentModel, "IModelDoc2")
@@ -84,7 +93,9 @@ def measure(adapter: Any, *, post_origin: tuple[float, float, float], gear_offse
         measured = distance_m * 1000.0
         near = tuple(1000.0 * float(c) - o for c, o in zip(post_point, post_origin, strict=True))
         measured_features = post_features_at(near)
-        nominal = crank_boss_rim.clearances(gear_offset=gear_offset, worst=False)
+        nominal = crank_boss_rim.clearances(
+            gear_offset=gear_offset + stack_air, worst=False, stack_air=stack_air
+        )
         predicted = min(nominal[name] for name in POST_FEATURES)
         predicted_features = tuple(
             name for name in POST_FEATURES if nominal[name] <= predicted + TIE_MM
