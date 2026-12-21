@@ -223,12 +223,23 @@ def callout_half_width(name: str) -> float:
 
 TEXT_TO_EXTENSION_GAP = 0.003
 _KINK_TEXT_X = _HOLE_AXIS_X + TEXT_TO_EXTENSION_GAP + callout_half_width("FreeKinkH")
-# Kink-angle text and arc radius from the free vertex in detail A (2.2 model mm
-# at 5:1) along the included-wedge bisector: the arc ends directly on both
-# drawn phantom legs and "155°" sits in the open bay between the two crests.
-KINK_ANGLE_TEXT_RADIUS = 0.011
+# Kink-angle text and arc radius from the free vertex in detail A (2.7 model mm
+# at 5:1), turned KINK_ANGLE_TEXT_TURN_DEG off the included-wedge bisector:
+# the arc ends directly on both drawn phantom legs, and "155°" sits east of
+# the installed leg's inside face and below the installed crest's centre, so
+# KinkR's leader (through that centre) passes over it.  The brass leaf's
+# phantom crest stands only 2.4 mm west of the solid (#4715 machinist review:
+# on the bisector the text sat on the solid's outline under the leader).
+KINK_ANGLE_TEXT_RADIUS = 0.0135
+KINK_ANGLE_TEXT_TURN_DEG = -12.0
 # The legs' included wedge opens away from the crest's convex side.
 KINK_ARC_BISECTOR = (-FREE_KINK_INCLUDED_BISECTOR[0], -FREE_KINK_INCLUDED_BISECTOR[1])
+_KINK_ANGLE_TEXT_DIR = (
+    KINK_ARC_BISECTOR[0] * math.cos(math.radians(KINK_ANGLE_TEXT_TURN_DEG))
+    - KINK_ARC_BISECTOR[1] * math.sin(math.radians(KINK_ANGLE_TEXT_TURN_DEG)),
+    KINK_ARC_BISECTOR[0] * math.sin(math.radians(KINK_ANGLE_TEXT_TURN_DEG))
+    + KINK_ARC_BISECTOR[1] * math.cos(math.radians(KINK_ANGLE_TEXT_TURN_DEG)),
+)
 # The arc ends on the drawn flat, between its start and its tip (sheet
 # metres, the free vertex's distances to them at the detail's scale); the
 # blade, below, is drawn far longer than either.
@@ -296,14 +307,16 @@ def _detail_xy(model_mm: tuple[float, float]) -> tuple[float, float]:
 _DETAIL_KINK_C = _detail_xy(KINK_C)
 _DETAIL_FREE_VERTEX = _detail_xy(FREE_KINK_VERTEX)
 DETAIL_KEEP = {
-    # Flick turns east in detail A: KinkR leader goes upper-left of the fence
-    # and FlatLen sits to its right.
-    "KinkR": (_DETAIL_KINK_C[0] - 0.0405, _DETAIL_KINK_C[1] + 0.056),
+    # Flick turns east in detail A: KinkR's text sits up-left of the fence,
+    # its leader's end 60 mm out on the ray 162 deg from the installed crest's
+    # centre, so the arrow lands on the drawn inside arc (155-180 deg), not
+    # its extension (#4715 machinist review), and FlatLen sits to its right.
+    "KinkR": (_DETAIL_KINK_C[0] - 0.0712, _DETAIL_KINK_C[1] + 0.0213),
     "FlatLen": (_DETAIL_KINK_C[0] + 0.0365, _DETAIL_KINK_C[1] + 0.024),
     # The free crest's included angle, between its drawn legs.
     FREE_KINK_ANGLE: (
-        _DETAIL_FREE_VERTEX[0] + KINK_ANGLE_TEXT_RADIUS * KINK_ARC_BISECTOR[0],
-        _DETAIL_FREE_VERTEX[1] + KINK_ANGLE_TEXT_RADIUS * KINK_ARC_BISECTOR[1],
+        _DETAIL_FREE_VERTEX[0] + KINK_ANGLE_TEXT_RADIUS * _KINK_ANGLE_TEXT_DIR[0],
+        _DETAIL_FREE_VERTEX[1] + KINK_ANGLE_TEXT_RADIUS * _KINK_ANGLE_TEXT_DIR[1],
     ),
 }
 HOLE_END_TEXT_XY = (_front_x(FOOT_END[0] - HOLE_FROM_END / 2.0), _TOP_AFT + 0.0095)

@@ -132,11 +132,14 @@ HOLE_CALLOUT_PRECISION = 3
 # review, PR #1675).  C26000 H02 bends to R/t 0 either way across the grain,
 # so the blank takes any orientation (#4712).  The fitter sets the preset by
 # hand at assembly (MHA-DT-00 check 7A); an assembly instruction on the part
-# sheet is narration (machinist review, #4715), so no note repeats it.
+# sheet is narration (machinist review, #4715), so no note repeats it.  The
+# kink is the same shape free and installed, so detail A's sizes, read off
+# either crest, hold for both (#4715 machinist review).
 DRAWING_NOTES = "\n".join(
     (
         "RADII AND FORMED-PROFILE DIMENSIONS ARE TO THE INSIDE SURFACE.",
         "PHANTOM PROFILE IS THE FREE FORM; SOLID IS AS INSTALLED.",
+        "DETAIL A SIZES APPLY TO BOTH PROFILES.",
     )
 )
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"
