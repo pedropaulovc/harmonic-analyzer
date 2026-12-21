@@ -5,7 +5,7 @@ arbor (two per machine; the north one is turned 180 deg about Y). Gears spin
 freely on the arbor (dimensions.yaml ch. 13 "M6.2 keyway refutation"). Still
 ``t00393`` / keyframe ``v4_pinion_008`` (video 4) show a low rectangular foot
 flange carrying a thin tapered strap up to a semicircular dome around the
-clamp bore (steel plate or gray iron).
+clamp bore, here milled from 1018 bar.
 
 Layout: foot flange on Top plane, centered on X; tapered strap rises +Y flush
 with the foot's +Z (inner) face so the foot forms an L extending toward -Z
@@ -87,7 +87,7 @@ from _holes import (
 import _telemetry
 
 PART_NAME = "dt-arbor-pedestal"
-MATERIAL = "Plain Carbon Steel"  # photo-likely steel; gray iron remains permitted
+MATERIAL = "Plain Carbon Steel"  # AISI 1018 bar (#4696 Q-D); see _appearance.apply_material
 CAD_APPEARANCE = (0.28, 0.28, 0.30)  # neutral charcoal keeps drawing edges legible
 
 # Geometry comes from dt_arbor_pedestal_spec (shared with the drawing).

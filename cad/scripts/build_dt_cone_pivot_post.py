@@ -8,7 +8,7 @@ crank boss stays inside the host outline.
 
 Part frame: body stands on Top at y=0, crank bore runs along +Z, and the cone
 journal is yawed by the cone-line incline about Y. Installation rotates the
-casting Ry(180) so the +Z crank boss faces machine -Z (ch30 p004). Emits
+post Ry(180) so the +Z crank boss faces machine -Z (ch30 p004). Emits
 named mate references: ``ConeShaftNormal``, ``journal axis``, ``swing pivot``,
 ``mount east``, and ``mount west``.
 
@@ -516,7 +516,7 @@ def build(adapter: Any) -> dict[str, str]:
 
     # 4. O17.2 pads and O12.2808 journal on the inclined v2 axis, mid-plane
     # extruded from ConeShaftNormal (avoid an on-axis revolve here, which causes
-    # downstream Boolean failures on this casting geometry).
+    # downstream Boolean failures on this post's geometry).
     cone_boss = SketchDims()
     check(
         "create sketch ConeBossProfile",
@@ -877,7 +877,7 @@ def build(adapter: Any) -> dict[str, str]:
     # (dt_cone_pivot_post_spec.CRANK_ABOVE_CONE_BAND). Both bores print the
     # .4385 reamer size with no band since MHA-DT-11 and MHA-DT-04 journals are
     # turned to fit (fit audit 2026-11-23 F02). Collar face station (owner
-    # ruling 2026-11-24, audit part 2 C9) and all other cast/mount dimensions
+    # ruling 2026-11-24, audit part 2 C9) and all other body/mount dimensions
     # use title-block general tolerances.
     set_dimension_bilateral_tolerance(
         adapter,

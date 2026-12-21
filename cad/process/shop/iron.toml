@@ -1,6 +1,6 @@
 # Gray-iron records: the material key and its cutting settings, for the
-# plans that cut gray iron (MHA-DT-05 cone pivot post, MHA-MG-05 magnifying
-# wheel, MHA-SM-03 summing lever, MHA-FR-02 top frame).
+# plans that cut gray iron (MHA-DT-05 cone pivot post and MHA-SM-03 summing
+# lever, both from bar; #4696).
 # A set several families need, so its own topic file (cad/process/README.md,
 # "Shop records"). Drills, reamers and taps keep their own records where
 # their other readers keep them; a plan's iron setting for one of them goes

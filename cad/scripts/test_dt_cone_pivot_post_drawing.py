@@ -32,7 +32,7 @@ def test_required_drawing_paths() -> None:
 
 
 def test_post_preserves_harvested_sizes_and_follows_the_configured_axes() -> None:
-    # The cast body sits on the .XX grid (1.60 in, machinist review: rule 17
+    # The turned body sits on the .XX grid (1.60 in, machinist review: rule 17
     # gives it no band tighter than the title block's) inside the 1.65 in
     # envelope the platform is laid out on (#2756); the cone boss keeps the
     # harvested 1.654 face-to-face the cone shaft and gear stack close on.
@@ -340,10 +340,10 @@ def test_running_bores_close_the_configured_fit_class() -> None:
         assert tuple(round(value, 5) for value in clearances) == expected
 
 
-def test_nothing_else_on_the_casting_carries_a_band() -> None:
+def test_nothing_else_on_the_post_carries_a_band() -> None:
     """Each band named once, applied to the features whose fit needs it.
 
-    The cast body, head and boss diameters and the mounting-hole stations
+    The turned body, head and boss diameters and the mounting-hole stations
     are not accuracy features (cad/docs/tolerance-policy.md, "Result"), so the
     part must not author a tolerance on them at all: the title block's general
     grade is the whole specification (#2756 retired the body's one-sided
@@ -381,7 +381,7 @@ def test_the_plan_angle_is_model_geometry_not_sheet_text() -> None:
     )
 
 
-def test_machined_faces_are_called_out_on_the_casting() -> None:
+def test_machined_faces_are_called_out_on_the_post() -> None:
     assert part.SURFACE_FINISHES is spec.SURFACE_FINISHES
     keys = {control.key for control in spec.SURFACE_FINISHES}
     assert keys == {"foot_seat", "crank_bore", "journal_bore", "cone_boss_north_face"}
@@ -509,8 +509,8 @@ def test_part_config_is_a_bonded_built_up_part() -> None:
     import _config
 
     config = _config.parts("dt-cone-pivot-post")
-    assert config["material_specification"] == "LOW-CARBON STEEL OR GRAY IRON"
-    assert config["material"] == "LOW-CARBON STEEL OR GRAY IRON"
+    assert config["material_specification"] == "GRAY IRON BAR, ASTM A48 CL 40"
+    assert config["material"] == "GRAY IRON BAR, ASTM A48 CL 40"
     finish = str(config["finish"])
     assert "RAL 6005" in finish
     assert "SSPC-SP 3" in finish
@@ -683,7 +683,7 @@ def test_body_diameter_takes_the_title_block_band() -> None:
     places only because the harvested 42.011 sat off the .XX grid.  #2756 (R5
     machinist review, blocker): on the Ø1.65 envelope the cone boss ends
     stood .002 proud and fell flush or inside the body at its printed limits.
-    The cast body is Ø1.60 at the title block's .XX band, inside the
+    The turned body is Ø1.60 at the title block's .XX band, inside the
     envelope, so both pads stand at least the title block's edge break proud
     at every printed limit and the mounting holes' outer wall still clears
     its floor."""
@@ -710,7 +710,7 @@ def test_both_cone_bosses_stand_proud_of_the_body_at_every_limit() -> None:
     since owner ruling 2026-11-24, audit part 2 C9) and the far face's
     (1.654's least less the north face's greatest) each clear the body's
     largest radius by at least the title block's edge break, so the pads are
-    real cast bosses a shop can face, never flush with or inside the round."""
+    real pads a shop can face, never flush with or inside the round."""
     inch = 25.4
     body_r_max = (round(spec.BODY_DIA / inch, 2) + 0.01) / 2.0
     north_min = 0.827 - 0.005
