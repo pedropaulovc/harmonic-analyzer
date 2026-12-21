@@ -331,10 +331,11 @@ _OVER_SWELL_Y = _front_y(HANDLE_MAX_DIA / 2.0)
 FRONT_KEEP = {
     # The nose's diameter left of the nose face, its shelf under the nose.
     "NoseDia": (_front_x(NOSE_X) - 0.004, _front_y(-spec.NOSE_R) - 0.007),
-    # The end's diameter and the counterbore's in the field between the
-    # section and the end view, the counterbore's callout under its value.
-    "EndDia": (_front_x(OAK_END_X) + 0.024, FRONT_CENTER[1] + 0.012),
-    "CounterboreDia": (_front_x(OAK_END_X) + 0.024, FRONT_CENTER[1] - 0.006),
+    # The counterbore's diameter nearest the end, its narrow block centred
+    # between its arrows; the end's outside it, its value over the upper
+    # extension line, so neither line runs through the other's text.
+    "CounterboreDia": (_front_x(OAK_END_X) + 0.016, FRONT_CENTER[1]),
+    "EndDia": (_front_x(OAK_END_X) + 0.040, _front_y(spec.END_R) + 0.008),
     # The overall length under the section, its text toward the nose so the
     # caption below the middle stays clear of its callout.
     "OverallLength": (_front_x(NOSE_X) + 0.040, _UNDER_SWELL_Y - 0.012),

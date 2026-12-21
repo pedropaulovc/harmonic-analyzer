@@ -295,6 +295,11 @@ EXPLODE_STEPS: tuple[ExplodeStep, ...] = (
         -35.0,
     ),
     ExplodeStep("handle screw backs out", ("dt-crank-handle-pivot-screw",), "z", -80.0),
+    # MHA-DT-40 sits wholly inside the handle's counterbore, hidden from the
+    # view: it comes out past the end face into the gap short of the screw's
+    # tip (which stops ~15 out), so its balloon lands on it (rule
+    # dwg.assembly.completeness).
+    ExplodeStep("handle cup", ("dt-crank-handle-cup",), "z", -10.0),
     # The keeper chain stays tied to the pin: pin, ring and chain come out
     # together, then the chain drops clear of the arm and its anchor screw
     # comes forward off the arm face.
