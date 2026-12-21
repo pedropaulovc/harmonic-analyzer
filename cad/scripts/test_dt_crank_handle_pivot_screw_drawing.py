@@ -525,13 +525,12 @@ def test_shoulder_length_prints_with_its_end_play_function() -> None:
     assert max(map(len, notes.SHOULDER_FIT_CALLOUT.splitlines())) <= 21
     assert not re.search(r"\d\.|\.\d|TRIAL|TURN", notes.SHOULDER_FIT_CALLOUT)
     # The head's diameter names what its places keep, words only; its length
-    # is REF and its fit the requirement.
+    # is REF and its fit the requirement, in two lines of words.
     assert notes.HEAD_DIA_CALLOUT == "CLEARS MHA-DT-40\nBORE"
+    assert max(map(len, notes.HEAD_DIA_CALLOUT.splitlines())) <= 18
     assert notes.HEAD_LENGTH_CALLOUT == (
-        "FILE TO SUIT:\n.000-.015 BELOW\nMHA-DT-40 RIM,\nMHA-DT-08 PUSHED\nON MHA-DT-34"
+        "FILE .000-.015 BELOW MHA-DT-40\nRIM, MHA-DT-08 ON MHA-DT-34"
     )
-    for callout in (notes.HEAD_DIA_CALLOUT, notes.HEAD_LENGTH_CALLOUT):
-        assert max(map(len, callout.splitlines())) <= 18
 
 
 def test_sheet_placements_stay_inside_the_border() -> None:

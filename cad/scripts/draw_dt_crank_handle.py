@@ -47,7 +47,11 @@ from _drawing_common import (
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
-from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
+from _drawing_dimensions import (
+    assert_imported_precision,
+    offset_dimension_text,
+    set_dimension_callouts,
+)
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
@@ -331,9 +335,10 @@ _OVER_SWELL_Y = _front_y(HANDLE_MAX_DIA / 2.0)
 FRONT_KEEP = {
     # The nose's diameter left of the nose face, its shelf under the nose.
     "NoseDia": (_front_x(NOSE_X) - 0.004, _front_y(-spec.NOSE_R) - 0.007),
-    # The counterbore's diameter nearest the end, its narrow block centred
-    # between its arrows; the end's outside it, its value over the upper
-    # extension line, so neither line runs through the other's text.
+    # The counterbore's diameter nearest the end, its line between the end's
+    # extension lines; its text offset below (COUNTERBORE_TEXT_XY). The end's
+    # outside it, its value over the upper extension line, so neither line
+    # runs through the other's text.
     "CounterboreDia": (_front_x(OAK_END_X) + 0.016, FRONT_CENTER[1]),
     "EndDia": (_front_x(OAK_END_X) + 0.040, _front_y(spec.END_R) + 0.008),
     # The overall length under the section, its text toward the nose so the
@@ -344,6 +349,12 @@ FRONT_KEEP = {
     # The drill above the section's end half, over the floor's line.
     "PivotBoreDia": (_front_x(OAK_END_X) - 0.020, _OVER_SWELL_Y + 0.024),
 }
+# The counterbore's two-line bonded-fit callout is too wide for the gap
+# between the end face and the end's dimension line: its text moves on an
+# OffsetText leader below the lower extension lines, right of the overall's
+# extension line at the end face and clear of the end view (the anchor is the
+# Ø line's bottom centre; the callout's two lines hang under it).
+COUNTERBORE_TEXT_XY = (_front_x(OAK_END_X) + 0.030, _front_y(-spec.END_R) - 0.016)
 
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": PIVOT_BORE_CALLOUT,
@@ -507,6 +518,7 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
+    offset_dimension_text(adapter, annotations, {"CounterboreDia": COUNTERBORE_TEXT_XY})
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     names = sorted(dimension_name(adapter, a) for a in annotations)
     _telemetry.info(f"crank handle section dimensions: {names}")

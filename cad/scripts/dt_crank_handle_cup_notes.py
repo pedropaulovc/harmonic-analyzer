@@ -25,6 +25,10 @@ from _title_block_units import render_number
 def _inch(value_mm: float) -> str:
     return render_number(round(value_mm / 25.4, 3), UNIT, 3)
 
+def inch_band(band_mm: tuple[float, float]) -> str:
+    """``.000-.020``: a band printed at three places."""
+    return f"{_inch(band_mm[0])}-{_inch(band_mm[1])}"
+
 
 # The floor's hole is the #15 drill's at DRILLED HOLES, MHA-DT-32's running
 # fit; its mouth under the head breaks .005 MAX, not the title block's .010
@@ -43,13 +47,11 @@ GLUE_CLEARANCE = (
     round(COUNTERBORE_DIA_MIN - OUTER_DIA_MAX, 6) + 0.0,
     round(COUNTERBORE_DIA_MAX - OUTER_DIA_MIN, 6) + 0.0,
 )
-OUTER_DIA_CALLOUT = (
-    f"EPOXIED IN {HANDLE_NUMBER}\n"
-    f"{_inch(GLUE_CLEARANCE[0])}-{_inch(GLUE_CLEARANCE[1])} CLEARANCE"
-)
+OUTER_DIA_CALLOUT = f"EPOXIED IN {HANDLE_NUMBER}\n{inch_band(GLUE_CLEARANCE)} CLEARANCE"
 # The overall's three places hold the floor under the bore at its limits
-# (FLOOR_MIN, the .060 floor of [dwg.dfm.walls]); stated once on it.
-LENGTH_CALLOUT = f"FLOOR {_inch(FLOOR_MIN)} MIN"
+# (FLOOR_MIN, the .060 floor of [dwg.dfm.walls]); stated once on it, on two
+# short rows that sit between its extension lines.
+LENGTH_CALLOUT = f"FLOOR\n{_inch(FLOOR_MIN)} MIN"
 # The bore's three places clear MHA-DT-32's head through its float.
 BORE_CALLOUT = f"CLEARS {SCREW_NUMBER} HEAD"
 

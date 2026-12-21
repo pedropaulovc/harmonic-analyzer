@@ -62,7 +62,7 @@ def test_callouts_name_the_drill_the_mates_and_the_end_play() -> None:
     assert notes.FLOOR_HOLE_CALLOUT == "#15 DRILL THRU\nFLOOR SIDE\nBREAK .005 MAX"
     assert notes.DEPTH_CALLOUT == "SETS END PLAY ON MHA-DT-32"
     assert notes.OUTER_DIA_CALLOUT == "EPOXIED IN MHA-DT-08\n.000-.020 CLEARANCE"
-    assert notes.LENGTH_CALLOUT == "FLOOR .060 MIN"
+    assert notes.LENGTH_CALLOUT == "FLOOR\n.060 MIN"
     assert notes.BORE_CALLOUT == "CLEARS MHA-DT-32 HEAD"
     assert notes.DRAWING_NOTES == ""
 

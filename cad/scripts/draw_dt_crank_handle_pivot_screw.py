@@ -184,9 +184,10 @@ RELIEF_FLOOR_MID_X = (_sheet_x(SEAT_STATION + RELIEF_LEAD) + RELIEF_END_X) / 2.0
 _ROW_Y = (SIDE_CENTER[1] - 0.034, SIDE_CENTER[1] - 0.049, SIDE_CENTER[1] - 0.064)
 SIDE_KEEP = {
     "ThreadLength": ((TIP_X + SEAT_X) / 2.0, _ROW_Y[0]),
-    # Right of head face outside its extension lines, its recess callout
-    # under it clear of the head-face, under-head and overall extension lines.
-    "HeadLength": (HEAD_FACE_X + 0.022, _ROW_Y[0]),
+    # Right of the head face outside its extension lines: its two-line fit
+    # callout (about 80 mm wide) centred under it, its left end clear of the
+    # head-face, under-head and overall extension lines.
+    "HeadLength": (HEAD_FACE_X + 0.046, _ROW_Y[0]),
     # The shoulder, seat face to under-head, its end-play function under it.
     "ShoulderLength": ((SEAT_X + UNDERHEAD_X) / 2.0, _ROW_Y[1]),
     "OverallLength": ((TIP_X + HEAD_FACE_X) / 2.0, _ROW_Y[2]),

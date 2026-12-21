@@ -43,16 +43,14 @@ SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, -34, -40"
 UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-40 FLOOR"
 HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-40\nFLOOR RADIUS"
 # The head's diameter names what its third place keeps (rule 4): it clears
-# the cup's bore through the head's float (HEAD_BORE_CLEARANCE_MIN).  The
-# head's length is made to fit and prints REF: the fit is the requirement,
-# filed at the bench with MHA-DT-08 pushed onto MHA-DT-34 on the shoulder
-# ([dwg.spec.fit-necessity], owner feedback 2026-12-20, #4694).  Rows of 18
-# characters at most.
+# the cup's bore through the head's float (HEAD_BORE_CLEARANCE_MIN); 18
+# characters a row at most.  The head's length is made to fit and prints
+# REF: the fit is the requirement, filed at the bench with MHA-DT-08 pushed
+# onto MHA-DT-34 on the shoulder ([dwg.spec.fit-necessity], owner feedback
+# 2026-12-20, #4694), in two lines of words ([dwg.spec.notes]).
 HEAD_DIA_CALLOUT = "CLEARS MHA-DT-40\nBORE"
 _FIT = "-".join(inch_text(value, 3) for value in HEAD_FIT_RECESS)
-HEAD_LENGTH_CALLOUT = (
-    f"FILE TO SUIT:\n{_FIT} BELOW\nMHA-DT-40 RIM,\nMHA-DT-08 PUSHED\nON MHA-DT-34"
-)
+HEAD_LENGTH_CALLOUT = f"FILE {_FIT} BELOW MHA-DT-40\nRIM, MHA-DT-08 ON MHA-DT-34"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""
