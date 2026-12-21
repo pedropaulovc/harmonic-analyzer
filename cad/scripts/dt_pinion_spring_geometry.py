@@ -181,10 +181,13 @@ YIELD_MPA = 290.0
 # the installed solid is re-derived from it at equal mid-surface developed
 # length (#3778, owner ruling 2026-12-12, Q3 Option A), so PRESET_DEG =
 # FREE_BLADE_LEAN_DEG - BLADE_LEAN_DEG below (~1.47 deg).  The 17-7 leaf's
-# 7.52 deg (#1037) would bend brass past yield; 1.5 deg gives the nominal leaf
-# 1.4x the parked gravity moment and holds full swing at 1.4x under yield
-# (drive train SPRING_PRELOAD_RATIO, SPRING_STRESS_SF).
-_FREE_REF_PRESET_DEG = 1.5
+# 7.52 deg (#1037) would bend brass past yield; 2.25 deg gives the nominal
+# leaf 2.2x the parked gravity moment and holds full swing at 1.2x under
+# yield (drive train SPRING_PRELOAD_RATIO, SPRING_STRESS_SF), and stands the
+# free leg's inside face .02 clear of the installed leg's outside face, so the
+# sheet's FREE phantom reads apart from the solid (machinist review, #4715;
+# 1.5 deg laid the two lines on top of each other).
+_FREE_REF_PRESET_DEG = 2.25
 
 _LAM = math.radians(STRAP_LEAN_DEG)
 STRAP_U = (math.sin(_LAM), math.cos(_LAM))  # up the strap axis

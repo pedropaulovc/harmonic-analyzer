@@ -64,7 +64,7 @@ part = "dt-pinion-spring"
 [parameters]
 quantity = 1
 # The piece: .60 x 2.50 in off the sheet's remainder, .032 as bought. Its
-# 2.50 covers the pad's end allowance (.12), the developed strip (2.073) and
+# 2.50 covers the pad's end allowance (.12), the developed strip (2.071) and
 # .31 past the tip; its .60 leaves .11 to file off each pad edge.
 blank_length_in = 2.5
 blank_width_in = 0.6
@@ -92,11 +92,11 @@ formed_radius_min_mm = 2.8805
 formed_radius_max_mm = 2.8907
 formed_radius_nominal_mm = 2.8853
 strip_yield_limit_mpa = 2657.0
-# Each bend's angle on the shank, its free angle (the drawing's 88.3° foot
+# Each bend's angle on the shank, its free angle (the drawing's 87.6° foot
 # bend, the 25° kink) times (formed R + t/2) / (shank R + t/2), the
 # mid-surface keeping its length; the kink read off the jaw tops with the
 # protractor (90° less it).
-bend_on_shank_deg = 90.5
+bend_on_shank_deg = 89.7
 kink_on_shank_deg = 25.6
 kink_protractor_deg = 64.4
 # The shank's axis this far under the jaw tops, the kink's mid-surface arc
@@ -109,11 +109,11 @@ shank_top_over_jaw_mm = 1.3707
 # bend's mark (the foot, 9.572 mm from the pad's end to the bend's
 # tangent, plus the bend's arc on the shank, less the shank's depth).
 foot_length_mm = 9.572
-tip_from_end_in = 2.073
-tip_from_end_min_in = 2.064
-tip_from_end_max_in = 2.083
-kink_mark_from_end_in = 1.937
-foot_mark_from_end_in = 0.520
+tip_from_end_in = 2.071
+tip_from_end_min_in = 2.062
+tip_from_end_max_in = 2.081
+kink_mark_from_end_in = 1.935
+foot_mark_from_end_in = 0.518
 # --- Setup 3 readings over the #30's shank in the hole ---
 # Each drawing station from the hole's axis plus the shank's radius
 # (.0643), rounded inward to the calipers' .001: the pad's end (.17-.19),
@@ -146,13 +146,13 @@ web_least_in = 0.0766
 # Setup 3's rough marks, each from the hole's centre: a nominal edge's
 # station (the pad's end .18, the pad's forward edge .19, the aft edge .19,
 # the wing's face .15 toward the tip, the strip's forward edge .06 forward,
-# the tip 1.893) plus 1/32 outside it (cam.py recomputes each).
+# the tip 1.891) plus 1/32 outside it (cam.py recomputes each).
 mark_end_from_hole_in = 0.211
 mark_edge_from_hole_in = 0.221
 mark_aft_from_hole_in = 0.221
 mark_wing_from_hole_in = 0.181
 mark_strip_edge_from_hole_in = 0.091
-mark_tip_from_hole_in = 1.9245
+mark_tip_from_hole_in = 1.9226
 # --- Setup 2: layout on the spoil plate (work X/Y) ---
 # The hole's station on the piece: .30 from its left (pad) end, across its
 # middle. The piece's left end .25 from the plate's left end, its back edge
@@ -477,7 +477,7 @@ drilling = "none"
 sizing = "other"
 instruction = "File the wing face square (over #30 shank), the strip forward edge from wing to tip (sharp inside corner with file edge), and the tip square to the developed length from the pad end."
 inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}}); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; corner sharp, R{{cad.pad_relief_radius_max_in:.3dot}} max under the loupe (the wing and strip windows hold HOLE WEB {{process.hole_web_min_in:.3dot}} MIN); tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.4256, 52.9082] }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.3748, 52.8574] }]
 
 [[setups.operations]]
 id = "stone-faces"
@@ -530,10 +530,10 @@ speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
 sizing = "other"
-diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, past square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
+diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, just short of square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
 steps = [
   { kind = "action", text = "Foot bend: clamp blade down, foot mark at jaw tops, shank top {{process.shank_top_over_jaw_mm:in.3dot}} over jaws. Verify I face and kink inside toward shank, wing RIGHT, ticked aft edge LEFT." },
-  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square); bend to square first, check on {{setup.bench-check-free-form}} template and sneak up." },
+  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just short of square); stop short of square first, check on {{setup.bench-check-free-form}} template and sneak up." },
 ]
 
 [[setups]]

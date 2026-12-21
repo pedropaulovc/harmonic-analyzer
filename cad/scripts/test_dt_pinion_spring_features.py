@@ -174,8 +174,8 @@ def test_the_blank_is_the_rolled_strip_and_its_free_mid_surface() -> None:
         ("bend", "radius", [0.110, 0.150], 3),
         ("bend", "foot_len", [0.177, 0.217], 3),
         ("kink", "radius", [0.110, 0.150], 3),
-        ("kink", "free_h", [0.345, 0.385], 3),
-        ("kink", "free_v", [1.433, 1.473], 3),
+        ("kink", "free_h", [0.363, 0.403], 3),
+        ("kink", "free_v", [1.431, 1.471], 3),
         ("flat", "length", [0.07, 0.09], 2),
     ],
 )
@@ -216,7 +216,7 @@ def test_the_formed_angles_are_the_free_forms() -> None:
     assert features["bend"]["angle"] == pytest.approx(
         features["bend"]["installed_angle_deg"] - geom.PRESET_DEG
     )
-    assert round(features["bend"]["angle"], 2) == 88.33
+    assert round(features["bend"]["angle"], 2) == 87.58
     assert features["kink"]["angle"] == pytest.approx(free_blade - free_flat)
     assert features["kink"]["included_angle_deg"] == [154.0, 156.0]
     assert features["kink"]["nominal_included_angle_deg"] == 155.0

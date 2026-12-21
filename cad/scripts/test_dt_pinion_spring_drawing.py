@@ -227,11 +227,11 @@ def test_blade_leans_in_to_its_flank_contact() -> None:
     # img04: the crest bears on the east flank about 5 mm below the arbor; img01
     # reads the blade about 11-13 deg to the flank, leaning in from the foot.
     # Re-derived from the FREE form at equal developed length (#3778), the
-    # brass leaf's 1.5 deg preset (#4712) settles CONTACT_T at ~22.903 mm while
+    # brass leaf's 2.25 deg preset (#4712) settles CONTACT_T at ~22.855 mm while
     # holding PARKED_AIR = 0.15 mm off the parked flank.  The .032 leaf stands
     # its crest's face .017 further out than the .015 one did, which turns the
     # blade from O5's 9 deg low end to 8.3 deg to the flank.
-    assert geometry.CONTACT_T == pytest.approx(22.903437, abs=1e-5)
+    assert geometry.CONTACT_T == pytest.approx(22.855157, abs=1e-5)
     assert 8.0 <= geometry.BLADE_TO_FLANK_DEG <= 13.0
     assert geometry.BLADE_LEAN_DEG > 0.0  # west of vertical, toward the strap
     assert geometry.KINK_START[0] < geometry.BEND_EXIT[0]
@@ -240,8 +240,8 @@ def test_blade_leans_in_to_its_flank_contact() -> None:
 def test_installed_and_free_developed_lengths_match() -> None:
     # #3778 (owner ruling 2026-12-12, Q3 Option A): the installed solid is
     # re-derived from the FREE form so both mid-surface developed lengths
-    # match; the .032 brass leaf's 1.5 deg preset (#4712) prints the FREE
-    # crest at .365 / 1.453 (155 deg / R.130 / .08, R.010 MAX / PadLen .15).
+    # match; the .032 brass leaf's 2.25 deg preset (#4712) prints the FREE
+    # crest at .383 / 1.451 (155 deg / R.130 / .08, R.010 MAX / PadLen .15).
     mid = geometry.THICK / 2.0
     installed_blade_heading = math.degrees(
         math.atan2(
@@ -277,10 +277,10 @@ def test_installed_and_free_developed_lengths_match() -> None:
     assert free_developed_length_mm == pytest.approx(
         geometry.FREE_DEVELOPED_LENGTH, abs=1e-9
     )
-    assert free_developed_length_mm == pytest.approx(52.659596, abs=1e-5)
+    assert free_developed_length_mm == pytest.approx(52.611053, abs=1e-5)
     # Preserved FREE printed dimensions and RV-01 pad relief geometry.
-    assert round(geometry.FREE_KINK_H / 25.4, 3) == 0.365
-    assert round(geometry.FREE_KINK_V / 25.4, 3) == 1.453
+    assert round(geometry.FREE_KINK_H / 25.4, 3) == 0.383
+    assert round(geometry.FREE_KINK_V / 25.4, 3) == 1.451
     assert geometry.KINK_INCLUDED_DEG == 155.0
     assert round(geometry.R_BEND / 25.4, 3) == 0.130
     assert round(geometry.R_KINK / 25.4, 3) == 0.130
