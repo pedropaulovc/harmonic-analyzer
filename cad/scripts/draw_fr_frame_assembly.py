@@ -106,7 +106,7 @@ from fr_frame_assembly_sheet import (
 from fr_frame_attachment_spec import (
     BASE_SCREW_Y,
     CAP_TOP_Y,
-    CASTING_FULL_THREAD_DEPTH,
+    FRAME_FULL_THREAD_DEPTH,
     TOP_AXIS_HEIGHT_DIMENSION,
     TOP_AXIS_HEIGHT_PLACES,
     TOP_AXIS_SETTING_FEATURE,
@@ -407,7 +407,7 @@ if CROSS_SCREW_THREAD != "#10-32":
     raise AssertionError("MHA-FR-VN-53 must remain the approved #10-32 stock screw")
 if TUBE_CROSS_HOLE_DIAMETER <= CROSS_SCREW_SHANK_DIA:
     raise AssertionError("tube match holes must clear the stock screw shank")
-if CROSS_SCREW_SHANK_LEN >= CASTING_FULL_THREAD_DEPTH:
+if CROSS_SCREW_SHANK_LEN >= FRAME_FULL_THREAD_DEPTH:
     raise AssertionError("stock cross screw must seat before reaching the tap bottom")
 
 EXPLODED_VIEW_NAME = "FRAME_EXPLODED"

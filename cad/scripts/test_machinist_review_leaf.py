@@ -1777,7 +1777,9 @@ def test_carry_skips_other_sheets_and_unreadable_entries_for_a_stamp_only_rebuil
     assert carry.review_key == "d" * 64
     assert carry.pdf_sha256 == hashlib.sha256(v48).hexdigest()
     [page] = carry.comparison["pages"]
-    assert (page["old_stamp"], page["new_stamp"]) == (["v48", "v48"], ["v49", "v49"])
+    assert (page["old_stamp"], page["new_stamp"]) == (
+        ["v48", "v48", "CAST/MACHINED"], ["v49", "v49", "CAST/MACHINED"]
+    )
 
 
 def test_carry_renders_the_sheet_once_for_all_candidates(monkeypatch):
@@ -1791,7 +1793,8 @@ def test_carry_renders_the_sheet_once_for_all_candidates(monkeypatch):
     rendered = []
     render = _drawing_diff.render_pages
     monkeypatch.setattr(
-        _drawing_diff, "render_pages", lambda path: rendered.append(path) or render(path)
+        _drawing_diff, "render_pages",
+        lambda path, *values: rendered.append(path) or render(path, *values),
     )
     sheet = _CARRY_PAIRS / "edit-b.pdf"
     assert rc.find("drive_collar", "ctx", sheet) is None
@@ -1811,6 +1814,55 @@ def test_carry_takes_a_sheet_whose_ink_moved_within_one_pixel(monkeypatch):
     carry = rc.find("phasing_comb", "ctx", after)
     assert carry.review_key == "d" * 64
     assert carry.comparison["pages"][0]["pixels_differing"] == 52
+
+
+# Two farm builds of sh_column_clamp_front from one source but the title
+# block's surface row: CAST/MACHINED (#4700 at a92c0d53d) and STOCK/MACHINED
+# (#4696 Q-C).
+_SURFACE_CAST = _CARRY_PAIRS / "surface-cast.pdf"
+_SURFACE_STOCK = _CARRY_PAIRS / "surface-stock.pdf"
+
+
+def test_carry_takes_a_sheet_whose_surface_row_was_renamed_in_place(monkeypatch):
+    import _drawing_diff
+    import _review_carry
+
+    # The release diff still shows the rename; only the carry masks it.
+    assert not _drawing_diff.compare_drawings(_SURFACE_CAST, _SURFACE_STOCK)["unchanged"]
+    entry = _review_carry.entry_name("sh_column_clamp_front", "ctx", "d" * 64)
+    rc = _reviewed_index(monkeypatch, {entry: _SURFACE_CAST.read_bytes()})
+    carry = rc.find("sh_column_clamp_front", "ctx", _SURFACE_STOCK)
+    assert carry.review_key == "d" * 64
+    [page] = carry.comparison["pages"]
+    assert "CAST/MACHINED" in page["old_stamp"]
+    assert "STOCK/MACHINED" in page["new_stamp"]
+
+
+def test_carry_refuses_the_surface_row_renamed_backwards(monkeypatch):
+    import _review_carry
+
+    entry = _review_carry.entry_name("sh_column_clamp_front", "ctx", "d" * 64)
+    rc = _reviewed_index(monkeypatch, {entry: _SURFACE_STOCK.read_bytes()})
+    assert rc.find("sh_column_clamp_front", "ctx", _SURFACE_CAST) is None
+
+
+@pytest.mark.parametrize("change", ["moved", "dropped"])
+def test_carry_refuses_a_renamed_cell_that_moved_or_vanished(change):
+    import dataclasses
+
+    import _drawing_diff
+    import _review_carry
+
+    values = _review_carry._TITLE_VALUES
+    reviewed = _drawing_diff.render_pages(_SURFACE_CAST, values)
+    sheet = _drawing_diff.render_pages(_SURFACE_STOCK, values)
+    assert _review_carry._cells_match(reviewed, sheet)
+    [(value, (_x, y))] = sheet[0].cells
+    [(_value, (x, _y))] = reviewed[0].cells
+    moved = x + _drawing_diff.SPATIAL_TOLERANCE_PIXELS + 1
+    cells = ((value, (moved, y)),) if change == "moved" else ()
+    sheet[0] = dataclasses.replace(sheet[0], cells=cells)
+    assert not _review_carry._cells_match(reviewed, sheet)
 
 
 @pytest.mark.parametrize("entry", [None, "edit-a.pdf"])

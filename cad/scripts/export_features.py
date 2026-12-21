@@ -415,13 +415,7 @@ def requirement_manifest(stem: str) -> dict[str, Any]:
     def registry_cite(*keys: str) -> list[str]:
         citations = []
         for key in keys:
-            if key in {"material", "material_specification"} and "material_family" in registry_row:
-                family = registry_row["material_family"]
-                citations += [
-                    f"{registry_reference}.material_family",
-                    f"{defaults_reference}:material_families.{family}.{key}",
-                ]
-            elif key in registry_row:
+            if key in registry_row:
                 citations.append(f"{registry_reference}.{key}")
             elif key in registry.get("defaults", {}):
                 citations.append(f"{defaults_reference}:defaults.{key}")

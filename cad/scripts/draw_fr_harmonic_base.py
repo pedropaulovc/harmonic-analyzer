@@ -129,7 +129,7 @@ from dt_drive_train_steps import step_ref
 from fr_frame_attachment_spec import (
     BASE_SCREW_SEAT_Z,
     BASE_SCREW_Y,
-    CASTING_TAP_DRILL_DEPTH,
+    FRAME_TAP_DRILL_DEPTH,
     SCREW_SPOTFACE_DIAMETER,
 )
 from fr_frame_cross_screw import NEAR_WALL_CLEARANCE_DIAMETER
@@ -721,7 +721,7 @@ def _cross_tap_edge(view: Any, *, x_mm: float = COLUMN_X) -> Any:
     center = (
         x_mm / 1000.0,
         BASE_SCREW_Y / 1000.0,
-        (BASE_SCREW_SEAT_Z - CASTING_TAP_DRILL_DEPTH) / 1000.0,
+        (BASE_SCREW_SEAT_Z - FRAME_TAP_DRILL_DEPTH) / 1000.0,
     )
     radius = BASE_CROSS_TAP_DRILL_DIA / 2000.0
     part = _early_bound(_early_bound(view, "IView").ReferencedDocument, "IPartDoc")

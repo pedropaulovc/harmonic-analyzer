@@ -82,6 +82,10 @@ class _Raster:
     # Non-ignored visible text runs (one string per PDF text object, trimmed),
     # used only to report human-readable text diffs when ``text`` changes.
     runs: tuple[str, ...] = ()
+    # Declared title-block cell values masked like the BUILD/REV values
+    # (``render_pages(title_values=...)``): each value with its first glyph's
+    # left edge and its baseline, so a caller can check where it printed.
+    cells: tuple[tuple[str, tuple[int, int]], ...] = ()
 
 
 def _box(glyphs: list[_Glyph]) -> tuple[int, int, int, int]:
@@ -119,12 +123,13 @@ def _device_box(
 
 
 def _stamp_text(
-    page: pdfium.PdfPage, width: int, height: int
+    page: pdfium.PdfPage, width: int, height: int, title_values: tuple[str, ...] = ()
 ) -> tuple[
     list[tuple[int, int, int, int]],
     tuple[str, ...],
     tuple[str, ...],
     tuple[str, ...],
+    tuple[tuple[str, tuple[int, int]], ...],
 ]:
     """Find value glyphs by label geometry, not PDF extraction order.
 
@@ -217,6 +222,22 @@ def _stamp_text(
                 # so the printed characters "BUILD" remain strictly verified.
                 boxes.append((lx0 - 1, ly0 - 1, lx1 + 1, ly1 + 1))
 
+    # A declared cell value is one whole text object inside the title block,
+    # matched as printed (inner spaces kept). Only its inked glyphs are
+    # masked; the text multiset already skips whitespace.
+    cells = []
+    for glyphs in runs.values():
+        inked = [glyph for glyph in glyphs if not glyph.char.isspace()]
+        value = "".join(glyph.char for glyph in glyphs).strip()
+        if not inked or value not in title_values or not in_title(_box(inked)):
+            continue
+        stamp.append(value)
+        cells.append((value, (inked[0].box[0], _box(inked)[3])))
+        for glyph in inked:
+            ignored.add(id(glyph))
+            left, top, right, bottom = glyph.box
+            boxes.append((left - 1, top - 1, right + 1, bottom + 1))
+
     # A visible-character multiset is invariant to text-object splitting and
     # paint order. Its only purpose is protecting textual edits from the visual
     # tolerances; it is not a semantic comparison of text order or placement.
@@ -234,7 +255,7 @@ def _stamp_text(
         for glyphs in runs.values()
         if (run := "".join(g.char for g in glyphs if id(g) not in ignored).strip())
     )
-    return boxes, text, tuple(stamp), visible_runs
+    return boxes, text, tuple(stamp), visible_runs, tuple(cells)
 
 
 @contextmanager
@@ -251,7 +272,9 @@ def _document(path: Path) -> Iterator[pdfium.PdfDocument]:
         document.close()
 
 
-def _raster(document: pdfium.PdfDocument, index: int, path: Path) -> _Raster:
+def _raster(
+    document: pdfium.PdfDocument, index: int, path: Path, title_values: tuple[str, ...] = ()
+) -> _Raster:
     page = document[index]
     try:
         size = page.get_size()
@@ -265,8 +288,8 @@ def _raster(document: pdfium.PdfDocument, index: int, path: Path) -> _Raster:
         finally:
             bitmap.close()
         height, width = gray.shape
-        boxes, text, stamp, visible_runs = _stamp_text(page, width, height)
-        return _Raster(gray, size, boxes, text, stamp, visible_runs)
+        boxes, text, stamp, visible_runs, cells = _stamp_text(page, width, height, title_values)
+        return _Raster(gray, size, boxes, text, stamp, visible_runs, cells)
     except Exception as error:
         raise ValueError(f"Cannot render drawing PDF {path}, page {index + 1}: {error}") from error
     finally:
@@ -374,11 +397,15 @@ def compare_drawings(old_path: Path, new_path: Path) -> dict[str, Any]:
     return compare_pages(render_pages(old_path), render_pages(new_path))
 
 
-def render_pages(path: Path) -> list[_Raster]:
-    """Every page of ``path`` as the drawing diff reads it. A PDF that cannot
-    be opened or rendered raises ``ValueError``."""
+def render_pages(path: Path, title_values: tuple[str, ...] = ()) -> list[_Raster]:
+    """Every page of ``path`` as the drawing diff reads it. ``title_values``
+    are title-block cell values masked as the BUILD/REV values are (whole
+    text objects inside the title block); the release diff passes none. A
+    PDF that cannot be opened or rendered raises ``ValueError``."""
     with _document(path) as document:
-        return [_raster(document, index, path) for index in range(len(document))]
+        return [
+            _raster(document, index, path, title_values) for index in range(len(document))
+        ]
 
 
 def _text_diff(old: _Raster, new: _Raster) -> dict[str, Any]:

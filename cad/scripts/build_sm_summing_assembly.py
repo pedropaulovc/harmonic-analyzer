@@ -108,7 +108,7 @@ import sm_knife_mount_spec as knife_mount
 import sm_vn_knife_hanger_stud_spec as hanger_screw
 import sm_vn_knife_hanger_washer_spec as hanger_washer
 import sm_vn_knife_mount_dowel_spec as knife_dowel
-from build_sm_knife_mount import CASTING_UNDERSIDE_Y, MOUNT_GAP
+from build_sm_knife_mount import FRAME_UNDERSIDE_Y, MOUNT_GAP
 
 ASM_NAME = "sm-summing"
 
@@ -137,9 +137,9 @@ KNIFE_MOUNT_Z_MINUS = SUMMING_Z + KNIFE_SEAT_Z_MINUS
 # end, axis +Y) presses into its crossbar ream (owner ruling 2026-10-24, T+H3)
 # to stand proud below the underside (owner decision 2026-11-19, #3124 item 3)
 # and slips into the mount's round hole (datum B).
-KNIFE_MOUNT_TOP_Y = CASTING_UNDERSIDE_Y - MOUNT_GAP  # 999.6932: clamped, gap 0
-CROSSBAR_TOP_Y = CASTING_UNDERSIDE_Y + top_frame.RING_HEIGHT  # 1036.193, faced
-HANGER_WASHER_Y = CASTING_UNDERSIDE_Y + top_frame.HANGER_GRIP  # 1036.193, local Y=0
+KNIFE_MOUNT_TOP_Y = FRAME_UNDERSIDE_Y - MOUNT_GAP  # 999.6932: clamped, gap 0
+CROSSBAR_TOP_Y = FRAME_UNDERSIDE_Y + top_frame.RING_HEIGHT  # 1036.193, faced
+HANGER_WASHER_Y = FRAME_UNDERSIDE_Y + top_frame.HANGER_GRIP  # 1036.193, local Y=0
 HANGER_UNDERHEAD_Y = HANGER_WASHER_Y + hanger_washer.THICKNESS  # 1037.4759
 HANGER_STUD_Y = HANGER_UNDERHEAD_Y - hanger_screw.LENGTH  # 990.7759 (cut tip)
 HANGER_REACH = KNIFE_MOUNT_TOP_Y - HANGER_STUD_Y  # 8.9173, nominal
@@ -174,7 +174,7 @@ HANGER_THREAD_SPARE = (
 HANGER_SCREW_CLEARANCE = top_frame.HANGER_CLEARANCE_DIA_MIN - hanger_screw.SHANK_DIA
 # Dowel pressed end (local Y=0) sits INSERTION (11.938) up the crossbar ream;
 # Rx(180) points local +Y down so the free end stands proud (7.112) in the mount.
-KNIFE_DOWEL_Y = CASTING_UNDERSIDE_Y + knife_dowel.INSERTION
+KNIFE_DOWEL_Y = FRAME_UNDERSIDE_Y + knife_dowel.INSERTION
 KNIFE_DOWEL_END_Y = KNIFE_DOWEL_Y - knife_dowel.LENGTH
 KNIFE_DOWEL_ROWS = [[1.0, 0.0, 0.0], [0.0, -1.0, 0.0], [0.0, 0.0, -1.0]]
 # Single dowel offset +7.62 X from bolt axis (owner ruling 2026-11-08 (Pedro), #2144 item 11.3).
@@ -536,7 +536,7 @@ UPPER_EYE_NOTES = (
 )
 # The top-frame hub bore runs the full rail band and on through the underside
 # boss (fr_top_frame_spec.HUB_BOSS_DROP below the rail underside).
-HUB_BORE_BOTTOM_Y = CASTING_UNDERSIDE_Y - top_frame.HUB_BOSS_DROP
+HUB_BORE_BOTTOM_Y = FRAME_UNDERSIDE_Y - top_frame.HUB_BOSS_DROP
 HUB_BORE_TOP_Y = CROSSBAR_TOP_Y
 
 

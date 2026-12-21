@@ -26,11 +26,11 @@ def test_cross_screws_clear_tubes_and_engage_both_casting_sides() -> None:
     assert frame.TUBE_CROSS_HOLE_DIAMETER > cross_screw.SHANK_DIA
     # About .42 of far casting: column line - 1.004/2 socket - (5.236 - 1.750);
     # 10.705 at the 112.0 column line, 10.719 once it snaps to 4.410.
-    assert math.isclose(frame.BASE_FAR_CASTING_ENGAGEMENT, 10.71, abs_tol=0.015)
+    assert math.isclose(frame.BASE_FAR_WALL_ENGAGEMENT, 10.71, abs_tol=0.015)
     assert (
         min(
-            frame.BASE_FAR_CASTING_ENGAGEMENT,
-            frame.TOP_FAR_CASTING_ENGAGEMENT,
+            frame.BASE_FAR_WALL_ENGAGEMENT,
+            frame.TOP_FAR_WALL_ENGAGEMENT,
         )
         >= cross_screw.SHANK_DIA
     )

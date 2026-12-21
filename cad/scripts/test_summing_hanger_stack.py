@@ -11,7 +11,7 @@ import fr_top_frame_spec as top_frame
 import sm_summing_assembly_spec as asm_spec
 import sm_vn_knife_hanger_stud_spec as hanger_screw
 import sm_vn_knife_hanger_washer_spec as hanger_washer
-from build_sm_knife_mount import CASTING_UNDERSIDE_Y
+from build_sm_knife_mount import FRAME_UNDERSIDE_Y
 from build_sm_summing_assembly import _assert_hanger_axis_positive_y
 
 
@@ -39,7 +39,7 @@ def test_cut_hex_bolt_seats_on_the_new_washer_and_faced_crossbar_top() -> None:
     )
     assert not hasattr(asm, "HANGER_SPOTFACE_Y")
     assert asm.HANGER_WASHER_Y == pytest.approx(
-        CASTING_UNDERSIDE_Y + top_frame.HANGER_GRIP
+        FRAME_UNDERSIDE_Y + top_frame.HANGER_GRIP
     )
     assert asm.HANGER_WASHER_Y == pytest.approx(asm.CROSSBAR_TOP_Y)
     assert top_frame.HANGER_GRIP == pytest.approx(top_frame.RING_HEIGHT)
@@ -95,7 +95,7 @@ def test_reach_extrema_are_the_fit_up_cut_band_alone() -> None:
         # the crossbar ream, on the knife mount's slip-hole floor.
         (
             "KNIFE_DOWEL_END_Y",
-            CASTING_UNDERSIDE_Y - 9.5,
+            FRAME_UNDERSIDE_Y - 9.5,
             "bottoms the knife mount's slip hole",
         ),
     ],
@@ -222,9 +222,9 @@ def test_knife_dowels_hang_pressed_end_up_from_the_crossbar_reams() -> None:
             _assert_hanger_axis_positive_y(
                 "sm-vn-knife-mount-dowel-1", _transform(rotation_rows), sense=-1.0
             )
-    assert asm.KNIFE_DOWEL_Y == pytest.approx(CASTING_UNDERSIDE_Y + asm.knife_dowel.INSERTION)
+    assert asm.KNIFE_DOWEL_Y == pytest.approx(FRAME_UNDERSIDE_Y + asm.knife_dowel.INSERTION)
     assert asm.KNIFE_DOWEL_Y - asm.KNIFE_DOWEL_END_Y == pytest.approx(asm.knife_dowel.LENGTH)
-    assert CASTING_UNDERSIDE_Y - asm.KNIFE_DOWEL_END_Y == pytest.approx(asm.knife_dowel.PROUD)
+    assert FRAME_UNDERSIDE_Y - asm.KNIFE_DOWEL_END_Y == pytest.approx(asm.knife_dowel.PROUD)
     assert asm.KNIFE_DOWEL_Y == pytest.approx(1011.6312)
     assert asm.KNIFE_DOWEL_END_Y == pytest.approx(992.5812)
 

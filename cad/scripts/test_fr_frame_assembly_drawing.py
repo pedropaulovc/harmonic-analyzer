@@ -140,14 +140,14 @@ def test_checked_heights_print_their_model_values() -> None:
 
 
 def test_top_frame_underside_is_the_knife_mount_seat_plane() -> None:
-    from build_sm_knife_mount import CASTING_UNDERSIDE_Y, MOUNT_GAP
+    from build_sm_knife_mount import FRAME_UNDERSIDE_Y, MOUNT_GAP
     from fr_frame_attachment_spec import TOP_FRAME_MID_Y, TOP_FRAME_RAIL_TOP_Y
     from fr_top_frame_spec import HALF_H
 
     # The knife mounts clamp to it and the hanger washers seat on the rail
     # top one band above it: exact contact, no overlap and no gap.
     assert MOUNT_GAP == 0.0
-    assert TOP_FRAME_MID_Y - HALF_H == pytest.approx(CASTING_UNDERSIDE_Y, abs=1e-9)
+    assert TOP_FRAME_MID_Y - HALF_H == pytest.approx(FRAME_UNDERSIDE_Y, abs=1e-9)
     assert TOP_FRAME_MID_Y + HALF_H == pytest.approx(TOP_FRAME_RAIL_TOP_Y, abs=1e-9)
 
 

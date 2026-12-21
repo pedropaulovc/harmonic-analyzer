@@ -30,13 +30,13 @@ from fr_vn_frame_cross_screw_spec import THREAD as _FRAME_CROSS_THREAD
 # owner ruling of 2026-11-05 each near wall is a #10 clearance and only the
 # far land is tapped, so this whole-casting bound is conservative. Neither
 # the clearance-drilled tubes nor the cap skirts receive an exemption.
-_FRAME_CROSS_CASTING_LENGTH = _FRAME_CROSS_LENGTH - math.sqrt(
+_FRAME_CROSS_BOSS_LENGTH = _FRAME_CROSS_LENGTH - math.sqrt(
     COLUMN_SOCKET_DIAMETER**2 - _FRAME_CROSS_DIA**2
 )
 _FRAME_CROSS_GATE_LIMIT_MM3 = smooth_annulus_limit_mm3(
     _FRAME_CROSS_DIA,
     TAP_DRILL_MM[_FRAME_CROSS_THREAD],
-    _FRAME_CROSS_CASTING_LENGTH,
+    _FRAME_CROSS_BOSS_LENGTH,
 )
 
 ALLOWED_PAIRS: Mapping[frozenset[str], float] = {

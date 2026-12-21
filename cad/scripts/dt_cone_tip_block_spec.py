@@ -703,7 +703,7 @@ DOWEL_WEB_MIN_MM = min(WORST_DOWEL_WEBS_MM.values())
 
 SURFACE_FINISHES = (
     # This face locates the adjuster block on the swing platform. Everything
-    # else remains governed by the title-block CAST/MACHINED process row.
+    # else remains governed by the title-block STOCK/MACHINED process row.
     SurfaceFinishControl(
         "foot_seat", SEAT_UM, PlanarFace((0, -1, 0), 0.0), display_unit=UNIT
     ),

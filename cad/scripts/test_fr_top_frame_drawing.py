@@ -22,7 +22,7 @@ from fr_frame_attachment_spec import (
     CAP_MOUTH_Y,
     CAP_RECESS_DEPTH,
     CAP_RECESS_DIAMETER,
-    CASTING_FULL_THREAD_DEPTH,
+    FRAME_FULL_THREAD_DEPTH,
     COLUMN_SOCKET_DIAMETER,
     TOP_SCREW_SEAT_Z,
     TOP_FRAME_MID_Y,
@@ -121,7 +121,7 @@ def test_four_cross_taps_are_bottoming_10_32_with_tooling_lead() -> None:
     assert part.SIDE_TAP_SPEC.kind == "tapped_bottoming"
     assert part.SIDE_TAP_SPEC.size == "#10-32"
     assert part.SIDE_TAP_SPEC.thread_class == "2B"
-    assert part.SIDE_TAP_SPEC.overrides_mm["ThreadDepth"] == CASTING_FULL_THREAD_DEPTH
+    assert part.SIDE_TAP_SPEC.overrides_mm["ThreadDepth"] == FRAME_FULL_THREAD_DEPTH
     # Owner ruling 2026-12-07 (Q64 A): the #21 is drilled through the loose
     # boss and .50 deep into the side rail's cope, so the model's drill is
     # that two-piece hole at nominal: .66 + Ø1.77/2 + .50.
@@ -135,7 +135,7 @@ def test_four_cross_taps_are_bottoming_10_32_with_tooling_lead() -> None:
     assert part.SIDE_TAP_TWO_PIECE_HOLE_MIN == pytest.approx(shortest)
     assert part.SIDE_TAP_TWO_PIECE_LEAD == pytest.approx(
         shortest
-        - (CASTING_FULL_THREAD_DEPTH + spec.PRINTED_LINEAR_BAND_MM[2] + 2.0 * pitch)
+        - (FRAME_FULL_THREAD_DEPTH + spec.PRINTED_LINEAR_BAND_MM[2] + 2.0 * pitch)
     )
     assert part.SIDE_TAP_TWO_PIECE_LEAD == pytest.approx(0.1275 * 25.4)
     assert part.COUNTERBORE_FLOOR == TOP_SCREW_SEAT_Z
@@ -227,7 +227,7 @@ def test_cross_tap_ends_stay_in_the_real_boss_and_side_web_union() -> None:
     # The inward boss edge is not a free wall: the full-height side-rail
     # web continues past it and contains the whole far thread/drill envelope.
     major_dia = 4.826
-    thread_end_z = part.COUNTERBORE_FLOOR - CASTING_FULL_THREAD_DEPTH
+    thread_end_z = part.COUNTERBORE_FLOOR - FRAME_FULL_THREAD_DEPTH
     drill_point_z = (
         part.COUNTERBORE_FLOOR
         - spec.CROSS_TAP_DRILL_DEPTH
@@ -4077,7 +4077,7 @@ def test_far_wall_print_worst_engagement_meets_thread_rule() -> None:
     # screw and its tip only shorten the far-wall engagement, and the
     # shortest still holds 1.5D.
     assert (
-        FAR_WALL_ENGAGEMENT_FLOOR_MM <= engagement < assembly.TOP_FAR_CASTING_ENGAGEMENT
+        FAR_WALL_ENGAGEMENT_FLOOR_MM <= engagement < assembly.TOP_FAR_WALL_ENGAGEMENT
     )
     assert not hasattr(drawing, "CROSS_SCREW_FAR_WALL_MIN_ENGAGEMENT")
 

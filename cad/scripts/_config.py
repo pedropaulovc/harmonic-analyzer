@@ -188,41 +188,11 @@ def provenance(doc: str, *keys: str) -> dict[str, Any]:
     return {k: node[k] for k in ("source", "confidence", "notes") if k in node}
 
 
-_FAMILY_OWNED_KEYS = ("material", "material_specification")
-
-
-@functools.lru_cache(maxsize=None)
-def _parts_registry() -> dict[str, Any]:
-    """Registry rows with each ``material_family`` replaced by the family's
-    owned keys (naming both the family and an owned key is an error)."""
-    doc = _doc("parts")
-    families = doc.get("material_families", {})
-    registry: dict[str, Any] = {}
-    for stem, row in doc["parts"].items():
-        family = row.get("material_family")
-        if family is None:
-            registry[stem] = row
-            continue
-        clash = [k for k in _FAMILY_OWNED_KEYS if k in row]
-        if clash:
-            raise ValueError(
-                f"part {stem!r}: material_family {family!r} owns {clash}; "
-                "drop the explicit keys or the family"
-            )
-        if family not in families:
-            raise KeyError(f"part {stem!r}: unknown material_family {family!r}")
-        expanded = {k: v for k, v in row.items() if k != "material_family"}
-        expanded.update({k: str(families[family][k]) for k in _FAMILY_OWNED_KEYS})
-        registry[stem] = expanded
-    return registry
-
-
 def parts(stem: str | None = None) -> dict[str, Any]:
-    """Part registry from ``parts.yaml``, with each ``material_family`` expanded
-    to ``material`` and ``material_specification`` from ``parts/_defaults.yaml``.
-    When ``stem`` is given, returns that part's record merged over ``defaults:``.
+    """Part registry from ``parts.yaml``. When ``stem`` is given, returns that
+    part's record merged over ``defaults:``.
     """
-    registry = _parts_registry()
+    registry = _doc("parts")["parts"]
     if stem is None:
         return {name: dict(row) for name, row in registry.items()}
     if stem not in registry:

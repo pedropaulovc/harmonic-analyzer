@@ -40,14 +40,15 @@ angular:    { value_deg: 1.0,  digits: 0 }                  # ±1°
 # journals/bores, GROUND_UM 0.8 on knife edges; drawing-guidelines.md
 # rule 6 (roughness symbols only where a surface runs, slides or locates)), so the block only ever governed non-functional faces, where "as
 # machined" on a manual mill/lathe lands at Ra 1.6-6.3 without trying and
-# as-cast skin (Ra 12.5-25 sand) could never meet a number anyway. Parts may be
-# cast OR cut from bar (material_families in parts/_defaults.yaml), so the
-# wording names both processes and forces neither: ASME Y14.36 basic vee (any
-# process) with the method text above the arm. The text is left-anchored at
-# the arm start and the cell ends ~14 characters later (measured 2026-09-09:
-# "SURFACES AS CAST/MACHINED" (25) and "AS CAST/MACHINED" (16) both crossed
-# the title-column rule; this (13) clears it).
-surface:    { text: "CAST/MACHINED" }
+# a bar's mill skin could never meet a number anyway. Every part is cut from
+# bar, plate or tube (owner ruling 2026-12-20, #4696 Q-C: "STOCK/MACHINED"),
+# so the wording lets a face stay as the stock came or be machined and forces
+# neither: ASME Y14.36 basic vee (any process) with the method text above the
+# arm. The text is left-anchored at the arm start; the title-column rule
+# stands 64.2 pt past it (CenturyGothic 6.9 pt, measured 2026-12-20 on
+# dt-crank-handle-cup.pdf). "STOCK/MACHINED" (14) ends 62.5 pt out, 1.8 pt
+# clear; "AS CAST/MACHINED" (16) crossed it (2026-09-09).
+surface:    { text: "STOCK/MACHINED" }
 
 # Edge-break row: "REMOVE BURRS AND BREAK SHARP EDGES <R> OR CHAMFER <C> MAX",
 # read via $PRPSHEET:{TOL_EDGE_BREAK_R} / {TOL_CHAMFER_MAX} (2026-09 template),

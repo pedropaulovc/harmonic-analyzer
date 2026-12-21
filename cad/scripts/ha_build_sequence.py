@@ -72,7 +72,7 @@ class Run:
 # re-erection.
 FRAME_LIFTED_KEY = "frame-lifted-for-drill"
 FRAME_FITTED = Run(fr_steps, fr_steps.SEQUENCE[0], "frame-reassembled")
-LOOSE_CASTINGS = Run(fr_steps, "support-seated", "columns-seated-checked")
+LOOSE_FRAME_PARTS = Run(fr_steps, "support-seated", "columns-seated-checked")
 FRAME_ERECTED = Run(fr_steps, "frame-reassembled", "support-seated")
 FRAME_CHECKED = Run(fr_steps, "columns-seated-checked")
 # MHA-DT-00: cone set and crank at the bench; from the cylinder stack on, the
@@ -109,7 +109,7 @@ PHASES: tuple[Phase, ...] = (
         f"APART FROM {fr_steps.step_ref(FRAME_LIFTED_KEY)}",
         (FRAME_FITTED,),
     ),
-    Phase("DECK PARTS AND SET SCREW", "BENCH", "APART", (LOOSE_CASTINGS,)),
+    Phase("DECK PARTS AND SET SCREW", "BENCH", "APART", (LOOSE_FRAME_PARTS,)),
     Phase("CONE SET, CRANK, ROCKER PAIRS", "BENCH", "APART", (DT_BENCH, CH_BENCH)),
     Phase(
         "CYLINDER BANK, PINION RIG, ROCKER BANK",
