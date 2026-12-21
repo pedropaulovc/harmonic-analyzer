@@ -1152,10 +1152,11 @@ def test_finish_release_prints_fails_when_reexport_drifts_outside_build_rev(
     assert comparison["comparison"]["pages"][0]["text_diff"]["runs_added"] == ["12.60"]
 
 
-def _stamp_two_drawings(tmp_path: Path, monkeypatch, exports):
-    """Stamp a two-drawing slddrw tree whose PDF exports print, in turn, the
-    page streams ``exports(drifted)`` yields (the build print of the first
-    drawing carries "OLD" where ``drifted`` carries "NEW")."""
+def test_stamp_slddrw_fails_fast_on_first_drifted_drawing_before_opening_second(
+    tmp_path: Path, monkeypatch
+):
+    """Fail-fast verification runs right after each PDF export so drift on the
+    first drawing aborts immediately instead of stamping all remaining sheets."""
     cad_out = tmp_path / "cad" / "out"
     pack_dir = cad_out / "release" / "pack"
     native_dir = cad_out / "release" / "native"
@@ -1240,71 +1241,26 @@ def _stamp_two_drawings(tmp_path: Path, monkeypatch, exports):
     session = _Session(
         {native_drw_a: [native_part_a], native_drw_b: [native_part_b]}
     )
-    drifted = [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))]
-    prints = iter(exports(drifted))
-    session.pdf_writer = lambda _src, dest: _pdf_streams(dest, next(prints))
+    session.pdf_writer = lambda _src, dest: _pdf_streams(
+        dest, [_title_block_stream("v57", "v57", extra=_text_cmd("NEW", 300, 500, 12))]
+    )
     monkeypatch.setattr(package_native, "attach_solidworks", lambda: (session, "35.0"))
 
-    return session, pack_dir, native_dir, native_drw_a, native_drw_b
-
-
-def test_stamp_slddrw_fails_after_a_drawing_drifts_twice_before_opening_second(
-    tmp_path: Path, monkeypatch
-):
-    """Verification runs right after each PDF export, so a first drawing that
-    still drifts after its one retry from an empty session aborts the pass
-    instead of stamping the remaining sheets."""
-    session, pack_dir, native_dir, native_drw_a, native_drw_b = _stamp_two_drawings(
-        tmp_path, monkeypatch, lambda drifted: [drifted, drifted]
-    )
-    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]"):
+    with pytest.raises(RuntimeError, match="runs_removed=\\['OLD'\\].*runs_added=\\['NEW'\\]") as drift:
         package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
+    # #4563: the drift names where the ink only one print has lies, in page
+    # points, beside the pixel count.
+    ink = json.loads(str(drift.value).split("; ink=", 1)[1].split("; ", 1)[0])
+    assert [page["page"] for page in ink] == [1]
+    assert ink[0]["removed_px"] > 0 and ink[0]["added_px"] > 0
+    left, top, right, bottom = ink[0]["removed_box_pt"]
+    assert 0 <= left < right <= 1224 and 0 <= top < bottom <= 792
+    (bundle,) = failures_dir.glob("aa_first/*/comparison.json")
+    assert json.loads(bundle.read_text(encoding="utf-8"))["ink"] == ink
 
-    assert session.opened.count(native_drw_a) == package_native.PRINT_DRIFT_ATTEMPTS
+    assert native_drw_a in session.opened
     assert native_drw_b not in session.opened
     assert session.resident == []
-
-
-def test_stamp_slddrw_heals_a_drift_by_stamping_the_drawing_again(
-    tmp_path: Path, monkeypatch
-):
-    """#4563: a print that drifts once is stamped again from an empty session;
-    when that print matches its build print the pass goes on, and the retry is
-    on the record with where the drifted ink was."""
-    clean_a = [_title_block_stream("v57", "v57", extra=_text_cmd("OLD", 300, 500, 12))]
-    clean_b = [_title_block_stream("v57", "v57")]
-    session, pack_dir, native_dir, native_drw_a, native_drw_b = _stamp_two_drawings(
-        tmp_path, monkeypatch, lambda drifted: [drifted, clean_a, clean_b]
-    )
-    events: list[tuple[str, dict]] = []
-    monkeypatch.setattr(
-        package_native._telemetry, "event", lambda name, **attrs: events.append((name, attrs))
-    )
-    opened_bytes: list[bytes] = []
-    real_open = package_native._open_document
-
-    def open_document(sw, path, doc_type):
-        if path.resolve() == native_drw_a:
-            opened_bytes.append(path.read_bytes())
-        return real_open(sw, path, doc_type)
-
-    monkeypatch.setattr(package_native, "_open_document", open_document)
-
-    result = package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
-
-    assert session.opened.count(native_drw_a) == 2
-    # The retry reopens the unstamped Pack-and-Go drawing, not attempt 1's save.
-    assert opened_bytes == [b"drw-a", b"drw-a"]
-    assert native_drw_a.read_bytes() != b"drw-a"
-    assert session.opened.count(native_drw_b) == 1
-    assert set(result["prints"]) == {"aa_first", "bb_second"}
-    retries = [attrs for name, attrs in events if name == "package.print_drift_retry"]
-    assert [(r["drawing"], r["attempt"]) for r in retries] == [("aa_first", 1)]
-    (page,) = json.loads(retries[0]["drift.ink"])
-    assert page["page"] == 1 and page["removed_px"] > 0 and page["added_px"] > 0
-    assert [attrs for name, attrs in events if name == "package.print_drift_healed"] == [
-        {"drawing": "aa_first", "attempt": 2}
-    ]
 
 
 def test_build_print_is_never_a_release_print(tmp_path: Path):
