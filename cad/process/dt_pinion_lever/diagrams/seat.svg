@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the vise from the front (the operator's side, looking +Y): +X to the right, +Z up, the fixed jaw behind the blank; the moving jaw, in front, is not drawn. To scale at 4 px/mm: the blank 1.98 long (process.blank_faced_mm), Ø5/8 (process.bar_dia_in) with its turned Ø.51 x .80 end (cad.hub_dia_in, process.turn_length_in) and its SR crown to the LEFT, the apex (X0) .80 past the jaws' left face (process.seat_overhang_mm), the shoulder at it; the jaw tops 5.131 mm over the turned crest (process.seat_jaw_top_mm); the 1 in x 6 in parallel (process.seat_riser_mm, process.parallel_length_mm) on edge, its left end flush with the jaws; the 1 in offcut on its right end, 5 in from the jaws' left face. The jaws and the parallel run on past the picture's right edge (drawn short). The seat at X.290 (process.seat_station_mm): the .2510 reamer (cutter) at its full depth, its full diameter at the hub's axis (process.seat_ream_z_mm), its .020 lead below; the D drill's hole under it (process.seat_drill_corner_mm, seat_drill_tip_mm). -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">{{setup.mill-seat}}, dt-pinion-lever-02-seat T4: the .2510 reamer reams the seat to the hub's axis, from the front (4 px/mm)</text>
+  <rect class="clamp" x="141.28" y="119.48" width="603.72" height="179.78"/>
+  <rect class="fixture-vise" x="141.28" y="299.26" width="603.72" height="12"/>
+  <rect class="fixture-support" x="141.28" y="197.66" width="603.72" height="101.6"/>
+  <path class="part-kept" d="M69.14 140L141.28 140L141.28 191.82L69.14 191.82A41.275 41.275 0 0 1 69.14 140Z"/>
+  <rect class="part-kept" x="141.28" y="134.16" width="120.17" height="63.5"/>
+  <rect class="part-rest" x="649.28" y="134.16" width="95.72" height="63.5"/>
+  <path class="holes" d="M76.97 165.91L76.97 168.46L89.46 175.97L101.96 168.46L101.96 165.91Z"/>
+  <path class="cutter" d="M76.71 50L76.71 165.91L78.75 167.95L100.17 167.95L102.21 165.91L102.21 50Z"/>
+  <line class="arrow" x1="112" y1="60" x2="112" y2="100"/>
+  <line class="datum" x1="60" y1="110" x2="60" y2="215"/>
+  <text class="datum-label" x="20" y="230">X0 the apex</text>
+  <line class="datum" x1="30" y1="140" x2="141.28" y2="140"/>
+  <text class="datum-label" x="26" y="144" text-anchor="end">Z0</text>
+  <line class="centre-line" x1="40" y1="165.91" x2="280" y2="165.91"/>
+  <text class="label" x="168" y="40">.2510 reamer at X{{process.seat_station_mm:in.4dot}}: its full diameter down to the hub's axis,</text>
+  <text class="label" x="168" y="56">{{process.seat_ream_z_mm:in.3dot}} under the crest, its lead and the D drill's hole below</text>
+  <line class="leader" x1="164" y1="44" x2="101" y2="80"/>
+  <circle class="leader-dot" cx="101" cy="80" r="2"/>
+  <text class="label" x="200" y="350">1 in x 6 in parallel on edge, centred, its left end flush with the jaws</text>
+  <line class="leader" x1="330" y1="338" x2="353.5" y2="290"/>
+  <circle class="leader-dot" cx="353.5" cy="290" r="2"/>
+  <text class="label-on-clamp" x="740" y="128" text-anchor="end">1 in offcut on the parallel's right end</text>
+  <text class="label" x="470" y="86">fixed jaw (behind); the moving jaw,</text>
+  <text class="label" x="470" y="102">in front, not drawn</text>
+  <text class="label" x="20" y="300">the shoulder at</text>
+  <text class="label" x="20" y="316">the jaws' left face</text>
+  <line class="leader" x1="80" y1="290" x2="141.28" y2="200"/>
+  <circle class="leader-dot" cx="141.28" cy="200" r="2"/>
+</svg>

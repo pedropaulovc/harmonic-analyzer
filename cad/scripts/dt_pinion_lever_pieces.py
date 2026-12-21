@@ -47,7 +47,7 @@ MM_PER_IN = 25.4
 
 
 def inch_text(value_mm: float, places: int) -> str:
-    """``value_mm`` as decimal-inch print text: ``.251``, ``3.44``."""
+    """``value_mm`` as decimal-inch print text: ``.251``, ``3.39``."""
     text = f"{value_mm / MM_PER_IN:.{places}f}"
     return text[1:] if text.startswith("0.") else text
 
@@ -63,9 +63,12 @@ def _limits(model: float, places: int) -> tuple[float, float]:
 # cold-drawn size tolerance for rounds to 1-1/2 in, +0/-.002.  That lies
 # inside the finished sheet's Ø.24 (.23-.25), so the rod is never turned.
 ROD_STOCK_DIA = (0.248 * MM_PER_IN, 0.250 * MM_PER_IN)
-if not _limits(ROD_DIA, ROD_DIA_PLACES)[0] <= ROD_STOCK_DIA[0] < ROD_STOCK_DIA[1] <= _limits(
-    ROD_DIA, ROD_DIA_PLACES
-)[1]:
+if (
+    not _limits(ROD_DIA, ROD_DIA_PLACES)[0]
+    <= ROD_STOCK_DIA[0]
+    < ROD_STOCK_DIA[1]
+    <= _limits(ROD_DIA, ROD_DIA_PLACES)[1]
+):
     raise AssertionError("the 1/4 round as supplied leaves the sheet's Ø.24")
 
 # The bond (drawing-guidelines [dwg.assembly.retention]): the rod in its seat
@@ -83,15 +86,24 @@ if not 0.0 < BOND_CLEARANCE[0] < BOND_CLEARANCE[1] <= LOCTITE_638_GAP_MAX:
 SEAT_DIA = 0.251 * MM_PER_IN
 SEAT_PLACES = 3
 if not (
-    ROD_STOCK_DIA[1] + BOND_CLEARANCE[0] <= SEAT_DIA <= ROD_STOCK_DIA[0] + BOND_CLEARANCE[1]
+    ROD_STOCK_DIA[1] + BOND_CLEARANCE[0]
+    <= SEAT_DIA
+    <= ROD_STOCK_DIA[0] + BOND_CLEARANCE[1]
 ):
-    raise AssertionError("the seat's size does not make the bond's clearance on the rod")
+    raise AssertionError(
+        "the seat's size does not make the bond's clearance on the rod"
+    )
 
-# The rod as made: cut to reach the seat's floor, which stands .05 past the
-# hub's axis (inside the bore, so the bore takes it away), with its tip at
-# the sheet's 3.39 from the hub's axis.  REF: the rod is cut to the seat as
-# drilled, the tip's 3.39 is the requirement.
-SEAT_FLOOR_PAST_AXIS = 0.05 * MM_PER_IN
+# The rod as made: cut to reach the seat's floor, which stands on the hub's
+# axis (inside the bore, so the bore takes the rod's end away: even at the
+# rod's flank, .125 off its axis, the end lies inside the bore's .1285
+# radius), with its tip at the sheet's 3.39 from the hub's axis.  REF: the
+# rod is cut to the seat as drilled, the tip's 3.39 is the requirement.  On
+# the axis, not past it: the D drill's corner and the .2510 reamer's lead
+# below the floor then stay inside the bore's radius too
+# (cad/process/dt_pinion_lever/cam.py checks it), so the bore leaves no
+# drilled groove in its wall opposite the rod.
+SEAT_FLOOR_PAST_AXIS = 0.0
 ROD_PIECE_LEN = ROD_LEN + SEAT_FLOOR_PAST_AXIS
 ROD_PIECE_LEN_PLACES = 2
 if SEAT_FLOOR_PAST_AXIS + BORE / 2.0 <= 0.0 or SEAT_FLOOR_PAST_AXIS >= BORE / 2.0:
@@ -120,7 +132,11 @@ SEAT_WALL_FACE_B_WORST = _GRIP_MIN - _SEAT_R_MAX
 SEAT_WALL_CROWN_WORST = _RIM_MIN - (_GRIP_MAX + _SEAT_R_MAX)
 SEAT_WALL_NOMINAL = HUB_LEN / 2.0 - SEAT_DIA / 2.0
 SEAT_WALL_MIN = 0.045 * MM_PER_IN
-if not SEAT_WALL_MIN <= min(SEAT_WALL_FACE_B_WORST, SEAT_WALL_CROWN_WORST) < WALL_FLOOR_MM:
+if (
+    not SEAT_WALL_MIN
+    <= min(SEAT_WALL_FACE_B_WORST, SEAT_WALL_CROWN_WORST)
+    < WALL_FLOOR_MM
+):
     raise AssertionError("the seat's walls are no longer the stated shortfall")
 SEAT_WALL_NOTE = f"WALL {inch_text(SEAT_WALL_MIN, 3)} MIN"
 
@@ -168,6 +184,7 @@ BOND_AREA_MIN = _engaged_wall_area()
 BOND_PULL_MARGIN = LOCTITE_638_SHEAR_MPA * BOND_FACTOR * BOND_AREA_MIN / HAND_PUSH_N
 if BOND_PULL_MARGIN < 2.0:
     raise AssertionError("the bond does not hold twice a hard pull on the grip")
+
 
 # The MHA-DT-30 pin hole, match-drilled at assembly round the wall from the
 # rod (3 and 9 o'clock), passes .002 from the seat at nominal; at the printed

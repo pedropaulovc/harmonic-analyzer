@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" width="760" height="420" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, the bench vise from the front, to scale at 80 px/in: the barrel (item 1) lying along the soft jaws, gripped across its Ø.51 O.D. (cad.hub_dia_in), face B to the left, the SR crown to the right, the seat up at .20 from face B (cad.grip_rod_station_in); the back soft jaw drawn, the front one not. Item 2 (Ø.249, the 1/4 round as supplied) standing in the seat on its floor at the hub's axis, its tip 3.39 from the axis (cad.grip_rod_length_in); the seat dashed inside the barrel. The jaws' size is schematic (not on record). -->
+  <rect class="paper" x="0" y="0" width="760" height="420"/>
+  <text class="title" x="20" y="22">{{setup.bench-bond-rod}}, {{op.bond-rod}}: item 2 pushed down onto the seat's floor (to scale, 80 px/in)</text>
+  <rect class="clamp" x="260" y="310" width="240" height="90"/>
+  <path class="part-kept" d="M360.4 300L392.4 300A32.5 32.5 0 0 1 392.4 340.8L360.4 340.8Z"/>
+  <rect class="part-kept" x="366.45" y="49.2" width="19.9" height="250.8"/>
+  <path class="hidden" d="M366.36 300L366.36 320.4L386.44 320.4L386.44 300"/>
+  <line class="centre-line" x1="330" y1="320.4" x2="430" y2="320.4"/>
+  <line class="dims" x1="440" y1="49.2" x2="440" y2="320.4"/>
+  <line class="dims" x1="392" y1="49.2" x2="448" y2="49.2"/>
+  <text class="label" x="452" y="190">tip {{cad.grip_rod_length_in:.2dot}} from the hub's axis</text>
+  <text class="label" x="40" y="120">item 2: LOCTITE 638 round its seated end only;</text>
+  <text class="label" x="40" y="136">pushed in with a quarter turn until it stops on the floor</text>
+  <line class="leader" x1="300" y1="140" x2="366" y2="280"/>
+  <circle class="leader-dot" cx="366" cy="280" r="2"/>
+  <text class="label" x="40" y="250">the seat's floor at the hub's axis</text>
+  <line class="leader" x1="250" y1="254" x2="370" y2="320"/>
+  <circle class="leader-dot" cx="370" cy="320" r="2"/>
+  <text class="label" x="520" y="360">soft jaws across the O.D.;</text>
+  <text class="label" x="520" y="376">the front jaw not drawn</text>
+  <line class="leader" x1="518" y1="364" x2="490" y2="350"/>
+  <circle class="leader-dot" cx="490" cy="350" r="2"/>
+  <text class="label" x="250" y="296" text-anchor="end">face B</text>
+  <line class="leader" x1="252" y1="292" x2="360.4" y2="318"/>
+  <circle class="leader-dot" cx="360.4" cy="318" r="2"/>
+</svg>

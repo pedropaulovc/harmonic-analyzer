@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 380" width="760" height="380" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), a section through the axis, to scale at 200 px/in: the Ø5/8 blank (process.bar_dia_in) 1.00 out of the jaw fronts (process.stickout_mm), Z0 its faced end (the crown's apex plane). The 3-jaw's body and jaws are schematic (their sizes are not on record). The rest of the 2.00 blank is in the jaws, drawn to its end. The AR tool schematic (not on record), its point at the end of the O.D.'s finishing pass, Z-.80 (process.turn_length_in), on the Ø.51 (cad.hub_dia_in). Hatched: the stock turned off to the Ø.51. -->
+  <rect class="paper" x="0" y="0" width="760" height="380"/>
+  <text class="title" x="20" y="22">{{setup.lathe-face-turn-barrel}}, {{op.turn-od}}: the AR tool turns the Ø.51 to Z-.8000 (to scale, 200 px/in)</text>
+  <rect class="fixture-vise" x="302" y="81.5" width="56" height="217"/>
+  <rect class="part-kept" x="204" y="127.5" width="236" height="125"/>
+  <rect class="part-kept" x="440" y="139" width="160" height="102"/>
+  <rect class="part-removed" x="440" y="127.5" width="160" height="11.5"/>
+  <rect class="part-removed" x="440" y="241" width="160" height="11.5"/>
+  <rect class="clamp" x="358" y="93.5" width="46" height="34"/>
+  <rect class="clamp" x="358" y="252.5" width="46" height="34"/>
+  <line class="centre-line" x1="20" y1="190" x2="740" y2="190"/>
+  <path class="cutter" d="M440 241L470 253L470 351L462 348L454 351L446 351L446 265Z"/>
+  <line class="arrow" x1="530" y1="310" x2="480" y2="310"/>
+  <line class="datum" x1="600" y1="60" x2="600" y2="110"/>
+  <text class="datum-label" x="594" y="72" text-anchor="end">Z0 the faced end (the crown's apex plane)</text>
+  <text class="label" x="540" y="330">AR tool: rough Ø{{process.rough_dia_in:.3dot}},</text>
+  <text class="label" x="540" y="346">finish Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}</text>
+  <line class="leader" x1="538" y1="326" x2="472" y2="290"/>
+  <circle class="leader-dot" cx="472" cy="290" r="2"/>
+  <line class="dims" x1="440" y1="112" x2="600" y2="112"/>
+  <line class="dims" x1="440" y1="104" x2="440" y2="125"/>
+  <text class="label" x="452" y="106">{{process.turn_length_in:.2dot}}</text>
+  <text class="label" x="40" y="330">3-jaw on the blank, {{process.stickout_mm:in.2f}} out (rule)</text>
+  <line class="leader" x1="140" y1="318" x2="384" y2="272.5"/>
+  <circle class="leader-dot" cx="384" cy="272.5" r="2"/>
+</svg>

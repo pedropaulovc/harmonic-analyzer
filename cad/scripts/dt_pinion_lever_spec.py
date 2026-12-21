@@ -2,7 +2,7 @@ r"""Pure-data dimensional contract for the pinion engage lever and its drawing.
 
 No SolidWorks/COM imports. The part is a turned steel hub slipped over the
 front end of the lift rod with a straight Ø6 grip rod bonded into it (owner
-ruling 2026-12-20, #4711; the joint is ``dt_pinion_lever_pieces``'). The
+ruling 2026-12-20, #4711; the joint is ``dt_pinion_lever_pieces``). The
 MHA-DT-30 pin (U36), match-drilled through hub and rod at assembly, carries
 the drive torque, so the bore is a plain slip fit. Nominals drive the part's
 named equation globals and the drawing's coordinate math; ``DRAWING_DIMENSIONS``

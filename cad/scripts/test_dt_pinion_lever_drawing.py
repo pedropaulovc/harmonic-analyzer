@@ -223,8 +223,8 @@ def test_the_rod_is_bonded_into_a_seat_the_sheet_prints() -> None:
     assert "LOCTITE 638" in pieces.BUILT_UP_PERMISSION_NOTE
     assert drawing.DRAWING_NOTES == pieces.BUILT_UP_PERMISSION_NOTE
     # The rod's as-made length reaches the seat's floor inside the bore.
-    assert pieces.ROD_PIECE_LEN == pytest.approx(_in(3.44))
-    assert "X 3.44 REF" in pieces.ITEM_TABLE_ROWS[1][2]
+    assert pieces.ROD_PIECE_LEN == pytest.approx(_in(3.39))
+    assert "X 3.39 REF" in pieces.ITEM_TABLE_ROWS[1][2]
     # Both seams run from the bore up to the hub's round at the rod's flanks.
     for (z0, y0), (z1, y1) in pieces.SEAM_SEGMENTS:
         assert abs(z0) == abs(z1) == pytest.approx(dt_pinion_lever_geometry.ROD_DIA / 2)

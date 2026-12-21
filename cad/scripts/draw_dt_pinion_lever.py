@@ -604,6 +604,8 @@ requirement(
         ),
         "dia_nominal": (HUB_OD, ((_GEOM, "HUB_OD"),)),
         "extent_x": ([-HUB_OD / 2.0, HUB_OD / 2.0], ((_GEOM, "HUB_OD"),)),
+        # Item 1's own width across the rod's axis: item 2 is its own blank.
+        "extent_y": ([-HUB_OD / 2.0, HUB_OD / 2.0], ((_GEOM, "HUB_OD"),)),
         "extent_z": ([_APEX_Z, _MOUTH_Z], ((_GEOM, "HUB_LEN"), (_GEOM, "OVERALL_FROM_B"))),
     },
     precision={"dia": _P["HubOd"]},
@@ -644,7 +646,7 @@ requirement(
         CylinderFace(GRIP_ROD_DIA, contains_y_mm=ROD_LEN / 2.0),
         PlanarFace((0.0, 1.0, 0.0), ROD_LEN),
     ),
-    requirements=("dia", "length", "station", "seat_dia", "bond_clearance"),
+    requirements=("dia", "length", "station", "seat_dia", "bond_clearance", "piece_length_ref"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 1.0, 0.0), (_FRAME,)),

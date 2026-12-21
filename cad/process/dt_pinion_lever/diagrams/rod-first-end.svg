@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture, from above (the cross-slide at the bottom), to scale at 150 px/in along and across the axis: the Ø.250 piece (process.rod_stock_dia_in), 3.43 sawn (process.rod_saw_length_in), the sawn end .40 out of the collet's nose (process.rod_stickout_mm). The AR holder and insert are schematic (no size on record), its point on the face it cuts. The ER-32 collet holder's body, nut and 7 mm collet are schematic and drawn short (the nut is Ø50 mm). The whole piece is drawn, 3.41 after the facing (511.5 px), its far end in the holder's bore behind the collet. Hatched: the .02 faced off (process.rod_face_allowance_in). -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">{{setup.lathe-rod-first-end}}, {{op.face-rod-end-a}}: the AR tool faces the sawn end square, .02 off (to scale, 150 px/in)</text>
+  <rect class="fixture-vise" x="484" y="107" width="56" height="146"/>
+  <rect class="part-kept" x="128.5" y="161.25" width="511.5" height="37.5"/>
+  <rect class="part-removed" x="640" y="161.25" width="3" height="37.5"/>
+  <polygon class="clamp" points="580,161.25 580,147 570,133 540,145 540,161.25"/>
+  <polygon class="clamp" points="580,198.75 580,213 570,227 540,215 540,198.75"/>
+  <polygon class="fixture-vise" points="578,146 569,132 542,132 542,105 578,105"/>
+  <polygon class="fixture-vise" points="578,214 569,228 542,228 542,255 578,255"/>
+  <rect class="part-kept" x="540" y="161.25" width="40" height="37.5"/>
+  <line class="centre-line" x1="20" y1="180" x2="740" y2="180"/>
+  <path class="cutter" d="M640 188L670 200L670 298L662 295L654 298L646 298L646 212Z"/>
+  <line class="arrow" x1="688" y1="258" x2="688" y2="208"/>
+  <line class="datum" x1="640" y1="70" x2="640" y2="120"/>
+  <text class="datum-label" x="634" y="82" text-anchor="end">Z0 the faced end</text>
+  <text class="label" x="480" y="330" text-anchor="end">AR tool: face the sawn end square,</text>
+  <text class="label" x="480" y="346" text-anchor="end">{{process.rod_face_allowance_in:.2dot}} off; DRO Z0 on it</text>
+  <line class="leader" x1="482" y1="326" x2="658" y2="268"/>
+  <circle class="leader-dot" cx="658" cy="268" r="2"/>
+  <text class="label" x="200" y="60">the {{process.collet_mm:d}} mm ER-32 collet on the Ø{{process.rod_stock_dia_in:.3dot}} piece,</text>
+  <text class="label" x="200" y="76">{{process.rod_stickout_mm:in.2dot}} out of the collet's nose</text>
+  <line class="leader" x1="300" y1="82" x2="558" y2="137"/>
+  <circle class="leader-dot" cx="558" cy="137" r="2"/>
+  <text class="label" x="40" y="300">the rest of the piece back through the collet</text>
+  <text class="label" x="40" y="316">into the holder's bore</text>
+  <line class="leader" x1="150" y1="288" x2="200" y2="200"/>
+  <circle class="leader-dot" cx="200" cy="200" r="2"/>
+</svg>
