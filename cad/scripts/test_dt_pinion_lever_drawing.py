@@ -12,7 +12,7 @@ import _sketch
 import build_dt_pinion_lever as lever
 import draw_dt_pinion_lever as drawing
 import dt_pinion_lever_geometry
-import dt_pinion_lever_root
+import dt_pinion_lever_pieces
 import dt_pinion_lever_spec
 import export_features
 from _drawing_contract import PRECISION_MIGRATED_DRAWINGS, model_toleranced_dimensions
@@ -146,9 +146,8 @@ def test_hub_bore_names_its_fit_route_and_depth() -> None:
 
     assert seat.LEVER_SEAT_CORNER_MARGIN >= 0.0254 - 1e-9
     assert "CLEARANCE" not in callout
-    # Location and length dimensions carry no words (rule 7); the root's
-    # radius names why it stands over the title block's corner limit.
-    assert set(drawing.DIMENSION_CALLOUTS) == {"HubBore", "PinHoleDia", "RootCornerR"}
+    # Location and length dimensions carry no words (rule 7).
+    assert set(drawing.DIMENSION_CALLOUTS) == {"HubBore", "PinHoleDia"}
 
 
 def test_part_stamps_make_critical_drawing_properties() -> None:
@@ -200,61 +199,38 @@ def test_station_reference_sketches_are_saved_hidden() -> None:
         "OverallLengthReference",
     )
     assert dt_pinion_lever_spec.REFERENCE_SKETCHES == expected
-    assert set(expected) | {dt_pinion_lever_root.ROOT_CORNER_SKETCH} == {
+    assert set(expected) == {
         name
         for name in dt_pinion_lever_spec.DRAWING_DIMENSIONS
         if name.endswith("Reference")
     }
 
 
-def test_root_prints_the_end_mills_corner_in_the_front_view() -> None:
-    # Owner ruling 2026-12-02 (Q17 b): 2X R.065 (.060-.070), the 1/8 in end
-    # mill's own radius, from a hidden reference arc the front view shows
-    # (it is not a station sketch the hub detail shows).
-    root = dt_pinion_lever_root
-    assert root.ROOT_CORNER_R == pytest.approx(_in(0.065))
-    assert (root.ROOT_CORNER_R_MIN, root.ROOT_CORNER_R_MAX) == pytest.approx(
-        (_in(0.060), _in(0.070))
+def test_the_rod_is_bonded_into_a_seat_the_sheet_prints() -> None:
+    # Owner ruling 2026-12-20 (#4711): no root fillet; the rod is item 2,
+    # bonded into the barrel. The sheet's seat, wall and note are the values
+    # the joint's checks read.
+    pieces = dt_pinion_lever_pieces
+    assert not any("Root" in name for name in dt_pinion_lever_spec.DRAWING_DIMENSIONS)
+    assert pieces.SEAT_CALLOUT.splitlines() == [
+        "Ø.251 INTO BORE FOR ITEM 2",
+        "WALL .045 MIN",
+    ]
+    assert pieces.SEAT_WALL_MIN <= min(
+        pieces.SEAT_WALL_FACE_B_WORST, pieces.SEAT_WALL_CROWN_WORST
     )
-    assert root.ROOT_CORNER_PREFIX == "2X R"
-    assert root.ROOT_CORNER_SKETCH not in dt_pinion_lever_spec.REFERENCE_SKETCHES
-    assert dt_pinion_lever_spec.DRAWING_DIMENSIONS[root.ROOT_CORNER_SKETCH] == {
-        "RootCornerR"
-    }
-    assert dt_pinion_lever_spec.DRAWING_PRECISION_BY_NAME["RootCornerR"] == 3
-    assert "RootCornerR" in drawing.FRONT_KEEP
-    assert drawing.DIMENSION_CALLOUTS["RootCornerR"] == root.ROOT_CORNER_REASON
-    # The arc is the fillet's section at the rod's axis plane: tangent to the
-    # rod's side and to the hub's round.
-    centre, on_rod, on_hub = root.root_arc(root.ROOT_CORNER_R)
-    hub_r = dt_pinion_lever_geometry.HUB_OD / 2
-    assert on_rod[0] == pytest.approx(dt_pinion_lever_geometry.ROD_DIA / 2)
-    assert on_rod[1] == pytest.approx(centre[1])
-    assert (on_hub[0] ** 2 + on_hub[1] ** 2) ** 0.5 == pytest.approx(hub_r)
-    assert (centre[0] ** 2 + centre[1] ** 2) ** 0.5 == pytest.approx(
-        hub_r + root.ROOT_CORNER_R
-    )
-    # Study B: .035 up the rod, .29 across the hub.
-    assert root.ROOT_BLEND_UP_ROD == pytest.approx(_in(0.036), abs=_in(0.001))
-    assert root.ROOT_WIDTH_AT_HUB == pytest.approx(_in(0.295), abs=_in(0.001))
-
-
-def test_root_blend_volume_reads_the_axis_plane_fillet() -> None:
-    # The level at the rod's axis plane is the plain line-to-circle fillet.
-    from _milled_corner_limit import line_circle_fillet_area
-
-    root = dt_pinion_lever_root
-    r = root.ROOT_CORNER_R
-    slab = 0.05
-    area = line_circle_fillet_area(
-        r, dt_pinion_lever_geometry.HUB_OD / 2, dt_pinion_lever_geometry.ROD_DIA / 2
-    )
-    assert root.root_blend_volume(r, slab / 2, step=0.01) == pytest.approx(
-        2 * area * slab, rel=0.02
-    )
-    # Trimmed at the crest planes it keeps most, never all, of the fillet.
-    trimmed = root.root_blend_volume(r, root.ROOT_TRIM_Z)
-    assert 0.5 * root.root_blend_volume(r) < trimmed < root.root_blend_volume(r)
+    assert "CLEARANCE .001-.004" in pieces.BUILT_UP_PERMISSION_NOTE
+    assert "LOCTITE 638" in pieces.BUILT_UP_PERMISSION_NOTE
+    assert drawing.DRAWING_NOTES == pieces.BUILT_UP_PERMISSION_NOTE
+    # The rod's as-made length reaches the seat's floor inside the bore.
+    assert pieces.ROD_PIECE_LEN == pytest.approx(_in(3.44))
+    assert "X 3.44 REF" in pieces.ITEM_TABLE_ROWS[1][2]
+    # Both seams run from the bore up to the hub's round at the rod's flanks.
+    for (z0, y0), (z1, y1) in pieces.SEAM_SEGMENTS:
+        assert abs(z0) == abs(z1) == pytest.approx(dt_pinion_lever_geometry.ROD_DIA / 2)
+        assert (y0, y1) == pytest.approx(
+            (dt_pinion_lever_geometry.BORE / 2, dt_pinion_lever_geometry.HUB_OD / 2)
+        )
 
 
 def test_station_reference_blank_reads_every_sketch_back_hidden(monkeypatch) -> None:
@@ -330,7 +306,7 @@ def test_the_lever_is_a_feature_export_part_with_one_owner_per_face() -> None:
     manifest = export_features.requirement_manifest("dt_pinion_lever")
     kinds = {name: feature["kind"] for name, feature in manifest["features"].items()}
     assert kinds == _FEATURE_KINDS
-    assert manifest["construction"] == "one_piece"
+    assert manifest["construction"] == "built_up_permitted"
     selectors = export_features.feature_selectors("dt_pinion_lever")
     geometry = dt_pinion_lever_geometry
     mouth = geometry.HUB_LEN / 2
@@ -385,11 +361,11 @@ def test_lever_feature_bands_are_the_printed_ones() -> None:
     assert rod["length_from"] == "hub"
     assert rod["station"] == pytest.approx([_in(0.19), _in(0.21)])
     assert rod["station_from"] == "mouth_face_b"
-    assert rod["root_corner_r"] == pytest.approx([_in(0.060), _in(0.070)])
-    assert rod["root_corner_r_nominal"] == pytest.approx(_in(0.065))
-    assert rod["root_corner_count"] == 2
-    assert rod["root_corner_callout"] == drawing.DIMENSION_CALLOUTS["RootCornerR"]
-    assert rod["root_corner_exception"] == "RV-01"
+    assert rod["seat_dia"] == pytest.approx([_in(0.246), _in(0.256)])
+    assert rod["seat_into_bore"] is True
+    assert rod["bond_clearance"] == pytest.approx([_in(0.001), _in(0.004)])
+    assert rod["bond_compound"] == "LOCTITE 638" and rod["bond_cure_h"] == 24
+    assert rod["piece_item"] == 2
     bore = features["bore"]
     assert bore["dia"] == pytest.approx([_in(0.257), _in(0.261)])
     assert bore["depth"] == pytest.approx([_in(0.31), _in(0.33)])

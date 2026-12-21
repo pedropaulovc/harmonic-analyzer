@@ -1,13 +1,17 @@
 r"""Create the curated machinist drawing for the pinion engage lever.
 
-A turned hub slipped over the MHA-DT-17 lift rod's front end, with a straight
-grip rod rising out of it; the MHA-DT-30 pin (U36) match-drilled through hub and rod at
-assembly carries the drive.  The 1:1 front view carries the hub and grip sizes,
-the projected top view the crown, and section A-A (in the side view's place)
-cuts the lever down the grip axis so the blind bore, its flat floor and the
-end wall print in solid lines (rule 9).  A 3:1 detail of the section carries
-the hub's axial stations -- grip axis, pin hole, bore depth and overall
-length to the crown apex, all baselined from the flat mouth face B.
+A turned barrel slipped over the MHA-DT-17 lift rod's front end, with a
+straight grip rod bonded into it (owner ruling 2026-12-20, #4711); the
+MHA-DT-30 pin (U36) match-drilled through hub and rod at assembly carries the
+drive.  The 1:1 front view carries the hub and grip sizes, the projected top
+view the crown, and section A-A (in the side view's place) cuts the lever
+down the grip axis so the blind bore, its flat floor and the end wall print in
+solid lines (rule 9).  A 3:1 detail of the section carries the hub's axial
+stations -- grip axis, pin hole, bore depth and overall length to the crown
+apex, all baselined from the flat mouth face B -- and the joint: the rod's
+seat and its seams, the two items named, with the item table and the bond
+note under the views (MHA-DT-05's built-up precedent,
+``dt_pinion_lever_pieces``).
 
 Run with SolidWorks open::
 
@@ -23,6 +27,7 @@ from typing import Any
 
 from solidworks_mcp.adapters.com_variant import double_array
 from solidworks_mcp.adapters.solidworks.drawing import (
+    add_note,
     auto_center_marks,
     dimension_name,
     place_view,
@@ -42,7 +47,9 @@ from _drawing_common import (
 )
 from _drawing_dimensions import assert_imported_precision, set_dimension_callouts
 from _drawing_hidden_sketches import curate_view_dimensions, part_sketches_shown
+from _drawing_leader_notes import add_leader_note
 from _drawing_leaders import set_near_side_diameter
+from _general_table import insert_general_table
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _feature_requirements import part_metadata, requirement
@@ -79,12 +86,8 @@ from dt_pinion_lever_spec import (
 )
 from dt_pinion_lift_rod_spec import ROD_DIA, ROD_DIA_BAND
 from dt_pinion_lever_spec import BORE_FLOOR_CORNER_R_MAX, BORE_FLOOR_CORNER_TEXT
+import dt_pinion_lever_pieces as pieces
 import dt_pinion_lever_seat_spec  # noqa: F401  (the floor corner's seat check runs with the sheet)
-from dt_pinion_lever_root import (
-    ROOT_CORNER_COUNT,
-    ROOT_CORNER_R,
-    ROOT_CORNER_REASON,
-)
 
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
@@ -141,14 +144,8 @@ def _front_y(model_y_mm: float) -> float:
     return FRONT_CENTER[1] + (model_y_mm - FRONT_BBOX_CY) * _S
 
 
-# The rod's Ø.24 rides up the rod, above the root's callout and below the
-# 3.39's text: at the callout's height its dimension line's right tail met
-# the R.065 leader, which crossed it on the way down to the root (rule 14).
+# The rod's Ø.24 rides up the rod, below the 3.39's text.
 ROD_DIA_TEXT_Y = 40.0  # model height of the rod-diameter text
-# The root's 2X R.065 stands up-right of the hub: its text and two callout
-# lines ride above the hub's Ø.51 and its leader runs down-left onto the +X
-# root (the reference arc), so the rod's Ø.24 reads on the rod's left.
-ROOT_CORNER_TEXT_Y = 27.0
 
 
 FRONT_KEEP = {
@@ -161,7 +158,6 @@ FRONT_KEEP = {
     "RodTipY": (0.035, FRONT_CENTER[1] + 0.010),
     # Left of the rod, between it and the 3.39's dimension line.
     "RodDia": (0.047, _front_y(ROD_DIA_TEXT_Y)),
-    "RootCornerR": (0.100, _front_y(ROOT_CORNER_TEXT_Y)),
 }
 TOP_KEEP = {"CapR": (0.105, TOP_CENTER[1] + 0.012)}
 NEAR_SIDE_DIAMETERS = ("HubOd", "HubBore")
@@ -206,8 +202,6 @@ DIMENSION_CALLOUTS = {
     "HubBore": HUB_BORE_CALLOUT,
     # The match-drill and its mate only: MHA-DT-00 names the hole in its step.
     "PinHoleDia": PIN_HOLE_CALLOUT,
-    # Why the root may stand over INSIDE CORNERS R.040 MAX.
-    "RootCornerR": ROOT_CORNER_REASON,
 }
 
 
@@ -487,18 +481,92 @@ def _hub_detail(adapter: Any, section: Any) -> Any:
     return detail
 
 
+# The joint (dt_pinion_lever_pieces), in DETAIL B's model (z, y) mm: the seat's
+# callout lands on the crown-side seam half way up the barrel's wall, its text
+# up-right of the detail clear of the pin-hole callout; ITEM 2 names the rod
+# above the hub, ITEM 1 the crown's metal.  The item table and the bond note
+# stand under the views, left of the title block.
+SEAT_CALLOUT_MODEL_MM = (-GRIP_ROD_DIA / 2.0, (BORE + HUB_OD) / 4.0)
+SEAT_CALLOUT_XY = (0.300, 0.228)
+ITEM_LABEL_MODEL_MM = {1: (-6.3, -2.5), 2: (-1.5, 9.5)}
+ITEM_LABEL_XY = {1: (0.298, 0.160), 2: (0.272, 0.250)}
+ITEM_TABLE_TOP_LEFT = (0.016, 0.078)
+BOND_NOTE_XY = (0.016, 0.034)
+
+
+def _detail_xy(z_mm: float, y_mm: float) -> tuple[float, float]:
+    """Sheet metres of a section-plane point (model z, y mm) in DETAIL B."""
+    return (DETAIL_CENTER[0] - z_mm * _DS, DETAIL_CENTER[1] + y_mm * _DS)
+
+
+def _detail_seams(adapter: Any, detail: Any) -> None:
+    """The rod's two seams in DETAIL B: its flanks run on into the barrel from
+    the hub's round down to the bore (``pieces.SEAM_SEGMENTS``), black solid
+    lines straight into the detail's sketch (an inferred end snaps onto the
+    section's outline), each read back at its drawn length."""
+    draw = adapter.currentModel
+    if not _early_bound(draw, "IDrawingDoc").ActivateView(view_name(adapter, detail)):
+        raise RuntimeError("failed to activate hub detail for the seams")
+    draw.ClearSelection2(True)
+    manager = _early_bound(draw.SketchManager, "ISketchManager")
+    for index, ends in enumerate(pieces.SEAM_SEGMENTS):
+        points = _sketch_points(adapter, detail, [_detail_xy(*end) for end in ends])
+        previous_add_to_db = bool(manager.AddToDB)
+        manager.AddToDB = True
+        try:
+            line = manager.CreateLine(*points[0], *points[1])
+        finally:
+            manager.AddToDB = previous_add_to_db
+        if line is None:
+            raise RuntimeError(f"failed to draw rod seam {index}")
+        segment = _early_bound(line, "ISketchSegment")
+        segment.Color = 0  # COLORREF black, not the under-defined sketch blue.
+        segment.Style = 0  # swLineCONTINUOUS
+        if int(segment.Color) != 0 or int(segment.Style) != 0:
+            raise RuntimeError(f"rod seam {index} did not keep its font")
+        drawn, wanted = float(segment.GetLength()), math.dist(points[0], points[1])
+        if abs(drawn - wanted) > 1e-6:
+            raise RuntimeError(f"rod seam {index} drew {drawn} m, not {wanted} m")
+        draw.ClearSelection2(True)
+    rebuild_drawing(adapter, label="lever detail rod seams")
+
+
+def _joint_annotations(adapter: Any, detail: Any) -> None:
+    """The seat's callout and the two item labels, pointer notes owned by
+    DETAIL B."""
+    add_leader_note(
+        adapter,
+        pieces.SEAT_CALLOUT,
+        text_xy=SEAT_CALLOUT_XY,
+        attach_xy=_detail_xy(*SEAT_CALLOUT_MODEL_MM),
+        view=detail,
+        label="rod seat callout",
+    )
+    for item, text in pieces.ITEM_LABELS.items():
+        add_leader_note(
+            adapter,
+            text,
+            text_xy=ITEM_LABEL_XY[item],
+            attach_xy=_detail_xy(*ITEM_LABEL_MODEL_MM[item]),
+            view=detail,
+            label=f"{text} label",
+        )
+
+
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (hub axis Z through origin, mouth face B at +Z, crown at -Z, grip
-# rod along +Y, pin hole along X; machined from solid). No general notes.
-DRAWING_NOTES = ""
+# rod along +Y, pin hole along X; built up: item 2, the rod, bonded into item
+# 1, the barrel, ``dt_pinion_lever_pieces``).  Note 1 is the bond, and the
+# built-up statement ``export_features._construction`` reads.
+DRAWING_NOTES = pieces.DRAWING_NOTES
+BUILT_UP_PERMISSION_NOTE = pieces.BUILT_UP_PERMISSION_NOTE
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_dt_pinion_lever"
 _SPEC = "dt_pinion_lever_spec"
 _GEOM = "dt_pinion_lever_geometry"
 _FRAME = (_SPEC, "__frame__")
 _UNIT = (_GEOM, "UNIT")
-_CONFIG = ("_config", "parts")
-_ROOT = "dt_pinion_lever_root"
+_PIECES = "dt_pinion_lever_pieces"
 _MOUTH_Z = HUB_LEN / 2.0
 _APEX_Z = _MOUTH_Z - OVERALL_FROM_B
 _DETAIL = ((_SELF, "DETAIL_KEEP"),)
@@ -565,10 +633,10 @@ requirement(
     precision={"radius": _P["CapR"], "overall": _P["OverallFromB"]},
 )
 # The grip rod, Ø.24 (FRONT_KEEP "RodDia"), its tip 3.39 from the hub axis
-# (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). Its
-# root's two corners print 2X R.065 (.060-.070) (FRONT_KEEP "RootCornerR";
-# RV-01, cad/config/parts/dt-pinion-lever.yaml), the owned 1/8 in end mill's
-# radius, over the title block's inside-corner ceiling.
+# (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). It is
+# item 2, bonded into a Ø.251 seat in the barrel (SEAT_CALLOUT in DETAIL B;
+# note 1 gives the clearance, the grade and the cure); the seat's walls print
+# WALL .045 MIN (RV-01, cad/config/exceptions/dt-pinion-lever.yaml).
 requirement(
     "grip_rod",
     kind="boss",
@@ -576,7 +644,7 @@ requirement(
         CylinderFace(GRIP_ROD_DIA, contains_y_mm=ROD_LEN / 2.0),
         PlanarFace((0.0, 1.0, 0.0), ROD_LEN),
     ),
-    requirements=("dia", "length", "station", "root_corner_r"),
+    requirements=("dia", "length", "station", "seat_dia", "bond_clearance"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ((0.0, 1.0, 0.0), (_FRAME,)),
@@ -598,23 +666,28 @@ requirement(
         "station_nominal": (_MOUTH_Z, ((_GEOM, "HUB_LEN"),)),
         "station_from": ("mouth_face_b", _DETAIL),
         "extent_y": ([-HUB_OD / 2.0, ROD_LEN], ((_GEOM, "HUB_OD"), (_GEOM, "ROD_LEN"))),
-        "root_corner_r": (
-            limits(ROOT_CORNER_R, _P["RootCornerR"], unit=UNIT),
-            ((_ROOT, "ROOT_CORNER_R"), _UNIT, (_SELF, "FRONT_KEEP")),
+        "piece_item": (2, ((_PIECES, "ITEM_TABLE_ROWS"),)),
+        "piece_length_ref": (pieces.ROD_PIECE_LEN, ((_PIECES, "ROD_PIECE_LEN"), (_PIECES, "ITEM_TABLE_ROWS"))),
+        "seat_dia": (
+            limits(pieces.SEAT_DIA, pieces.SEAT_PLACES, unit=UNIT),
+            ((_PIECES, "SEAT_DIA"), _UNIT, (_PIECES, "SEAT_CALLOUT")),
         ),
-        "root_corner_r_nominal": (ROOT_CORNER_R, ((_ROOT, "ROOT_CORNER_R"),)),
-        "root_corner_count": (ROOT_CORNER_COUNT, ((_ROOT, "ROOT_CORNER_PREFIX"),)),
-        "root_corner_callout": (
-            ROOT_CORNER_REASON,
-            ((_ROOT, "ROOT_CORNER_REASON"), (_SELF, "DIMENSION_CALLOUTS")),
+        "seat_dia_nominal": (pieces.SEAT_DIA, ((_PIECES, "SEAT_DIA"),)),
+        "seat_into_bore": (True, ((_PIECES, "SEAT_CALLOUT"),)),
+        "seat_wall_min": (pieces.SEAT_WALL_MIN, ((_PIECES, "SEAT_WALL_MIN"), (_PIECES, "SEAT_CALLOUT"))),
+        "bond_clearance": (
+            list(pieces.BOND_CLEARANCE),
+            ((_PIECES, "BOND_CLEARANCE"), (_PIECES, "BUILT_UP_PERMISSION_NOTE")),
         ),
-        "root_corner_exception": ("RV-01", (_CONFIG,)),
+        "bond_compound": (pieces.BOND_COMPOUND, ((_PIECES, "BOND_COMPOUND"), (_PIECES, "BUILT_UP_PERMISSION_NOTE"))),
+        "bond_cure_h": (pieces.BOND_CURE_HOURS, ((_PIECES, "BOND_CURE_HOURS"), (_PIECES, "BUILT_UP_PERMISSION_NOTE"))),
     },
     precision={
         "dia": _P["RodDia"],
         "length": _P["RodTipY"],
         "station": _P["GripFromB"],
-        "root_corner_r": _P["RootCornerR"],
+        "seat_dia": pieces.SEAT_PLACES,
+        "bond_clearance": 3,
     },
 )
 # The blind bore, Ø.257 (FRONT_KEEP "HubBore"), F DRILL with no band, the
@@ -694,25 +767,6 @@ requirement(
 )
 
 
-def _land_root_corner_leader(adapter: Any, annotations: list[Any]) -> None:
-    """Carry RootCornerR's leader onto the root it measures.
-
-    SolidWorks ends a radial leader at the circle point facing its text; the
-    root's short reference arc does not reach that point, so the arrow would
-    meet the circle in air.  ``ArcExtensionLineOrOppositeSide`` draws the
-    arc's extension out to it (draw_ch_channel_lever's root corners)."""
-    found = [a for a in annotations if dimension_name(adapter, a) == "RootCornerR"]
-    if len(found) != 1:
-        raise RuntimeError(f"expected one RootCornerR dimension, found {len(found)}")
-    annotation = _early_bound(found[0], "IAnnotation")
-    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
-    if bool(display.Diametric):
-        raise RuntimeError("the imported root corner radius is not radial")
-    display.ArcExtensionLineOrOppositeSide = True
-    if not bool(display.ArcExtensionLineOrOppositeSide):
-        raise RuntimeError("RootCornerR refused its arc extension line")
-
-
 def build(adapter: Any) -> dict[str, str]:
     if not SOURCE.is_file():
         raise FileNotFoundError(f"source part is missing: {SOURCE}")
@@ -754,6 +808,18 @@ def build(adapter: Any) -> dict[str, str]:
             4: "Generated from the project-owned ASME B drawing standard",
         },
     )
+    # Sheet-owned text first, while no view is active: the item table and the
+    # bond note (dt_pinion_lever_pieces; MHA-DT-05's pieces sheet).
+    insert_general_table(
+        adapter,
+        title=pieces.ITEM_TABLE_TITLE,
+        header=pieces.ITEM_TABLE_HEADER,
+        rows=pieces.ITEM_TABLE_ROWS,
+        top_left=ITEM_TABLE_TOP_LEFT,
+        label="pinion lever item table",
+    )
+    if add_note(adapter, pieces.DRAWING_NOTES, *BOND_NOTE_XY) is None:
+        raise RuntimeError("failed to add the pinion lever's bond note")
     front = place_view(adapter, str(SOURCE), "*Front", *FRONT_CENTER, scale=(1, 1))
     top = place_view(adapter, str(SOURCE), "*Top", *TOP_CENTER, scale=(1, 1))
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=(1, 1))
@@ -777,8 +843,6 @@ def build(adapter: Any) -> dict[str, str]:
             raise RuntimeError(f"expected one {name} dimension, found {len(matches)}")
         set_near_side_diameter(matches[0], f"lever {name}")
     rebuild_drawing(adapter, label="hub diameters' near-side leaders")
-    _land_root_corner_leader(adapter, front_annotations)
-    rebuild_drawing(adapter, label="root corner's leader")
     top_annotations = curate_view_dimensions(
         adapter,
         top,
@@ -814,6 +878,8 @@ def build(adapter: Any) -> dict[str, str]:
         raise RuntimeError("failed to add ASME center marks to front view")
     if not auto_center_marks(adapter, detail, holes=True, size=0.0025):
         raise RuntimeError("failed to add ASME center mark to the pin hole")
+    _detail_seams(adapter, detail)
+    _joint_annotations(adapter, detail)
 
     return finalize_drawing(
         adapter,

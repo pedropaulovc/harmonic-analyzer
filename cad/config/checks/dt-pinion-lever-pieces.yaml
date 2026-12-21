@@ -1,0 +1,45 @@
+# What fails past each numeric check dt_pinion_lever_pieces asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "LOCTITE_638_GAP_MAX"
+    kind: gap
+    reason: "638 fills no wider gap; the rod works loose"
+    source: "Henkel LOCTITE 638 TDS (May 2024): gap fill to 0.25 mm; owner ruling 2026-12-20 (Pedro), #4711: the rod bonded to the barrel"
+    basis: measured
+  - id: C-02
+    check: "BOND_CLEARANCE"
+    kind: gap
+    reason: "the coated rod will not go in by hand"
+    source: "the module computes it: the 1/4 round as supplied (ASTM A108, +0/-.002) in the .2510 reamer's seat; inside LOCTITE_638_GAP_MAX"
+    basis: measured
+  - id: C-03
+    check: "ROD_STOCK_DIA"
+    kind: gap
+    reason: "the bought rod leaves the sheet's Ø.24"
+    source: "ASTM A108 cold-drawn size tolerance, rounds to 1-1/2 in, +0/-.002, against dt_pinion_lever_geometry.ROD_DIA at .XX"
+    basis: worst_case
+  - id: C-04
+    check: "SEAT_WALL_MIN"
+    kind: wall
+    reason: "the barrel beside the seat breaks through"
+    source: "delegated ruling 2026-12-20 (Main), #4711, logged on #2144: WALL .045 MIN, exception RV-01; guidelines rule 17 floor .060"
+    basis: worst_case
+  - id: C-05
+    check: "SEAT_BEARING_PEAK_MPA"
+    kind: joint
+    reason: "a hard hand on the grip crushes the seat"
+    source: "the module computes it: 30 N at the tip (dt_pinion_arbor_geometry's hard hand), 6M/(dL^2) on the flank engagement, a third of 1018 cold-drawn's 370 MPa yield (MatWeb)"
+    basis: worst_case
+  - id: C-06
+    check: "BOND_PULL_MARGIN"
+    kind: joint
+    reason: "a hard pull draws the rod out"
+    source: "the module computes it: LOCTITE 638 25 N/mm^2 (ISO 10123, TDS) on the engaged wall, derated 0.3 x 0.5 as dt_pinion_arbor_geometry's drum lands"
+    basis: worst_case
+  - id: C-07
+    check: "PIN_HOLE_WEB_NOMINAL"
+    kind: wall
+    reason: "the pin hole runs into the rod's seat"
+    source: "delegated ruling 2026-12-20 (Main), #4711, exception RV-02: drilled through barrel and bonded rod together at assembly"
+    basis: worst_case
