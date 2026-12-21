@@ -37,6 +37,12 @@ SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, -34, -40"
 # MAX corner (rule 3's CLEARS form, rule 4).  Rows of 18 characters at most.
 UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-40 FLOOR"
 HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-40\nFLOOR RADIUS"
+# The head's two three-place sizes name what their places keep (rule 4): the
+# diameter clears the cup's bore through the head's float
+# (HEAD_BORE_CLEARANCE_MIN), the length keeps the head below the cup's rim at
+# every printed stack (HEAD_RECESS_MIN).  Rows of 18 characters at most.
+HEAD_DIA_CALLOUT = "CLEARS MHA-DT-40\nBORE"
+HEAD_LENGTH_CALLOUT = "KEEPS HEAD BELOW\nMHA-DT-40 RIM"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""

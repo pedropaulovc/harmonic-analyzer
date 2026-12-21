@@ -16,6 +16,8 @@ Run with SolidWorks open::
 from __future__ import annotations
 
 import argparse
+import math
+import re
 import sys
 from typing import Any
 
@@ -26,11 +28,13 @@ from solidworks_mcp.adapters.solidworks.drawing import (
 )
 
 from _check import check
+from _com import _early_bound
 from _drawing_common import (
     DrawingOutputs,
     finalize_drawing,
     new_project_drawing,
     read_required_properties,
+    rebuild_drawing,
     stamp_drawing_summary,
 )
 from _drawing_dimension_import import curate_view_dimensions
@@ -52,6 +56,7 @@ from dt_crank_handle_cup_notes import (
     BORE_CALLOUT,
     DEPTH_CALLOUT,
     FLOOR_HOLE_CALLOUT,
+    LENGTH_CALLOUT,
     OUTER_DIA_CALLOUT,
 )
 from dt_crank_handle_cup_spec import (
@@ -111,23 +116,63 @@ SECTION_KEEP = {
     # The floor hole and the bore right of the section, the smaller nearer,
     # each block centred between its arrows so its line breaks round it and
     # neither crosses the other's extension lines.
-    "FloorHoleDia": (RIM_X + 0.030, SECTION_CENTER[1]),
-    "BoreDia": (RIM_X + 0.085, SECTION_CENTER[1]),
-    # The length and the depth above the section, the depth on the upper row.
-    "Length": (SECTION_CENTER[0], SECTION_CENTER[1] + OUTER_R + 0.010),
+    "FloorHoleDia": (RIM_X + 0.033, SECTION_CENTER[1]),
+    "BoreDia": (RIM_X + 0.088, SECTION_CENTER[1]),
+    # The length below the section, its floor callout under it, clear of the
+    # depth's extension lines; the depth above the section.
+    "Length": (SECTION_CENTER[0], SECTION_CENTER[1] - OUTER_R - 0.012),
     "Depth": (RIM_X - DEPTH * _S / 2.0, SECTION_CENTER[1] + OUTER_R + 0.024),
-    # The floor corner's value inside the bore, out through the open rim,
-    # between the hole's and the bore's extension lines: a short leader that
-    # crosses no hatch.
-    "InsideCornerR": (RIM_X - 0.004, SECTION_CENTER[1] + 0.016),
+    # The floor corner's value right of the rim, outside the part, between the
+    # bore's extension line and the hole's arrow: its leader runs in through
+    # the open rim to the corner and crosses no hatch.
+    "InsideCornerR": (RIM_X + 0.015, SECTION_CENTER[1] + 0.016),
 }
 DIMENSION_CALLOUTS = {
     "OuterDia": OUTER_DIA_CALLOUT,
     "BoreDia": BORE_CALLOUT,
     "FloorHoleDia": FLOOR_HOLE_CALLOUT,
+    "Length": LENGTH_CALLOUT,
 }
 CUT_START = (END_CENTER[0], END_CENTER[1] - OUTER_R - 0.006)
 CUT_END = (END_CENTER[0], END_CENTER[1] + OUTER_R + 0.006)
+
+
+_CAPTION_SCALE_LINE = re.compile(r"[^\r\n]*<VLSCALE[^\r\n]*")
+
+
+def _drop_section_caption_scale(adapter: Any, section: Any) -> None:
+    """Remove the scale line from section A-A's native caption.
+
+    A view states its scale only when it differs from the sheet's
+    ([dwg.views.sections]).  The section is drawn at the sheet's 5:1
+    (asserted here), yet its native caption prints SCALE 5 : 1; tying the
+    view to the sheet scale read back 4:1 on the farm (the retired butt cup,
+    d29674e97).  So the caption keeps its label fields and loses only the
+    scale line.
+    """
+    bound = _early_bound(section, "IView")
+    ratio = tuple(float(value) for value in bound.ScaleRatio)
+    if not math.isclose(ratio[0] / ratio[1], SHEET_SCALE[0] / SHEET_SCALE[1]):
+        raise RuntimeError(f"cup section is not at the sheet scale: {ratio}")
+    notes = [_early_bound(raw, "INote") for raw in (bound.GetNotes() or ())]
+    captions = [
+        note for note in notes if "<VLLABEL>" in str(note.PropertyLinkedText or "")
+    ]
+    if len(captions) != 1:
+        raise RuntimeError(f"cup section: expected one caption, found {len(captions)}")
+    note = captions[0]
+    linked = str(note.PropertyLinkedText or "")
+    if "<VLSCALE" not in linked:
+        return
+    stripped = _CAPTION_SCALE_LINE.sub("", linked).strip("\r\n")
+    note.PropertyLinkedText = stripped
+    rebuild_drawing(adapter, label="cup section caption without scale")
+    after = str(note.PropertyLinkedText or "")
+    if after != stripped or "<VLLABEL>" not in after or "SCALE" in str(note.GetText() or ""):
+        raise RuntimeError(
+            f"cup section caption kept its scale: {after!r} / {note.GetText()!r}"
+        )
+
 
 # Feature-export declarations (export_features; cad/docs/pipeline/
 # features-travelers.md) in part frame (revolve about +X; the bottom face at
@@ -166,6 +211,7 @@ requirement(
         ),
         "length_nominal": (LENGTH, ("LENGTH",)),
         "length_from": ("bottom_end", ((_SELF, "SECTION_KEEP"),)),
+        "length_callout": (LENGTH_CALLOUT, ((_NOTES, "LENGTH_CALLOUT"),)),
     },
     precision={"length": _P["Length"]},
 )
@@ -317,6 +363,7 @@ def build(adapter: Any) -> dict[str, str]:
         scale=VIEW_SCALE,
         label="cup longitudinal section",
     )
+    _drop_section_caption_scale(adapter, section)
     position_section_caption(adapter, section, CAPTION_XY, label="cup")
     iso = place_view(adapter, str(SOURCE), "*Isometric", *ISO_CENTER, scale=ISO_SCALE)
     for view in (end, section, iso):

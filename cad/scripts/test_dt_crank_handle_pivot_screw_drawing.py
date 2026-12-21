@@ -518,8 +518,12 @@ def test_shoulder_length_prints_with_its_end_play_function() -> None:
     assert notes.SHOULDER_FIT_CALLOUT == "RUNNING FIT IN\nMHA-DT-08, -34, -40"
     assert max(map(len, notes.SHOULDER_FIT_CALLOUT.splitlines())) <= 21
     assert not re.search(r"\d\.|\.\d|TRIAL|TURN", notes.SHOULDER_FIT_CALLOUT)
-    for gone in ("HEAD_DIA_CALLOUT", "HEAD_LENGTH_CALLOUT"):
-        assert not hasattr(notes, gone), gone
+    # The head's three-place sizes name what their places keep, words only.
+    assert notes.HEAD_DIA_CALLOUT == "CLEARS MHA-DT-40\nBORE"
+    assert notes.HEAD_LENGTH_CALLOUT == "KEEPS HEAD BELOW\nMHA-DT-40 RIM"
+    for callout in (notes.HEAD_DIA_CALLOUT, notes.HEAD_LENGTH_CALLOUT):
+        assert max(map(len, callout.splitlines())) <= 18
+        assert not re.search(r"\.\d", callout)
 
 
 def test_sheet_placements_stay_inside_the_border() -> None:

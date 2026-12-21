@@ -87,6 +87,8 @@ from dt_crank_handle_head_seat_spec import (
 )
 from dt_crank_handle_pivot_screw_notes import (
     HEAD_CHAMFER_CALLOUT,
+    HEAD_DIA_CALLOUT,
+    HEAD_LENGTH_CALLOUT,
     RELIEF_CALLOUT,
     RELIEF_LEAD_CALLOUT,
     SHOULDER_FIT_CALLOUT,
@@ -181,17 +183,18 @@ RELIEF_FLOOR_MID_X = (_sheet_x(SEAT_STATION + RELIEF_LEAD) + RELIEF_END_X) / 2.0
 _ROW_Y = (SIDE_CENTER[1] - 0.034, SIDE_CENTER[1] - 0.049, SIDE_CENTER[1] - 0.064)
 SIDE_KEEP = {
     "ThreadLength": ((TIP_X + SEAT_X) / 2.0, _ROW_Y[0]),
-    # Right of head face outside its extension lines, clear of the head-face,
-    # under-head and overall extension lines.
-    "HeadLength": (HEAD_FACE_X + 0.010, _ROW_Y[0]),
+    # Right of head face outside its extension lines, its recess callout
+    # under it clear of the head-face, under-head and overall extension lines.
+    "HeadLength": (HEAD_FACE_X + 0.022, _ROW_Y[0]),
     # The shoulder, seat face to under-head, its end-play function under it.
     "ShoulderLength": ((SEAT_X + UNDERHEAD_X) / 2.0, _ROW_Y[1]),
     "OverallLength": ((TIP_X + HEAD_FACE_X) / 2.0, _ROW_Y[2]),
     # Diameters on the side view: ShoulderDia sits right of ReliefDia's 46-mm
     # callout block and clear of the Ra 63 leader; HeadDia clears the head face.
     "ShoulderDia": (SEAT_X + 0.062, SIDE_CENTER[1] + 0.030),
-    # Above the head, right of the head face, clear of the SlotDepth text.
-    "HeadDia": (HEAD_FACE_X + 0.014, SIDE_CENTER[1] + 0.032),
+    # Above the head, right of the head face, clear of the SlotDepth text;
+    # its bore callout under it.
+    "HeadDia": (HEAD_FACE_X + 0.018, SIDE_CENTER[1] + 0.034),
     # Thread-relief groove against the seat face: ReliefWidth above, ReliefDia
     # below on the groove floor; the 45-degree lead is dimensioned in Detail A.
     "ReliefWidth": (RELIEF_MID_X, SIDE_CENTER[1] + 0.022),
@@ -445,8 +448,9 @@ requirement(
     precision={"station": _P["ShoulderLength"]},
 )
 # The head: Ø.300 and .110 at the .XXX row (SIDE_KEEP "HeadDia",
-# "HeadLength"); its under-head edge broken .020 X 45 at the .XXX row,
-# clearing MHA-DT-40's floor R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
+# "HeadLength"), each naming what its places keep; its under-head edge broken
+# .020 X 45 at the .XXX row, clearing MHA-DT-40's floor R.012 MAX
+# (DETAIL_B_KEEP "HeadChamfer").
 requirement(
     "head",
     kind="outside_cylinder",
@@ -460,11 +464,13 @@ requirement(
             ("HEAD_DIA", "UNIT", (_SELF, "SIDE_KEEP")),
         ),
         "nominal_dia": (HEAD_DIA, ("HEAD_DIA",)),
+        "callout": (HEAD_DIA_CALLOUT, ((_NOTES, "HEAD_DIA_CALLOUT"),)),
         "length": (
             limits(HEAD_LENGTH, _P["HeadLength"], unit=UNIT),
             ("HEAD_LENGTH", "UNIT", (_SELF, "SIDE_KEEP")),
         ),
         "length_nominal": (HEAD_LENGTH, ("HEAD_LENGTH",)),
+        "length_callout": (HEAD_LENGTH_CALLOUT, ((_NOTES, "HEAD_LENGTH_CALLOUT"),)),
         "chamfer": (
             list(HEAD_CHAMFER_LIMITS),
             ("HEAD_CHAMFER_LIMITS", (_SELF, "DETAIL_B_KEEP")),
@@ -940,6 +946,8 @@ def build(adapter: Any) -> dict[str, str]:
             "ReliefLead": RELIEF_LEAD_CALLOUT,
             "UnderHeadRadius": UNDER_HEAD_RADIUS_CALLOUT,
             "HeadChamfer": HEAD_CHAMFER_CALLOUT,
+            "HeadDia": HEAD_DIA_CALLOUT,
+            "HeadLength": HEAD_LENGTH_CALLOUT,
         },
         location="below",
     )
