@@ -388,6 +388,11 @@ id = "probe"
 name = "3D touch probe"
 ref = "touch-probe-3d"
 
+[[tools]]
+id = "gauge-blocks-mitutoyo"
+name = "Gauge blocks"
+ref = "gauge-blocks-mitutoyo"
+
 [[setups]]
 id = "saw-pieces"
 machine_kind = "other"
@@ -657,7 +662,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crown_overall_band_mm}}" 
 id = "bench-bond-rod"
 machine_kind = "other"
 title = "Bench: bond item 2 in its seat, then cure"
-uses = ["soft-jaws", "acetone", "loctite", "square"]
+uses = ["soft-jaws", "acetone", "loctite", "square", "deburring-set"]
 machine = "Bench"
 holding = "The bench vise with the aluminium soft jaws, over a rag: item 1 lying along the jaws, gripped lightly across its O.D., the seat straight up (square it by eye to the jaws' top)."
 indexing = "none"
@@ -694,16 +699,16 @@ gauge_checks = "other"
 id = "mill-bore"
 machine_kind = "other"
 title = "Mill: the bore, after the cure"
-uses = ["probe"]
+uses = ["probe", "gauge-blocks-mitutoyo"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1-1/2 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end {{process.bore_parallel_from_axis_mm:in.2f}} right of where the hub's axis will stand, its right end out past the jaws' right face. The lever: the barrel between the jaws {{process.bore_jaw_inset_mm:in.2f}} in from their left face, face B UP, item 2 lying along the gap to the right on the parallel's top edge. Close the vise on the barrel's O.D. while pressing item 2 down onto the parallel; the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} under face B."
+holding = "The PM 6 in vise. One 1-1/2 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end {{process.bore_parallel_from_axis_mm:in.2f}} right of where the hub's axis will stand, its right end out past the jaws' right face. The spacer S: wring the .400 block and a .1xx block to the O.D. on the job's tag ({{op.turn-od}}), to the nearest .001. The lever: the barrel between the jaws {{process.bore_jaw_inset_mm:in.2f}} in from their left face, face B UP, item 2 lying along the gap to the right on the parallel's top edge. Stand S on the parallel's top edge at the jaws' right end, its 1.375 length along the jaws, so the moving jaw closes square on the barrel. Close the vise on the barrel's O.D. and S while pressing item 2 down onto the parallel; the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} under face B."
 zero = { offset = "`G54`", x = "the hub's axis, +X along item 2", y = "the hub's axis, +Y toward the fixed jaw", z = "face B" }
 datum = "Program dt-pinion-lever-03-bore."
-diagram = { file = "diagrams/bore-drill.svg", alt = "dt-pinion-lever-03-bore T4, to scale, a section along item 2 through the hub's axis: the barrel face B up between the jaws, item 2 on the 1-1/2 in parallel on edge; the F drill on the hub's axis, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through the rod's end." }
+diagram = { file = "diagrams/bore-drill.svg", alt = "dt-pinion-lever-03-bore T4, to scale, a section along item 2 through the hub's axis: the barrel face B up between the jaws, item 2 on the 1-1/2 in parallel on edge, the gauge-block spacer S on the parallel at the jaws' right end; the F drill on the hub's axis, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through the rod's end." }
 envelope = { x_span_mm = ["{{process.tip_to_back_max_mm}}", 6.35], y_span_mm = ["{{process.bore_work_width_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.bore_parallel_mm}}", "{{process.bore_face_b_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bore_parallel_mm}}", "{{process.bore_floor_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_mm}}"] }
-vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.hub_dia_mm}}", along_jaws_mm = "{{process.tip_to_back_max_mm}}", part_height_mm = "{{process.bore_face_b_height_mm}}", parallel_height_mm = "{{process.bore_parallel_mm}}", overhang_mm = ["{{process.bore_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
+vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.hub_dia_mm}}", along_jaws_mm = "{{cad.hub_dia_mm}}", part_height_mm = "{{process.bore_face_b_height_mm}}", parallel_height_mm = "{{process.bore_parallel_mm}}", overhang_mm = ["{{process.bore_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bore_face_b_height_mm}}"], clamp_mm = [0, 6.8453], section_mm = { diameter = "{{cad.hub_dia_mm}}" } }
 
 [[setups.operations]]
@@ -713,7 +718,7 @@ instruction_detailed = "3D probe in. Y0: the ball down in the gap between the ja
 
 [[setups.operations]]
 id = "level-face-b"
-instruction = "Face B level along X: its place at X.1500 (MDI `G0 X.1500 Y0`), read with the 3D probe as Reading a size reads a face's place, Z alike; Z0 back as Reading a size says. Probe out."
+instruction = "Face B level along X: raise Z clear of face B, then its place at X.1500 (MDI `G0 X.1500 Y0`), read with the 3D probe as Reading a size reads a face's place, Z alike; Z0 back as Reading a size says. Probe out."
 inspection = "Face B at X.1500 within .003 of Z0 (item 2 down on the parallel). Out: unclamp, press item 2 onto the parallel, close the vise again and redo {{op.probe-bore}}."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0762, 0.0762] }]
 
@@ -772,7 +777,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.bore_depth_band_mm}}" }]
 id = "bench-deburr-inspect-oil"
 machine_kind = "other"
 title = "Bench: deburr, inspect, oil"
-uses = ["soft-jaws"]
+uses = ["soft-jaws", "file"]
 machine = "Bench"
 holding = "Bench vise with the aluminium soft jaws on the barrel's O.D., item 2 out to the side."
 indexing = "none"
