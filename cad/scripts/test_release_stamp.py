@@ -1280,10 +1280,22 @@ def test_stamp_slddrw_heals_a_drift_by_stamping_the_drawing_again(
     monkeypatch.setattr(
         package_native._telemetry, "event", lambda name, **attrs: events.append((name, attrs))
     )
+    opened_bytes: list[bytes] = []
+    real_open = package_native._open_document
+
+    def open_document(sw, path, doc_type):
+        if path.resolve() == native_drw_a:
+            opened_bytes.append(path.read_bytes())
+        return real_open(sw, path, doc_type)
+
+    monkeypatch.setattr(package_native, "_open_document", open_document)
 
     result = package_native.package_stamp_tree(pack_dir, native_dir, "slddrw")
 
     assert session.opened.count(native_drw_a) == 2
+    # The retry reopens the unstamped Pack-and-Go drawing, not attempt 1's save.
+    assert opened_bytes == [b"drw-a", b"drw-a"]
+    assert native_drw_a.read_bytes() != b"drw-a"
     assert session.opened.count(native_drw_b) == 1
     assert set(result["prints"]) == {"aa_first", "bb_second"}
     retries = [attrs for name, attrs in events if name == "package.print_drift_retry"]

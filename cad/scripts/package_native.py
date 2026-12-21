@@ -1356,12 +1356,24 @@ def stamp_drawings(
     if drawings:
         external |= _prime_tree_search_path(sw, tree, tree_names, files)
     for path in drawings:
+        # Attempt 1 saves over the Pack-and-Go copy before its print is
+        # verified; a retry restores the unstamped bytes so it reopens what
+        # attempt 1 opened, not attempt 1's regenerated save.
+        unstamped = (
+            path.read_bytes()
+            if pdf_dir is not None
+            and on_exported is not None
+            and path.name.casefold() in registered
+            else None
+        )
         for attempt in range(1, PRINT_DRIFT_ATTEMPTS + 1):
             with _telemetry.span(
                 "package.stamp_drawing", tree=tree.name, drawing=path.name, attempt=attempt
             ) as sp:
                 with _telemetry.span(f"package.discard {path.name}", document=path.name):
                     _discard_open_documents(sw)
+                if attempt > 1 and unstamped is not None:
+                    path.write_bytes(unstamped)
                 document = _open_document(sw, path, SW_DOC_DRAWING)
                 external |= assert_contained(sw, tree, tree_names)
                 entry = registered.get(path.name.casefold())
@@ -1628,6 +1640,7 @@ def _capture_drift_forensics(
     *,
     probe: dict[str, Any] | None = None,
     seat: dict[str, Any] | None = None,
+    ink: list[dict[str, Any]] | None = None,
 ) -> Path | None:
     """Write failing release PDF, comparison JSON and diff overlays under FAILURES_DIR.
 
@@ -1638,6 +1651,12 @@ def _capture_drift_forensics(
 
     stamp = time.strftime("%Y%m%dT%H%M%SZ", time.gmtime())
     bundle_dir = FAILURES_DIR / name / stamp
+    # A drift retried within the same second must not overwrite the bundle
+    # its package.print_drift_retry event already points at.
+    suffix = 1
+    while bundle_dir.exists():
+        suffix += 1
+        bundle_dir = FAILURES_DIR / name / f"{stamp}-{suffix}"
     try:
         bundle_dir.mkdir(parents=True, exist_ok=True)
         payload: dict[str, Any] = {
@@ -1650,6 +1669,8 @@ def _capture_drift_forensics(
             payload["probe"] = probe
         if seat:
             payload["seat"] = seat
+        if ink is not None:
+            payload["ink"] = ink
         (bundle_dir / "comparison.json").write_text(
             json.dumps(payload, indent=2) + "\n", encoding="utf-8"
         )
@@ -1740,11 +1761,14 @@ def _drift_ink(build_pdf: Path, release_pdf: Path) -> list[dict[str, Any]]:
     old_pages = _drawing_diff.render_pages(build_pdf)
     new_pages = _drawing_diff.render_pages(release_pdf)
     pages: list[dict[str, Any]] = []
-    for index, (old, new) in enumerate(zip(old_pages, new_pages)):
+    for index in range(max(len(old_pages), len(new_pages))):
+        old = old_pages[index] if index < len(old_pages) else None
+        new = new_pages[index] if index < len(new_pages) else None
         _before, _after, removed, added, _text, changed = _drawing_diff._changes(old, new)
         if not changed:
             continue
-        scale = old.size_points[0] / old.gray.shape[1]
+        page = old or new
+        scale = page.size_points[0] / page.gray.shape[1]
         entry: dict[str, Any] = {"page": index + 1}
         for label, mask in (("removed", removed), ("added", added)):
             rows, cols = np.nonzero(mask)
@@ -1785,13 +1809,18 @@ def verify_release_print_matches_build(
     if not result["unchanged"]:
         if probe is None and probe_factory is not None:
             probe = probe_factory()
+        try:
+            ink: list[dict[str, Any]] | None = _drift_ink(build_pdf, release_pdf)
+        except Exception as exc:  # noqa: BLE001 - diagnostics never mask the drift
+            _telemetry.warn(f"[forensics] {name}: could not locate the drifted ink: {exc}")
+            ink = None
         forensics_dir = _capture_drift_forensics(
-            name, build_pdf, release_pdf, result, probe=probe, seat=seat
+            name, build_pdf, release_pdf, result, probe=probe, seat=seat, ink=ink
         )
         detail, attrs = _format_drift_summary(result, forensics_dir, probe=probe)
-        ink = json.dumps(_drift_ink(build_pdf, release_pdf))
-        attrs["drift.ink"] = ink
-        detail += f"; ink={ink}"
+        if ink is not None:
+            attrs["drift.ink"] = json.dumps(ink)
+            detail += f"; ink={attrs['drift.ink']}"
         if seat:
             detail += "; seat " + ", ".join(
                 f"{key}={value}" for key, value in sorted(seat.items())
