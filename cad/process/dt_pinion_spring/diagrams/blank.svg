@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 540" font-family="Arial, Helvetica, sans-serif" font-size="13">
   <rect class="paper" x="0" y="0" width="760" height="540"/>
-  <text class="title" x="20.00" y="22.00">{{setup.bench-check-strip-saw}}: the piece marked on a corner of the sheet's 4 x 2.4 in remainder, and its first saw cut (to scale, 100 px/in)</text>
+  <text class="title" x="20.00" y="22.00">{{setup.bench-check-strip-saw}}: the piece marked on a corner of the sheet's ~1.9 x 3.6 in offcut, and its first saw cut (to scale, 100 px/in)</text>
   <path class="part-rest" d="M70.00 70.00 L430.00 70.00 L426.00 70.00 L434.00 90.83 L426.00 111.67 L434.00 132.50 L426.00 153.33 L434.00 174.17 L426.00 195.00 L70.00 195.00 Z"/>
   <rect class="part-kept" x="70.00" y="70.00" width="250.00" height="60.00"/>
   <text class="label" x="195.00" y="106.00" text-anchor="middle">the piece</text>
@@ -10,8 +10,8 @@
   <text class="label" x="195.00" y="50.00" text-anchor="middle">{{process.blank_length_in:.2dot}}</text>
   <line class="dims" x1="334.00" y1="70.00" x2="334.00" y2="130.00"/>
   <text class="label" x="340.00" y="104.00">{{process.blank_width_in:.2dot}}</text>
-  <text class="label" x="444.00" y="76.00">the remainder's 4 in edge</text>
-  <text class="label" x="444.00" y="92.00">(4 x 2.4 in remainder, break: it runs on)</text>
+  <text class="label" x="444.00" y="76.00">the offcut's 3.6 in edge</text>
+  <text class="label" x="444.00" y="92.00">(~1.9 x 3.6 in offcut, break: it runs on)</text>
   <text class="label" x="62.00" y="213.00">the remainder's end</text>
   <line class="axis" x1="110.00" y1="181.00" x2="310.00" y2="181.00"/>
   <text class="label" x="110.00" y="173.00">the piece's length (either way across the grain)</text>

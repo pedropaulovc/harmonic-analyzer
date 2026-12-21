@@ -6,8 +6,8 @@
 # vise. The fitter sets the leaf's preset by hand at assembly (MHA-DT-00
 # check 7A), so the free form here only has to land in its bands.
 #
-# - Setup 1 (bench): hacksaw a .60 x 2.50 in piece off the 4 x 2.4 in
-#   remainder the MHA-PD-14 latch hook and the two MHA-PD-03 clips leave of
+# - Setup 1 (bench): hacksaw a .60 x 2.50 in piece off the ~1.9 x 3.6 in
+#   offcut the MHA-PD-14 latch hook and the two MHA-PD-03 clips leave of
 #   the 6 x 6 in sheet (stock-bought.toml c260-sheet-032-6x6), between wood
 #   blocks in the bench vise; either way across the grain (C26000 H02 bends
 #   to R/t 0 both ways). The sheet is not miked: no fixed cut depends on the
@@ -319,7 +319,7 @@ uses = ["plate"]
 machine = "Bench vise"
 indexing = "none"
 holding = "The sheet's remainder flat between two scrap wood blocks in the bench vise, the cut line just clear of the blocks' top edges."
-diagram = { file = "diagrams/blank.svg", alt = "To scale: a corner of the sheet's 4 x 2.4 in remainder from above, the piece {{process.blank_width_in:.2dot}} wide and {{process.blank_length_in:.2dot}} long along its 4 in edge marked on it. Below, the remainder between two wood blocks in the bench vise, the junior hacksaw on the {{process.blank_length_in:.2dot}} in cut along the edge." }
+diagram = { file = "diagrams/blank.svg", alt = "To scale: a corner of the sheet's ~1.9 x 3.6 in offcut from above, the piece {{process.blank_width_in:.2dot}} wide and {{process.blank_length_in:.2dot}} long along its 3.6 in edge marked on it. Below, the remainder between two wood blocks in the bench vise, the junior hacksaw on the {{process.blank_length_in:.2dot}} in cut along the edge." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -330,7 +330,7 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Mark a {{process.blank_length_in:.2dot}} (along the 4 in edge) × {{process.blank_width_in:.2dot}} in piece on a corner of the sheet's remainder. Clamp flat between two wood blocks and saw both lines on the waste side with light strokes."
+instruction = "Mark a {{process.blank_length_in:.2dot}} (along the 3.6 in edge) × {{process.blank_width_in:.2dot}} in piece on a corner of the sheet's remainder. Clamp flat between two wood blocks and saw both lines on the waste side with light strokes."
 
 [[setups.operations]]
 id = "file-saw-burr"
@@ -404,8 +404,8 @@ speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 2800 (the file runs under 1 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
-fluid = "drill"
+instruction = "Brush one drop on the #30's point and flutes only (for the 6061 cover; the brass needs none), none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 2800 (the file runs under 1 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+fluid = "aluminium.drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
 hole_depth_mm = "{{process.hole_depth_mm}}"
@@ -533,7 +533,7 @@ sizing = "other"
 diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, past square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
 steps = [
   { kind = "action", text = "Foot bend: clamp blade down, foot mark at jaw tops, shank top {{process.shank_top_over_jaw_mm:in.3dot}} over jaws. Verify I face and kink inside toward shank, wing RIGHT, ticked aft edge LEFT." },
-  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square, end ~.02 below root); bend to square first, check on {{setup.bench-check-free-form}} template and sneak up." },
+  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square); bend to square first, check on {{setup.bench-check-free-form}} template and sneak up." },
 ]
 
 [[setups]]
