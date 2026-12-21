@@ -270,7 +270,7 @@ ITEM_TABLE_ROWS = (
 )
 SEAT_CALLOUT = "\n".join(
     (
-        f"Ø{inch_text(SEAT_DIA, SEAT_PLACES)} INTO BORE FOR ITEM 2",
+        f"Ø{inch_text(SEAT_DIA, SEAT_PLACES)} REAM THRU TO BORE FOR ITEM 2",
         f"{SEAT_WALL_NOTE}, SEE NOTE {BOND_NOTE_NUMBER}",
     )
 )

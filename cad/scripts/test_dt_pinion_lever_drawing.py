@@ -214,7 +214,7 @@ def test_the_rod_is_bonded_into_a_seat_the_sheet_prints() -> None:
     pieces = dt_pinion_lever_pieces
     assert not any("Root" in name for name in dt_pinion_lever_spec.DRAWING_DIMENSIONS)
     assert pieces.SEAT_CALLOUT.splitlines() == [
-        "Ø.251 INTO BORE FOR ITEM 2",
+        "Ø.251 REAM THRU TO BORE FOR ITEM 2",
         "WALL .045 MIN, SEE NOTE 1",
     ]
     assert pieces.SEAT_WALL_MIN <= min(
