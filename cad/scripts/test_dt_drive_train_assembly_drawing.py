@@ -47,7 +47,7 @@ EXTERNAL_NUMBERS = frozenset(
         drawing.ROCKER_ARM,
         # Check 5's feed sense, named on sheet 15's interface lines.
         drawing.PLATEN_NUMBER,
-        # Steps 1T and 2C's phasing comb: a shop tool in the cone-gear indexing kit,
+        # Steps 1T and 2D's phasing comb: a shop tool in the cone-gear indexing kit,
         # never a drive-train BOM row (owner ruling 2026-11-09, PR #1992).
         _config.parts("dt-cone-gear-tl-phasing-comb")["number"],
     }
@@ -966,7 +966,7 @@ def test_a_loosened_post_screw_re_sets_the_post_before_the_checks() -> None:
         bodies[redo.group(1)],
     )
     assert step is not None, bodies[redo.group(1)]
-    assert step.group(1) == f"{post}N"
+    assert step.group(1) == f"{post}P"
     assert "LOOSE ENOUGH TO TURN MHA-DT-05" in bodies[step.group(1)]
     assert step.group(2).startswith(str(post)) and step.group(3).startswith(str(post))
     re_set = redone(step.group(2), step.group(3))
@@ -1359,7 +1359,7 @@ def test_every_sheet_16_row_is_cited_by_its_step_and_fits_its_sheet(
     for key, number in drawing.ACCEPTANCE_ROW_NUMBERS.items():
         cite = f"({drawing.acceptance_ref(key)}"
         # T024's row is the setup 1S centres in and 1X records in (#3292),
-        # the pivot's the one 2B centres in and 2F records in (#2473, C5).
+        # the pivot's the one 2B centres in and 2G records in (#2473, C5).
         twice = ("tip-gap", "t024-runout", "pivot-runout")
         assert printed.count(cite) == (2 if key in twice else 1), key
         (row,) = (row for row in drawing.ACCEPTANCE_TABLE_ROWS if row[0] == str(number))
@@ -1841,7 +1841,7 @@ def test_cone_station_rows_run_front_to_back() -> None:
     assert table[1] == "TNNN = MHA-DT-03 WITH NNN TEETH, BY STATION, FRONT TO BACK:"
     assert table[2].startswith("STN  1  T120")
     assert table[-2] == "GEAR 0-2 = MHA-DT-12 FROM THE FRONT, GEAR 0 ON MHA-DT-26."
-    # Steps 1T and 2C's comb is a shop tool with no BOM row: the key names it
+    # Steps 1T and 2D's comb is a shop tool with no BOM row: the key names it
     # and defines the BLADE the steps cite (machinist review of bd81283964).
     assert table[-1] == "MHA-DT-03-TL-02 = PHASING COMB, A BLADE IN A TOOTH SPACE OF EACH GEAR."
     # Owner, 2026-11-14 (#2734): the comb is a U clipped over the tip of the
@@ -1852,27 +1852,28 @@ def test_cone_station_rows_run_front_to_back() -> None:
         "1T. CLIP MHA-DT-03-TL-02 OVER THE TIP, MHA-DT-04 STILL STANDING IN THE"
         " V-BLOCK, BOTH ARMS ON T036, T030'S BLADE BESIDE THE KEY."
     )
-    # Round 2 waxes the blades again: its wet joints sit beside them.
+    # Round 2 waxes the blades again, a step of its own: its wet joints sit
+    # beside them.
     assert steps[steps.index("2C. ") :].startswith(
-        "2C. CLIP MHA-DT-03-TL-02, BLADES WAXED AGAIN, OVER THE TIP, BOTH ARMS"
-        " ON T036, T030'S BLADE BESIDE THE KEY."
+        "2C. COAT THE MHA-DT-03-TL-02 BLADES WITH PASTE WAX AGAIN."
+        " 2D. CLIP IT OVER THE TIP: BOTH ARMS ON T036, T030'S BLADE BY THE KEY."
     )
-    for head in ("1X", "2G"):
+    for head in ("1X", "2H"):
         step = steps[steps.index(f"{head}. ") :]
         assert step.split(".", 2)[1].endswith("BOTH ARMS ON T036"), step[:120]
     # #2473 (owner ruling 2026-11-22, option G): the pivot is tapped true
     # before the comb goes on, read after cure with the comb off and before
-    # the post is assembled (2K on), and a failed reading has its remedy.
+    # the post is assembled (2L on), and a failed reading has its remedy.
     pivot_row = drawing.acceptance_ref("pivot-runout")
-    heads = ("2A", "2B", "2C", "2D", "2E", "2F", "2G", "2H", "2J", "2K")
+    heads = ("2A", "2B", "2C", "2D", "2E", "2F", "2G", "2H", "2J", "2K", "2L")
     order = [steps.index(f"{head}. ") for head in heads]
     assert order == sorted(order)
     assert steps[order[1] : order[2]].strip() == (
         "2B. HOLDING MHA-DT-37 HOME, TAP ITS PIVOT TRUE ON AN INDICATOR BEFORE"
         f" IT GRABS ({pivot_row})."
     )
-    assert steps[order[3] : order[4]].strip() == (
-        "2D. REMOVE MHA-DT-03-TL-02 ONCE THE BONDS GRAB, MHA-DT-37 HELD HOME ON"
+    assert steps[order[4] : order[5]].strip() == (
+        "2E. REMOVE MHA-DT-03-TL-02 ONCE THE BONDS GRAB, MHA-DT-37 HELD HOME ON"
         " T024 UNTIL THEN."
     )
     gear_row = drawing.acceptance_ref("spigot-gear-runout")
@@ -1883,15 +1884,15 @@ def test_cone_station_rows_run_front_to_back() -> None:
     # #3550, delegated ruling 2026-11-24 (Main), no precedent; owner review
     # #2144).  DT-00 machinist round 1 (rule 22): one reading a step, each
     # saying plainly it is a record with nothing accepted on it (C5).
-    assert steps[order[4] : order[5]].strip() == (
-        "2E. ONCE CURED, RECORD ONLY, NO ACCEPTANCE: MHA-DT-37 PIVOT RUNOUT ABOUT"
+    assert steps[order[5] : order[6]].strip() == (
+        "2F. ONCE CURED, RECORD ONLY, NO ACCEPTANCE: MHA-DT-37 PIVOT RUNOUT ABOUT"
         f" MHA-DT-04 ({pivot_row})."
     )
-    assert steps[order[5] : order[6]].strip() == (
-        f"2F. RECORD ONLY, NO ACCEPTANCE: T012 AND T018 TOOTH RUNOUT, SAME SETUP ({gear_row})."
+    assert steps[order[6] : order[7]].strip() == (
+        f"2G. RECORD ONLY, NO ACCEPTANCE: T012 AND T018 TOOTH RUNOUT, SAME SETUP ({gear_row})."
     )
-    assert steps[order[7] : order[8]].startswith(
-        "2H. IF IT FAILS, OR A BONDED GEAR HESITATES IN CHECK 5C, AT 250 DEG C TAKE MHA-DT-37,"
+    assert steps[order[8] : order[9]].startswith(
+        "2J. IF IT FAILS, OR A BONDED GEAR HESITATES IN CHECK 5C, AT 250 DEG C TAKE MHA-DT-37,"
     )
     assert steps[steps.index("1W. ") :].startswith(
         "1W. RECORD ONLY, NO ACCEPTANCE: T024 TOOTH RUNOUT ("
@@ -1903,20 +1904,20 @@ def test_cone_station_rows_run_front_to_back() -> None:
 
     end_play = steps_registry.step_number("end-play-set")
     assert (
-        "5D. IF ONE BINDS, LOOSEN MHA-DT-VN-51 THERE (A BONDED GEAR HESITATES: STEP 2H,"
+        "5D. IF ONE BINDS, LOOSEN MHA-DT-VN-51 THERE (A BONDED GEAR HESITATES: STEP 2J,"
         f" A KEYED ONE: STEP {end_play}W)."
     ) in check
     keyed = " ".join(drawing.CONE_CRANK_STEPS.split())
     assert (
-        f"{end_play}W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J."
+        f"{end_play}W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2J-2K."
         f" {end_play}X. CHECK IT TO MHA-DT-03 (BORE, TEETH) WITH NO SHAKE ON MHA-DT-04."
         f" {end_play}Y. IF IT FAILS, REMAKE IT TO THAT SHEET."
         f" {end_play}Z. AFTER {end_play}W, REDO FROM 1B."
     ) in keyed
-    assert steps[order[8] : order[9]].strip().endswith("FOR A REDO FROM 1L.")
-    assert steps[order[9] :].startswith("2K. ALIGN THE MHA-DT-05 COUNTERBORES")
+    assert steps[order[9] : order[10]].strip().endswith("FOR A REDO FROM 1L.")
+    assert steps[order[10] :].startswith("2L. ALIGN THE MHA-DT-05 COUNTERBORES")
     # Codjiflo r9 on #3550 (rule 25): the limit row names 2B, the wet set,
-    # only; 2E reads as the row and accepts nothing.
+    # only; 2F reads as the row and accepts nothing.
     (row,) = (r for r in drawing.ACCEPTANCE_TABLE_ROWS if r[2].startswith("MHA-DT-37 PIVOT"))
     assert row[1:] == (
         "2B",
@@ -1928,7 +1929,7 @@ def test_cone_station_rows_run_front_to_back() -> None:
     # the same setup, as T024 is; a record since C5 (2026-11-24).
     (row,) = (r for r in drawing.ACCEPTANCE_TABLE_ROWS if r[2].startswith("T012 AND T018"))
     assert row[1:] == (
-        "2F",
+        "2G",
         "T012 AND T018, \u00d8.040 GAUGE PIN, SETUP AS T024",
         "RECORD ONLY",
         "TEST INDICATOR",

@@ -122,6 +122,7 @@ def test_the_tip_is_measured_dry_then_bonded_on_the_feeler_in_two_cures() -> Non
         for end in cone_stack_end_play.STACK_FEELER_RANGE
     )
     comb = "CLIP MHA-DT-03-TL-02"
+    second_comb = "CLIP IT OVER THE TIP"
 
     def in_order(text: str, phrases: tuple[str, ...]) -> list[int]:
         positions: list[int] = []
@@ -166,7 +167,8 @@ def test_the_tip_is_measured_dry_then_bonded_on_the_feeler_in_two_cures() -> Non
             "BOND T012 AND T018 ON THE MHA-DT-37 SPIGOT",
             "BOND MHA-DT-37 IN MHA-DT-04, T018 ON T024",
             "HOLDING MHA-DT-37 HOME, TAP ITS PIVOT TRUE",
-            comb,
+            "COAT THE MHA-DT-03-TL-02 BLADES",
+            second_comb,
             "ONCE THE BONDS GRAB, MHA-DT-37 HELD HOME",
             "RECORD ONLY, NO ACCEPTANCE: MHA-DT-37 PIVOT RUNOUT ABOUT MHA-DT-04",
             "RECORD ONLY, NO ACCEPTANCE: T012 AND T018 TOOTH RUNOUT, SAME SETUP",
@@ -178,7 +180,7 @@ def test_the_tip_is_measured_dry_then_bonded_on_the_feeler_in_two_cures() -> Non
         ),
     )
     assert post.startswith("BOND T012")
-    assert bonds(post[: second[3]]) == 2
+    assert bonds(post[: second[4]]) == 2
     assert "1L. BOND MHA-DT-38 ON THE MHA-DT-37 PIVOT" in "\n".join(SEQUENCE_BLOCKS)
 
 
@@ -220,7 +222,7 @@ def test_the_end_screw_sets_the_end_play_after_the_pivot_runs_free() -> None:
         # #2472: verify the pivot still runs free after pinching MHA-DT-VN-56,
         # and name the redo if it binds.
         "CHECK THAT THE MHA-DT-37 PIVOT STILL RUNS FREE",
-        "IF 3T BINDS, REDO 2N, 2U-2W, THEN 3P-3T",
+        "IF 3T BINDS, REDO 2P, 2V-2X, THEN 3P-3T",
     )
     positions = [fitup.find(phrase) for phrase in order]
     assert -1 not in positions, positions
