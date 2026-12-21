@@ -101,7 +101,9 @@ def test_walls_meet_the_target_at_the_drawing_limits() -> None:
     assert spec.NOSE_WALL_MIN == pytest.approx(0.12525 * IN, abs=1e-6)
     for value in (spec.WAIST_WALL_MIN, spec.NOSE_WALL_MIN):
         assert value >= WALL_TARGET_MM
-    assert spec.END_LIP_MIN == pytest.approx(0.0025 * IN)
+    # The end at the title block's .XXX over the largest counterbore, less
+    # the dead centre's .002 offset from the spindle's axis.
+    assert spec.END_LIP_MIN == pytest.approx(0.003 * IN)
     assert spec.END_LIP_FLOOR_DEPTH < 0.11 * IN
     assert spec.counterbore_wall_min(spec.COUNTERBORE_FLOOR_X) >= WALL_TARGET_MM
     from machinist_exceptions import load_exceptions
@@ -130,10 +132,10 @@ def test_diameters_carry_the_kits_band_and_the_drill_its_decimal() -> None:
     }
     assert spec.OD_BAND == pytest.approx((0.010 * IN, -0.010 * IN))
     assert set(model_toleranced_dimensions(handle)) == {("HandleProfile", "name")}
-    assert spec.BANDED_DIAMETERS == {"NoseDia", "EndDia"}
+    assert spec.BANDED_DIAMETERS == {"NoseDia"}
     assert notes.PIVOT_BORE_CALLOUT == "3/16 DRILL THRU"
     assert notes.COUNTERBORE_CALLOUT == "MHA-DT-40 EPOXIED IN\n(CLEARANCE .000-.020)"
-    assert notes.END_WALL_CALLOUT == "WALL .002 MIN"
+    assert notes.END_WALL_CALLOUT == "WALL .003 MIN"
 
 
 def test_station_table_prints_the_outline_from_the_nose_face() -> None:

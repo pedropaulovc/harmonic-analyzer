@@ -257,20 +257,29 @@ PROFILE_MIN_DIA = min(
 WAIST_WALL_MIN = round(
     ((PROFILE_MIN_DIA - OD_TOL) - PIVOT_BORE_FIT_MAX) / 2.0 - BORE_ECCENTRICITY, 6
 )
-# The oak round the cup at the end face: the end turned its band small over
-# the largest counterbore.  The owner's sketch draws no oak lip there (the
-# outline ends at the cup's outer corner, the photographs' cup : end .95), so
-# the oak is thinnest there and thickens inward along
-# the end's -47.7 degree slope; the glued cup backs it.  Below the .060 floor:
-# an exception (cad/config/exceptions/dt-crank-handle.yaml, #2144); the sheet
-# states it ([dwg.dfm.shortfalls]).  The end's Ø.440 and the counterbore are
-# cut on the spindle's axis in one chucking (the end turned on the dead
-# centre, whose seat was cut on that axis, the counterbore bored after with
-# the tailstock back), so the drilled hole's wander off the turned outside
-# (BORE_ECCENTRICITY) is not charged here; the title block's edge break takes
-# the face's two corners, not the wall under them.
+# The oak round the cup at the end face: the end at its smallest over the
+# largest counterbore, off it by END_ECCENTRICITY.  The owner's sketch draws
+# no oak lip there (the outline ends at the cup's outer corner, the
+# photographs' cup : end .95), so the oak is thinnest there and thickens
+# inward along the end's -47.7 degree slope; the glued cup backs it.  Below
+# the .060 floor: an exception (cad/config/exceptions/dt-crank-handle.yaml,
+# #2144); the sheet states it ([dwg.dfm.shortfalls]).  The end prints the
+# title block's .XXX band, not the outline's +/-.010: the lip is what it
+# holds.  The title block's edge break takes the face's two corners, not the
+# wall under them.
+END_TOL = printed_band_mm(OD_PLACES, unit=UNIT)  # +/-.005
+# The end is turned on the dead centre and the counterbore bored after it
+# with the tailstock back, both on the spindle's axis in one chucking: the
+# two axes differ by the dead centre's offset from the spindle's axis (the
+# tailstock set on its witness line), charged as the cup's one-chucking
+# wander is (dt_crank_handle_cup_spec).  The drilled hole's wander off the
+# outside (BORE_ECCENTRICITY) does not enter: the counterbore is bored, not
+# led by the hole.
+END_ECCENTRICITY = 0.0508  # .002
 END_LIP_NOMINAL = round((END_DIA - COUNTERBORE_DIA) / 2.0, 6)  # .010
-END_LIP_MIN = round(((END_DIA - OD_TOL) - COUNTERBORE_DIA_MAX) / 2.0, 6)  # .0025
+END_LIP_MIN = round(
+    ((END_DIA - END_TOL) - COUNTERBORE_DIA_MAX) / 2.0 - END_ECCENTRICITY, 6
+)  # .003
 # The diametral glue clearance round MHA-DT-40, from both printed bands
 # (owner ruling 2026-12-20, #4694: Ø.420 over the cup's Ø.410 +/-.005).
 # "+ 0.0" prints the line-to-line end as .000, not -0.000.
@@ -281,8 +290,9 @@ GLUE_CLEARANCE = (
 
 
 def counterbore_wall_min(x: float) -> float:
-    """Oak over the largest counterbore at ``x`` (model mm), turned small."""
-    return profile_radius(x) - OD_TOL / 2.0 - COUNTERBORE_DIA_MAX / 2.0
+    """Oak over the largest counterbore at ``x`` (model mm), turned small and
+    off the counterbore by END_ECCENTRICITY."""
+    return profile_radius(x) - OD_TOL / 2.0 - COUNTERBORE_DIA_MAX / 2.0 - END_ECCENTRICITY
 
 
 # Depth in from the end face where the oak round the counterbore reaches the
@@ -360,6 +370,14 @@ for _ok, _what in (
         ),
         "a printed station leaves under .080 over the hole",
     ),
+    (
+        all(
+            counterbore_wall_min(NOSE_X + s) >= WALL_TARGET_MM
+            for s in TABLE_STATIONS
+            if COUNTERBORE_FLOOR_X <= NOSE_X + s < OAK_END_X - END_LIP_FLOOR_DEPTH
+        ),
+        "a printed station over the counterbore leaves under .080, short of the end's exception band",
+    ),
     (WALL_FLOOR_MM < WALL_TARGET_MM, "the rule-17 floor is above its target"),
 ):
     if not _ok:
@@ -380,8 +398,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 }
 # Decimal places are the tolerance (drawing-guidelines.md rule 3): the
 # drilled hole prints the 3/16 drill's own decimal; the overall length the
-# .XXX row for the end play it sets; the diameters three places with their
-# own +/-.010 (OD_BAND).
+# .XXX row for the end play it sets; the nose three places with its own
+# +/-.010 (OD_BAND), the end three places at the title block's .XXX
+# (END_TOL: the oak ring round the cup).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "HandleProfile": {
         "PivotBoreDia": 4,
@@ -399,8 +418,8 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 }
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked MHA-DT-08 dimension needs authored places")
-# The diameters that carry OD_BAND.
-BANDED_DIAMETERS = frozenset({"NoseDia", "EndDia"})
+# The diameters that carry OD_BAND; the end prints the title block's band.
+BANDED_DIAMETERS = frozenset({"NoseDia"})
 
 RING_NUMBER = "MHA-DT-34"
 SCREW_NUMBER = "MHA-DT-32"

@@ -21,9 +21,13 @@
 #   centre drill) for the MT3 dead centre. On the dead centre: the square
 #   roughed round, then the end's half of the profile stepped to the table
 #   (bands .10 apart, .02 over the profile) and blended, from the end to the
-#   swell. The tailstock comes away: the counterbore (1/4 end mill plunged
-#   from the tailstock, then the 3/16 end mill in the AXA No. 2 boring
-#   holder) to Ø.420 x .310, removing the seat. Then the nose's half of the
+#   swell, the end's edge left .010 over. The tailstock comes away: the
+#   counterbore (1/4 end mill plunged from the tailstock, then the 3/16 end
+#   mill in the AXA No. 2 boring holder) to Ø.420 x .310, removing the seat,
+#   and the end's edge filed to size with no centre in, so the edge and the
+#   counterbore are cut about the one spindle axis (the dead centre's offset
+#   from it would otherwise thin the oak ring round the cup on one side;
+#   MHA-DT-08's END_ECCENTRICITY charges .002). Then the nose's half of the
 #   profile, stepped from the swell toward the chuck and blended, the nose's
 #   place turned to Ø.50, and the handle parted at the nose to a neck, .010
 #   long for the bench, and sawn off.
@@ -132,6 +136,10 @@ seat_feed_in = 0.045
 # nose's place on to Z-2.12 at the nose's diameter for the blade; .53 of
 # square left to the jaw fronts. The end's half of the steps (to the swell,
 # Z-.60) is cut on the dead centre, the nose's half after the counterbore.
+# The end's edge is filed .010 over its band on the dead centre and to size
+# after the counterbore (true-end).
+end_filed_dia_min_in = 0.445
+end_filed_dia_max_in = 0.455
 rough_dia_in = 0.9
 rough_end_z_in = 2.12
 rough_pass_in = 0.05
@@ -400,12 +408,12 @@ tool = "file"
 uses = ["roll-220"]
 drilling = "none"
 sizing = "other"
-instruction = "Blend the end's steps to one curve, Z0 to the swell at Z-{{process.peak_z_in:.2dot}}: smooth file, handle in the left hand, hands clear of the jaws, until no step's corner is left; then a strip of the 220 roll. Leave the end face's edge square for now ({{op.break-edges}} breaks it). Stopped: the calipers' jaw tips square across the end face's edge and across Z-{{process.peak_z_in:.2dot}} (swell)."
+instruction = "Blend the end's steps to one curve, Z0 to the swell at Z-{{process.peak_z_in:.2dot}}: smooth file, handle in the left hand, hands clear of the jaws, until no step's corner is left; then a strip of the 220 roll. Leave the end face's edge square and .010 over ({{op.true-end}} takes it to size). Stopped: the calipers' jaw tips square across the end face's edge and across Z-{{process.peak_z_in:.2dot}} (swell)."
 diagram = { file = "diagrams/blend.svg", alt = "To scale: the end's half blended on the dead centre, the smooth file across it; the nose's half still the roughed round." }
 rpm = 1200
 cut_diameter_mm = 21.082
-inspection = "End Ø{{cad.end_face_dia_min_in:.3dot}}–{{cad.end_face_dia_max_in:.3dot}}; swell Ø{{cad.grip_peak_dia_min_in:.3dot}}–{{cad.grip_peak_dia_max_in:.3dot}}. Over: file and read again. Under: saw another piece ({{setup.saw-piece}})."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.grip_peak_dia_band_mm}}" }]
+inspection = "End Ø{{process.end_filed_dia_min_in:.3dot}}–{{process.end_filed_dia_max_in:.3dot}}; swell Ø{{cad.grip_peak_dia_min_in:.3dot}}–{{cad.grip_peak_dia_max_in:.3dot}}. Over: file and read again. Under: saw another piece ({{setup.saw-piece}})."
+gauge_checks = [{ gauge = "calipers", band_mm = [11.303, 11.557] }, { gauge = "calipers", band_mm = "{{cad.grip_peak_dia_band_mm}}" }]
 
 [[setups.operations]]
 id = "plunge-counterbore"
@@ -445,6 +453,19 @@ feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 10.668
 inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.3dot}}–{{cad.counterbore_dia_max_in:.3dot}} (the MHA-DT-40 cup slides in); D {{process.depth_min_in:.3dot}}–{{process.depth_max_in:.3dot}}, written down for {{op.rub-nose-length}}. Small or shallow: another pass. Large, or D over {{process.depth_max_in:.3dot}}: saw another piece ({{setup.saw-piece}})."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }, { gauge = "calipers", band_mm = [7.747, 8.128] }]
+
+[[setups.operations]]
+id = "true-end"
+cut_kind = "other"
+speed_kind = "spindle"
+tool = "file"
+drilling = "none"
+sizing = "other"
+instruction = "Tailstock still back, no centre in. Spindle running: light strokes of the smooth file over the end's last .10 only, following its curve, handle in the left hand, hands clear of the jaws, until the end face's edge is to size. The edge and the counterbore are then cut about one axis, so the oak ring round the counterbore runs even. Leave the edge square ({{op.break-edges}} breaks it)."
+rpm = 1200
+cut_diameter_mm = 11.176
+inspection = "End Ø{{cad.end_face_dia_min_in:.3dot}}–{{cad.end_face_dia_max_in:.3dot}}; by eye, the oak ring round the counterbore even all round. Over: file and read again. Under: saw another piece ({{setup.saw-piece}})."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_dia_band_mm}}" }]
 
 [[setups.operations]]
 id = "step-nose-half"

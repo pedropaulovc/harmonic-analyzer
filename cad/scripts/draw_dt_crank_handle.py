@@ -197,7 +197,7 @@ requirement(
     fields={
         "plane": ({"frame": "model", "axis": "x", "value": OAK_END_X}, ("OAK_END_X",)),
         "outward": ([1.0, 0.0, 0.0], ("OAK_END_X",)),
-        "dia": (_od(spec.END_DIA), ("END_DIA", "OD_BAND", "OD_PLACES", "UNIT")),
+        "dia": (limits(spec.END_DIA, OD_PLACES, unit=UNIT), ("END_DIA", "END_TOL", "OD_PLACES", "UNIT")),
         "dia_nominal": (spec.END_DIA, ("END_DIA",)),
         "station": (
             limits(spec.OVERALL_LENGTH, _P["OverallLength"], unit=UNIT),

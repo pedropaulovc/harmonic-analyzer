@@ -1914,7 +1914,7 @@ CONE_CRANK_STEPS = _note_text(
         # the #15 drill centres it ([dwg.assembly.retention]).
         "6V. COAT MHA-DT-40'S OD ONLY WITH 30-MINUTE EPOXY.",
         "6W. PUSH MHA-DT-40 INTO MHA-DT-08 ON A #15 DRILL THRU BOTH.",
-        "6X. STAND THEM RIM AND END FACE DOWN ON A PLATE: THE RIM SITS FLUSH.",
+        "6X. STAND THEM RIM AND END FACE DOWN ON TAPE ON A PLATE: RIM FLUSH.",
         "6Y. AT 1 H, PULL THE #15 DRILL OUT OF MHA-DT-40 AND MHA-DT-08.",
         "6Z. AFTER 24 H, CHECK BY FINGERNAIL THAT THE MHA-DT-40 RIM IS FLUSH.",
         # Owner rulings 2026-12-02 (Q40 B, simplified custom handle) and
