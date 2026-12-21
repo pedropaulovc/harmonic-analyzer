@@ -461,7 +461,7 @@ speed_kind = "spindle"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Tailstock still back, no centre in. Spindle running: light strokes of the smooth file over the end's last .10 only, following its curve, handle in the left hand, hands clear of the jaws, until the end face's edge is to size. The edge and the counterbore are then cut about one axis, so the oak ring round the counterbore runs even. Leave the edge square ({{op.break-edges}} breaks it)."
+instruction = "Tailstock still back, no centre in. Spindle running: light strokes of the smooth file over the end's last .10 only, following its curve, handle in the left hand, hands clear of the jaws, until the end face's edge is to size. The edge and the counterbore are then cut about one axis, so the oak ring round the counterbore runs even. Leave the edge square. Stopped: the calipers' jaw tips square across the end face's edge."
 rpm = 1200
 cut_diameter_mm = 11.176
 inspection = "End Ø{{cad.end_face_dia_min_in:.3dot}}–{{cad.end_face_dia_max_in:.3dot}}; by eye, the oak ring round the counterbore even all round. Over: file and read again. Under: saw another piece ({{setup.saw-piece}})."
@@ -537,8 +537,8 @@ speed_kind = "other"
 tool = "roll-220"
 drilling = "none"
 sizing = "other"
-instruction = "Lightly break the nose's outer edge and the hole's mouth in the nose face with the 220 roll (R{{cad.edge_break_in:.3dot}} max). The end face's thin ring round the counterbore: one light stroke of the 220 along each of its two edges, only enough to take the sharpness off (no visible chamfer: the ring is thin), then one across the face to lift the fuzz."
-inspection = "Edges lightly broken; the end face's ring whole, no split or torn fibres (else scrap and restart from {{setup.saw-piece}})."
+instruction = "Lightly break the nose's outer edge and the hole's mouth in the nose face with the 220 roll (R{{cad.edge_break_in:.3dot}} max). The end face's thin ring round the counterbore keeps its edges sharp (the drawing): one light stroke of the 220 across the face takes the fuzz and the burr off."
+inspection = "Nose edges lightly broken; the end face's ring whole and sharp-edged, no burr, split or torn fibres (else scrap and restart from {{setup.saw-piece}})."
 gauge_checks = "other"
 
 [[setups]]

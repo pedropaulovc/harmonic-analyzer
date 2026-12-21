@@ -41,9 +41,15 @@ checks:
     reason: "a wide epoxy line shows round the cup"
     source: "COUNTERBORE_DIA_MAX .425 - MHA-DT-40 OUTER_DIA_MIN .405 = .020; owner ruling 2026-12-20 (#4694)"
     basis: worst_case
+  - id: C-09
+    check: "a printed station over the counterbore leaves under .080, short of the end's exception band"
+    kind: wall
+    reason: "the oak splits round the counterbore at a station"
+    source: "counterbore_wall_min at each TABLE_STATIONS station from the floor (1.59) to the end's exception band (END_LIP_FLOOR_DEPTH .107 from the end) = the outline's radius less half its .010 band less half the Ø.425 largest counterbore less the .002 END_ECCENTRICITY: 1.60 .154, 1.70 .111; 1.80 lies .10 from the end, inside the band (RV-01)"
+    basis: worst_case
   - id: C-08
     check: "the end turned small leaves the cup's rim outside the oak"
     kind: wall
     reason: "the cup's rim stands past the oak's end"
-    source: "END_LIP_MIN = ((.440 - .005) - .425) / 2 - .002 = .003 (the end at the title block's .XXX; .002 for the dead centre's offset from the spindle's axis, the end's edge filed to size after the counterbore); delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle.yaml, stated on the sheet as WALL .002 MIN"
+    source: "END_LIP_MIN = ((.440 - .005) - .425) / 2 - .002 = .003 (the end at the title block's .XXX; .002 for the dead centre's offset from the spindle's axis, the end's edge filed to size after the counterbore); delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle.yaml, stated on the sheet as WALL .003 MIN, its edges SHARP, NO BURR"
     basis: worst_case

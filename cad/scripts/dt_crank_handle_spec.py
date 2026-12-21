@@ -234,7 +234,9 @@ def station_dia(station: float) -> float:
 
 
 TABLE_TITLE = "TURNING STATIONS"
-TABLE_HEADER = ("FROM NOSE FACE", f"Ø ±{inch_text(OD_TOL, 3)}")
+# The zero names its face by the diameter the sheet prints there (DT-08
+# machinist review: "nose face" is the shop's word, not the sheet's).
+TABLE_HEADER = (f"FROM Ø{inch_text(NOSE_DIA, 3)} END", f"Ø ±{inch_text(OD_TOL, 3)}")
 TABLE_ROWS: tuple[tuple[str, str], ...] = tuple(
     (
         " ".join(

@@ -135,12 +135,12 @@ def test_diameters_carry_the_kits_band_and_the_drill_its_decimal() -> None:
     assert spec.BANDED_DIAMETERS == {"NoseDia"}
     assert notes.PIVOT_BORE_CALLOUT == "3/16 DRILL THRU"
     assert notes.COUNTERBORE_CALLOUT == "MHA-DT-40 EPOXIED IN\n(CLEARANCE .000-.020)"
-    assert notes.END_WALL_CALLOUT == "WALL .003 MIN"
+    assert notes.END_WALL_CALLOUT == "WALL .003 MIN\nEDGES SHARP, NO BURR"
 
 
 def test_station_table_prints_the_outline_from_the_nose_face() -> None:
     spec = dt_crank_handle_spec
-    assert spec.TABLE_HEADER == ("FROM NOSE FACE", "Ø ±.010")
+    assert spec.TABLE_HEADER == ("FROM Ø.500 END", "Ø ±.010")
     rows = dict(spec.TABLE_ROWS)
     assert rows[".26 WAIST"] == ".373"
     assert rows["1.30 SWELL"] == ".857"
