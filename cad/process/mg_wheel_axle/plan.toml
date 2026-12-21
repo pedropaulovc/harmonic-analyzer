@@ -319,7 +319,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "The centre still in. Touch the .020 grooving tool's chuck-side edge on the shoulder face and set DRO Z to {{cad.step_far_out_far_z_mm:in.3dot}}: the DRO reads that edge. Zero the cross-slide dial with its tip on the blank's O.D. Step the R{{cad.dome_far_radius_nominal_in:fraction}} dome: at each line, that edge at the Z, plunge to the Ø ((the miked blank − Ø)/2 on the dial): Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}."
+instruction = "The centre still in. Touch the .020 grooving tool's chuck-side edge on the shoulder face and set DRO Z to {{cad.step_far_out_far_z_mm:in.3dot}}: the DRO reads that edge. Zero the cross-slide dial with its tip on the blank's O.D. Step the R 5/64 dome: at each line, that edge at the Z, plunge to the Ø ((the miked blank − Ø)/2 on the dial): Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}."
 settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/dome.svg", alt = "Detail at the tip: the grooving tool's third plunge, its chuck-side edge at Z{{cad.dome_far_step_3_end_z_mm:in.4dot}}, the stub still on the dead centre." }
