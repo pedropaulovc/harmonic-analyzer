@@ -518,8 +518,8 @@ def test_notes_carry_no_dimension_and_stay_short() -> None:
     assert len(notes.splitlines()) <= 4
     assert "FORM" in notes
     assert "COIL" not in notes
-    # The fitter sets the preset by hand at assembly (#4712).
-    assert "RESET BY HAND AT ASSEMBLY" in notes
+    # The preset's hand reset lives in MHA-DT-00 check 7A, not here (#4712).
+    assert "ASSEMBLY" not in notes
     assert max(len(line) for line in notes.splitlines()) <= 63
     assert not any(ch.isdigit() for ch in notes)
     assert "+/-" not in "\n".join(drawing.DIMENSION_CALLOUTS.values())
