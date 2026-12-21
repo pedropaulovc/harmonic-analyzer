@@ -43,10 +43,12 @@ WORKING_LOAD_N = 9.0 * N_PER_LBF  # 40.03
 # [INFERENCE: linear] The page gives one load point, no rate.
 RATE_N_PER_MM = WORKING_LOAD_N / WORKING_DEFLECTION  # 78.81
 # The installed height at the nominal room under the MHA-PD-VN-57 head (room
-# 0.70..0.9508, inside the catalogue deflection);
-# transgear_hanger_joints.SPRING_ROOM_NOMINAL asserts it.  Load there 31.0 N,
-# (FREE_HEIGHT - INSTALLED_HEIGHT) x RATE [INFERENCE: linear].
-INSTALLED_HEIGHT = 0.80
+# 0.71..0.92 at the printed corners, inside the catalogue deflection);
+# transgear_hanger_joints.SPRING_ROOM_NOMINAL asserts it.  0.7912 since the
+# MHA-PD-18 spot-face floor went on the .001 grid at .272 (owner direction
+# 2026-12-20, #2144 R18; was 0.80 under the 6.9 mm floor).  Load there
+# 31.7 N, (FREE_HEIGHT - INSTALLED_HEIGHT) x RATE [INFERENCE: linear].
+INSTALLED_HEIGHT = 0.7912
 # The Default configuration shows the installed state.
 MODEL_HEIGHT = INSTALLED_HEIGHT
 

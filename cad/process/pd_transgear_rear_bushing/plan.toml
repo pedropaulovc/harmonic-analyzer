@@ -16,9 +16,9 @@
 # fit is accepted on the MHA-PD-23 pin, which is turned last to this bore and
 # tried in it on the pin's own traveler. Here the bore gets no size check
 # (traveler review t2: a .127 must-not-enter pin was an acceptance the
-# drawing does not print), only a look at its finish. cad.bore_dia_band_mm
-# is the drawing module's ANALYSIS band (what the reamer is modelled to
-# cut); it sizes the reaming op and is no acceptance.
+# drawing does not print), only a look at its finish. The feature export
+# binds the reamer's size and no band (prechips 0.11.94's no-band hole):
+# the reaming op holds the reamer to it (sizing kind "ref").
 #
 # Not on hand (cad/config/shop-equipment/, to order): the .1260 chucking
 # reamer (tools-reamers-taps.toml reamer-1260; it serves MHA-PN-05
@@ -198,7 +198,7 @@ cut_kind = "other"
 speed_kind = "spindle"
 tool = "reamer"
 drilling = "none"
-sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.ream_quill_mm}}" }
+sizing = { kind = "ref", ref_mm = "{{cad.bore_dia_mm}}", depth_mm = "{{process.ream_quill_mm}}" }
 instruction = "Ream .1260 from the tailstock, spindle running: feed the reamer in until its lead chamfer meets the hole's mouth and zero the quill scale there; feed slowly until it reads {{process.ream_quill_mm:in.2dot}} (past the parting line, short of the drill's point), and withdraw with the spindle still running."
 diagram = { file = "diagrams/bar-ream.svg", alt = "To scale: the .1260 reamer from the tailstock in the #31 hole, to the quill reading {{process.ream_quill_mm:in.2dot}}, its front short of the drill's point; its lead chamfer drawn schematic." }
 settings = "lathe-ream-1260-c360"

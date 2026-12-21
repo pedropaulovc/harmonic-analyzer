@@ -710,7 +710,7 @@ def test_the_pivot_bore_is_one_drill_running_clear_on_any_shoulder() -> None:
     # before the spacer is bonded.
     allowed = geometry.PIVOT_SHOULDER_END_SQUARENESS_ALLOWED
     assert allowed == pytest.approx(0.00149 * 25.4, abs=0.0005)
-    assert geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED == pytest.approx(0.00798, abs=1e-5)
+    assert geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED == pytest.approx(0.00795, abs=1e-5)
     assert allowed == pytest.approx(
         shoulder_min * math.tan(geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED)
     )
@@ -769,7 +769,7 @@ def test_the_section_texts_stand_inside_the_left_border_and_off_the_section() ->
     right end up through the text, so the text stands right of its line,
     clear of section A-A's caption (centred under the section, about 46 mm
     wide); the isometric moved to sheet 2 (review of 67d749fb4)."""
-    lines = [".2717 \u00b1.002", *arm_notes.FLOOR_CALLOUT.splitlines()]
+    lines = [".272 \u00b1.002", *arm_notes.FLOOR_CALLOUT.splitlines()]
     width = max(map(len, lines)) * _CAPS_CHAR_WIDTH
     half_height = len(lines) * _LINE_PITCH / 2.0
     x, y = drawing.FLOOR_TEXT_XY
@@ -1511,25 +1511,32 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     pivot = features["pivot_bore"]
     assert pivot["dia"] == pytest.approx([_in(0.196), _in(0.200)])
     assert pivot["process"] == "drill" and pivot["thru"] is True and pivot["datum"] == "B"
+    assert "diametral_clearance" not in pivot  # analysis, not printed
     spot = features["spot_face"]
     assert spot["dia"] == pytest.approx([_in(0.49), _in(0.51)])
-    # The native ±.002 qualifies the 6.9 model floor (.2717 printed).
-    assert spot["floor"] == pytest.approx([6.9 - _in(0.002), 6.9 + _in(0.002)])
+    # The native ±.002 qualifies the .272 model floor (owner direction 2026-12-20, R18).
+    assert spot["floor"] == pytest.approx([_in(0.270), _in(0.274)])
     assert spot["floor_from"] == "front_face"
     pin = features["pin_bore"]
-    assert pin["dia"] == pytest.approx([_in(0.1260), _in(0.1265)])
+    # The reamed holes print the reamer's size and no band: so they export,
+    # each with the mate it is accepted on (no analysis band rides along).
+    assert pin["dia_ref"] == pytest.approx(_in(0.1260))
+    assert "dia" not in pin and pin["mate"] == "MHA-PD-23"
     assert pin["station_basic"] == pytest.approx(_in(2.7093), abs=_in(0.00005))
     assert pin["position_dia_max"] == pytest.approx(_in(0.004))
     assert pin["perpendicularity_dia_max"] == pytest.approx(_in(0.001))
     assert features["pin_mouth"]["leg"] == pytest.approx([_in(0.006), _in(0.010)])
     latch = features["latch_pin_hole"]
-    assert latch["dia"] == pytest.approx([_in(0.1240), _in(0.1245)])
+    assert latch["dia_ref"] == pytest.approx(_in(0.1240))
+    assert "dia" not in latch and "diametral_interference" not in latch
+    assert latch["mate"].startswith("MHA-PD-VN-")
     assert latch["depth"][0] == pytest.approx(_in(0.38)) and latch["depth_printed"] == "MIN"
     assert latch["height"] == pytest.approx([_in(0.18), _in(0.20)])
     assert latch["offset_from_top"] == pytest.approx([_in(0.27), _in(0.29)])
     assert "offset_from_top_from" not in latch
     dowels = features["dowel_holes"]
-    assert dowels["dia"] == pytest.approx([_in(0.1240), _in(0.1245)])
+    assert dowels["dia_ref"] == pytest.approx(_in(0.1240))
+    assert "dia" not in dowels and "diametral_interference" not in dowels
     assert dowels["made_at"] == "assembly" and dowels["count"] == 2
     assert "process" not in dowels
     taps = features["plate_taps"]

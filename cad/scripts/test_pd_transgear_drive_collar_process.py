@@ -125,6 +125,7 @@ def test_the_plan_is_an_enrolled_traveler_and_cam_stem() -> None:
         for op in setup["operations"]
         if isinstance(op.get("gauge_checks"), list)
         for check in op["gauge_checks"]
+        if "gauge" in check
     }
     assert not any(g.startswith("zz-pins") for g in used)
 
@@ -184,13 +185,13 @@ def test_a_cut_off_its_shop_tool_or_setting_is_refused() -> None:
         _context(_with_cut(PLAN, "spot", "rpm", 2000))
 
 
-def test_a_reamer_off_its_hole_band_is_refused() -> None:
+def test_a_reamer_off_its_printed_size_is_refused() -> None:
     shop = copy.deepcopy(SHOP)
     shop["tools"]["reamer-0930"] = {
         **shop["tools"]["reamer-0930"],
         "diameter_mm": 2.4,
     }
-    with pytest.raises(ValueError, match="outside its hole band"):
+    with pytest.raises(ValueError, match="not the printed"):
         _context(PLAN, shop)
 
 
@@ -298,6 +299,7 @@ def test_the_dowel_reamer_stays_above_the_drills_cone_in_the_stub() -> None:
     p = plan["parameters"]
     p["ream_past_mm"] = 1.6
     p["dowel_ream_tip_mm"] = -(p["body_max_in"] * 25.4 + 1.6)
+    p["dowel_ream_depth_mm"] = -p["dowel_ream_tip_mm"]
     with pytest.raises(ValueError, match="flat end goes past"):
         _context(plan)
 

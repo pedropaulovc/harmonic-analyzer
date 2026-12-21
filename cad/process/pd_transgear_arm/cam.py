@@ -356,13 +356,13 @@ def _geometry(features: dict[str, Any]) -> dict[str, Any]:
         "normal": (nx, ny),
         "station": station,
         "pivot_dia": [float(v) for v in pivot["dia"]],
-        "pin_dia": [float(v) for v in pin["dia"]],
+        "pin_dia": float(pin["dia_ref"]),
         "floor": [float(v) for v in spot["floor"]],
         "floor_nominal": float(spot["floor_nominal"]),
         "spot_dia": [float(v) for v in spot["dia"]],
         "leg": [float(v) for v in mouth["leg"]],
         "leg_nominal": float(mouth["leg_nominal"]),
-        "latch_dia": [float(v) for v in latch["dia"]],
+        "latch_dia": float(latch["dia_ref"]),
         "latch_depth_min": float(latch["depth"][0]),
         "latch_depth_max": float(latch["depth"][1]),
         "latch_z": float(latch["at"][2]),
@@ -479,13 +479,15 @@ def context(
         raise ValueError(f"the Ø{d9:.4f} drill is outside pivot_bore's band")
     if d14 >= d9:
         raise ValueError("the #14 is not under the pivot bore's #9 drill")
-    for name, reamer, band in (
+    # The reamed holes print their reamer's size and no band: each reamer is
+    # that size.
+    for name, reamer, size in (
         ("pin_bore", r126, g["pin_dia"]),
         ("latch_pin_hole", r124, g["latch_dia"]),
     ):
-        if not band[0] - 1e-6 <= reamer <= band[1]:
+        if not math.isclose(reamer, size, abs_tol=1e-3):
             raise ValueError(
-                f"the Ø{reamer:.4f} reamer is outside {name}'s band {band}"
+                f"the Ø{reamer:.4f} reamer is not {name}'s printed Ø{size:.4f}"
             )
     for drill, reamer, what in (
         (d32, r126, "#32"),

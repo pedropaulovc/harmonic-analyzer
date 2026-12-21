@@ -301,8 +301,8 @@ HOLDDOWN_STATION_TOL_MM = 0.127  # +/-.005
 # against 0.50, the hold-down and tip-dowel webs over .080, the end screw's
 # embed window, the tip lateral take-up, the pivot-head air), and the cone
 # tip's air to gear 19 still closes with HoldDownX at +/-.01: the bushing
-# tier's full-arithmetic least air 0.036 mm (0.065 at +/-.005), and step
-# 23's .010 leaf passes every in-print build (look air 0.291 mm; D18 as
+# tier's full-arithmetic least air 0.022 mm (0.051 at +/-.005), and step
+# 23's .010 leaf passes every in-print build (look air 0.276 mm; D18 as
 # amended 2026-11-25, delegated ruling (Main), no precedent; owner review
 # #2144; screw floats at the thread class minimum and MHA-DT-21's FootTapX
 # at .XXX, owner ruling 2026-11-29 (Pedro)).

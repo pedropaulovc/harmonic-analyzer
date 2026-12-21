@@ -59,16 +59,16 @@ def test_each_dro_locate_band_is_its_own_row() -> None:
     setting rows with their own bands and reasons. Row 5, the back MHA-CH-08
     ear: rule 4 opens it to the title block's .010 window, since no check it
     feeds falls under D28's 0.03 mm margin there. Row 2, the front MHA-DT-02
-    strap: kept at 0.10 mm by necessity N-01 (delegated ruling 2026-11-25
-    (Main), no precedent; owner review #2144 (D28)), the channel axial
-    budget's 0.028 mm headroom."""
+    strap: the shop's .008 DRO row, 0.1143 mm (owner direction 2026-12-20,
+    #2144 R23), kept under the title block by necessity N-01: step 23's look
+    (dt_cone_tip_air C-02) fails at +/-.005."""
     import machinist_necessity
 
     # B12 (#3565): +/-.008 in about the model nominal (2.628-2.643 on sheet 15
     # row 5).
     assert bank.NORTH_EAR_LOCATE_BAND == pytest.approx(0.2032)
     assert min(bank.END_CLEARANCE_MIN) - bank.RUNNING_FLOOR >= 0.03
-    assert drum_bank.FRONT_STRAP_LOCATE_BAND == pytest.approx(0.10)
+    assert drum_bank.FRONT_STRAP_LOCATE_BAND == pytest.approx(0.1143)
     register = machinist_necessity.load_necessity(
         _config.CONFIG_DIR, "dt_drive_train_assembly"
     )

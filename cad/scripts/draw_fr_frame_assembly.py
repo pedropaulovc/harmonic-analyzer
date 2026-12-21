@@ -87,6 +87,7 @@ from _drawing_view_configuration import (
     set_view_exploded_state,
 )
 from _drawing_view_display import set_hidden_lines_removed
+from _drawing_view_sketch import select_view_sketch_segment, sketch_in_view
 from _fr_frame_balloon_anchors import FRAME_BALLOON_ANCHORS
 from _general_table import insert_general_table
 from _machinist_review_mode import MachinistReviewMode
@@ -2115,32 +2116,12 @@ def _sketch_in_view(
     *,
     label: str,
 ) -> Any:
-    """Sketch a ``kind`` ("circle": centre, rim point; "line": ends) at two
-    sheet points (m) in ``view``'s own sketch, left selected
-    (draw_ch_channel_assembly._sketch_in_view)."""
+    """Author a ``kind`` ("circle": centre, rim point; "line": ends) at two
+    sheet points (m) in ``view``'s own sketch, read back
+    (_drawing_view_sketch.sketch_in_view); returns its segment."""
     view = _early_bound(view, "IView")
     _activate_view(adapter, view, label=label)
-    sketch = _early_bound(view.GetSketch(), "ISketch")
-    transform = _early_bound(sketch.ModelToSketchTransform, "IMathTransform")
-    utility = _early_bound(adapter.swApp.GetMathUtility(), "IMathUtility")
-    points = []
-    for x, y in sheet_points:
-        point = _early_bound(
-            utility.CreatePoint(double_array([x, y, 0.0])), "IMathPoint"
-        )
-        projected = _early_bound(point.MultiplyTransform(transform), "IMathPoint")
-        points.append(tuple(float(value) for value in projected.ArrayData))
-    manager = _early_bound(adapter.currentModel.SketchManager, "ISketchManager")
-    create = {"circle": manager.CreateCircle, "line": manager.CreateLine}[kind]
-    previous = bool(manager.AddToDB)
-    manager.AddToDB = False
-    try:
-        segment = create(*points[0], *points[1])
-    finally:
-        manager.AddToDB = previous
-    if segment is None:
-        raise RuntimeError(f"failed to sketch the {label} {kind}")
-    return segment
+    return sketch_in_view(adapter, view, sheet_points, kind, label=label)
 
 
 def _sketch_view_circle(
@@ -2150,9 +2131,9 @@ def _sketch_view_circle(
     radius_m: float,
     *,
     label: str,
-) -> None:
-    """Sketch a circle (sheet m) in ``view``'s own sketch, left selected."""
-    _sketch_in_view(
+) -> Any:
+    """Author a circle (sheet m) in ``view``'s own sketch; returns it."""
+    return _sketch_in_view(
         adapter,
         view,
         (centre, (centre[0] + radius_m, centre[1])),
@@ -2272,7 +2253,8 @@ def _place_deck_detail(
         raise RuntimeError(f"{label} centre sits at {centre!r}, not {detail.centre!r}")
     view = isolate_drawing_view_components(adapter, view, visible_stems=frozenset(detail.stems), label=label)
     step(f"{label}: component isolation")
-    _sketch_view_circle(adapter, view, detail.centre, detail.radius_m, label=label)
+    circle = _sketch_view_circle(adapter, view, detail.centre, detail.radius_m, label=label)
+    select_view_sketch_segment(adapter, view, circle, label=f"{label} crop circle")
     step(f"{label}: crop circle")
     status = int(view.Crop2(False, False, 1))
     step(f"{label}: Crop2")

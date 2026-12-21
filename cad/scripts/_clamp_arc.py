@@ -1,6 +1,6 @@
 r"""Shared builder for the front and back column-clamp semi-arc shells (book ch. 21/22).
 
-Each platen-bar clamp is a black cast-iron two-piece collar wrapping a Ø25.4
+Each platen-bar clamp is a black, 1018-bar two-piece collar wrapping a Ø25.4
 column (ch30 p005) with flanking ear screws (ch30 p002). Local frame: clamp axis
 along X (rotated to machine -Z in assembly), column axis along Y through the
 origin, ears at z +-17.5. The front arc spans x 0..depth (relief opening -X);
@@ -38,7 +38,7 @@ ARC_WIDTH = 48.006  # 1.890: lateral (Z) span, ear tip to ear tip (old collar OD
 ARC_HALF_H = 8.001  # .315: .630 tall along the column, like the old one-piece collar
 COLUMN_BORE = 25.6032  # 1.008: half-cylinder relief: slides on the Ø1.000 column
 EAR_HOLE_Z = 17.5006  # .689: ear screw line flanks the column (ch30 p002 heads)
-MATERIAL = "Gray Cast Iron"  # black casting (ch30 p005)
+MATERIAL = "Plain Carbon Steel"  # AISI 1018 bar (#4696 Q-D); see _appearance.apply_material
 
 # Ear-hole placement in sketch coordinates (x along model z, y along model y).
 # EAR_HOLE_Y=0 uses an origin relation so both ears share one height.

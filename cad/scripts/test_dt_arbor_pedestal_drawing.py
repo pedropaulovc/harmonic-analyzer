@@ -478,12 +478,12 @@ def test_part_stamps_make_flexible_material_and_protective_finish() -> None:
     import _config
 
     config = _config.parts("dt-arbor-pedestal")
-    assert config["material"] == "LOW-CARBON STEEL OR GRAY IRON"
-    assert config["material_specification"] == "LOW-CARBON STEEL OR GRAY IRON"
+    assert config["material"] == "LOW-CARBON STEEL, E.G. 1018 CF"
+    assert config["material_specification"] == "LOW-CARBON STEEL, E.G. 1018 CF"
     assert config["finish"] == (
         "BLACK JAPAN/ENAMEL; MASK BORE AND FOOT SEAT; OIL BARE MACHINED SURFACES"
     )
-    assert config["process"] == "machined from solid stock or casting"
+    assert config["process"] == "machined from 1018 cold-finished flat bar"
     # Two identical pedestals: the south support plus the north one rotated
     # 180 about Y (build_drive_train_assembly places both).
     assert int(config["quantity"]) == 2

@@ -32,14 +32,14 @@ def test_required_drawing_paths_and_registry() -> None:
 
 
 def test_spec_is_the_single_source_of_every_printed_dimension() -> None:
-    # The sheet's maps are the spec's plus the back bond land's and the back
-    # stub's diameters (dt_pinion_arbor_notes); builder and drawing read the
+    # The sheet's maps are the spec's plus the back bond land's and the collar
+    # span's diameters (dt_pinion_arbor_notes); builder and drawing read the
     # same objects.
     assert part.DRAWING_DIMENSIONS is sheet.DRAWING_DIMENSIONS
     assert drawing.DRAWING_DIMENSIONS is sheet.DRAWING_DIMENSIONS
     assert part.DRAWING_PRECISION is sheet.DRAWING_PRECISION
     assert part.REFERENCE_SKETCHES is sheet.REFERENCE_SKETCHES
-    added = {"BackBondReference": {"BackBondDia"}, "BackStubReference": {"BackStubDia"}}
+    added = {"BackBondReference": {"BackBondDia"}, "CollarSpanReference": {"CollarSpanDia"}}
     assert sheet.DRAWING_DIMENSIONS == {**spec.DRAWING_DIMENSIONS, **added}
     assert not set(added) & set(spec.DRAWING_DIMENSIONS)
     marked = set().union(*sheet.DRAWING_DIMENSIONS.values())
@@ -56,7 +56,7 @@ def test_spec_is_the_single_source_of_every_printed_dimension() -> None:
     assert set(sheet.DRAWING_PRECISION_BY_NAME) == marked
     assert set(spec.DRAWING_PRECISION_BY_NAME) == marked - {
         "BackBondDia",
-        "BackStubDia",
+        "CollarSpanDia",
     }
     assert not hasattr(spec, "DRAWING_REFERENCE_PRECISION")
     # The donor carries the head diameter only; the neck's imports straight
@@ -79,8 +79,13 @@ def test_integral_arbor_keeps_the_released_stations_around_a_longer_head() -> No
     assert spec.HEAD_REAR_Z == pytest.approx(spec.HEAD_CENTER_Z + spec.CROSS_HOLE_STATION)
     assert spec.HEAD_FRONT_Z == pytest.approx(spec.HEAD_REAR_Z - spec.HEAD_LEN)
     assert spec.NECK_END_Z == pytest.approx(9.754)
-    # #1038 re-pitch: the 6.06 in drum moves the back land .42 in aft.
-    assert spec.SHAFT_LEN == pytest.approx(236.83)
+    # #4713: the back end is cut to fit, its dome root at the back MHA-DT-14's
+    # outer face with the drum hard on that strap: drum station + drum + strap.
+    assert spec.SHAFT_LEN == pytest.approx(223.368)
+    assert spec.SHAFT_LEN == pytest.approx(
+        spec.HEAD_REAR_Z + spec.DRUM_STATION + geometry.DRUM_LEN + geometry.STRAP_T
+    )
+    assert spec.BACK_RIM_FROM_HEAD_REAR == pytest.approx(8.82 * 25.4)
     assert spec.OVERALL_LEN == pytest.approx(
         spec.SHAFT_LEN + spec.BACK_CAP_SAG - (spec.HEAD_FRONT_Z - spec.HEAD_CAP_SAG)
     )
@@ -199,18 +204,19 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     # (machinist round 1, farm 20261125T180203935Z).
     assert model_toleranced_dimensions(part) == {}
     lands = {
-        "front_journal": spec.FRONT_JOURNAL_Z,
-        "back_journal": spec.BACK_JOURNAL_Z,
+        "front_journal": (spec.FRONT_JOURNAL_Z, spec.JOURNAL_LEN),
+        "back_journal": (spec.BACK_JOURNAL_Z, spec.BACK_LAND_LEN),
     }
     assert {finish.key for finish in spec.SURFACE_FINISHES} == set(lands)
     for finish in spec.SURFACE_FINISHES:
         assert finish.roughness_um == 1.6
         assert finish.face.diameter_mm == spec.SHAFT_DIA
-        station = lands[finish.key]
-        assert station < finish.face.contains_z_mm < station + spec.JOURNAL_LEN
+        station, length = lands[finish.key]
+        assert station < finish.face.contains_z_mm < station + length
     assert set(drawing.JOURNAL_FINISHES) == set(lands)
     for key, (station_z, _symbol_xy, _flank) in drawing.JOURNAL_FINISHES.items():
-        assert lands[key] < station_z < lands[key] + spec.JOURNAL_LEN
+        station, length = lands[key]
+        assert station < station_z < station + length
     # The callout flags note 1: the made-to-fit acceptance (turned last to the
     # measured MHA-DT-14 strap bores, the clearance, and the drum sliding over
     # both journals: owner ruling 2026-11-25, option A).
@@ -232,9 +238,9 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     assert "STRAP" in _config.parts("dt-pinion-bracket")["title"].upper()
     assert "DRUM" in _config.parts("dt-alignment-pinion")["title"].upper()
     assert "BACK" not in note_1
-    # Rule 7: four short rows at most (notes 1-3), left of the title block (x 0.216).
+    # Rule 7: six short rows at most (notes 1-4), left of the title block (x 0.216).
     rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows) <= 4
+    assert len(rows) <= 6
     assert drawing.NOTES_XY[0] + max(map(len, rows)) * 0.0026 < 0.216 - 0.010
     assert "MHA-DT-14" not in spec.DRAWING_NOTES
     assert not hasattr(spec, "PART_DATUMS")
@@ -242,19 +248,26 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
 
 
 def test_each_journal_land_covers_its_strap_with_axial_margin() -> None:
-    """The lands must cover the MHA-DT-14 straps where the assembly puts them."""
+    """The lands must cover the MHA-DT-14 straps where the assembly puts them.
+    The back land runs out at the dome root, cut to fit at the back strap's
+    outer face (#4713): it covers the strap to that face."""
     import build_dt_drive_train_assembly as assembly
 
     front_face = assembly.RIG.STRAP_Z_INNER[0] - assembly.ARBOR_Z0
     back_face = assembly.RIG.STRAP_Z_INNER[1] - assembly.ARBOR_Z0
     # 9 mm is the thicker strap the pinion-cluster slice carries.
     for strap_t in {assembly.STRAP_T, 9.0}:
-        for strap_lo, strap_hi, land_lo in (
-            (front_face - strap_t, front_face, spec.FRONT_JOURNAL_Z),
-            (back_face, back_face + strap_t, spec.BACK_JOURNAL_Z),
-        ):
-            assert strap_lo - land_lo >= 1.0
-            assert land_lo + spec.JOURNAL_LEN - strap_hi >= 1.0
+        strap_lo, strap_hi = front_face - strap_t, front_face
+        assert strap_lo - spec.FRONT_JOURNAL_Z >= 1.0
+        assert spec.FRONT_JOURNAL_Z + spec.JOURNAL_LEN - strap_hi >= 1.0
+        assert back_face - spec.BACK_JOURNAL_Z >= 1.0
+    assert spec.SHAFT_LEN == pytest.approx(back_face + assembly.STRAP_T)
+    # At the drum-forward stop the root sinks the drum's widest air into the
+    # bore; the land still bears on the rest of the thinnest strap.
+    assert spec.BACK_ROOT_SINK_MAX == pytest.approx(spec.END_PLAY_RANGE[1])
+    assert spec.BACK_LAND_BEARING_MIN == pytest.approx(
+        geometry.STRAP_T_LIMITS[0] - spec.END_PLAY_RANGE[1]
+    )
 
 
 def test_journal_and_bond_zone_bands_leave_the_intended_fits() -> None:
@@ -353,7 +366,6 @@ def test_every_printed_value_is_exact_at_its_authored_inch_places() -> None:
         "FrontJournalFromHeadRear": spec.FRONT_JOURNAL_FROM_HEAD_REAR,
         "BackJournalFromHeadRear": spec.BACK_JOURNAL_FROM_HEAD_REAR,
         "FrontJournalEndFromHeadRear": spec.FRONT_JOURNAL_END_FROM_HEAD_REAR,
-        "BackJournalEndFromHeadRear": spec.BACK_JOURNAL_END_FROM_HEAD_REAR,
         "BondReliefFromHeadRear": spec.BOND_RELIEF_FROM_HEAD_REAR,
         "BondReliefBackFromHeadRear": spec.BOND_RELIEF_BACK_FROM_HEAD_REAR,
         "DrumStationFromHeadRear": spec.DRUM_STATION,
@@ -364,15 +376,17 @@ def test_every_printed_value_is_exact_at_its_authored_inch_places() -> None:
         inches = value / 25.4
         assert inches == pytest.approx(round(inches, places), abs=1e-9), name
     # No toleranced .X anywhere: every stack on the sheet reads these lengths.
-    # The overall is an untoleranced REF at one place, (10.0), so its rounded
-    # chain cannot disagree with it.
-    toleranced = {
-        name: places
-        for name, places in spec.DRAWING_PRECISION_BY_NAME.items()
-        if name != "OverallLen"
-    }
-    assert min(toleranced.values()) == 2
-    assert spec.DRAWING_PRECISION_BY_NAME["OverallLen"] == 1
+    # The overall is an untoleranced REF at two places, (9.47), the sum of its
+    # printed chain ((.12) + .48 + (8.82) + (.05)).
+    assert min(spec.DRAWING_PRECISION_BY_NAME.values()) == 2
+    assert spec.DRAWING_PRECISION_BY_NAME["OverallLen"] == 2
+    chain = (
+        round(spec.HEAD_CAP_SAG / 25.4, 2)
+        + round(spec.HEAD_LEN / 25.4, 2)
+        + round(spec.BACK_RIM_FROM_HEAD_REAR / 25.4, 2)
+        + round(spec.BACK_CAP_SAG / 25.4, 2)
+    )
+    assert round(spec.OVERALL_LEN / 25.4, 2) == pytest.approx(chain)
 
 
 def test_the_land_diameter_is_measured_a_short_extension_from_its_line() -> None:
@@ -384,12 +398,10 @@ def test_the_land_diameter_is_measured_a_short_extension_from_its_line() -> None
     assert part.JOURNAL_DIA_POINT_FROM_CROWN_END == drawing.JOURNAL_DIA_POINT_FROM_CROWN_END
     assert 0.0 < part.JOURNAL_DIA_POINT_FROM_CROWN_END <= 3.0
     land_z = spec.BACK_JOURNAL_Z
-    point_x = drawing._sheet_x(
-        land_z + spec.JOURNAL_LEN - part.JOURNAL_DIA_POINT_FROM_CROWN_END
-    )
+    point_x = drawing._sheet_x(spec.SHAFT_LEN - part.JOURNAL_DIA_POINT_FROM_CROWN_END)
     line_x = drawing.PRINCIPAL_KEEP["BackJournalDia"][0]
     assert abs(line_x - point_x) <= 0.0015
-    crown_end = drawing._sheet_x(land_z + spec.JOURNAL_LEN)
+    crown_end = drawing._sheet_x(spec.SHAFT_LEN)
     head_end = drawing._sheet_x(land_z)
     assert crown_end < line_x < head_end
 
@@ -414,32 +426,31 @@ def test_the_relief_diameter_is_measured_a_short_extension_from_its_line() -> No
 
 
 def test_back_journal_diameter_hangs_above_clear_of_the_crown_witnesses() -> None:
-    """Below the shaft the back land is boxed in: the back-crown/overall
-    witnesses on its crown side ran through its text at 30620a85, and the
-    land's station witness and Ra leader sit on its head side.  Its diameter
-    hangs above, text right of the line; its end station goes below."""
+    """Below the shaft the back land is boxed in: the station rows' and the
+    dome's witnesses run under it, and the land's station witness and Ra
+    leader sit on its head side.  Its diameter hangs above, text right of the
+    line.  #4713: the land runs out at the dome root, and the dome's (.05)
+    hangs below, so nothing else rises beside its line."""
     width, height = drawing._diameter_block_size(drawing.JOURNAL_CALLOUT)
     x, y = drawing.PRINCIPAL_KEEP["BackJournalDia"]
     shaft_top = drawing.PRINCIPAL_CENTER[1] + spec.SHAFT_DIA / 2000.0
     # 12 -> 15 mm: the back Ra symbol now sits between block and shaft.
     assert 0.003 <= (y - height / 2.0) - shaft_top <= 0.015
-    # Clear of the crown witnesses rising to the sag (round 6 read 0.081 as
-    # their right edge, 1.4 mm right of the rim witness).
-    assert x - (_RIM_WITNESS_X_MM + 1.4) / 1000.0 >= 0.010
+    # The dome's height witnesses go down, not up beside the line.
+    shaft_bottom = drawing.PRINCIPAL_CENTER[1] - spec.SHAFT_DIA / 2000.0
+    assert drawing.BACK_CAP_SAG_TEXT_XY[1] < shaft_bottom
+    assert x - drawing.BACK_RIM_X >= 0.0015
     detail_left = drawing.DETAIL_LABEL_XY[0] - drawing.DETAIL_LABEL_HALF_WIDTH
     # The two-line callout (r1 of #1685) is ~23 mm wider, and its "2X " (one
     # size for both lands, a #1038 sheet decision) adds ~6.7 mm; the label's own text
     # measured 4.9 mm inside DETAIL_LABEL_HALF_WIDTH on that sheet.
     assert detail_left - (x + width + _COUNT_PREFIX_MM / 1000.0) >= 0.006
-    # #1038 delegated ruling (a): the land's crown end prints as its own station in the
-    # rows below the shaft, between the 8.25 and 9.35 rows, its text right
-    # of its own witness.
-    end_x, end_y = drawing.PRINCIPAL_KEEP["BackJournalEndFromHeadRear"]
-    crown_end = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.JOURNAL_LEN)
-    assert end_x - 0.0055 > crown_end
+    # The land prints no end station of its own: it ends at the dome root,
+    # whose (8.82) REF prints in the rows below the 8.25.
+    assert "BackJournalEndFromHeadRear" not in sheet.DRAWING_PRECISION_BY_NAME
     _, back_row_y = drawing.PRINCIPAL_KEEP["BackJournalFromHeadRear"]
     _, rim_row_y = drawing.PRINCIPAL_KEEP["BackRimFromHeadRear"]
-    assert rim_row_y + 0.006 <= end_y <= back_row_y - 0.006
+    assert rim_row_y <= back_row_y - 0.006
 
 
 def test_back_ra_symbol_hangs_above_the_shaft_clear_of_every_witness() -> None:
@@ -450,7 +461,7 @@ def test_back_ra_symbol_hangs_above_the_shaft_clear_of_every_witness() -> None:
     assert flank == "upper"
     assert drawing.JOURNAL_FINISHES["front_journal"][2] == "upper"
     head_end = drawing._sheet_x(spec.BACK_JOURNAL_Z)
-    crown_end = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.JOURNAL_LEN)
+    crown_end = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.BACK_LAND_LEN)
     arrow_x = drawing._sheet_x(edge_z)
     assert crown_end < arrow_x < head_end  # the arrow lands on the land
     left, right, top = drawing.RA_SYMBOL_EXTENT
@@ -728,15 +739,15 @@ def test_fence_judges_an_unread_or_misread_dimension_as_all_extension_lines() ->
     )
 
 
-# The (.05) back-crown sag REF, measured on the round-6 sheet (text position
-# (0.055, 0.220)): its dimension line ran 2.8 mm under its text position,
-# from its text tail 6.2 mm left of that position to a right arrow tail 6.4
-# mm past the rim witness; its two witnesses (the rim's 0.6 mm left of the
-# rim's `_sheet_x`, the apex's 1.2 mm further left) rise from the crown
-# (y 171.0) 1.0 mm past the line; its "(.05)" text spans 5.0 mm either side
-# of its position, from 3.2 mm under it to 3.2 mm over.  Kept relative to the
-# rim and the text position, they follow the back end (the #1038 re-pitch ran
-# it 10.67 mm left).
+# The (.05) back-dome height REF, as measured on the round-6 sheet (text
+# position (0.055, 0.220)): its dimension line ran 2.8 mm under its text
+# position, from its text tail 6.2 mm left of that position to a right arrow
+# tail 6.4 mm past the rim witness; its two witnesses (the rim's 0.6 mm left
+# of the rim's `_sheet_x`, the apex's 1.2 mm further left) run from the
+# outline 1.0 mm past the line; its "(.05)" text spans 5.0 mm either side of
+# its position, from 3.2 mm under it to 3.2 mm over.  Kept relative to the
+# rim and the text position, they follow the back end.  #4713: it hangs
+# below the shaft (y 166.0 outline).
 _RIM_WITNESS_X_MM = drawing.BACK_RIM_X * 1000.0 - 0.6
 _SAG_TEXT_POS_X_MM = drawing.BACK_CAP_SAG_TEXT_XY[0] * 1000.0
 _SAG_LINE_BELOW_TEXT_MM = 2.8
@@ -754,8 +765,8 @@ _PRINCIPAL_LINES_MM = (
     (260.2, 136.2, 260.2, 165.0),
     (241.8, 141.4, 241.8, 166.0),
     (253.2, 124.0, 259.3, 166.0),
-    (_RIM_WITNESS_X_MM - 1.2, 171.0, _RIM_WITNESS_X_MM - 1.2, _SAG_LINE_Y_MM + 1.0),
-    (_RIM_WITNESS_X_MM, 171.0, _RIM_WITNESS_X_MM, _SAG_LINE_Y_MM + 1.0),
+    (_RIM_WITNESS_X_MM - 1.2, 166.0, _RIM_WITNESS_X_MM - 1.2, _SAG_LINE_Y_MM - 1.0),
+    (_RIM_WITNESS_X_MM, 166.0, _RIM_WITNESS_X_MM, _SAG_LINE_Y_MM - 1.0),
     (_SAG_TEXT_POS_X_MM - 6.2, _SAG_LINE_Y_MM, _SAG_TAIL_END_X_MM, _SAG_LINE_Y_MM),
     (133.6, 227.6, 133.6, 243.0),
 )
@@ -766,6 +777,9 @@ _PRINCIPAL_LINES_MM = (
 # 20261101T115401213Z).  Its leader rises at its dimension line from the
 # shaft's upper outline (y 174.0) to the block's shoulder.
 _DIA_BLOCK_RUN_MM = 32.3
+# A REF "(Ø.3125)" over "SEE NOTE n" block (no band), its "SEE NOTE 3" row
+# measured 24.5 mm on the v57 sheet, plus the 1 mm the text overhangs its line.
+_REF_DIA_BLOCK_RUN_MM = 25.5
 _COUNT_PREFIX_MM = 6.7
 _DIA_BLOCK_BELOW_MM, _DIA_BLOCK_ABOVE_MM = 7.3, 6.3
 _SHAFT_TOP_Y_MM = 174.0
@@ -809,144 +823,122 @@ def test_either_side_check_catches_the_collar_span_flips() -> None:
     assert "left" in _crossed_either_side(round_5, _DIA_BLOCK_RUN_MM)
 
 
-def _sag_tail_to_stub_leader_gap(sag_text_y: float) -> float:
-    """Gap (mm) from the (.05)'s right arrow tail end to the 2X block's
-    leader, for the (.05) text position ``sag_text_y`` (sheet metres)."""
-    stub_x, stub_y = (v * 1000.0 for v in drawing.PRINCIPAL_KEEP["BackStubDia"])
-    leader_top = stub_y - _DIA_BLOCK_BELOW_MM
-    tail_y = sag_text_y * 1000.0 - _SAG_LINE_BELOW_TEXT_MM
-    dy = max(_SHAFT_TOP_Y_MM - tail_y, tail_y - leader_top, 0.0)
-    dx = max(stub_x - _SAG_TAIL_END_X_MM, 0.0)
-    return math.hypot(dx, dy)
-
-
-def test_back_crown_sag_tail_stands_apart_from_the_2x_leader() -> None:
+def test_back_dome_height_hangs_below_clear_of_the_dome_radius() -> None:
     """Round 6 machinist review C1 (rule 14): the (.05)'s right arrow tail
-    ended on the 2X Ø.3125 block's vertical leader, so the two read as one
-    line.  The (.05) row now rises over the 2X block."""
-    # The check flags round 6's placement.
-    assert _sag_tail_to_stub_leader_gap(0.220) < _VISIBLE_GAP_MM
-    assert _sag_tail_to_stub_leader_gap(drawing.BACK_CAP_SAG_TEXT_XY[1]) >= _VISIBLE_GAP_MM
+    ended on the back stub's 2X block leader above the shaft, so the two read
+    as one line.  #4713: the stub went with the cut-to-fit back end and the
+    (.05) hangs below the back end, on the dome root's and apex's own
+    witnesses, under the SR.27 and its note link and left of the 8.25's
+    witness, so nothing rises beside the 2X journal diameter's line."""
     assert drawing.PRINCIPAL_KEEP["BackCapSagDim"] == drawing.BACK_CAP_SAG_TEXT_XY
-    # Its text and line stay clear of the 2X block on the side SolidWorks
-    # runs it (right, rounds 4-6), and its text under the zone border (y ~267).
-    block = _block_sides(drawing.PRINCIPAL_KEEP["BackStubDia"], _DIA_BLOCK_RUN_MM + _COUNT_PREFIX_MM)[
-        "right"
-    ]
-    sag_y = drawing.BACK_CAP_SAG_TEXT_XY[1] * 1000.0
-    sag_text = (
-        _SAG_TEXT_X_MM[0], sag_y - _SAG_TEXT_HALF_HEIGHT_MM,
-        _SAG_TEXT_X_MM[1], sag_y + _SAG_TEXT_HALF_HEIGHT_MM,
-    )
-    assert sag_text[1] - block[3] >= _VISIBLE_GAP_MM or sag_text[2] < block[0]
-    assert _SAG_LINE_Y_MM - block[3] >= _VISIBLE_GAP_MM
-    assert sag_text[3] <= 262.0
+    sag_x, sag_y = (v * 1000.0 for v in drawing.BACK_CAP_SAG_TEXT_XY)
+    shaft_bottom = (drawing.PRINCIPAL_CENTER[1] - spec.SHAFT_DIA / 2000.0) * 1000.0
+    assert sag_y + _SAG_TEXT_HALF_HEIGHT_MM <= shaft_bottom - 10.0
+    # The SR.27's text and its one-row SEE NOTE 4 under it stand over the
+    # (.05)'s text.
+    sr_x, sr_y = (v * 1000.0 for v in drawing.PRINCIPAL_KEEP["BackCapR"])
+    assert drawing.DIMENSION_CALLOUTS["BackCapR"] == "SEE NOTE 4"
+    sr_callout_bottom = sr_y - _SAG_TEXT_HALF_HEIGHT_MM - 5.6
+    assert sr_callout_bottom - (sag_y + _SAG_TEXT_HALF_HEIGHT_MM) >= _VISIBLE_GAP_MM
+    # Its arrow tail stops short of the 8.25 row's back witness and above
+    # the (8.82) row.
+    back_witness_x = drawing._sheet_x(spec.BACK_JOURNAL_Z) * 1000.0
+    assert back_witness_x - _SAG_TAIL_END_X_MM >= 5.0
+    _, rim_row_y = drawing.PRINCIPAL_KEEP["BackRimFromHeadRear"]
+    assert _SAG_LINE_Y_MM - rim_row_y * 1000.0 >= 10.0
+    assert sag_x < drawing.BACK_RIM_X * 1000.0
 
 
-def test_spans_outside_the_journals_share_one_2x_diameter_and_mate() -> None:
+def test_the_collar_span_carries_its_own_diameter_and_mate() -> None:
     """Round 3 of fan-out dt-fab-3: the span by the head (the collar's, with
-    its pin hole) and the back stub had no diameter on the view and no
-    mate.  Same limits, same mate: one 2X flank diameter on the back stub
-    sizes both and flags note 2, the sliding fit of MHA-DT-33, which slides
-    over both to its pin station.  Round 5: the collar span had no open
-    space for a block of its own, so it prints none."""
+    its pin hole) had no diameter on the view and no mate.  Round 5 gave it
+    the back stub's 2X diameter, since its own banded block had no room;
+    #4713 cut the stub off with the back end, and the REF block, narrower
+    than the banded one, prints on the span itself and flags note 2, the
+    sliding fit of MHA-DT-33, which slides over the shaft to its pin station."""
     import dt_alignment_pinion_spec as drum
     import dt_pinion_arbor_collar_spec as collar
 
-    back_land_end = spec.BACK_JOURNAL_FROM_HEAD_REAR + spec.JOURNAL_LEN
-    rim = spec.BACK_RIM_FROM_HEAD_REAR
     stations = {f: s for f, _d, s, _l in sheet.SPAN_REFERENCES}
     lengths = {f: n for f, _d, _s, n in sheet.SPAN_REFERENCES}
     assert set(stations) == {
         "BondZoneReference",
         "BackBondReference",
-        "BackStubReference",
+        "CollarSpanReference",
     }
-    stub = stations["BackStubReference"]
-    assert back_land_end < stub and stub + lengths["BackStubReference"] < rim
-    assert (sheet.BACK_STUB_DIA_PREFIX, sheet.BACK_STUB_DIA_SUFFIX) == ("2X (<MOD-DIAM>", ")")
-    assert drawing.DIMENSION_CALLOUTS["BackStubDia"] == "SEE NOTE 2"
-    assert sheet.DRAWING_PRECISION_BY_NAME["BackStubDia"] == 4
-    assert not any("CollarSpan" in name for name in drawing.PRINCIPAL_KEEP)
+    span = stations["CollarSpanReference"]
+    assert spec.NECK_LEN < span and span + lengths["CollarSpanReference"] < (
+        spec.FRONT_JOURNAL_FROM_HEAD_REAR
+    )
+    assert (sheet.COLLAR_SPAN_DIA_PREFIX, sheet.COLLAR_SPAN_DIA_SUFFIX) == ("(<MOD-DIAM>", ")")
+    assert drawing.DIMENSION_CALLOUTS["CollarSpanDia"] == "SEE\nNOTE 2"
+    assert sheet.DRAWING_PRECISION_BY_NAME["CollarSpanDia"] == 4
     note_2 = drawing.SHEET_NOTES.split("\n2. ")[1].split("\n")[0]
-    # #1038 r9 machinist review (rules 1 and 26): a leadered tag, not the
-    # note's words, reaches the second span (SPAN_TAGS).  Machinist review r1
-    # (farm run 20261124T110807008Z): the spans are made to fit MHA-DT-33
-    # (drawing-guidelines rule 4, form 2), size REF, one acceptance and
-    # no printed clearance beside it.
-    assert note_2 == "SPANS (2X): TURN TO MHA-DT-33 COLLAR BORE: SLIDES ON BY HAND."
+    # Machinist review r1 (farm run 20261124T110807008Z): the span is made to
+    # fit MHA-DT-33 (drawing-guidelines rule 4, form 2), size REF, one
+    # acceptance and no printed clearance beside it.
+    assert note_2 == "SPAN: TURN TO MHA-DT-33 COLLAR BORE: SLIDES ON BY HAND."
     assert "CLEARANCE" not in note_2
     # The analysis clearance's minimum is the collar spec's own slide-on
     # clearance.
     assert drawing.COLLAR_CLEARANCE[0] == pytest.approx(collar.SLIDE_CLEARANCE_MIN)
     # The traveler's aim (the analysis band's top) stays under the smaller of
-    # the collar's and the drum's drilled bores, so both pass the spans.
+    # the collar's and the drum's drilled bores, so both pass the span.
     smallest_bore = min(
         collar.BORE + collar.BORE_BAND[1], drum.BORE_DIA + drum.ARBOR_BORE_BAND[1]
     )
     assert spec.SHAFT_DIA + spec.SHAFT_DIA_BAND[0] < smallest_bore
-    # Placement: the stub's line inside the back land's crown end, and its
-    # 2X block, which SolidWorks runs right of its line (rounds 4-6), clear
-    # of every known line.
-    stub_xy = drawing.PRINCIPAL_KEEP["BackStubDia"]
-    land_crown_x = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.JOURNAL_LEN)
-    assert land_crown_x - stub_xy[0] >= 0.0015
-    assert "right" not in _crossed_either_side(stub_xy, _DIA_BLOCK_RUN_MM + _COUNT_PREFIX_MM)
-    rows = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
-    assert len(rows) <= 4
-    assert max(map(len, rows)) <= 70
+    # Placement: the line just head side of its measured point, so its text
+    # hangs right, between the pin hole and the neck-end witness, clear of
+    # every known line, and over the 1.82 row's text.
+    x, y = drawing.PRINCIPAL_KEEP["CollarSpanDia"]
+    point_x = drawing._sheet_x(sheet.COLLAR_SPAN_DIA_Z)
+    assert 0.0 < x - point_x <= 0.0015
+    pin_edge_x = drawing._sheet_x(spec.PIN_Z - 0.8)
+    assert x - pin_edge_x >= 0.002
+    run = 20.0  # "(Ø.3125)" 19 mm on the v57 sheet, plus the 1 mm overhang
+    assert "right" not in _crossed_either_side((x, y), run)
+    rows = 3
+    half = (_DIA_BLOCK_BELOW_MM + _DIA_BLOCK_ABOVE_MM) / 2.0 + 2.8 * (rows - 2)
+    shaft_bottom = (drawing.PRINCIPAL_CENTER[1] - spec.SHAFT_DIA / 2000.0) * 1000.0
+    row_text_top = (drawing.PRINCIPAL_KEEP["FrontJournalFromHeadRear"][1] + 0.0010) * 1000.0
+    assert shaft_bottom - (y * 1000.0 + half) >= 1.5
+    assert (y * 1000.0 - half) - row_text_top >= 1.5
+    rows_printed = drawing.SHEET_NOTES.replace("<MOD-DIAM>", "Ø").splitlines()
+    assert len(rows_printed) <= 6
+    assert max(map(len, rows_printed)) <= 70
 
 
-def test_each_2x_second_span_carries_a_leadered_tag_in_its_pocket() -> None:
-    """#1038 r9 machinist review (rules 1 and 26): each 2X diameter's
-    dimension reached one span; the front journal was marked only by its Ra
-    symbol and the collar span only by note 2's words.  A native dimension
-    takes one leader, so each second span carries a SEE NOTE tag between its
-    two witnesses and over the station rows.  r12 (rule 14): a leader landing
-    over the block's middle ran into its left side through the S, so each
-    landing stands just right of the block and meets its right side."""
+def test_the_2x_journal_diameters_second_span_carries_a_leadered_tag() -> None:
+    """#1038 r9 machinist review (rules 1 and 26): the 2X journal diameter's
+    dimension reached one land; the front journal was marked only by its Ra
+    symbol.  A native dimension takes one leader, so the second land carries
+    a SEE NOTE tag between its two witnesses and over the station rows.  r12
+    (rule 14): a leader landing over the block's middle ran into its left
+    side through the S, so the landing stands just right of the block and
+    meets its right side."""
 
     tags = drawing.SPAN_TAGS
-    assert set(tags) == {"front_journal", "collar_span"}
+    assert set(tags) == {"front_journal"}
     assert tags["front_journal"][1] == "SEE\nNOTE 1"
-    assert tags["collar_span"][1] == "SEE\nNOTE 2"
     assert drawing.DIMENSION_CALLOUTS["BackJournalDia"].endswith("SEE NOTE 1")
-    assert drawing.DIMENSION_CALLOUTS["BackStubDia"] == "SEE NOTE 2"
-    front_land = (
+    left_witness, right_witness = (
         drawing._sheet_x(spec.FRONT_JOURNAL_Z + spec.JOURNAL_LEN),
         drawing._sheet_x(spec.FRONT_JOURNAL_Z),
     )
-    collar_span = (
-        drawing._sheet_x(spec.FRONT_JOURNAL_Z),
-        drawing._sheet_x(spec.NECK_END_Z),
-    )
     shaft_bottom = drawing.PRINCIPAL_CENTER[1] - spec.SHAFT_DIA / 2000.0
-    keep = drawing.PRINCIPAL_KEEP
-    rows_under = {
-        # The 2.61 row's line spans under the front land; the 1.82 row's text
-        # (top ~0.141) sits under the collar span.
-        "front_journal": keep["FrontJournalEndFromHeadRear"][1] - 0.0028,
-        "collar_span": keep["FrontJournalFromHeadRear"][1] + 0.0010,
-    }
-    for key, (left_witness, right_witness) in (
-        ("front_journal", front_land),
-        ("collar_span", collar_span),
-    ):
-        landing_z, text, (x, top) = tags[key]
-        landing = drawing._sheet_x(landing_z)
-        right = x + drawing.SPAN_TAG_ROW_WIDTH
-        assert drawing._model_z(landing) == pytest.approx(landing_z)
-        assert x - left_witness >= 0.0015
-        assert 0.0005 <= landing - right <= 0.002
-        assert right_witness - landing >= 0.0015
-        assert max(map(len, text.split("\n"))) <= 6
-        assert 0.005 <= shaft_bottom - top <= 0.010
-        assert top - drawing.SPAN_TAG_HEIGHT - rows_under[key] >= 0.003
-    # Clear of the collar pin hole (Ø1.59) on its span, and head side of its
-    # station witness's stub under the shaft (r13 layout audit: the tag and
-    # its leader straddled it).
-    assert abs(tags["collar_span"][0] - spec.PIN_Z) > 5.0
-    assert tags["collar_span"][2][0] - drawing._sheet_x(spec.PIN_Z) >= 0.002
+    # The 2.61 row's line spans under the front land.
+    row_under = drawing.PRINCIPAL_KEEP["FrontJournalEndFromHeadRear"][1] - 0.0028
+    landing_z, text, (x, top) = tags["front_journal"]
+    landing = drawing._sheet_x(landing_z)
+    right = x + drawing.SPAN_TAG_ROW_WIDTH
+    assert drawing._model_z(landing) == pytest.approx(landing_z)
+    assert x - left_witness >= 0.0015
+    assert 0.0005 <= landing - right <= 0.002
+    assert right_witness - landing >= 0.0015
+    assert max(map(len, text.split("\n"))) <= 6
+    assert 0.005 <= shaft_bottom - top <= 0.010
+    assert top - drawing.SPAN_TAG_HEIGHT - row_under >= 0.003
 
 
 def test_bond_zone_diameter_is_a_flank_dimension_on_the_drum() -> None:
@@ -1144,14 +1136,23 @@ def test_drum_station_is_the_assembly_setting_not_printed_here() -> None:
 
 def test_lengths_carry_their_value_and_band_only() -> None:
     """Rule 7 (screen f21dfcdd C4, C5, C7): a length or location carries its
-    value and band, no words; the extension lines show the end points."""
+    value and band, no words; the extension lines show the end points.  The
+    cut-to-fit dome root's REF links note 4, which says where the root goes
+    (machinist review r1 of #4713, [dwg.spec.notes]; the MHA-DT-13 precedent)."""
     for name in (
-        "BackRimFromHeadRear", "OverallLen", "BackCapSagDim",
+        "OverallLen", "BackCapSagDim",
         "PinStationFromHeadRear", "FrontJournalFromHeadRear",
         "FrontJournalEndFromHeadRear", "BackJournalFromHeadRear",
-        "BackJournalEndFromHeadRear",
     ):
         assert name not in drawing.DIMENSION_CALLOUTS, name
+    assert drawing.DIMENSION_CALLOUTS["BackRimFromHeadRear"] == "SEE NOTE 4"
+    assert "BackRimFromHeadRear" in drawing.REFERENCE_LENGTHS
+    note_4 = drawing.SHEET_NOTES.split("\n4. ")[1]
+    assert note_4 == (
+        "SUPPLY 9.60 MIN LONG; CUT TO FIT AND DOME AT ASSEMBLY,\n"
+        "   DOME ROOT AT BACK MHA-DT-14 OUTER FACE."
+    )
+    assert spec.SUPPLY_LEN == pytest.approx(9.60 * 25.4)
 
 
 def test_front_land_ends_are_baseline_stations_in_an_open_row() -> None:
@@ -1207,7 +1208,7 @@ def test_reference_witnesses_are_drawn_in_the_outline_black() -> None:
     assert set(drawing.REFERENCE_WITNESSES) == {
         "BondZoneReference",
         "BackBondReference",
-        "BackStubReference",
+        "CollarSpanReference",
     }
     assert drawing.REFERENCE_WITNESS_COLOR == 0
     assert part.SPAN_REFERENCES is sheet.SPAN_REFERENCES
@@ -1253,19 +1254,20 @@ def test_journal_lands_cover_their_straps_in_the_pose() -> None:
     # landmark became a nominal check ~13.75 clear that could never fire.
     # What matters is that each land covers its strap past both faces in the
     # saved pose; the assembly stack test asserts it and this checks the pose
-    # margins.
+    # margins.  #4713: the back land runs out at the dome root, flush with the
+    # back strap's outer face, so only its inboard margin stands.
     import build_dt_drive_train_assembly as assembly
     import pinion_rig_layout as rig
 
-    faces = (
-        (rig.STRAP_Z_OUTER[0], rig.STRAP_Z_INNER[0]),
-        (rig.STRAP_Z_INNER[1], rig.STRAP_Z_OUTER[1]),
-    )
-    margins = []
-    for land_z, (lo, hi) in zip((spec.FRONT_JOURNAL_Z, spec.BACK_JOURNAL_Z), faces):
-        start = assembly.ARBOR_Z0 + land_z
-        margins += [lo - start, start + spec.JOURNAL_LEN - hi]
+    front = assembly.ARBOR_Z0 + spec.FRONT_JOURNAL_Z
+    back = assembly.ARBOR_Z0 + spec.BACK_JOURNAL_Z
+    margins = [
+        rig.STRAP_Z_OUTER[0] - front,
+        front + spec.JOURNAL_LEN - rig.STRAP_Z_INNER[0],
+        rig.STRAP_Z_INNER[1] - back,
+    ]
     assert min(margins) >= spec.MIN_LAND_OVER_STRAP
+    assert back + spec.BACK_LAND_LEN == pytest.approx(rig.STRAP_Z_OUTER[1])
 
 
 def test_drum_runs_in_the_shim_the_straps_were_drilled_on() -> None:
@@ -1328,7 +1330,7 @@ def test_every_dimension_carrying_reference_sketch_is_saved_hidden() -> None:
         "BackRimReference",
         "BondZoneReference",
         "BackBondReference",
-        "BackStubReference",
+        "CollarSpanReference",
         "DrumStationReference",
         "PinStationReference",
         "CrossHoleStationReference",
@@ -1339,7 +1341,7 @@ def test_every_dimension_carrying_reference_sketch_is_saved_hidden() -> None:
     assert expected == {name for name in sheet.DRAWING_DIMENSIONS if name.endswith("Reference")}
     assert set(spec.REFERENCE_SKETCHES) == expected - {
         "BackBondReference",
-        "BackStubReference",
+        "CollarSpanReference",
     }
 
 

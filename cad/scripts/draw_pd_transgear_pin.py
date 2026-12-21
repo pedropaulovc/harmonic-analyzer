@@ -70,7 +70,6 @@ import pd_transgear_pin_callouts as callouts
 from pd_transgear_pin_spec import (
     ARM_NUMBER,
     DIA,
-    DIA_BAND,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     DRAWING_REFERENCE_PRECISION,
@@ -81,7 +80,6 @@ from pd_transgear_pin_spec import (
     HEAD_LAND,
     LENGTH,
     OVERALL_LENGTH,
-    RUNNING_CLEARANCE,
     RUNNING_MATES,
     SEAT_FILLET_R,
     SURFACE_FINISHES,
@@ -191,10 +189,10 @@ NOTES_XY = (0.016, 0.070)
 # part frame (revolve about +Z; z = 0 is the head underside / seat). Domed ends
 # sit at z = -HEAD_HEIGHT (datum end) and z = LENGTH (far end), overall is REF.
 # Head land, tail shoulder and tip apex station from the seat. The shank
-# prints as REF made-to-fit (note 1); ``dia`` and ``diametral_clearance`` carry
-# spec analysis values (DIA_BAND) because prechips' turned_shaft adapter needs
-# a band to size cuts and diagrams. Each ``span`` is a model-Z extent.
-_ANALYSIS_PLACES = 4
+# prints as REF made-to-fit (note 1): it exports that REF, the acceptance
+# note 1 prints (``fit_feel``) and its running mates, no band (prechips
+# 0.11.94's fit by feel; DIA_BAND and RUNNING_CLEARANCE stay the spec's
+# analysis). Each ``span`` is a model-Z extent.
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_pin"
 _KEEP = (_SELF, "SIDE_KEEP")
@@ -328,19 +326,15 @@ requirement(
     "outer",
     kind="diameter",
     faces=(CylinderFace(DIA, contains_z_mm=TAIL_SHOULDER_STATION / 2.0),),
-    requirements=("dia", "diametral_clearance"),
+    requirements=("dia_ref", "fit_feel"),
     fields={
         "axis": ([0.0, 0.0, 1.0], ("DIA",)),
         "at": ([0.0, 0.0, 0.0], ("DIA",)),
         "span": ([0.0, TAIL_SHOULDER_STATION], ("TAIL_SHOULDER_STATION",)),
-        "dia": (
-            limits(DIA, _ANALYSIS_PLACES, DIA_BAND, unit=UNIT),
-            ("DIA", "DIA_BAND", "UNIT", _NOTES),
-        ),
-        "dia_nominal": (DIA, ("DIA",)),
-        "diametral_clearance": (
-            list(RUNNING_CLEARANCE),
-            ("RUNNING_CLEARANCE", "RUNNING_BORE_DIA_BAND", "DIA_BAND"),
+        "dia_ref": (DIA, ("DIA", "UNIT", _NOTES)),
+        "fit_feel": (
+            callouts.SHANK_ACCEPTANCE,
+            (("pd_transgear_pin_callouts", "SHANK_ACCEPTANCE"), _NOTES),
         ),
         "mates": (list(RUNNING_MATES), ("RUNNING_MATES", _NOTES)),
         "bonded_in": (ARM_NUMBER, ("ARM_NUMBER", _NOTES)),
@@ -349,7 +343,7 @@ requirement(
             (("pd_transgear_pin_callouts", "SHANK_CALLOUT"), _NOTES),
         ),
     },
-    precision={"dia": _ANALYSIS_PLACES},
+    precision={"dia_ref": _P["ShankDia"]},
 )
 # The tail (owner ruling 2026-11-30, #3902, design F): turned Ø.112 from the
 # shoulder (SIDE_KEEP "TailShoulderStation", from the seat) to the tip dome

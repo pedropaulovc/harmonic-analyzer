@@ -18,8 +18,11 @@ from _surface_finish import MACHINED_UM, SurfaceFinishControl
 from dt_pinion_arbor_geometry import (
     BACK_CAP_R as BACK_CAP_R,
     BACK_CAP_SAG as BACK_CAP_SAG,
-    BACK_JOURNAL_END_FROM_HEAD_REAR as BACK_JOURNAL_END_FROM_HEAD_REAR,
+    BACK_LAND_BEARING_MIN as BACK_LAND_BEARING_MIN,
+    BACK_RIM_FROM_HEAD_REAR_MAX as BACK_RIM_FROM_HEAD_REAR_MAX,
+    BACK_ROOT_SINK_MAX as BACK_ROOT_SINK_MAX,
     BACK_JOURNAL_FROM_HEAD_REAR as BACK_JOURNAL_FROM_HEAD_REAR,
+    BACK_LAND_LEN as BACK_LAND_LEN,
     BACK_JOURNAL_Z as BACK_JOURNAL_Z,
     BACK_RIM_FROM_HEAD_REAR as BACK_RIM_FROM_HEAD_REAR,
     BOND_RELIEF_BACK_FROM_HEAD_REAR as BOND_RELIEF_BACK_FROM_HEAD_REAR,
@@ -94,6 +97,9 @@ from dt_pinion_arbor_geometry import (
     SHAFT_LEN as SHAFT_LEN,
     STOPS as STOPS,
     STRAP_AXIAL_LOCATION as STRAP_AXIAL_LOCATION,
+    SUPPLY_FACING_ALLOWANCE as SUPPLY_FACING_ALLOWANCE,
+    SUPPLY_FROM_HEAD_REAR as SUPPLY_FROM_HEAD_REAR,
+    SUPPLY_LEN as SUPPLY_LEN,
     UNIT as UNIT,
     worst_land_margins as worst_land_margins,
 )
@@ -102,12 +108,12 @@ SURFACE_FINISHES = tuple(
     SurfaceFinishControl(
         key,
         MACHINED_UM,
-        CylinderFace(SHAFT_DIA, contains_z_mm=station + JOURNAL_LEN / 2.0),
+        CylinderFace(SHAFT_DIA, contains_z_mm=station + length / 2.0),
         display_unit=UNIT,
     )
-    for key, station in (
-        ("front_journal", FRONT_JOURNAL_Z),
-        ("back_journal", BACK_JOURNAL_Z),
+    for key, station, length in (
+        ("front_journal", FRONT_JOURNAL_Z, JOURNAL_LEN),
+        ("back_journal", BACK_JOURNAL_Z, BACK_LAND_LEN),
     )
 )
 
@@ -140,22 +146,24 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     # R1a: the collar's spring-pin hole, from the same head rear face.
     "PinHoleProfile": {"PinHoleDia"},
     "PinStationReference": {"PinStationFromHeadRear"},
+    # #4713: the dome root's station, cut to fit at assembly at the back
+    # MHA-DT-14's outer face, prints as a REF under its cut-to-fit callout.
     "BackRimReference": {"BackRimFromHeadRear"},
     "OverallReference": {"OverallLen"},
     # #1038 delegated ruling (a) (dt_pinion_arbor_geometry records who made
-    # it and under what): each land's crown-side end prints as its own
+    # it and under what): the front land's crown-side end prints as its own
     # station from the head rear face, not as a length chained off its
-    # head-side station.  A sheet decision, not a ruling: one 2X diameter on
-    # the back land sizes both lands (the front land's block had no open
-    # space between the 2.61 and 1.82 witnesses under the shaft, nor above it
-    # under the collar pin's leader).
+    # head-side station; the back land runs out at the cut-to-fit dome root
+    # (#4713).  A sheet decision, not a ruling: one 2X diameter on the back
+    # land sizes both lands (the front land's block had no open space
+    # between the 2.61 and 1.82 witnesses under the shaft, nor above it under
+    # the collar pin's leader).
     "FrontJournalReference": {
         "FrontJournalFromHeadRear",
         "FrontJournalEndFromHeadRear",
     },
     "BackJournalReference": {
         "BackJournalFromHeadRear",
-        "BackJournalEndFromHeadRear",
         "BackJournalDia",
     },
     # #2360: the relief between the two MHA-DT-01 bond lands: both shoulders
@@ -185,10 +193,10 @@ REFERENCE_SKETCHES = (
 # sub-.001 bands print exactly) and the 1/16 pin hole (the drill's .0625);
 # three on the bonded cross hole (.250 +.005/+.001); two (.XX) on every other
 # length, station, diameter and crown radius, because the land, drum, pin,
-# web and run-out stacks read them.  The crown sags, the overall and the drum
-# station are REFs; the overall prints one place, (10.0), because its rounded
-# chain (.05 + 9.35 + .48 + (.12)) sums to 10.00 and a two-place (9.99) read
-# as a mismatch.
+# web and run-out stacks read them.  The crown sags, the overall, the dome
+# root's cut-to-fit station and the drum station are REFs; the overall prints
+# two places, (9.47), the sum of its printed chain ((.12) + .48 + (8.82) +
+# (.05)).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "HeadProfile": {"HeadDia": 2},
     "NeckProfile": {"NeckDia": 2},
@@ -203,14 +211,13 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinHoleProfile": {"PinHoleDia": 4},
     "PinStationReference": {"PinStationFromHeadRear": 2},
     "BackRimReference": {"BackRimFromHeadRear": 2},
-    "OverallReference": {"OverallLen": 1},
+    "OverallReference": {"OverallLen": 2},
     "FrontJournalReference": {
         "FrontJournalFromHeadRear": 2,
         "FrontJournalEndFromHeadRear": 2,
     },
     "BackJournalReference": {
         "BackJournalFromHeadRear": 2,
-        "BackJournalEndFromHeadRear": 2,
         "BackJournalDia": 4,
     },
     "BondReliefProfile": {
@@ -311,10 +318,10 @@ DRUM_STATION_CALLOUT = (
 # edge-break radius, until #1625 puts the default in the title block).
 INSIDE_CORNER_R_MAX = edge_break_radius_mm(unit=UNIT)  # R.010
 # Rule 11: a 10 in, 32:1 Ø5/16 bar is turned with tailstock support, and
-# nothing bears on either crown (the SR.43 head's apex stands proud of the
-# cross hole, the SR.28 back crown past the back land runs free), so a
-# centre hole in either does no harm (#1038 r8 machinist review; the
-# dt_pinion_pivot_shaft precedent).
+# nothing bears on either end (the SR.43 head's apex stands proud of the
+# cross hole; the back end's centre is cut off when MHA-DT-00 cuts it to fit
+# and domes it), so a centre hole in either does no harm (#1038 r8 machinist
+# review; the dt_pinion_pivot_shaft precedent).
 DRAWING_NOTES = (
     f"INSIDE CORNERS R{INSIDE_CORNER_R_MAX / 25.4:.3f} MAX. CENTRES OK.".replace(
         "R0.", "R."

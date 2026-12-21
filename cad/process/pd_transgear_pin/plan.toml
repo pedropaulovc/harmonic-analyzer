@@ -18,9 +18,10 @@
 # its own traveler. The micrometer only steers the polish
 # (process.polish_stop_in, the top of the shank's modelled band, owner
 # ruling 2026-11-24, fit audit question 5: never over it); no reading
-# accepts the journal. cad.outer_dia_* and cad.outer_clearance_* are the
-# drawing module's ANALYSIS numbers, bound because the turned_shaft adapter
-# sizes its cuts and diagrams from a band; no step quotes them.
+# accepts the journal. The feature export binds the journal as the sheet
+# states it, its REF, note 1's acceptance and its mates, no band (prechips
+# 0.11.94's fit by feel): the cuts are sized from the REF and the trial is
+# the mates (gauge_checks mate).
 #
 # The tail (owner ruling 2026-11-30, #3902, design F): the last of the pin
 # is turned from Ø.125 to the #4-40 die's major, Ø.1061-.1112, from the tip
@@ -816,7 +817,7 @@ instruction = "With a fine stone, take the burr off the thread's start at the ti
 id = "try-mates"
 instruction = "Look over the shank where the bush held it. Wipe the journal and the bores clean; a drop of {{fluid.fit}} on the journal. By hand, never forced, slide on over the tail up to the seat, one at a time: each of {{cad.outer_mates}} (turn it, and rock it at both ends of the journal), then the MHA-PD-18 pin bore. Wipe the oil off the pin and out of the MHA-PD-18 bore: it is bonded there."
 inspection = "Note 1: each mate enters by hand, turns free along journal, no shake; the arm slides on by hand up to the seat; no mark/nick. Mark or every mate shakes: scrap pin. One mate binds/shakes: fix that mate's bore."
-gauge_checks = "other"
+gauge_checks = [{ mate = "{{cad.outer_mates}}" }]
 
 [[setups.operations]]
 id = "oil-and-kit"

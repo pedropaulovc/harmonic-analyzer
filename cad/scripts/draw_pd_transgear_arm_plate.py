@@ -95,7 +95,6 @@ from pd_transgear_arm_plate_geometry import (
     CSK_DIA,
     CSK_DIA_LIMITS_MM,
     LOCATOR_SITES_MM,
-    LOCATOR_HOLE_BAND_MM,
     LOCATOR_HOLE_DIA_MM,
     EDGE_MINUS_X,
     EDGE_PLUS_X,
@@ -129,7 +128,6 @@ from pd_transgear_arm_plate_spec import (
     OVERALL_HEIGHT_MM,
     OVERALL_WIDTH_MM,
     PART_DATUMS,
-    PRESS_HOLE_BAND,
     REAR_VIEW_LABEL,
     REAR_VIEW_LETTER,
     SCREW_NUMBER,
@@ -365,20 +363,18 @@ requirement(
 )
 # Datum B, the press hole on K: REAM THRU Ø.4385, no printed band, the press
 # for the MHA-PD-28 bush (turned to this hole as measured), its face-A mouth
-# .02 X 45° (the bush's lead-in).
+# .02 X 45° (the bush's lead-in).  It exports the reamer's size and the bush
+# it is accepted on, no band (prechips 0.11.94's no-band hole;
+# PRESS_HOLE_BAND stays the spec's analysis).
 requirement(
     "press_hole",
     kind="hole",
     faces=(CylinderFace(PRESS_HOLE_DIA), ConeFace(45.0, contains_x_mm=0.0)),
-    requirements=("dia", "thru", "process", "chamfer_leg"),
+    requirements=("dia_ref", "mate", "thru", "process", "chamfer_leg"),
     fields={
         "at": ([0.0, 0.0, _THICK], (_FRAME, (_GEOM, "THICKNESS_OVER_ARM"))),
         "axis": ([0.0, 0.0, -1.0], (_FRAME, (_NOTES, "PRESS_HOLE_CALLOUT"))),
-        "dia": (
-            limits(PRESS_HOLE_DIA, _P["PressHoleDia"], PRESS_HOLE_BAND, unit=UNIT),
-            ((_GEOM, "PRESS_HOLE_DIA"), "PRESS_HOLE_BAND", (_SELF, "PLAN_KEEP")),
-        ),
-        "nominal_dia": (PRESS_HOLE_DIA, ((_GEOM, "PRESS_HOLE_DIA"),)),
+        "dia_ref": (PRESS_HOLE_DIA, ((_GEOM, "PRESS_HOLE_DIA"), (_SELF, "PLAN_KEEP"))),
         "thru": (True, ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
         "process": ("ream", ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
         "chamfer_leg": (
@@ -390,10 +386,10 @@ requirement(
         "chamfer_at": ("face_a", ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
         "datum": ("B", ("PART_DATUMS",)),
         "fit": ("press", ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
-        "mates": (BUSH_NUMBER, ("BUSH_NUMBER",)),
+        "mate": (BUSH_NUMBER, ("BUSH_NUMBER",)),
         "callout": (PRESS_HOLE_CALLOUT, ((_NOTES, "PRESS_HOLE_CALLOUT"),)),
     },
-    precision={"dia": _P["PressHoleDia"], "chamfer_leg": PRESS_HOLE_CHAMFER_PLACES},
+    precision={"dia_ref": _P["PressHoleDia"], "chamfer_leg": PRESS_HOLE_CHAMFER_PLACES},
 )
 # The two screw holes: #1 drill (Ø.228) THRU from the rear face, each with
 # its 82° countersink Ø.312 on the rear face for the MHA-PD-VN-56 heads;
@@ -445,21 +441,21 @@ for _index, (_x, _y) in enumerate(SCREW_HOLES, 1):
 # The two locating holes Ø.1260 REAM THRU, no printed band, a slip on the
 # MHA-PD-VN-64 dowels (the dowel slides in, no shake), BASIC from K in a
 # Ø.004 zone: match-drilled with MHA-PD-18 and reamed at assembly (note 1;
-# MHA-PD-00 14A pilots, 14E ream). No part traveler makes them.
+# MHA-PD-00 14A pilots, 14E ream). No part traveler makes them.  Each
+# exports the reamer's size and the dowel it is accepted on, no band.
 for _index, (_x, _y) in enumerate(LOCATOR_SITES_MM, 1):
     requirement(
         f"locator_{_index}",
         kind="hole",
         faces=(CylinderFace(LOCATOR_HOLE_DIA_MM, contains_x_mm=_x, contains_y_mm=_y),),
-        requirements=("dia", "thru", "x_basic", "y_basic", "position_dia"),
+        requirements=("dia_ref", "mate", "thru", "x_basic", "y_basic", "position_dia"),
         fields={
             "at": ([_x, _y, 0.0], ((_GEOM, "LOCATOR_SITES_MM"),)),
             "axis": ([0.0, 0.0, 1.0], (_FRAME, (_NOTES, "LOCATOR_CALLOUT"))),
-            "dia": (
-                limits(LOCATOR_HOLE_DIA_MM, _P["LocatorDia1"], LOCATOR_HOLE_BAND_MM, unit=UNIT),
-                ((_GEOM, "LOCATOR_HOLE_DIA_MM"), (_GEOM, "LOCATOR_HOLE_BAND_MM"), (_SELF, "PLAN_KEEP")),
+            "dia_ref": (
+                LOCATOR_HOLE_DIA_MM,
+                ((_GEOM, "LOCATOR_HOLE_DIA_MM"), (_SELF, "PLAN_KEEP")),
             ),
-            "nominal_dia": (LOCATOR_HOLE_DIA_MM, ((_GEOM, "LOCATOR_HOLE_DIA_MM"),)),
             "thru": (True, ((_NOTES, "LOCATOR_CALLOUT"),)),
             "process": ("ream", ((_NOTES, "LOCATOR_CALLOUT"),)),
             "made_at": ("assembly", ((_NOTES, "LOCATOR_NOTE"),)),
@@ -469,9 +465,9 @@ for _index, (_x, _y) in enumerate(LOCATOR_SITES_MM, 1):
                 GEOMETRIC_TOLERANCES_MM["locator_position"],
                 ("GEOMETRIC_TOLERANCES_MM", "GEOMETRIC_CONTROLS"),
             ),
-            "mates": (DOWEL_NUMBER, ("DOWEL_NUMBER",)),
+            "mate": (DOWEL_NUMBER, ("DOWEL_NUMBER",)),
         },
-        precision={"dia": _P["LocatorDia1"]},
+        precision={"dia_ref": _P["LocatorDia1"]},
     )
 
 

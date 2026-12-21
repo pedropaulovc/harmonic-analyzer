@@ -45,16 +45,11 @@ def on_xx_grid(value_mm: float) -> float:
 # reamer size (Shars 404-7303 set and LMS 5948 adjustable set, on hand)
 # that cuts its strap and drum bores; 8 mm has no owned reamer.
 SHAFT_DIA = 7.9375
-# Origin to back-crown root: the back rim prints 9.35 (237.490) from the head
-# rear face at -0.66.  #1038 re-pitch: the 6.06 in drum moved the back land
-# .42 in aft (198.882 -> 209.550 from the head rear face), so the shaft grew
-# the same 10.668 (226.162 -> 236.830) to keep the land clear of the crown.
-SHAFT_LEN = 236.83
 # Only the two short lands that run in the MHA-DT-14 strap bores (made to
 # fit, JOURNAL_DIA_BAND below) carry the Ra 1.6 finish (U39).  The two
 # MHA-DT-01 bond lands are made to fit too (BOND_LAND_DIA_BAND below).  The
-# other Ø5/16 spans (the collar's, by the head, and the back stub) are 5/16
-# -.0004/-.0038 in: MHA-DT-33 slides over them.  The middle of the drum's
+# other Ø5/16 span (the collar's, by the head) is 5/16 -.0004/-.0038 in:
+# MHA-DT-33 slides over it.  The middle of the drum's
 # length is relieved (BOND_RELIEF_* below).
 SHAFT_DIA_BAND = (-0.01016, -0.09652)
 # Bond lands are turned last to the MHA-DT-01 drum bore, drilled 5/16 from both
@@ -133,6 +128,33 @@ MIN_LAND_OVER_STRAP = 0.5
 # The one drum-station band: every stack here, the collar gap, the rig's
 # advance/retreat stacks and MHA-DT-00's printed setting all read it.
 DRUM_STATION_BAND = LINEAR_XX_BAND
+# --- Back end: domed, cut to fit (#4713; owner ruling 2026-12-20) -----------
+# "dt pinion arbor should have a domed end and be shortened to match side of
+# pinion bracket similar to dt cylinder gear shaft": as MHA-DT-13's ends
+# (dt_cylinder_gear_shaft_spec.LENGTH_CALLOUT), the dome's root finishes at
+# the back MHA-DT-14's outer face and the dome alone stands proud.  The root
+# is where that face sits with the drum hard on the back strap, the pose the
+# straps are pinned in (pinion_rig_layout) and the assembly shows: the drum's
+# back end plus the strap.  Nothing outboard retains the arbor: the bonded
+# drum, trapped between the two pinned straps, holds it axially, and the
+# MHA-DT-33 collar sits at the head end.
+# The stack to that face (drum station, drum length, strap thickness) is
+# absorbed at fit-up ([dwg.dfm.stacks]): the shop supplies the back end long
+# and MHA-DT-00 scribes the arbor at the strap's face at the dry drum fit and
+# turns the dome on the lathe (delegated ruling 2026-12-20, Main, #4713: the
+# cylinder gear shaft's cut-then-dome-on-the-lathe precedent; owner review
+# #2144).  The modelled
+# root is that face at nominal; it prints as a REF.
+SHAFT_LEN = HEAD_REAR_Z + DRUM_STATION + DRUM_LEN + STRAP_T  # origin to dome root
+# The supplied arbor, crown apex to back end, as MHA-DT-13's SUPPLY MIN LONG:
+# the head and its crown, the root at its longest (every band of the stack at
+# its long corner), the dome, and facing stock (checked below).
+SUPPLY_LEN = 243.84  # 9.60 MIN
+SUPPLY_FACING_ALLOWANCE = 0.508  # .02
+# At the drum-forward stop the root sits inside the strap's bore by the
+# drum's air; the back land still bears on the rest of the strap.
+BACK_ROOT_SINK_MAX = DRUM_END_GAP[1]
+BACK_LAND_BEARING_MIN = STRAP_T_LIMITS[0] - BACK_ROOT_SINK_MAX
 # User ruling 2026-09-24 (option c): the pivot blocks locate the swing
 # cluster.  Option E-a then pins both straps to the torque shaft, which is
 # match-drilled with the END_PLAY leaf as a shim at the drum's front end
@@ -147,7 +169,7 @@ END_PLAY = DRUM_END_SHIM  # the shaft's drilling shim (pinion_rig_layout)
 END_PLAY_RANGE = DRUM_END_GAP  # (least, widest), the owner's range (C7)
 MIN_END_PLAY = 0.1  # the drum never binds between the straps
 LAND_FINISH_RUNOUT = 2.0  # the Ra 1.6 pass runs out this far past the land
-LAND_ENDS = ("front inboard", "front outboard", "back inboard", "back outboard")
+LAND_ENDS = ("front inboard", "front outboard", "back inboard")
 STOPS = {"drum forward": 0.0, "drum aft": 1.0}  # share of the air at the front
 
 
@@ -185,17 +207,18 @@ def worst_land_margins(
     the float to one end of its range (the drum hard forward or hard aft).
     Every land end prints as its own station from the head rear face (#1038
     delegated ruling (a): no length chained off a station), so each reads one
-    band.
+    band.  The back land runs out at the dome's root, cut to fit at the back
+    strap's outer face (#4713), so it has no outboard end of its own
+    (BACK_LAND_BEARING_MIN).
     """
     front, back = land_stations(journal_len)
     x = LINEAR_XX_BAND
     shares = (STOPS[stop],) if stop is not None else tuple(STOPS.values())
     worst = dict.fromkeys(LAND_ENDS, math.inf)
-    for a, f, b, e, strap, station, drum, total, share in product(
+    for a, f, b, strap, station, drum, total, share in product(
         (front - x, front + x),
         (front + journal_len - x, front + journal_len + x),
         (back - x, back + x),
-        (back + journal_len - x, back + journal_len + x),
         STRAP_T_LIMITS,
         (DRUM_STATION - station_band, DRUM_STATION + station_band),
         (DRUM_LEN + DRUM_LEN_BAND[1], DRUM_LEN + DRUM_LEN_BAND[0]),
@@ -209,7 +232,6 @@ def worst_land_margins(
             "front inboard": shoulder + f - front_inner,
             "front outboard": front_inner - strap - (shoulder + a),
             "back inboard": back_inner - (shoulder + b),
-            "back outboard": shoulder + e - (back_inner + strap),
         }
         for key, value in margins.items():
             worst[key] = min(worst[key], value)
@@ -233,18 +255,18 @@ FRONT_JOURNAL_FROM_HEAD_REAR, BACK_JOURNAL_FROM_HEAD_REAR = land_stations(JOURNA
 # #1038 delegated ruling (a), on the machinist reviews of 057ffb6 (the back
 # land's .79 chained off its 8.25) and 703211d (the front land's .79 chained
 # off its 1.82): each land's crown-side end prints as its own station from
-# the head rear face, 2.61 and 9.04.  Delegated rulings (a) and (b) (the
+# the head rear face, 2.61 for the front one; the back land now runs out at
+# the cut-to-fit dome root (#4713).  Delegated rulings (a) and (b) (the
 # relief's back shoulder, below): delegated ruling 2026-11-11, no
 # precedent, made by Repitch1038 as integration owner under the owner's
 # 2026-11-11 re-pitch rulings (commits 4a51a72647 and 7c268934d2), applying
 # drawing-guidelines rules 10/11 (baseline every axial station from one
 # faced end); the owner reviews them on #2144
 # (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144).
-# Each land's length is then the difference
+# The front land's length is then the difference
 # of two .XX stations, .79 -.02/+.02; every end it bears on reads one band.
 FRONT_JOURNAL_END_FROM_HEAD_REAR = FRONT_JOURNAL_FROM_HEAD_REAR + JOURNAL_LEN
-BACK_JOURNAL_END_FROM_HEAD_REAR = BACK_JOURNAL_FROM_HEAD_REAR + JOURNAL_LEN
-for _END in (FRONT_JOURNAL_END_FROM_HEAD_REAR, BACK_JOURNAL_END_FROM_HEAD_REAR):
+for _END in (FRONT_JOURNAL_END_FROM_HEAD_REAR, BACK_JOURNAL_FROM_HEAD_REAR):
     if abs(on_xx_grid(_END) - _END) > 1e-9:
         raise AssertionError("a land's end station is off the .01 in grid")
 LAND_MARGINS_AT_STOPS = {
@@ -259,8 +281,13 @@ for _stop, _margins in LAND_MARGINS_AT_STOPS.items():
         )
 if END_PLAY_RANGE[0] < MIN_END_PLAY:
     raise AssertionError("the drum can bind between the straps")
-# The back crown prints its SR.28; its sag follows and prints as a REF.
-BACK_CAP_R = 7.112  # SR.28
+if BACK_LAND_BEARING_MIN <= 0.0:
+    raise AssertionError("the back land leaves the back strap's bore")
+# The back dome: MHA-DT-13's .06 on Ø.375 (cylinder_bank_layout
+# ARBOR_DOME_HEIGHT), scaled to the Ø5/16, is a .05 dome, SR.27 on this
+# diameter.  It prints its SR.27 as MHA-DT-22's head crown prints its SR.43;
+# its height follows and prints as a REF.
+BACK_CAP_R = 6.858  # SR.27
 BACK_CAP_SAG = BACK_CAP_R - math.sqrt(BACK_CAP_R**2 - (SHAFT_DIA / 2.0) ** 2)
 
 NECK_DIA = 10.414  # .41
@@ -288,6 +315,9 @@ OVERALL_LEN = SHAFT_LEN + BACK_CAP_SAG - (HEAD_FRONT_Z - HEAD_CAP_SAG)
 BACK_RIM_FROM_HEAD_REAR = SHAFT_LEN - HEAD_REAR_Z
 FRONT_JOURNAL_Z = HEAD_REAR_Z + FRONT_JOURNAL_FROM_HEAD_REAR
 BACK_JOURNAL_Z = HEAD_REAR_Z + BACK_JOURNAL_FROM_HEAD_REAR
+# The front land is JOURNAL_LEN long; the back land runs out at the dome root
+# (#4713: the back end is cut to fit at the back MHA-DT-14's outer face).
+BACK_LAND_LEN = SHAFT_LEN - BACK_JOURNAL_Z
 
 # drawing-guidelines.md rule 17 (walls and webs) worst-case web from the crossrod hole to either head
 # face.  Machinist review r3 of #1685 (clarity, 3 of 3 runs): "CENTRED ON Ø15
@@ -340,15 +370,27 @@ if min(HEAD_LEN, NECK_LEN, EXPOSED_SHAFT_LEN) <= 0.0:
     raise AssertionError("integral arbor axial spans must be positive")
 if not NECK_END_Z < FRONT_JOURNAL_Z < FRONT_JOURNAL_Z + JOURNAL_LEN < BACK_JOURNAL_Z:
     raise AssertionError("front journal land must sit on the exposed shaft")
-if BACK_JOURNAL_Z + JOURNAL_LEN >= SHAFT_LEN:
-    raise AssertionError("back journal land must end before the back crown")
-# Worst case, the back land's far end plus its finishing run-out still stops
-# short of the back-crown root.
+if not BACK_JOURNAL_Z < SHAFT_LEN:
+    raise AssertionError("back journal land must start before the dome root")
+if abs(on_xx_grid(BACK_RIM_FROM_HEAD_REAR) - BACK_RIM_FROM_HEAD_REAR) > 1e-9:
+    raise AssertionError("the dome root's reference station is off the .01 in grid")
+# The root at its longest: every band of the stack to the strap's outer face
+# at its long corner (the drum station's setting, the drum's printed length,
+# the strap's printed thickness).
+BACK_RIM_FROM_HEAD_REAR_MAX = (
+    BACK_RIM_FROM_HEAD_REAR
+    + DRUM_STATION_BAND
+    + DRUM_LEN_BAND[0]
+    + (STRAP_T_LIMITS[1] - STRAP_T)
+)
+# The supplied back end from the head rear face: the supply length less the
+# head and its crown.
+SUPPLY_FROM_HEAD_REAR = SUPPLY_LEN - HEAD_LEN - HEAD_CAP_SAG
 if (
-    BACK_JOURNAL_END_FROM_HEAD_REAR + LINEAR_XX_BAND + LAND_FINISH_RUNOUT
-    > BACK_RIM_FROM_HEAD_REAR - LINEAR_XX_BAND
+    BACK_RIM_FROM_HEAD_REAR_MAX + BACK_CAP_SAG + SUPPLY_FACING_ALLOWANCE
+    > SUPPLY_FROM_HEAD_REAR
 ):
-    raise AssertionError("back journal land runs into the back-crown root")
+    raise AssertionError("the supplied back end is too short to cut and dome to fit")
 # --- Bond lands and middle relief (#2360; owner, 2026-11-11) -----------------
 # The 6.06 in MHA-DT-01 bore is longer than a 5/16 jobber drill reaches, so
 # it is drilled from both ends (owner ruling 2026-11-24, fit audit question

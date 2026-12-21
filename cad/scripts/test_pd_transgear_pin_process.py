@@ -22,6 +22,7 @@ import pytest
 import _live_centre_tools as centre_tools
 import _process_plans
 import export_features
+import pd_transgear_pin_spec as spec
 
 STEM = "pd_transgear_pin"
 IN = 25.4
@@ -168,9 +169,13 @@ def test_the_journal_is_polished_to_its_band_top_and_accepted_on_its_mates(
 ) -> None:
     """Fit audit 2026-11-23: the journal is made to fit. The micrometer only
     steers the polish (never over the top of the shank's modelled band); the
-    mates tried on the journal accept it, and no step quotes the drawing
-    module's analysis band or clearance."""
-    low, high = (d / IN for d in features["outer"]["dia"])
+    mates tried on the journal accept it, and the export binds no band: the
+    REF, note 1's acceptance and the mates (prechips 0.11.94's fit by feel)."""
+    outer = features["outer"]
+    assert "dia" not in outer and "diametral_clearance" not in outer
+    assert outer["fit_feel"] == "EACH TURNS FREE, NO SHAKE"
+    high = outer["dia_ref"] / IN
+    low = (spec.DIA + min(spec.DIA_BAND)) / IN
     assert parameters["polish_stop_in"] == pytest.approx(high)
     assert parameters["polish_dia_min_in"] > parameters["polish_stop_in"]
     # The polish takes off no more than .0004: the finish-turned window's top
@@ -213,12 +218,13 @@ def test_the_head_regrip_stands_within_the_shops_stickout(
     head_dia = features["step_head"]["dia"][1] / IN
     radius = parameters["dome_datum_leaf_radius_min_in"]
     assert "step_land" not in features
-    shank_dia = features["outer"]["dia"]
+    shank_dia = features["outer"]["dia_ref"]
     # Head out: the bush's front on the shank under the head, past the faced
     # head.
     out = parameters["regrip_stickout_datum_in"]
     assert parameters["head_face_max_in"] < out
-    assert out <= ratio * shank_dia[0] / IN
+    assert out <= ratio * (spec.DIA + min(spec.DIA_BAND)) / IN
+    assert shank_dia == pytest.approx(spec.DIA)
     assert _cap(radius, head_dia) < parameters["head_face_max_in"]
     # No tip-out regrip: the tail out of the bush would break the rule.
     tail = features["step"]
@@ -315,7 +321,7 @@ def _live_centre_ops(
     stub = parameters["centre_stub_in"]
     start = parameters["turn_start_z_mm"] / IN - stub
     allowance = parameters["finish_allowance_in"]
-    journal_r = features["outer"]["dia"][0] / IN / 2
+    journal_r = (spec.DIA + min(spec.DIA_BAND)) / IN / 2
     tail_r = features["step"]["dia"][0] / IN / 2
     return {
         "Op 70: the journal roughed from the stub": (centre_tools.AR, start, journal_r + allowance),

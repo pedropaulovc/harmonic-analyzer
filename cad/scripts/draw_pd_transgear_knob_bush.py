@@ -75,7 +75,6 @@ from pd_transgear_knob_bush_geometry import (
     WALL_STATED_MIN,
 )
 from pd_transgear_knob_bush_spec import (
-    BORE_BAND,
     BORE_CALLOUT,
     BORE_NOTE,
     DIMENSION_CALLOUTS,
@@ -84,6 +83,7 @@ from pd_transgear_knob_bush_spec import (
     FINISH_CAPTIONS,
     GEOMETRIC_CONTROLS,
     GEOMETRIC_TOLERANCES_MM,
+    KNOB_SHAFT_NUMBER,
     PART_DATUMS,
     PLATE_NUMBER,
     PRESS_CALLOUT,
@@ -247,10 +247,13 @@ SECTION_POSITION_TOL_M = 1e-4
 # reference and the interference, so the traveler prints the fit to the
 # measured mate with no analysis band); the shoulder's station its ±.001 and
 # its root R.005 MAX; the length at the title block's three-place band (owner
-# ruling 2026-12-13, Option C); the bore its H7 band, reamed
-# through after pressing in MHA-PD-19 (MHA-PD-00), square to A, under the
-# stated wall. Each ``span`` is a diameter's model-Y extent. The sheet's one
-# numbered note is the bore's fit statement.  The declarations print nothing.
+# ruling 2026-12-13, Option C); the bore its reamer's size and no band
+# (exported as that size and the MHA-PD-08 knob shaft it is accepted on,
+# prechips' no-band hole),
+# reamed through after pressing in MHA-PD-19 (MHA-PD-00), square to A,
+# under the stated wall. Each ``span`` is a diameter's model-Y extent. The
+# sheet's one numbered note is the bore's fit statement.  The declarations
+# print nothing.
 DRAWING_NOTES = BORE_NOTE
 _P = DRAWING_PRECISION_BY_NAME
 _SELF = "draw_pd_transgear_knob_bush"
@@ -416,16 +419,13 @@ requirement(
     "bore",
     kind="hole",
     faces=(CylinderFace(BORE_DIA),),
-    requirements=("dia", "thru", "perpendicularity"),
+    requirements=("dia_ref", "mate", "thru", "perpendicularity"),
     fields={
         "axis": ([0.0, 1.0, 0.0], ("__frame__",)),
         "at": ([0.0, 0.0, 0.0], ("__frame__",)),
         "span": ([0.0, LENGTH], ((_GEOM, "LENGTH"),)),
-        "dia": (
-            limits(BORE_DIA, _P["BoreDia"], BORE_BAND, unit=UNIT),
-            ((_GEOM, "BORE_DIA"), "BORE_BAND", (_SELF, "FACE_KEEP")),
-        ),
-        "nominal_dia": (BORE_DIA, ((_GEOM, "BORE_DIA"),)),
+        "dia_ref": (BORE_DIA, ((_GEOM, "BORE_DIA"), (_SELF, "FACE_KEEP"))),
+        "mate": (KNOB_SHAFT_NUMBER, ("KNOB_SHAFT_NUMBER", "BORE_NOTE")),
         "thru": (True, ("BORE_CALLOUT",)),
         "process": ("ream", ("BORE_CALLOUT",)),
         "made_at": ("assembly", ("BORE_CALLOUT",)),
@@ -437,7 +437,7 @@ requirement(
         "datum": ("shoulder", ("GEOMETRIC_CONTROLS", "PART_DATUMS")),
         "callout": (BORE_CALLOUT, ("BORE_CALLOUT",)),
     },
-    precision={"dia": _P["BoreDia"]},
+    precision={"dia_ref": _P["BoreDia"]},
 )
 
 

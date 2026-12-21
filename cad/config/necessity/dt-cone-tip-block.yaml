@@ -12,7 +12,7 @@
 # the thread class minimum, at .XX the bushing's worst-case air is 0.008 mm,
 # under a shop reading, step 23's .010 leaf rejects in-print builds (0.262
 # mm look air against 0.267) and the web is .0762, under the .080 target;
-# at .XXX they are 0.036 mm, 0.291 mm and .0812.
+# at .XXX they are 0.022 mm, 0.276 mm and .0812.
 # The axis height, made to the measured MHA-DT-05 journal axis height within
 # +/-.003 (note 2; fit audit 2026-11-23 F09, kept): T006's pivot runs in the
 # end screw's hole, and build_dt_drive_train_assembly books this residual

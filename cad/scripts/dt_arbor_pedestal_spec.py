@@ -158,7 +158,7 @@ SURFACE_FINISHES = (
     # (farm run 20261124T110807008Z, 3 of 3 runs): its Ra 125 was
     # over-specification beside the foot's one locating-seat Ra 125.
     # The foot seat mates the pedestal to harmonic-base: on a part that may be
-    # left as-cast elsewhere, the one face that MUST be cut says so.
+    # left as the bar came elsewhere, the one face that MUST be cut says so.
     SurfaceFinishControl(
         "foot_seat", SEAT_UM, PlanarFace((0, -1, 0), 0.0), display_unit=UNIT
     ),
