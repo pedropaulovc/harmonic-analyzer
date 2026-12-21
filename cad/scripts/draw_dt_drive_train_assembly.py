@@ -638,6 +638,9 @@ CONE_TIP_DETAIL_LETTER_CLEARANCE = CLUSTER_BALLOON_CLEARANCE["cone-set"]
 # The boundary circle's radius beyond the parts' half-diagonal, at the parent's
 # scale, so its line clears their ink.
 CONE_TIP_DETAIL_BOUNDARY_PAD = 0.002
+# The boundary line's air round every 1:3 view balloon: the PR #4698 review
+# (run 20261221T024409823Z) found the circle through balloon 15's numerals.
+CONE_TIP_DETAIL_BOUNDARY_CLEARANCE = CLUSTER_BALLOON_CLEARANCE["cone-set"]
 
 # --- note fields (x0, top, x1, bottom), metres --------------------------------
 # Tops sit under the one-line sheet heading at HEADING_XY.  Sheet 7's right
@@ -3194,6 +3197,42 @@ def cone_tip_detail_boundary(
     return centre, half_diagonal * ratio + CONE_TIP_DETAIL_BOUNDARY_PAD
 
 
+def cone_tip_boundary_clear_of_balloons(
+    centre: tuple[float, float],
+    radius: float,
+    detail_outline: tuple[float, float, float, float],
+    ratio: float,
+    balloons: Sequence[tuple[float, float]],
+) -> float:
+    """The boundary radius, sheet m, shrunk until its line clears every 1:3
+    view balloon circle (centres ``balloons``) by the clearance.  The
+    half-diagonal circle is the box's; the parts' ink seldom reaches its
+    corners, so it may shrink to the box's longer half-side (at the parent's
+    scale, plus the pad), which still spans the parts' extent along it.
+    Raises when that floor is reached."""
+    x0, y0, x1, y1 = detail_outline
+    floor = max(x1 - x0, y1 - y0) / 2.0 * ratio + CONE_TIP_DETAIL_BOUNDARY_PAD
+    # A line moved to exactly ``reach`` inside a balloon clears it: the
+    # nanometre keeps rounding from striking it again.
+    reach = BALLOON_DIAMETER / 2.0 + CONE_TIP_DETAIL_BOUNDARY_CLEARANCE
+    strike = reach - 1e-9
+    for _ in range(len(balloons) + 1):
+        struck = [
+            distance
+            for distance in (math.dist(balloon, centre) for balloon in balloons)
+            if abs(distance - radius) < strike
+        ]
+        if not struck:
+            return radius
+        radius = min(struck) - reach
+        if radius < floor:
+            break
+    raise RuntimeError(
+        "cone tip detail: its boundary circle cannot clear the 1:3 view's balloons "
+        f"above the parts' half-side ({floor * 1000.0:.1f} mm)"
+    )
+
+
 def _segment_meets_box(
     segment: LeaderSegment, box: tuple[float, float, float, float]
 ) -> bool:
@@ -5238,6 +5277,13 @@ def _balloon_cone_tip_detail(
     )
     ratio = (parent_scale[0] / parent_scale[1]) / (scale[0] / scale[1])
     centre, radius = cone_tip_detail_boundary(outline, origin, parent_origin, ratio)
+    # The final uncross only swaps balloons between ring slots, so the slots
+    # read here are the ones the audit reads.
+    parent_leaders = _placed_balloon_leaders(adapter, parent_balloons)
+    balloon_centres = [_leader_centre(segments) for segments in parent_leaders.values()]
+    radius = cone_tip_boundary_clear_of_balloons(
+        centre, radius, outline, ratio, balloon_centres
+    )
     _setting_circle(adapter, parent, centre, radius)
     adapter.currentModel.ClearSelection2(True)
     # The letter is the 1:3 view's own note, as DETAIL A's is its parent's.
@@ -5247,9 +5293,6 @@ def _balloon_cone_tip_detail(
         raise RuntimeError(f"cannot activate the cone set view for the {label} letter")
     letter = add_note_block(adapter, CONE_TIP_DETAIL_LETTER, centre, label=f"{label} letter")
     letter_extent = note_extent(adapter, letter, label=f"{label} letter")
-    # The final uncross only swaps balloons between ring slots, so the slots
-    # read here are the ones the audit reads.
-    parent_leaders = _placed_balloon_leaders(adapter, parent_balloons)
     anchor_note(
         adapter,
         letter,
@@ -5257,7 +5300,7 @@ def _balloon_cone_tip_detail(
             centre,
             radius,
             (letter_extent[2] - letter_extent[0], letter_extent[3] - letter_extent[1]),
-            [_leader_centre(segments) for segments in parent_leaders.values()],
+            balloon_centres,
             [segment for segments in parent_leaders.values() for segment in segments],
         ),
         label=f"{label} letter",

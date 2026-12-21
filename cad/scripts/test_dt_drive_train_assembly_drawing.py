@@ -2425,6 +2425,33 @@ def test_the_cone_tip_boundary_circles_the_detail_parts_on_the_1_3_view() -> Non
             assert gap == pytest.approx(drawing.CONE_TIP_DETAIL_BOUNDARY_PAD)
 
 
+def test_the_cone_tip_boundary_shrinks_off_a_struck_balloon() -> None:
+    """PR #4698's review found the circle through balloon 15's numerals: the
+    line moves inside every 1:3 balloon it would strike, by the clearance,
+    and leaves alone one it already clears."""
+    (cx, cy), r = (0.1820, 0.1150), 0.0340
+    reach = drawing.BALLOON_DIAMETER / 2 + drawing.CONE_TIP_DETAIL_BOUNDARY_CLEARANCE
+    struck = (cx - 0.0365 * math.sin(math.radians(30)), cy - 0.0365 * math.cos(math.radians(30)))
+    far = (cx + r + reach + 0.004, cy)
+    outline = (0.0, 0.0, 0.040, 0.020)  # half-side 20 mm at 1:1 (ratio 1)
+    radius = drawing.cone_tip_boundary_clear_of_balloons(
+        (cx, cy), r, outline, 1.0, [struck, far]
+    )
+    assert radius == pytest.approx(0.0365 - reach)
+    for balloon in (struck, far):
+        assert abs(math.dist(balloon, (cx, cy)) - radius) >= reach - 1e-12
+    assert drawing.cone_tip_boundary_clear_of_balloons((cx, cy), r, outline, 1.0, [far]) == r
+
+
+def test_a_cone_tip_boundary_that_would_cut_the_parts_is_refused() -> None:
+    (cx, cy), r = (0.1820, 0.1150), 0.0340
+    outline = (0.0, 0.0, 0.064, 0.020)  # half-side 32 mm + pad: no room inside
+    with pytest.raises(RuntimeError, match="cannot clear"):
+        drawing.cone_tip_boundary_clear_of_balloons(
+            (cx, cy), r, outline, 1.0, [(cx, cy - 0.0345)]
+        )
+
+
 # r9 (run 20261112T135520653Z): sheet 4's boundary circle and the letter box
 # the audit read, which balloon 15 overlapped at 225 degrees.
 R9_BOUNDARY = ((0.1820, 0.1150), 0.0340)
