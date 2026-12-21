@@ -12,7 +12,7 @@
   <line class="centre-line" x1="7" y1="170.0" x2="745" y2="170.0"/>
   <line class="datum" x1="537.50" y1="46" x2="537.50" y2="84"/>
   <text class="datum-label" x="543.50" y="58">Z0</text>
-  <path class="cutter" d="M492.00 173.38L597.50 173.38L597.50 201.50L492.00 201.50Z"/>
+  <path class="cutter" d="M495.50 173.38L597.50 173.38L597.50 201.50L495.50 201.50Q488.50 187.44 495.50 173.38Z"/>
   <rect class="cutter" x="597.50" y="159.38" width="110" height="56.12"/>
   <text class="label" x="603.50" y="191.38">boring holder</text>
   <line class="arrow" x1="687.50" y1="235.50" x2="607.50" y2="235.50"/>

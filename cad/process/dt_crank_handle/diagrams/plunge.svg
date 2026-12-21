@@ -12,7 +12,7 @@
   <line class="centre-line" x1="7" y1="170.0" x2="745" y2="170.0"/>
   <line class="datum" x1="537.50" y1="46" x2="537.50" y2="84"/>
   <text class="datum-label" x="543.50" y="58">Z0</text>
-  <path class="cutter" d="M492.50 151.25L687.50 151.25L683.50 170.00L687.50 188.75L492.50 188.75Z"/>
+  <path class="cutter" d="M497.00 151.25L687.50 151.25L683.50 170.00L687.50 188.75L497.00 188.75Q488.00 170.00 497.00 151.25Z"/>
   <line class="arrow" x1="657.50" y1="230.00" x2="577.50" y2="230.00"/>
   <text class="label" x="200" y="300.00">1/4 end mill from the tailstock, plunged {{process.plunge_depth_in:.2dot}} on the quill scale</text>
 </svg>

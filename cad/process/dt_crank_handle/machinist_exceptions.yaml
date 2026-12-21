@@ -1,0 +1,6 @@
+machinist_exceptions:
+  - id: TV-001
+    where: "Setup 2, Ops from the nose half's stepping to the part-off: the nose half turned, filed and parted with the tailstock right back"
+    finding: "After the counterbore removes the dead centre's seat, the nose half is turned, filed and parted with nothing at the outboard end: the oak stands 2.65 out of the 4-jaw, about 3 diameters of the Ø.90 round and more of the waist"
+    reason: "Delegated ruling 2026-12-21 (coordinator, #2144; precedent the MHA-DT-07 Setup 4 rigidity exception of 2026-12-20): every cut of those ops lies 0.5-1.2 in from the jaw fronts, light cuts in oak, and the 3-diameter screen counts the uncut overhang beyond them. No support exists there: a centre in the Ø.420 counterbore bears on its .010 oak lip, the cup's seat, and boring the counterbore after the whole profile would put a boring cut 2.65 out on the slender waist, which is worse. The counterbore is bored while the nose half is still the stiff round."
+    kind: accept

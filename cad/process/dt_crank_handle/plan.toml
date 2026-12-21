@@ -140,13 +140,15 @@ step_over_in = 0.02
 swell_rows = 6
 # The counterbore: the 1/4 end mill plunged short of the floor, then bored
 # from its .250 to the drawing's diameter in passes of .020 a side at most,
-# the boring end mill's end taking the floor to D. D is held to .305-.315 so
-# that with the overall's band the nose-to-floor length holds its 1.58-1.60.
+# the boring end mill's end taking the floor to D. D aims .310 and is
+# accepted .305-.325: any D to .325 leaves an L inside the overall's band
+# whose L less D holds the nose-to-floor 1.58-1.60 (the bench rubs L to
+# suit); deeper than .325 no L does.
 plunge_depth_in = 0.3
 bore_pass_in = 0.02
 depth_aim_in = 0.31
 depth_min_in = 0.305
-depth_max_in = 0.315
+depth_max_in = 0.325
 # The nose's station (the drawing's overall length) and the blade's
 # tailstock-side face .010 past it: the bench sands the stump off to the
 # drawing's band.
@@ -441,8 +443,8 @@ diagram = { file = "diagrams/counterbore.svg", alt = "To scale: the 3/16 end mil
 rpm = 1500
 feed = "carriage handwheel, light, to the floor"
 cut_diameter_mm = 10.668
-inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.3dot}}–{{cad.counterbore_dia_max_in:.3dot}} (the MHA-DT-40 cup slides in); D {{process.depth_min_in:.3dot}}–{{process.depth_max_in:.3dot}}, written down. Small or shallow: another pass. Large or deep: saw another piece ({{setup.saw-piece}})."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }, { gauge = "calipers", band_mm = [7.747, 8.001] }]
+inspection = "Counterbore Ø{{cad.counterbore_dia_min_in:.3dot}}–{{cad.counterbore_dia_max_in:.3dot}} (the MHA-DT-40 cup slides in); D {{process.depth_min_in:.3dot}}–{{process.depth_max_in:.3dot}}, written down for {{op.rub-nose-length}}. Small or shallow: another pass. Large, or D over {{process.depth_max_in:.3dot}}: saw another piece ({{setup.saw-piece}})."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.counterbore_dia_band_mm}}" }, { gauge = "calipers", band_mm = [7.747, 8.255] }]
 
 [[setups.operations]]
 id = "step-nose-half"
@@ -504,7 +506,7 @@ tool = "roll-220"
 drilling = "none"
 sizing = "other"
 uses = ["plate"]
-instruction = "Lay a strip of the 220 roll face up on the surface plate. Rub the nose on it, the handle held upright, until the neck's stump is gone and the face is flat. Calipers: the overall, nose face to end face: L. Rub on until it reads {{cad.end_face_station_max_in:.3dot}} or under. L less D ({{op.bore-counterbore}}) is the nose-to-floor length."
+instruction = "Lay a strip of the 220 roll face up on the surface plate. Rub the nose on it, the handle held upright, until the neck's stump is gone and the face is flat. Calipers: the overall, nose face to end face: L. Rub on until it reads {{cad.end_face_station_max_in:.3dot}} or under; with D ({{op.bore-counterbore}}) over {{process.depth_aim_in:.3dot}}, stop at the first such reading, so L less D stays {{cad.counterbore_floor_station_min_in:.2dot}} or over. L less D is the nose-to-floor length."
 inspection = "L {{cad.end_face_station_min_in:.3dot}}–{{cad.end_face_station_max_in:.3dot}}; L less D {{cad.counterbore_floor_station_min_in:.2dot}}–{{cad.counterbore_floor_station_max_in:.2dot}} (both set the handle's end play on MHA-DT-32). Under either: the handle is scrap; make another from {{setup.saw-piece}}."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.end_face_station_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.counterbore_floor_station_band_mm}}" }]
 
@@ -573,7 +575,7 @@ tool = "drill-15"
 drilling = "none"
 sizing = "other"
 instruction = "Dry: a strip of blue tape on the surface plate. Push the MHA-DT-40 cup, bottom first, into the counterbore and stand the handle on its end face on the tape: the cup's rim on the tape too. Drop the #15 drill, shank first, down the hole from the nose until it stops on the tape: its shank passes the cup's floor hole. Lift the handle off and shake the cup out."
-inspection = "The cup slides in without force; its rim sits on the plate with the end face (no rock); the drill drops through. Tight: the counterbore is small; see {{op.bore-counterbore}}."
+inspection = "The cup slides in without force; its rim sits on the plate with the end face (no rock); the drill drops through. Tight: wrap 320 paper round a 3/8 dowel, turn it a few times in the counterbore against its wall, blow out the dust and try again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -582,6 +584,6 @@ speed_kind = "other"
 tool = "epoxy"
 drilling = "none"
 sizing = "other"
-instruction = "Mix a pea of the 30-minute epoxy; a match stick spreads a thin film round the cup's outside only (none on its bottom or inside it) and the counterbore's wall. Cup in, handle on the tape, drill in, as in {{op.dry-fit-cup}}; press down so rim and end face both bear on the plate. Wipe off the squeeze-out. Leave it 24 hours; twist the drill out, peel the tape."
-inspection = "Rim flush with the end face: a fingernail dragged across the joint catches on no step. No epoxy in the cup's bore or floor hole, none on the end face. Proud or sunk: the cup did not seat on the plate; scrape it out and glue again before the epoxy cures."
+instruction = "A thin film of the 30-minute epoxy (a pea, spread with a match stick) on the cup's outside only and the counterbore's wall. Cup in, handle on the tape, drill in, as in {{op.dry-fit-cup}}; press rim and end face onto the plate; wipe off the squeeze-out. Still soft: a fingernail across the rim's joint; a step, press down again. Leave it 24 hours; twist the drill out, peel the tape."
+inspection = "Rim flush: a fingernail across the joint catches on no step. No epoxy in the bore, the floor hole or on the end face (pare any off with a knife). A step: the handle is scrap; make another from {{setup.saw-piece}}."
 gauge_checks = "other"

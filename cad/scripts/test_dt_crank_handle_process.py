@@ -120,12 +120,14 @@ def test_the_dead_centre_seat_lies_in_the_oak_the_counterbore_removes() -> None:
 
 
 def test_the_counterbore_depth_holds_the_nose_to_floor_length() -> None:
-    # D is process-held so that with the overall's band the floor's station
-    # (the nose-to-floor length, which sets the end play) holds its band.
+    # Every accepted D leaves an overall inside its band whose floor station
+    # (the nose-to-floor length, which sets the end play) holds its band: the
+    # bench rubs L to suit D.
     overall = END["station"]
     floor = FLOOR["station"]
-    assert (overall[0] - P["depth_max_in"] * IN) >= floor[0] - 1e-9
-    assert (overall[1] - P["depth_min_in"] * IN) <= floor[1] + 1e-9
+    for depth_in in (P["depth_min_in"], P["depth_aim_in"], P["depth_max_in"]):
+        d = depth_in * IN
+        assert max(overall[0], floor[0] + d) <= min(overall[1], floor[1] + d) + 1e-9
     depth = FEATURES["counterbore"]["depth"]
     assert depth[0] <= P["depth_min_in"] * IN < P["depth_aim_in"] * IN < P["depth_max_in"] * IN <= depth[1]
     assert P["plunge_depth_in"] < P["depth_min_in"]
