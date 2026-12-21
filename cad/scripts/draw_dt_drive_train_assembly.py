@@ -161,6 +161,7 @@ import dt_drive_train_steps as steps
 import dt_pinion_cam_geometry as cam_geometry
 from dt_pinion_arbor_collar_spec import PIN_END_DEPTH_SPREAD_TEXT as COLLAR_PIN_DEPTH_SPREAD
 from dt_pinion_arbor_geometry import (
+    BACK_CAP_SAG as ARBOR_BACK_CAP_SAG,
     HEAD_CAP_SAG as ARBOR_HEAD_CAP_SAG,
     HEAD_FRONT_Z as ARBOR_HEAD_FRONT_Z,
     HEAD_REAR_Z as ARBOR_HEAD_REAR_Z,
@@ -2150,8 +2151,22 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
         (
             f"THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",
             f"THRU BOTH, SUB-FLUSH ({acceptance_ref('collar-pin-ends')}).\n"
-            "CHECK THAT MHA-DT-VN-63 DOES NOT PUSH OUT BY HAND.\nSLIDE ",
+            "CHECK THAT MHA-DT-VN-63 DOES NOT PUSH OUT BY HAND.\n"
+            # #4713 (delegated ruling 2026-12-20, Main, owner review #2144;
+            # precedent: MHA-DT-13 cut-then-dome, step 9H-9J): MHA-DT-22's back end is cut to fit,
+            # its dome root at the back MHA-DT-14's outer face with MHA-DT-01
+            # hard on it.  Done here, before the front strap and the bond, so
+            # only the pinned collar rides the arbor through the lathe spindle
+            # and step 12 degreases after the turning.
+            f"SLIDE MHA-DT-01 ON DRY TO ITS VIEW {DRUM_VIEW_LETTER} STATION (SHEET {BANK_SETTINGS_SHEET}).\n"
+            "SLIDE THE BACK MHA-DT-14 ON UNTIL IT TOUCHES MHA-DT-01.\n"
+            "SCRIBE MHA-DT-22 AT THAT MHA-DT-14'S OUTER FACE.\n"
+            "SLIDE BOTH OFF.\n"
+            f"TURN MHA-DT-22 TO THE SCRIBE + {inch_text(ARBOR_BACK_CAP_SAG, 2)} "
+            f"({inch_text(ARBOR_BACK_CAP_SAG, 2)} DOME, MHA-DT-22 NOTE 4).\n"
+            "SLIDE ",
         ),
+        ("ON BEHIND IT.", "ON BEHIND MHA-DT-33."),
     ),
     # Keep step 14 to one printed line on sheet 10 so step 11C's collar-pin
     # hand drive-fit check fits without overflowing the left note field.
@@ -2824,9 +2839,11 @@ BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
 # covers and #2383's drum stop added sheet 12, so the rig splits at whole
 # steps: 13 and 16 (sheets 10-11), 20, 21 and 23 (sheets 11-12), step 23
 # heading its own field.  Step 18E stays on CONTINUATION_SHEET, where the
-# checks' tip-gap reset cites it.
+# checks' tip-gap reset cites it.  #4713's cut-to-fit lines (11D-11H) moved
+# the first split back into step 12, at its wet bond (12E): the dry fit
+# stays with the collar on the left, the bond opens the right field.
 RIG_SPLITS = (
-    (str(steps.step_number("handle-bonded")), RIG_SEQUENCE_HEADING),
+    (f"{steps.step_number('drum-bonded')}E", RIG_SEQUENCE_HEADING),
     (
         str(steps.step_number("straps-pinned-to-torque-shaft")),
         f"{RIG_SEQUENCE_HEADING} {CODE_KEY_POINTER}",

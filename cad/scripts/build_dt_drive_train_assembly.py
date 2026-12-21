@@ -2046,24 +2046,24 @@ SPRING_TO_LIFT_ROD = (
 # --- return spring across the engage swing (analytic, #158) ------------------
 # Gravity moments of the swing cluster about the pivot (parked, engaged) in
 # N.mm, both acting into mesh. Measured with diagnostics/collect_dt_swing_gravity.py
-# on farm run 20261220T090837113Z-87ff66d1db854df2b2cab84cc3c3b521 (b53c6324bc,
-# #4678: the cam pin's .82 overall on its grid) using hybrid volumes (mesh for
-# drum/brackets, analytic for the other five; brass 8500 nominal / 8800
-# corner, steel 7800 kg/m^3). Update SWING_GRAVITY_BASIS and
+# on farm run 20261221T031746564Z-22fc8e6ae9c842dc844ab15def567055 (4c6849d9c0,
+# #4713: MHA-DT-22's back end domed and cut to fit at the back strap) using
+# hybrid volumes (mesh for drum/brackets, analytic for the other five; brass
+# 8500 nominal / 8800 corner, steel 7800 kg/m^3). Update SWING_GRAVITY_BASIS and
 # SWING_GRAVITY_FINGERPRINT together (DEVELOPING.md).
-SWING_GRAVITY_NMM = (14.975717449829334, 25.470293134735844)
-SWING_GRAVITY_CORNER_NMM = (15.28042701294504, 25.982570338608387)
+SWING_GRAVITY_NMM = (14.77418948935755, 25.131484667298867)
+SWING_GRAVITY_CORNER_NMM = (15.078899052473256, 25.64376187117141)
 # Frozen calibration basis: part -> (count, volume mm^3, density kg/m^3).
 SWING_GRAVITY_BASIS = {
     "dt-alignment-pinion": (1, 26128.94294339178, 8500.0),
-    "dt-pinion-arbor": (1, 13453.741545886222, 7800.0),
+    "dt-pinion-arbor": (1, 12789.084339601684, 7800.0),
     "dt-pinion-pivot-shaft": (1, 6219.3351191767015, 7800.0),
     "dt-pinion-bracket": (2, 4642.1329136524455, 7800.0),
     "dt-pinion-arbor-collar": (1, 2113.391953300099, 7800.0),
     "dt-pinion-handle": (1, 2059.2591950522306, 7800.0),
     "dt-pinion-cam-pin": (2, 253.48251121232033, 7800.0),
 }
-SWING_GRAVITY_MASS_G = 484.4642925913595
+SWING_GRAVITY_MASS_G = 479.2799663823401
 # Frozen governing dimensions of the native-STL calibration (kept independent
 # of live config so support-layout tests flag drift).
 SWING_GRAVITY_FINGERPRINT = {

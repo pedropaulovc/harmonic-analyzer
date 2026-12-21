@@ -1580,7 +1580,7 @@ def test_drum_is_bonded_after_the_arbor_passes_the_front_strap() -> None:
     """The front strap bore is closed: a bonded drum can no longer pass it."""
     import dt_drive_train_steps as steps
 
-    assert "FRONT MHA-DT-14 ON BEHIND IT" in _rig_step_body("arbor-collar-pinned")
+    assert "FRONT MHA-DT-14 ON BEHIND MHA-DT-33" in _rig_step_body("arbor-collar-pinned")
     assert "BOND MHA-DT-22 INTO MHA-DT-01 WITH LOCTITE 638" in _rig_step_body("drum-bonded")
     assert "IN THE BACK MHA-DT-14 TOP BORE" in _rig_step_body("cluster-hung")
     order = [
@@ -1588,6 +1588,34 @@ def test_drum_is_bonded_after_the_arbor_passes_the_front_strap() -> None:
         for key in ("arbor-collar-pinned", "drum-bonded", "cluster-hung")
     ]
     assert order == sorted(order)
+
+
+def test_arbor_back_end_is_cut_to_fit_before_the_front_strap_and_the_bond() -> None:
+    """#4713: MHA-DT-22's back end is cut to fit, its dome root at the back
+    MHA-DT-14's outer face with MHA-DT-01 at its station and the strap on
+    it (the model's stack).  It is scribed and turned after the collar is
+    pinned and before the front strap goes on (only the collar rides the
+    arbor through the lathe spindle), so step 12 degreases after the
+    turning; the dome is MHA-DT-22's own."""
+    import dt_pinion_arbor_geometry as arbor
+
+    body = _rig_step_body("arbor-collar-pinned")
+    lines = (
+        f"SLIDE MHA-DT-01 ON DRY TO ITS VIEW {drawing.DRUM_VIEW_LETTER} STATION",
+        "SLIDE THE BACK MHA-DT-14 ON UNTIL IT TOUCHES MHA-DT-01.",
+        "SCRIBE MHA-DT-22 AT THAT MHA-DT-14'S OUTER FACE.",
+        "SLIDE BOTH OFF.",
+        "TURN MHA-DT-22 TO THE SCRIBE + .05 (.05 DOME, MHA-DT-22 NOTE 4).",
+        "FRONT MHA-DT-14 ON BEHIND MHA-DT-33",
+    )
+    at = [body.index(line) for line in lines]
+    assert at == sorted(at)
+    assert body.index("DOES NOT PUSH OUT BY HAND") < at[0]
+    assert round(arbor.BACK_CAP_SAG / 25.4, 2) == 0.05
+    assert arbor.SHAFT_LEN == pytest.approx(
+        arbor.HEAD_REAR_Z + arbor.DRUM_STATION + arbor.DRUM_LEN + arbor.STRAP_T
+    )
+    assert _rig_step_body("drum-bonded").startswith("DEGREASE")
 
 
 def test_drum_station_is_found_dry_and_held_by_a_pin_gauge_stop_when_wet() -> None:

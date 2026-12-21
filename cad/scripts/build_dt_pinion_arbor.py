@@ -47,7 +47,7 @@ from dt_pinion_arbor_spec import (
     BACK_RIM_FROM_HEAD_REAR,
     BACK_CAP_R,
     BACK_CAP_SAG,
-    BACK_JOURNAL_END_FROM_HEAD_REAR,
+    BACK_LAND_LEN,
     BACK_JOURNAL_FROM_HEAD_REAR,
     BACK_JOURNAL_Z,
     BOND_RELIEF_BACK_FROM_HEAD_REAR,
@@ -85,8 +85,8 @@ from dt_pinion_arbor_spec import (
 # The sheet's marked set: the spec's plus the two plain spans' diameters
 # (dt_pinion_arbor_notes), so dt_pinion_arbor_spec's other readers keep theirs.
 from dt_pinion_arbor_notes import (
-    BACK_STUB_DIA_PREFIX,
-    BACK_STUB_DIA_SUFFIX,
+    COLLAR_SPAN_DIA_PREFIX,
+    COLLAR_SPAN_DIA_SUFFIX,
     BOND_LAND_DIA_PREFIX,
     BOND_LAND_DIA_SUFFIX,
     DRAWING_DIMENSIONS,
@@ -126,7 +126,6 @@ V_BOND_RELIEF = math.pi * (SHAFT_R**2 - BOND_RELIEF_R**2) * BOND_RELIEF_LEN
 RELIEF_DIA_POINT_FROM_FRONT = 14.5
 # Split lines overhang the shaft flank so projection splits both sides of the Top plane.
 SPLIT_OVERHANG = 2.0
-JOURNAL_AREA = math.pi * SHAFT_DIA * JOURNAL_LEN
 # Journal 2X diameter witness sits 2 mm inside the crown-side end so extensions
 # stay ~1 mm and text hangs away from the land end (Main, 2026-09-24).
 JOURNAL_DIA_POINT_FROM_CROWN_END = 2.0
@@ -136,8 +135,8 @@ JOURNAL_DIA_POINT_LEN = 1.0
 # that looks like a step (Main, c3419623).
 DRUM_STATION_POINT_X = SHAFT_R
 DRUM_STATION_POINT_LEN = 1.0
-# Plain Ø5/16 spans (both bond lands and back stub, fan-out dt-fab-3 round 3)
-# use flank construction witnesses (dt_pinion_arbor_notes.SPAN_REFERENCES).
+# Plain Ø5/16 spans (both bond lands and the collar span, fan-out dt-fab-3
+# round 3) use flank construction witnesses (dt_pinion_arbor_notes.SPAN_REFERENCES).
 
 
 def _perpendicular_cylinder_intersection(hole_radius: float, body_radius: float) -> float:
@@ -278,9 +277,9 @@ def _shaft_faces(adapter) -> list[object]:
     return faces
 
 
-def _journal_face(adapter, prefix: str, journal_z: float) -> object:
+def _journal_face(adapter, prefix: str, journal_z: float, land_len: float) -> object:
     label = f"{prefix} land"
-    spec = CylinderFace(SHAFT_DIA, contains_z_mm=journal_z + JOURNAL_LEN / 2.0)
+    spec = CylinderFace(SHAFT_DIA, contains_z_mm=journal_z + land_len / 2.0)
     return resolve_faces(adapter.currentModel, {label: spec})[label]
 
 
@@ -290,19 +289,25 @@ def _add_journal_land(
     prefix: str,
     journal_z: float,
     station_expression: str,
-    end_station_expression: str,
+    end_station_expression: str | None,
     diameter: bool,
 ) -> list[tuple[str, str]]:
     """Split one MHA-DT-14 journal land off the Ø5/16 shaft and dimension it.
 
-    Top-plane sketch with two cross lines projected both ways to split the
-    cylinder face, a flank construction witness, and baseline end stations from
-    the head shoulder (#1038 delegated ruling (a)). When ``diameter`` is True,
-    also adds the shared 2X journal diameter (drawing-simplicity-policy.md).
+    Top-plane sketch with cross lines projected both ways to split the
+    cylinder face, a flank construction witness, and baseline stations from
+    the head shoulder (#1038 delegated ruling (a)). With no
+    ``end_station_expression`` the land runs out at the dome root (the back
+    land, #4713): one split line at its head-side end, the witness to the
+    root, and no end station of its own (BackRimReference prints the root).
+    When ``diameter`` is True, also adds the shared 2X journal diameter
+    (drawing-simplicity-policy.md).
     """
     feature_name = f"{prefix}Reference"
+    runs_out = end_station_expression is None
+    land_len = BACK_LAND_LEN if runs_out else JOURNAL_LEN
     start_v = -journal_z
-    end_v = -(journal_z + JOURNAL_LEN)
+    end_v = -(journal_z + land_len)
     reach = SHAFT_R + SPLIT_OVERHANG
     dims = SketchDims()
     check(f"create sketch {feature_name}", adapter.create_sketch("Top"))
@@ -315,10 +320,12 @@ def _add_journal_land(
         f"{feature_name} head-side split",
         adapter.add_line(-reach, start_v, reach, start_v),
     )
-    far = check(
-        f"{feature_name} crown-side split",
-        adapter.add_line(-reach, end_v, reach, end_v),
-    )
+    far = None
+    if not runs_out:
+        far = check(
+            f"{feature_name} crown-side split",
+            adapter.add_line(-reach, end_v, reach, end_v),
+        )
     witness = check(
         f"{feature_name} flank witness",
         adapter.add_line(SHAFT_R, start_v, SHAFT_R, end_v),
@@ -343,19 +350,26 @@ def _add_journal_land(
         (axis, "vertical"),
         (witness, "vertical"),
         (near, "horizontal"),
-        (far, "horizontal"),
+        *(() if far is None else ((far, "horizontal"),)),
     ):
         check(
             f"{feature_name} {line} {relation}",
             adapter.add_sketch_constraint(line, None, relation),
         )
-    for first, second, relation in (
-        (f"{axis}.end", far, "midpoint"),
-        (f"{near}.start", f"{far}.start", "vertical_points"),
-        (f"{near}.end", f"{far}.end", "vertical_points"),
-        (f"{witness}.start", f"{near}.start", "horizontal_points"),
-        (f"{witness}.end", f"{axis}.end", "horizontal_points"),
-    ):
+    if far is None:
+        relations = (
+            (f"{witness}.start", f"{near}.start", "horizontal_points"),
+            (f"{witness}.end", f"{axis}.end", "horizontal_points"),
+        )
+    else:
+        relations = (
+            (f"{axis}.end", far, "midpoint"),
+            (f"{near}.start", f"{far}.start", "vertical_points"),
+            (f"{near}.end", f"{far}.end", "vertical_points"),
+            (f"{witness}.start", f"{near}.start", "horizontal_points"),
+            (f"{witness}.end", f"{axis}.end", "horizontal_points"),
+        )
+    for first, second, relation in relations:
         check(
             f"{feature_name} {first} {relation} {second}",
             adapter.add_sketch_constraint(first, second, relation),
@@ -364,12 +378,23 @@ def _add_journal_land(
         adapter, f"{axis}.start", 0.0, -HEAD_REAR_Z, f"{feature_name} shoulder"
     )
     dims.record(None, None)
+    split_line = near if far is None else far
     check(
         f"{feature_name} split reach",
         adapter.add_sketch_dimension(
-            f"{far}.start", f"{far}.end", "horizontal_distance", 2.0 * reach
+            f"{split_line}.start", f"{split_line}.end", "horizontal_distance", 2.0 * reach
         ),
     )
+    if far is None:
+        # The one split line straddles the axis, as the two-line sketch's
+        # midpoint relation holds its far line.
+        dims.record(None, None)
+        check(
+            f"{feature_name} split line centred",
+            adapter.add_sketch_dimension(
+                f"{axis}.start", f"{near}.start", "horizontal_distance", reach
+            ),
+        )
     dims.record(None, None)
     check(
         f"{feature_name} station",
@@ -387,10 +412,13 @@ def _add_journal_land(
             f"{axis}.start",
             f"{witness}.end",
             "vertical_distance",
-            journal_z + JOURNAL_LEN - HEAD_REAR_Z,
+            journal_z + land_len - HEAD_REAR_Z,
         ),
     )
-    dims.record(f"{prefix}EndFromHeadRear", end_station_expression)
+    if runs_out:
+        dims.record(f"{prefix}RootFromHeadRear", '"BackRimFromHeadRear"')
+    else:
+        dims.record(f"{prefix}EndFromHeadRear", end_station_expression)
     if diameter:
         check(
             f"{feature_name} diameter witness on the flank",
@@ -441,7 +469,7 @@ def _add_journal_land(
 
     # Projected split line: the sketch at mark 4, the Ø5/16 face it cuts at mark 1.
     before = len(_shaft_faces(adapter))
-    target = _journal_face(adapter, prefix, journal_z)
+    target = _journal_face(adapter, prefix, journal_z, land_len)
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     model.ClearSelection2(True)
     if not model.Extension.SelectByID2(
@@ -461,17 +489,21 @@ def _add_journal_land(
         raise RuntimeError(f"{feature_name}: projected split line was not created")
     _feature_by_name(adapter, split).Name = f"{prefix}Split"
     after = len(_shaft_faces(adapter))
-    if after != before + 2:
+    rings = 1 if runs_out else 2
+    if after != before + rings:
         raise RuntimeError(
             f"{prefix}Split: Ø5/16 shaft faces went {before} -> {after}; "
             "expected the land split off as its own face"
         )
-    area = float(_early_bound(_journal_face(adapter, prefix, journal_z), "IFace2").GetArea())
+    land_area = math.pi * SHAFT_DIA * land_len
+    area = float(
+        _early_bound(_journal_face(adapter, prefix, journal_z, land_len), "IFace2").GetArea()
+    )
     area_mm2 = area * 1e6
-    if abs(area_mm2 - JOURNAL_AREA) > 0.01 * JOURNAL_AREA:
+    if abs(area_mm2 - land_area) > 0.01 * land_area:
         raise RuntimeError(
             f"{prefix}Split: land face area {area_mm2:.1f} mm^2 != "
-            f"{JOURNAL_AREA:.1f} mm^2"
+            f"{land_area:.1f} mm^2"
         )
     _telemetry.success(
         f"{prefix}Split: Ø5/16 shaft faces {before} -> {after}, land {area_mm2:.1f} mm^2",
@@ -755,7 +787,6 @@ def build(adapter) -> dict[str, str]:
         "FrontJournalFromHeadRear": FRONT_JOURNAL_FROM_HEAD_REAR,
         "FrontJournalEndFromHeadRear": FRONT_JOURNAL_END_FROM_HEAD_REAR,
         "BackJournalFromHeadRear": BACK_JOURNAL_FROM_HEAD_REAR,
-        "BackJournalEndFromHeadRear": BACK_JOURNAL_END_FROM_HEAD_REAR,
         "DrumStationFromHeadRear": DRUM_STATION,
         "PinStationFromHeadRear": PIN_STATION_FROM_HEAD_REAR,
         "PinHoleDia": PIN_HOLE_DIA,
@@ -1107,13 +1138,13 @@ def build(adapter) -> dict[str, str]:
         prefix="BackJournal",
         journal_z=BACK_JOURNAL_Z,
         station_expression='"BackJournalFromHeadRear"',
-        end_station_expression='"BackJournalEndFromHeadRear"',
+        end_station_expression=None,
         diameter=True,
     )
-    if len(_shaft_faces(adapter)) != 6:
+    if len(_shaft_faces(adapter)) != 5:
         raise RuntimeError(
-            "the Ø5/16 shaft must read as two journal lands and four plain spans "
-            "(the collar's, two bond lands either side of the relief, the back stub)"
+            "the Ø5/16 shaft must read as two journal lands and three plain spans "
+            "(the collar's and two bond lands either side of the relief)"
         )
     for feature_name, dimension_name, station, witness_len in SPAN_REFERENCES:
         drive_jobs += _add_span_reference(
@@ -1136,7 +1167,7 @@ def build(adapter) -> dict[str, str]:
     # Explicit prefixes/suffixes (literal names kept per _drawing_contract).
     # Made-to-fit REF spans with no numeric band (drawing-guidelines rule 4,
     # form 2): journal lands (to MHA-DT-14 bores), MHA-DT-01 bond lands (owner
-    # ruling 2026-11-24, fit audit Q13), and outer spans (to MHA-DT-33 collar
+    # ruling 2026-11-24, fit audit Q13), and the collar span (to MHA-DT-33 collar
     # bore; machinist review r1, farm run 20261124T110807008Z). Crossrod hole
     # prints .2510 reamer size (fit audit F14); collar pin hole uses title-block
     # DRILLED HOLES (MHA-DT-VN-63 drive trial, farm 20261125T180203935Z).
@@ -1159,9 +1190,11 @@ def build(adapter) -> dict[str, str]:
         adapter, "BackBondReference", "BackBondDia", BOND_LAND_DIA_SUFFIX
     )
     set_dimension_prefix(adapter, "BondReliefProfile", "BondReliefDia", "<MOD-DIAM>")
-    set_dimension_prefix(adapter, "BackStubReference", "BackStubDia", BACK_STUB_DIA_PREFIX)
+    set_dimension_prefix(
+        adapter, "CollarSpanReference", "CollarSpanDia", COLLAR_SPAN_DIA_PREFIX
+    )
     _set_dimension_suffix(
-        adapter, "BackStubReference", "BackStubDia", BACK_STUB_DIA_SUFFIX
+        adapter, "CollarSpanReference", "CollarSpanDia", COLLAR_SPAN_DIA_SUFFIX
     )
     set_dimension_prefix(adapter, "FrontCapProfile", "HeadCapR", "SR")
     set_dimension_prefix(adapter, "BackCapProfile", "BackCapR", "SR")

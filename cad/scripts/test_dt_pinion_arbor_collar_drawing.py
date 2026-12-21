@@ -193,9 +193,9 @@ def test_gap_max_is_only_a_bond_failure_walk_the_rig_tolerates() -> None:
     back_end = assembly.ARBOR_Z0 + arbor.SHAFT_LEN
     walked_end = back_end + spec.GAP_MAX
     crown_underside = assembly.APINION_Y - arbor.SHAFT_DIA / 2.0
-    # At rest the back crown already runs past the back block, so the walk
-    # sweeps only open air north of it, and the block stays below the crown.
-    assert back_end > rig.BACK_BLOCK_OUTER_Z
+    # Since #4713 the domed back end stops at the back strap's outer face, over
+    # the back block: the walk sweeps open air above the block top, which
+    # stays below the crown.
     assert crown_underside - assembly.BLOCK_TOP_Y > rig.RIG_MARGIN_SPARE
     # The pedestal and its dome cap stand on the cylinder axis, well clear of
     # the pinion-arbor axis radially at every z.
