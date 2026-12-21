@@ -37,13 +37,15 @@ def test_spec_is_the_single_source_of_the_marked_dimension_set() -> None:
     assert kept == marked
     assert sum(len(keep) for keep in keeps) == len(marked)  # each dimension once
     assert set(drawing.DIMENSION_CALLOUTS) <= kept
-    # The hub's axial stations all read from face B in the one hub detail.
+    # The hub's axial stations all read from face B in the one hub detail,
+    # beside the barrel's Ø.51 on its side profile.
     assert {
         "BoreDepthFromB",
         "OverallFromB",
         "GripFromB",
         "PinHoleFromB",
         "PinHoleDia",
+        "HubOdSide",
     } == set(drawing.DETAIL_KEEP)
 
 
@@ -191,13 +193,14 @@ def _run_blank(monkeypatch, module, sketches, *, blanks: bool) -> list[str]:
 
 
 def test_station_reference_sketches_are_saved_hidden() -> None:
-    # #880 (Main, via dtrefactor): the lever's two station sketches rendered
-    # in the drive-train; the part saves them hidden.
+    # #880 (Main, via dtrefactor): the lever's station sketches rendered in
+    # the drive-train; the part saves them hidden, with the barrel's Ø.51.
     expected = (
         "GripStationReference",
         "PinHoleStationReference",
         "BoreDepthReference",
         "OverallLengthReference",
+        "HubOdReference",
     )
     assert dt_pinion_lever_spec.REFERENCE_SKETCHES == expected
     assert set(expected) == {

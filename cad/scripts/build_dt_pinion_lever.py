@@ -176,31 +176,34 @@ def _station_reference(
     *,
     feature: str,
     name: str,
-    u_start: float,
-    u_end: float,
-    v: float,
+    start: tuple[float, float],
+    end: tuple[float, float],
     drive: str,
 ) -> list[tuple[str, str]]:
-    """Add a two-point Right-plane sketch (u = -z, v = y) owning one station
-    dimension from face B (drawing-simplicity-policy.md). Uses points rather
-    than construction lines because section A-A showed construction lines as
-    hidden edges across the cut face (ENFORCE r3 #1011, TL-22 precedent)."""
+    """Add a two-point Right-plane sketch (u = -z, v = y) owning one
+    horizontal (axial station) or vertical (side-profile diameter) dimension
+    (drawing-simplicity-policy.md). Uses points rather than construction
+    lines because section A-A showed construction lines as hidden edges
+    across the cut face (ENFORCE r3 #1011, TL-22 precedent)."""
+    vertical = start[0] == end[0]
     check(f"create_sketch {feature}", adapter.create_sketch("Right"))
-    start = _add_reference_point(adapter, (u_start, v), f"{feature} start")
-    end = _add_reference_point(adapter, (u_end, v), f"{feature} end")
+    first = _add_reference_point(adapter, start, f"{feature} start")
+    second = _add_reference_point(adapter, end, f"{feature} end")
     check(
-        f"{feature} horizontal",
-        adapter.add_sketch_constraint(start, end, "horizontal_points"),
+        f"{feature} {'vertical' if vertical else 'horizontal'}",
+        adapter.add_sketch_constraint(
+            first, second, "vertical_points" if vertical else "horizontal_points"
+        ),
     )
     dimension_between(
         adapter,
-        start,
-        end,
-        "horizontal_distance",
-        abs(u_end - u_start),
+        first,
+        second,
+        "vertical_distance" if vertical else "horizontal_distance",
+        abs(end[1] - start[1]) if vertical else abs(end[0] - start[0]),
         feature,
     )
-    anchor_point_to_origin(adapter, start, u_start, v, feature)
+    anchor_point_to_origin(adapter, first, start[0], start[1], feature)
     ensure_fully_defined(adapter, f"{feature} sketch")
     check(f"exit_sketch {feature}", adapter.exit_sketch())
     name_last_feature(adapter, feature)
@@ -478,37 +481,45 @@ def build(adapter) -> dict[str, str]:
         adapter,
         feature="GripStationReference",
         name="GripFromB",
-        u_start=-HUB_LEN / 2.0,
-        u_end=0.0,
-        v=HUB_OD / 2.0,
+        start=(-HUB_LEN / 2.0, HUB_OD / 2.0),
+        end=(0.0, HUB_OD / 2.0),
         drive='"HubLen" / 2',
     )
     drive_jobs += _station_reference(
         adapter,
         feature="PinHoleStationReference",
         name="PinHoleFromB",
-        u_start=-HUB_LEN / 2.0,
-        u_end=-PIN_HOLE_Z,
-        v=-HUB_OD / 2.0,
+        start=(-HUB_LEN / 2.0, -HUB_OD / 2.0),
+        end=(-PIN_HOLE_Z, -HUB_OD / 2.0),
         drive='("HubLen" - "WallT") / 2',
     )
     drive_jobs += _station_reference(
         adapter,
         feature="BoreDepthReference",
         name="BoreDepthFromB",
-        u_start=-HUB_LEN / 2.0,
-        u_end=-HUB_LEN / 2.0 + HUB_LEN - WALL_T,
-        v=-BORE / 2.0,
+        start=(-HUB_LEN / 2.0, -BORE / 2.0),
+        end=(-HUB_LEN / 2.0 + HUB_LEN - WALL_T, -BORE / 2.0),
         drive='"HubLen" - "WallT"',
     )
     drive_jobs += _station_reference(
         adapter,
         feature="OverallLengthReference",
         name="OverallFromB",
-        u_start=-HUB_LEN / 2.0,
-        u_end=HUB_LEN / 2.0 + CAP_SAG,
-        v=0.0,
+        start=(-HUB_LEN / 2.0, 0.0),
+        end=(HUB_LEN / 2.0 + CAP_SAG, 0.0),
         drive='"HubLen" + "CapSag"',
+    )
+    # The barrel's Ø.51 across its O.D. for DETAIL B's side profile
+    # ([dwg.views.lathe]), on the two silhouettes half way between face B
+    # and the grip rod's flank.
+    hub_od_u = -(HUB_LEN / 2.0 + ROD_DIA / 2.0) / 2.0
+    drive_jobs += _station_reference(
+        adapter,
+        feature="HubOdReference",
+        name="HubOdSide",
+        start=(hub_od_u, -HUB_OD / 2.0),
+        end=(hub_od_u, HUB_OD / 2.0),
+        drive='"HubOd"',
     )
 
     # Named hub-bore axis (Axis1) for clamping coaxial on the lift rod (PR8).
@@ -534,6 +545,7 @@ def build(adapter) -> dict[str, str]:
     # DRILL, .257, fit audit F23: drawing-guidelines rule 4, form 1); everything rides the
     # title block at the part-authored decimal places.
     set_dimension_prefix(adapter, "CapProfile", "CapR", "SR")
+    set_dimension_prefix(adapter, "HubOdReference", "HubOdSide", "<MOD-DIAM>")
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
         mark_dimensions_for_drawing(adapter, feature_name, dimension_names)

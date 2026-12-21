@@ -70,10 +70,6 @@ if min(END_WALL_ON_AXIS_WORST, END_WALL_AT_FLOOR_CORNER_WORST) < WALL_TARGET_MM:
         f"{END_WALL_AT_FLOOR_CORNER_WORST:.2f} at the floor corner: rule 17"
     )
 
-# The barrel's Ø.51 is not imported: its sketch circle would print on the end
-# view, so the sheet dimensions it across the O.D. on DETAIL B's side profile
-# ([dwg.views.lathe]; draw_dt_pinion_lever._hub_od_side), HUB_OD_PLACES.
-HUB_OD_PLACES = 2
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "BarrelProfile": {"HubBore"},
     # The grip rod prints its 3.39 height only: item 2 is the 1/4 round as
@@ -90,6 +86,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PinHoleStationReference": {"PinHoleFromB"},
     "BoreDepthReference": {"BoreDepthFromB"},
     "OverallLengthReference": {"OverallFromB"},
+    # The barrel's Ø.51 on DETAIL B's side profile ([dwg.views.lathe]), not
+    # the barrel sketch's circle, which would print on the end view.
+    "HubOdReference": {"HubOdSide"},
 }
 # All saved hidden (#880); the drawing's hub detail is created and dimensioned
 # while the part shows them (_drawing_hidden_sketches.part_sketches_shown).
@@ -98,6 +97,7 @@ REFERENCE_SKETCHES = (
     "PinHoleStationReference",
     "BoreDepthReference",
     "OverallLengthReference",
+    "HubOdReference",
 )
 
 # Decimal places state the tolerance (drawing-simplicity-policy.md); the part
@@ -114,6 +114,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PinHoleStationReference": {"PinHoleFromB": 2},
     "BoreDepthReference": {"BoreDepthFromB": BORE_DEPTH_PLACES},
     "OverallLengthReference": {"OverallFromB": OVERALL_FROM_B_PLACES},
+    "HubOdReference": {"HubOdSide": 2},
 }
 _PRECISION_NAMES = [
     (feature, name) for feature, names in DRAWING_PRECISION.items() for name in names
