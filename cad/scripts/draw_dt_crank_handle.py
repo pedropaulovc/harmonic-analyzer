@@ -351,10 +351,13 @@ FRONT_KEEP = {
 }
 # The counterbore's two-line bonded-fit callout is too wide for the gap
 # between the end face and the end's dimension line: its text moves on an
-# OffsetText leader below the lower extension lines, right of the overall's
-# extension line at the end face and clear of the end view (the anchor is the
-# Ø line's bottom centre; the callout's two lines hang under it).
-COUNTERBORE_TEXT_XY = (_front_x(OAK_END_X) + 0.030, _front_y(-spec.END_R) - 0.016)
+# OffsetText leader right of the dimension line and under the end view, above
+# the title block (the anchor is the Ø line's bottom centre, the callout's two
+# lines hang under it).  The leader meets the underline's left end from up
+# and left, so it passes left of every line (the first offset put the block
+# left of the dimension line and the leader struck MHA-DT-40, run
+# 20261221T032113313Z).
+COUNTERBORE_TEXT_XY = (_front_x(OAK_END_X) + 0.050, _front_y(-spec.END_R) - 0.028)
 
 DIMENSION_CALLOUTS = {
     "PivotBoreDia": PIVOT_BORE_CALLOUT,
