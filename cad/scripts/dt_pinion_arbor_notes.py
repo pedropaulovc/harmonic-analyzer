@@ -32,6 +32,18 @@ if not (
     < spec.FRONT_JOURNAL_FROM_HEAD_REAR
 ):
     raise AssertionError("the collar span's witness must lie on that span")
+# #4713: the back end is supplied long, cut to fit and domed at assembly, as
+# MHA-DT-13's ends (dt_cylinder_gear_shaft_notes).  Note 4 carries the supply
+# length and where the dome root goes; the dome root's (8.82) REF and the
+# SR.27 link it (machinist review r1 of #4713, [dwg.spec.notes]: a location
+# carries no fit-up words).
+SUPPLY_NOTE_NUMBER = 4
+SUPPLY_NOTE_LINK = f"SEE NOTE {SUPPLY_NOTE_NUMBER}"
+SUPPLY_NOTE = (
+    f"{SUPPLY_NOTE_NUMBER}. SUPPLY {spec.SUPPLY_LEN / 25.4:.2f} MIN LONG; "
+    "CUT TO FIT AND DOME AT ASSEMBLY,\n"
+    f"   DOME ROOT AT BACK {spec.STRAP_NUMBER} OUTER FACE."
+)
 # The size is a REFERENCE, "(Ø.3125)": the span is made to fit the MHA-DT-33
 # collar's drilled bore, note 2 the acceptance (machinist review r1, farm run
 # 20261124T110807008Z; drawing-guidelines rule 4, form 2).

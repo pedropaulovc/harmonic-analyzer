@@ -588,7 +588,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "rework-cross-hole-ream"
-instruction = "The rod does not enter: T3 still in, MDI `G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394`, `M3 S400`; set 400; `G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; try the rod again. Still tight: try another offcut of the 1/4 bar."
+instruction = "The rod does not enter: T3 still in, MDI `G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394`, `M3 S400`; spindle on at its switch, set 400; `G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; try the rod again. Still tight: try another offcut of the 1/4 bar."
 
 [[setups.operations]]
 id = "fix-cross-hole-hand-ream"

@@ -116,6 +116,8 @@ from dt_pinion_arbor_notes import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION_BY_NAME,
     SPAN_WITNESS_LEN,
+    SUPPLY_NOTE,
+    SUPPLY_NOTE_LINK,
 )
 from dt_pinion_arbor_collar_spec import (
     BORE as COLLAR_BORE,
@@ -166,14 +168,8 @@ CROSS_HOLE_CALLOUT = (
 # Notes block ending ~14 mm left of the title block (x=0.216); a leadered
 # SPAN_TAGS tag identifies the front journal, the second span of the 2X
 # journal callout, on the view.
-# #4713: the back end is cut to fit and domed at assembly, as MHA-DT-13's
-# ends (dt_cylinder_gear_shaft_notes: the supply note, its link on the length
-# and dome callouts): note 4 carries the supply length and where the dome
-# root goes; the dome root's (8.82) REF and the SR.27 link note 4 only
-# (machinist review r1 of #4713, [dwg.spec.notes]: a location carries no
-# fit-up words).
-SUPPLY_NOTE_NUMBER = 4
-SUPPLY_NOTE_LINK = f"SEE NOTE {SUPPLY_NOTE_NUMBER}"
+# #4713: note 4 (dt_pinion_arbor_notes.SUPPLY_NOTE) carries the cut-to-fit
+# back end; the dome root's (8.82) REF and the SR.27 link it only.
 LENGTH_CALLOUT = SUPPLY_NOTE_LINK
 DOME_CALLOUT = SUPPLY_NOTE_LINK
 SHEET_NOTES = (
@@ -183,8 +179,7 @@ SHEET_NOTES = (
     f"2. SPAN: TURN TO {COLLAR_NUMBER} COLLAR BORE: SLIDES ON BY HAND.\n"
     f"3. LANDS: TURN TO {DRUM_NUMBER} DRUM, {RETAINING_COMPOUND}, CLEARANCE "
     f"{_inch(BOND_CLEARANCE[0])}-{_inch(BOND_CLEARANCE[1])}.\n"
-    f"{SUPPLY_NOTE_NUMBER}. SUPPLY {SUPPLY_LEN / 25.4:.2f} MIN LONG; CUT TO FIT AND DOME AT ASSEMBLY,\n"
-    f"   DOME ROOT AT BACK {STRAP_NUMBER} OUTER FACE."
+    f"{SUPPLY_NOTE}"
 )
 # Under the property-linked inside-corner note (top-left at y 0.060).
 NOTES_XY = (0.020, 0.052)
