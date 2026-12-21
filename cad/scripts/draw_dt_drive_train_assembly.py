@@ -2151,8 +2151,8 @@ RIG_REWORDINGS: dict[str, tuple[tuple[str, str], ...]] = {
             f"THRU BOTH, BOTH ENDS SUB-FLUSH AND THEIR DEPTHS BELOW THE OD WITHIN {COLLAR_PIN_DEPTH_SPREAD} OF EACH OTHER; THEN SLIDE ",
             f"THRU BOTH, SUB-FLUSH ({acceptance_ref('collar-pin-ends')}).\n"
             "CHECK THAT MHA-DT-VN-63 DOES NOT PUSH OUT BY HAND.\n"
-            # #4713 (delegated ruling 2026-12-20, Main; precedent: MHA-DT-13
-            # cut-then-dome, step 9H-9J): MHA-DT-22's back end is cut to fit,
+            # #4713 (delegated ruling 2026-12-20, Main, owner review #2144;
+            # precedent: MHA-DT-13 cut-then-dome, step 9H-9J): MHA-DT-22's back end is cut to fit,
             # its dome root at the back MHA-DT-14's outer face with MHA-DT-01
             # hard on it.  Done here, before the front strap and the bond, so
             # only the pinned collar rides the arbor through the lathe spindle

@@ -142,7 +142,8 @@ DRUM_STATION_BAND = LINEAR_XX_BAND
 # absorbed at fit-up ([dwg.dfm.stacks]): the shop supplies the back end long
 # and MHA-DT-00 scribes the arbor at the strap's face at the dry drum fit and
 # turns the dome on the lathe (delegated ruling 2026-12-20, Main, #4713: the
-# cylinder gear shaft's cut-then-dome-on-the-lathe precedent).  The modelled
+# cylinder gear shaft's cut-then-dome-on-the-lathe precedent; owner review
+# #2144).  The modelled
 # root is that face at nominal; it prints as a REF.
 SHAFT_LEN = HEAD_REAR_Z + DRUM_STATION + DRUM_LEN + STRAP_T  # origin to dome root
 # The supplied arbor, crown apex to back end, as MHA-DT-13's SUPPLY MIN LONG:
@@ -314,6 +315,9 @@ OVERALL_LEN = SHAFT_LEN + BACK_CAP_SAG - (HEAD_FRONT_Z - HEAD_CAP_SAG)
 BACK_RIM_FROM_HEAD_REAR = SHAFT_LEN - HEAD_REAR_Z
 FRONT_JOURNAL_Z = HEAD_REAR_Z + FRONT_JOURNAL_FROM_HEAD_REAR
 BACK_JOURNAL_Z = HEAD_REAR_Z + BACK_JOURNAL_FROM_HEAD_REAR
+# The front land is JOURNAL_LEN long; the back land runs out at the dome root
+# (#4713: the back end is cut to fit at the back MHA-DT-14's outer face).
+BACK_LAND_LEN = SHAFT_LEN - BACK_JOURNAL_Z
 
 # drawing-guidelines.md rule 17 (walls and webs) worst-case web from the crossrod hole to either head
 # face.  Machinist review r3 of #1685 (clarity, 3 of 3 runs): "CENTRED ON Ø15

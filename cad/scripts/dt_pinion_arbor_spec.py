@@ -22,6 +22,7 @@ from dt_pinion_arbor_geometry import (
     BACK_RIM_FROM_HEAD_REAR_MAX as BACK_RIM_FROM_HEAD_REAR_MAX,
     BACK_ROOT_SINK_MAX as BACK_ROOT_SINK_MAX,
     BACK_JOURNAL_FROM_HEAD_REAR as BACK_JOURNAL_FROM_HEAD_REAR,
+    BACK_LAND_LEN as BACK_LAND_LEN,
     BACK_JOURNAL_Z as BACK_JOURNAL_Z,
     BACK_RIM_FROM_HEAD_REAR as BACK_RIM_FROM_HEAD_REAR,
     BOND_RELIEF_BACK_FROM_HEAD_REAR as BOND_RELIEF_BACK_FROM_HEAD_REAR,
@@ -107,12 +108,12 @@ SURFACE_FINISHES = tuple(
     SurfaceFinishControl(
         key,
         MACHINED_UM,
-        CylinderFace(SHAFT_DIA, contains_z_mm=station + JOURNAL_LEN / 2.0),
+        CylinderFace(SHAFT_DIA, contains_z_mm=station + length / 2.0),
         display_unit=UNIT,
     )
-    for key, station in (
-        ("front_journal", FRONT_JOURNAL_Z),
-        ("back_journal", BACK_JOURNAL_Z),
+    for key, station, length in (
+        ("front_journal", FRONT_JOURNAL_Z, JOURNAL_LEN),
+        ("back_journal", BACK_JOURNAL_Z, BACK_LAND_LEN),
     )
 )
 

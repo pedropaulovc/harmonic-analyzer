@@ -17,3 +17,15 @@ checks:
     reason: "the crossrod bond gap exceeds what LOCTITE 638 fills"
     source: "LOCTITE 638 TDS, 0.25 mm max diametral gap (RETAINING_COMPOUND_MAX_GAP_MM); the .2510 reamer's analysis band on the MHA-DT-15 rod (drawing-guidelines rule 4, form 3: reamed to the bought rod; fit audit F14)"
     basis: worst_case
+  - id: C-04
+    check: "BACK_LAND_BEARING_MIN"
+    kind: joint
+    reason: "MHA-DT-22's back land no longer bears in the MHA-DT-14 bore"
+    source: "#4713 (owner ruling 2026-12-20: shortened to the pinion bracket's side; delegated ruling 2026-12-20 (Main), precedent: dt_cylinder_gear_shaft cut-then-dome, #2144); sink = DRUM_END_GAP[1], the owner's .020 shim leaf (C7); strap T from dt_pinion_bracket_spec.THICKNESS_LIMITS"
+    basis: after_setting
+  - id: C-05
+    check: "SUPPLY_FROM_HEAD_REAR"
+    kind: gap
+    reason: "the supplied MHA-DT-22 is too short to cut and dome"
+    source: "#4713 note 4 (SUPPLY 9.60 MIN LONG); the stack to the back strap's outer face at its long corner (DRUM_STATION_BAND, DRUM_LEN_BAND, STRAP_T_LIMITS) plus the dome height and the .020 facing allowance"
+    basis: worst_case

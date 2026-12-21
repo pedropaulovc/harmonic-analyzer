@@ -204,18 +204,19 @@ def test_only_the_two_journal_lands_carry_the_finish_and_no_band() -> None:
     # (machinist round 1, farm 20261125T180203935Z).
     assert model_toleranced_dimensions(part) == {}
     lands = {
-        "front_journal": spec.FRONT_JOURNAL_Z,
-        "back_journal": spec.BACK_JOURNAL_Z,
+        "front_journal": (spec.FRONT_JOURNAL_Z, spec.JOURNAL_LEN),
+        "back_journal": (spec.BACK_JOURNAL_Z, spec.BACK_LAND_LEN),
     }
     assert {finish.key for finish in spec.SURFACE_FINISHES} == set(lands)
     for finish in spec.SURFACE_FINISHES:
         assert finish.roughness_um == 1.6
         assert finish.face.diameter_mm == spec.SHAFT_DIA
-        station = lands[finish.key]
-        assert station < finish.face.contains_z_mm < station + spec.JOURNAL_LEN
+        station, length = lands[finish.key]
+        assert station < finish.face.contains_z_mm < station + length
     assert set(drawing.JOURNAL_FINISHES) == set(lands)
     for key, (station_z, _symbol_xy, _flank) in drawing.JOURNAL_FINISHES.items():
-        assert lands[key] < station_z < lands[key] + spec.JOURNAL_LEN
+        station, length = lands[key]
+        assert station < station_z < station + length
     # The callout flags note 1: the made-to-fit acceptance (turned last to the
     # measured MHA-DT-14 strap bores, the clearance, and the drum sliding over
     # both journals: owner ruling 2026-11-25, option A).
@@ -267,7 +268,6 @@ def test_each_journal_land_covers_its_strap_with_axial_margin() -> None:
     assert spec.BACK_LAND_BEARING_MIN == pytest.approx(
         geometry.STRAP_T_LIMITS[0] - spec.END_PLAY_RANGE[1]
     )
-    assert spec.BACK_LAND_BEARING_MIN > 0.9 * geometry.STRAP_T_LIMITS[0]
 
 
 def test_journal_and_bond_zone_bands_leave_the_intended_fits() -> None:
@@ -461,7 +461,7 @@ def test_back_ra_symbol_hangs_above_the_shaft_clear_of_every_witness() -> None:
     assert flank == "upper"
     assert drawing.JOURNAL_FINISHES["front_journal"][2] == "upper"
     head_end = drawing._sheet_x(spec.BACK_JOURNAL_Z)
-    crown_end = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.JOURNAL_LEN)
+    crown_end = drawing._sheet_x(spec.BACK_JOURNAL_Z + spec.BACK_LAND_LEN)
     arrow_x = drawing._sheet_x(edge_z)
     assert crown_end < arrow_x < head_end  # the arrow lands on the land
     left, right, top = drawing.RA_SYMBOL_EXTENT
@@ -1254,19 +1254,20 @@ def test_journal_lands_cover_their_straps_in_the_pose() -> None:
     # landmark became a nominal check ~13.75 clear that could never fire.
     # What matters is that each land covers its strap past both faces in the
     # saved pose; the assembly stack test asserts it and this checks the pose
-    # margins.
+    # margins.  #4713: the back land runs out at the dome root, flush with the
+    # back strap's outer face, so only its inboard margin stands.
     import build_dt_drive_train_assembly as assembly
     import pinion_rig_layout as rig
 
-    faces = (
-        (rig.STRAP_Z_OUTER[0], rig.STRAP_Z_INNER[0]),
-        (rig.STRAP_Z_INNER[1], rig.STRAP_Z_OUTER[1]),
-    )
-    margins = []
-    for land_z, (lo, hi) in zip((spec.FRONT_JOURNAL_Z, spec.BACK_JOURNAL_Z), faces):
-        start = assembly.ARBOR_Z0 + land_z
-        margins += [lo - start, start + spec.JOURNAL_LEN - hi]
+    front = assembly.ARBOR_Z0 + spec.FRONT_JOURNAL_Z
+    back = assembly.ARBOR_Z0 + spec.BACK_JOURNAL_Z
+    margins = [
+        rig.STRAP_Z_OUTER[0] - front,
+        front + spec.JOURNAL_LEN - rig.STRAP_Z_INNER[0],
+        rig.STRAP_Z_INNER[1] - back,
+    ]
     assert min(margins) >= spec.MIN_LAND_OVER_STRAP
+    assert back + spec.BACK_LAND_LEN == pytest.approx(rig.STRAP_Z_OUTER[1])
 
 
 def test_drum_runs_in_the_shim_the_straps_were_drilled_on() -> None:

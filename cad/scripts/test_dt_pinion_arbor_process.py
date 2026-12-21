@@ -17,6 +17,7 @@ import pytest
 import _cam_programs
 import _live_centre
 import _process_plans
+import dt_pinion_arbor_geometry as geometry
 import export_features
 
 STEM = "dt_pinion_arbor"
@@ -82,7 +83,12 @@ def test_the_lathe_stations_match_the_model():
     assert p["overall_min_in"] < p["overall_in"] < p["overall_max_in"]
     # The faced back end stands past the dome root at its longest, the dome
     # and the saw cut's facing on it.
-    assert (p["overall_min_in"] - p["head_rear_max_in"]) * IN > back["rim_station_ref"]
+    assert (p["overall_min_in"] - p["head_rear_max_in"]) * IN >= (
+        geometry.BACK_RIM_FROM_HEAD_REAR_MAX
+        + back["height_ref"]
+        + geometry.SUPPLY_FACING_ALLOWANCE
+        - 1e-6
+    )
     assert p["overall_min_mm"] == pytest.approx(p["overall_min_in"] * IN, abs=1e-3)
     assert p["overall_max_mm"] == pytest.approx(p["overall_max_in"] * IN, abs=1e-3)
 

@@ -47,6 +47,7 @@ from dt_pinion_arbor_spec import (
     BACK_RIM_FROM_HEAD_REAR,
     BACK_CAP_R,
     BACK_CAP_SAG,
+    BACK_LAND_LEN,
     BACK_JOURNAL_FROM_HEAD_REAR,
     BACK_JOURNAL_Z,
     BOND_RELIEF_BACK_FROM_HEAD_REAR,
@@ -125,9 +126,6 @@ V_BOND_RELIEF = math.pi * (SHAFT_R**2 - BOND_RELIEF_R**2) * BOND_RELIEF_LEN
 RELIEF_DIA_POINT_FROM_FRONT = 14.5
 # Split lines overhang the shaft flank so projection splits both sides of the Top plane.
 SPLIT_OVERHANG = 2.0
-# The front land is JOURNAL_LEN long; the back land runs out at the dome root
-# (#4713: the back end is cut to fit at the back MHA-DT-14's outer face).
-BACK_JOURNAL_RUN = BACK_RIM_FROM_HEAD_REAR - BACK_JOURNAL_FROM_HEAD_REAR
 # Journal 2X diameter witness sits 2 mm inside the crown-side end so extensions
 # stay ~1 mm and text hangs away from the land end (Main, 2026-09-24).
 JOURNAL_DIA_POINT_FROM_CROWN_END = 2.0
@@ -279,9 +277,9 @@ def _shaft_faces(adapter) -> list[object]:
     return faces
 
 
-def _journal_face(adapter, prefix: str, journal_z: float) -> object:
+def _journal_face(adapter, prefix: str, journal_z: float, land_len: float) -> object:
     label = f"{prefix} land"
-    spec = CylinderFace(SHAFT_DIA, contains_z_mm=journal_z + JOURNAL_LEN / 2.0)
+    spec = CylinderFace(SHAFT_DIA, contains_z_mm=journal_z + land_len / 2.0)
     return resolve_faces(adapter.currentModel, {label: spec})[label]
 
 
@@ -307,7 +305,7 @@ def _add_journal_land(
     """
     feature_name = f"{prefix}Reference"
     runs_out = end_station_expression is None
-    land_len = BACK_JOURNAL_RUN if runs_out else JOURNAL_LEN
+    land_len = BACK_LAND_LEN if runs_out else JOURNAL_LEN
     start_v = -journal_z
     end_v = -(journal_z + land_len)
     reach = SHAFT_R + SPLIT_OVERHANG
@@ -471,7 +469,7 @@ def _add_journal_land(
 
     # Projected split line: the sketch at mark 4, the Ø5/16 face it cuts at mark 1.
     before = len(_shaft_faces(adapter))
-    target = _journal_face(adapter, prefix, journal_z)
+    target = _journal_face(adapter, prefix, journal_z, land_len)
     model = _early_bound(adapter.currentModel, "IModelDoc2")
     model.ClearSelection2(True)
     if not model.Extension.SelectByID2(
@@ -498,7 +496,9 @@ def _add_journal_land(
             "expected the land split off as its own face"
         )
     land_area = math.pi * SHAFT_DIA * land_len
-    area = float(_early_bound(_journal_face(adapter, prefix, journal_z), "IFace2").GetArea())
+    area = float(
+        _early_bound(_journal_face(adapter, prefix, journal_z, land_len), "IFace2").GetArea()
+    )
     area_mm2 = area * 1e6
     if abs(area_mm2 - land_area) > 0.01 * land_area:
         raise RuntimeError(
