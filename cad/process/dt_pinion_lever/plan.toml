@@ -623,7 +623,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "try-rod-in-seat"
 instruction = "Still clamped, the file ended: blow the seat clean. Item 2's seated end (not the T end) into the seat by hand, dry, to the floor; then out again."
-inspection = "It goes in to the floor by hand, a push or a twist (a drilled seat may hold it line to line), and stops hard there. Will not go in: blow the seat out and try again; still not, mike the rod again ({{op.mike-rod}}) and try the seat with the E drill's shank: the shank enters but the rod not, take the rod's seated end down with emery until it goes; the shank will not enter, re-run T3 once."
+inspection = "It goes in to the floor by hand, a push or a twist (a drilled seat may hold it line to line), and stops hard there. Will not go in: blow the seat out, then try the E drill's shank in it. Shank enters, rod not: emery the rod's seated end until it goes. Shank will not: run dt-pinion-lever-02-seat again from its start, still clamped."
 gauge_checks = "other"
 
 [[setups]]
@@ -676,7 +676,7 @@ instruction = "Before gripping: file the parting burr off face B's edge flat on 
 
 [[setups.operations]]
 id = "bond-rod"
-instruction = "Degrease the seat and item 2 with acetone on a clean rag; let them dry; touch the bonded faces no more. A thin ring of LOCTITE 638 round item 2's side near its seated end (not the T end), none in the seat and none on the end. Push it into the seat with a quarter turn, slowly (the air gets out), until it stops hard on the floor; hold it down a minute. Wipe off what squeezed out at the mouth."
+instruction = "Degrease the seat and item 2's seated end as the standing page's Bonding row says. A thin ring of LOCTITE 638 round item 2's side near its seated end (not the T end), none in the seat and none on the end. Push it into the seat with a quarter turn, slowly (the air gets out), until it stops hard on the floor; hold it down a minute. Wipe off what squeezed out at the mouth."
 inspection = "Item 2 stands down on the floor (it stopped hard). While the 638 is wet, square to the hub's axis: the combination square's blade (its head off) held flat on face B, standing up beside item 2; the gap from the blade to item 2 (calipers' jaw tips) at its tip is within .05 of the gap next to the barrel, about .075 (1° at the 3.39 tip). Out: lean item 2 by hand until it is, and re-check."
 gauge_checks = "other"
 
