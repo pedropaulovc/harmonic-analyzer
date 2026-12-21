@@ -5,6 +5,7 @@ Built from the part specs so the drawing script owns only their placement.
 
 from __future__ import annotations
 
+from dt_crank_handle_cup_notes import GLUE_CLEARANCE, inch_band
 from dt_crank_handle_spec import (
     CUP_NUMBER,
     PIVOT_BORE_DRILL,
@@ -20,8 +21,11 @@ PIVOT_BORE_CALLOUT = f"{PIVOT_BORE_DRILL} DRILL THRU"
 # function names its mate).
 OVERALL_LENGTH_CALLOUT = f"SETS END PLAY ON {SCREW_NUMBER}"
 # The counterbore's three places are the glue clearance round the MHA-DT-40
-# cup (rule 4); the cup's rim is glued flush with the end face.
-COUNTERBORE_CALLOUT = f"{CUP_NUMBER}\nGLUED IN\nRIM FLUSH"
+# cup (rule 4): the bonded seat names its mate and prints the diametral
+# clearance from both printed bands, as the cup's sheet does
+# ([dwg.assembly.retention]).  The rim's flush setting is the glue step's
+# (the traveler), not this sheet's.
+COUNTERBORE_CALLOUT = f"{CUP_NUMBER} EPOXIED IN\n{inch_band(GLUE_CLEARANCE)} CLEARANCE"
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""
