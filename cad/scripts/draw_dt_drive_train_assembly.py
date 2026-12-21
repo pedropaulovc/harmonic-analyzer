@@ -2041,7 +2041,7 @@ BANK_STEPS = _note_text(
         "   BESIDE MHA-DT-VN-68, BETWEEN ITS INNER FACE AND GEAR 19'S BACK FACE (SHEET",
         f"   {BANK_SETTINGS_SHEET}, DETAIL A), IS LIGHTLY PINCHED.",
         "9E. SET ITS X (SETTING TABLE ROW 3).",
-        # C6: clamped, not screwed, until checks 4Q-4R (8V).
+        # C6: clamped, not screwed, until checks 4R-4S (8V).
         "9F. CLAMP IT TO MHA-FR-01.",
         "9G. REMOVE THE FEELER.",
         # The MHA-FR-01 pivot seat is not cut here on the DRO: step 23
@@ -2555,8 +2555,7 @@ CHECKS = _note_text(
         "2B. EACH CONE GEAR MESHES ITS MHA-DT-12 PER CHECKS 4E, 5 AND 5C.",
         "3. EACH MHA-DT-12 TURNS FREELY ON MHA-DT-13 WITHOUT AXIAL BINDING.",
         # Prove the reversed preload seats on the front disc.
-        "3A. PUSH GEAR 0 TOWARD THE BACK BY HAND AND RELEASE: THE BANK SPRINGS",
-        "   BACK ONTO THE FRONT MHA-DT-26.",
+        "3A. PUSH GEAR 0 BACK, LET GO: THE BANK SPRINGS TO THE FRONT MHA-DT-26.",
         # MHA-SH-VN-52 is the DISENGAGED stop (build_cone_swing_platform
         # swing_hardware_geometry): engaged, the plate edge stands >= 2.0 off
         # it. The engaged mesh is SET here with MHA-DT-VN-51, not by the stop.
@@ -2617,29 +2616,33 @@ CHECKS = _note_text(
         # foot (4N).  Codjiflo round 6 on #3550 (r6-10): the Ø.180 foot holes
         # over #8 screws let each pedestal float ±.008 or more, so the refit
         # goes on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
-        # readings, X and the front's Y zero (4Q), before MHA-DT-VN-62 is
-        # tightened (4R) and accepted on the indicators still holding those
-        # 4G readings (4S; Codjiflo r7-14: the 4G readings, not a .015
+        # readings, X and the front's Y zero (4R), before MHA-DT-VN-62 is
+        # tightened (4S) and accepted on the indicators still holding those
+        # 4G readings (4T; Codjiflo r7-14: the 4G readings, not a .015
         # tripwire, are what the tightening must keep) and, rule 23's
-        # one-screw static clamp (r4-9, DT-09), by hand (4T).  DT-00
+        # one-screw static clamp (r4-9, DT-09), by hand (4U).  DT-00
         # machinist round 1 (rule 22): the drill and the blow-out, the
-        # tightening and its two checks, are a step each.  4J-4Q run on
-        # undrilled seats only, so a redo (5G) goes from 4H straight to 4R.
+        # tightening and its two checks, are a step each.  4J-4R run on
+        # undrilled seats only, so a redo (5G) goes from 4H straight to 4S.
         # #2367 (v48 holistic DFM review): the bank lifts off with the
         # MHA-CH-00 pairs hanging on its cams, so their arms' free ends are
         # first taped into one bundle that comes off and goes back with the
-        # bank (4K-4L), no arm swinging on its rod; the tape comes off (4P)
+        # bank (4K-4L), no arm swinging on its rod; the tape comes off (4Q)
         # before any check turns the gears and the cams move the pairs.
-        "4J. UNDRILLED SEATS (4J-4Q): 11/64 TRANSFER-PUNCH THRU EACH FOOT HOLE.",
+        # #4715 machinist review (r2, r3): the refit with its snug screws and
+        # the untaping are a step each (4P, 4Q), not one step under a
+        # condition; 3A went to one line to make the room.
+        "4J. UNDRILLED SEATS (4J-4R): 11/64 TRANSFER-PUNCH THRU EACH FOOT HOLE.",
         f"4K. TAPE THE FREE ENDS OF THE {ROCKER_ARM} ARMS TOGETHER.",
         "4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF.",
         "4M. DRILL AND TAP THE SEATS PER MHA-FR-01.",
         "4N. BLOW THE DECK AND THE FOOT UNDERSIDES CLEAN.",
-        "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS.",
-        "4Q. TAP EACH MHA-DT-02 TO ITS 4G READINGS.",
-        "4R. TIGHTEN MHA-DT-VN-62.",
-        "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS.",
-        "4T. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.",
+        "4P. SET THE BANK BACK ON ITS SEATS, MHA-DT-VN-62 IN SNUG.",
+        "4Q. TAKE THE TAPE OFF THE ARMS.",
+        "4R. TAP EACH MHA-DT-02 TO ITS 4G READINGS.",
+        "4S. TIGHTEN MHA-DT-VN-62.",
+        "4T. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS.",
+        "4U. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.",
         "5. CONE SWING SET: SWING IN UNTIL A GEAR JUST BINDS.",
         f"5A. EASE OUT IN SMALL STEPS UNTIL {CONE_TURN_CRANK_TURNS} CRANK TURNS RUN FREE.",
         # Rule 23 (rubric sample round 5): the adjustable clamp's acceptance,
@@ -2708,7 +2711,11 @@ CHECKS = _note_text(
         "6F. RETURN MHA-DT-16 TO PARK.",
         "6G. RE-SET THE CONE SET SWING AS 5-5E.",
         "6H. TURN THE CRANK ON UNTIL EVERY NOTCH IS BACK AS 6D OR 6E.",
-        "7. PARKED, MHA-DT-24 HOLDS MHA-DT-01 CLEAR OF EVERY MHA-DT-12.",
+        # #4712: the brass leaf's preset is set here by hand (Main, 2026-12-20):
+        # it must hold the cam pins on their cams against the swing group's
+        # gravity moment, which turns it into mesh.
+        "7. PARKED AND ENGAGED, BOTH MHA-DT-25 PINS STAY ON THEIR CAMS.",
+        "7A. IF ONE LIFTS, BEND THE MHA-DT-24 BLADE BY HAND TOWARD MHA-DT-14.",
         f"8. PARKED, PINS ON THE CAMS: A {TIP_GAP.TIP_GAP_ROD_TEXT} IS SNUG TIP TO TIP",
         f"   AT GEAR 0 AND AT GEAR 19 ({acceptance_ref('tip-gap')}, SET AT SHEET",
         f"   {CONTINUATION_SHEET}, STEP {steps.step_number('rig-located')}E).",

@@ -1,23 +1,27 @@
-# Pinion return leaf spring MHA-DT-24, one off: a .015 strip of full-hard
-# 17-7 PH, its #30 hole drilled on the PM-30MV from a program (the
-# manufacturing premise, AGENTS.md: the CNC mill is never run as a manual
-# mill), its outline filed from the hole, both bends formed by hand over a
-# drill shank in the bench vise.
+# Pinion return leaf spring MHA-DT-24, one off: a .032 piece of the platen
+# clips' C26000 H02 brass sheet (#4712), as supplied, no heat treatment, its
+# #30 hole drilled on the PM-30MV from a program (the manufacturing premise,
+# AGENTS.md: the CNC mill is never run as a manual mill), its outline filed
+# from the hole, both bends formed by hand over a drill shank in the bench
+# vise. The fitter sets the leaf's preset by hand at assembly (MHA-DT-00
+# check 7A), so the free form here only has to land in its bands.
 #
-# - Setup 1 (bench): hacksaw a .60 x 2.50 in piece off the roll's corner
-#   along the roll's length (the drawing's note), between wood blocks in the
-#   bench vise. The roll is not miked: no fixed cut depends on the strip
-#   alone, and Setup 2 checks the bonded stack before drilling. The material
-#   record's "sheared 1/4 in wide" is not printed: the piece is sawn from the
-#   6 in roll (no shear is owned, #2381) and filed to the outline.
+# - Setup 1 (bench): hacksaw a .60 x 2.50 in piece off the ~1.9 x 3.6 in
+#   offcut the MHA-PD-14 latch hook and the two MHA-PD-03 clips leave of
+#   the 6 x 6 in sheet (stock-bought.toml c260-sheet-032-6x6), between wood
+#   blocks in the bench vise; either way across the grain (C26000 H02 bends
+#   to R/t 0 both ways). The sheet is not miked: no fixed cut depends on the
+#   sheet alone, and Setup 2 checks the bonded stack before drilling. The
+#   material record's "cut 1/4 in wide" is not printed: the piece is sawn and
+#   filed to the outline (no shear is owned, #2381).
 # - Setup 2 (PM-30MV, program dt-pinion-spring-01-hole): the spoil plate
 #   (fixtures.sheet-spoil-plate) on 1 in parallels across the vise jaws; the
 #   piece bonded to it, and a 1 in length of the owned 1/2 x 3/4 in 6061 bar
 #   (fixtures.dt-pinion-spring-drill-cover) bonded over it on its 1/2 in
 #   face, both on blue painter's tape both faces with thick CA between
-#   (owner 2026-11-23, R1). The #30 pecks through the cover and the strip
-#   into the plate, so the .015 strip is backed on both faces as the tool
-#   audit's drill-30-cobalt row asks (no breakthrough grab, no lobing).
+#   (owner 2026-11-23, R1). The #30 pecks through the cover and the sheet
+#   into the plate, so the .032 brass is backed on both faces (no
+#   breakthrough grab, no lobing).
 #   G54: X0 the plate's left end, Y0 the fixed jaw's face, Z0 the plate's
 #   bare top.
 # - Setup 3 (bench): free the piece; file the outline to calipers readings
@@ -32,21 +36,20 @@
 # - Setup 5 (bench): the free form on a 1:1 template printed on this sheet;
 #   degrease (FINISH).
 #
-# Flagged: the 17-7 PH roll (McMaster-Carr 2325K19) is to order, not on
-# hand; the hole's .129 and .133 pins come from the owned minus set
+# Flagged: the hole's .129 and .133 pins come from the owned minus set
 # (gauges.pin-gauges-minus); the spoil plate and the drill cover are to make
 # from owned 6061.
 title = "Pinion Return Leaf Spring"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
-material = "17-7 PH stainless (UNS S17700) strip, Condition C, ASTM A693, .015 ±.00075 in"
-material_key = "mill-17-7-ph-c"
+material = ".032 C260 brass, H02 half hard"
+material_key = "c260-h02"
 # prechips' milling-material row nearest the strip (it computes no force for
 # a drilled hole); the speeds are the shop setting's.
-milling_material = "stainless_304"
-stock = "Qty {{process.quantity:g}}. .015 x 6 x 50 in roll: one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off a corner, its length along the roll's length; the rest replaces a failed piece."
+milling_material = "brass"
+stock = "Qty {{process.quantity:g}}. 260 brass sheet .032 x 6 x 6 in, H02, ASTM B36: one {{process.blank_width_in:.2dot}} x {{process.blank_length_in:.2dot}} in piece off the remainder the latch hook and the platen clips leave; the rest replaces a failed piece."
 shop = "../shop"
-stock_refs = ["ss177-c-roll-015x6"]
+stock_refs = ["c260-sheet-032-6x6"]
 
 # The shop's standing page carries what every traveler shares (units,
 # homing, speeds, Feed Hold, tool changes); the Holdings and the template
@@ -60,57 +63,57 @@ part = "dt-pinion-spring"
 
 [parameters]
 quantity = 1
-# The piece: .60 x 2.50 in off the roll's corner, .015 as bought. Its 2.50
-# covers the pad's end allowance (.12), the developed strip (2.060) and
-# .32 past the tip; its .60 leaves .11 to file off each pad edge.
+# The piece: .60 x 2.50 in off the sheet's remainder, .032 as bought. Its
+# 2.50 covers the pad's end allowance (.12), the developed strip (2.071) and
+# .31 past the tip; its .60 leaves .11 to file off each pad edge.
 blank_length_in = 2.5
 blank_width_in = 0.6
-blank_thickness_in = 0.015
+blank_thickness_in = 0.032
 blank_length_mm = 63.5
 blank_width_mm = 15.24
 blank_area_mm2 = 967.74
-# The strip's thickness as bought: McMaster-Carr 2325K19, .015 -.00075/
-# +.00075 (stock-to-order.toml ss177-c-roll-015x6), the drawing's band.
-strip_thickness_min_mm = 0.36195
-strip_thickness_max_mm = 0.40005
+# The sheet's thickness as bought: .032 +/-.002 (C26000 H02, the band
+# dt_pinion_spring_section THICK_BAND states), the drawing's band.
+strip_thickness_min_mm = 0.762
+strip_thickness_max_mm = 0.8636
 # --- Forming (Setup 4; cam.py recomputes each) ---
-# Modulus and minimum yield of the full-hard strip: 200 GPa and 1205 MPa
-# (175 ksi), the design's (dt_pinion_spring_geometry MODULUS_MPA, YIELD_MPA,
-# ASTM A693 Condition C). The yield is a minimum only.
-strip_modulus_mpa = 200000.0
-strip_yield_min_mpa = 1205.0
+# Modulus and minimum yield of the H02 sheet: 16,000 ksi and 290 MPa, the
+# design's (dt_pinion_spring_geometry MODULUS_MPA, YIELD_MPA; ASTM B888
+# minimum yield). The yield is a minimum only.
+strip_modulus_mpa = 110316.112
+strip_yield_min_mpa = 290.0
 # The mandrel: the #2 drill's shank (shop tools.drill-2 diameter_mm).
 shank_dia_mm = 5.6134
-# Let go from the shank (inside radius 2.807), the strip springs back to
+# Let go from the shank (inside radius 2.807), the sheet springs back to
 # these inside radii at its thickness limits and the minimum yield (the
 # thinnest the largest), inside both bends' R.110-.150; the radius reaches
-# R.150 only at this yield, 1.9 times the minimum.
-formed_radius_min_mm = 3.2132
-formed_radius_max_mm = 3.2627
-formed_radius_nominal_mm = 3.2365
-strip_yield_limit_mpa = 2288.0
-# Each bend's angle on the shank, its free angle (the drawing's 81.6° foot
+# R.150 only at this yield, 9.2 times the minimum.
+formed_radius_min_mm = 2.8805
+formed_radius_max_mm = 2.8907
+formed_radius_nominal_mm = 2.8853
+strip_yield_limit_mpa = 2657.0
+# Each bend's angle on the shank, its free angle (the drawing's 87.6° foot
 # bend, the 25° kink) times (formed R + t/2) / (shank R + t/2), the
 # mid-surface keeping its length; the kink read off the jaw tops with the
 # protractor (90° less it).
-bend_on_shank_deg = 93.3
-kink_on_shank_deg = 28.6
-kink_protractor_deg = 61.4
+bend_on_shank_deg = 89.7
+kink_on_shank_deg = 25.6
+kink_protractor_deg = 64.4
 # The shank's axis this far under the jaw tops, the kink's mid-surface arc
 # on it, so the kink's start mark stands at the jaw tops (tip end clamped);
 # the shank's top then stands this much over them.
-shank_below_jaw_mm = 1.495
-shank_top_over_jaw_mm = 1.3114
+shank_below_jaw_mm = 1.436
+shank_top_over_jaw_mm = 1.3707
 # Setup 3's marks from the pad's end on the straight strip: the tip at the
 # developed length (filed to the flat's ±.010); the kink's start; the foot
 # bend's mark (the foot, 9.572 mm from the pad's end to the bend's
 # tangent, plus the bend's arc on the shank, less the shank's depth).
 foot_length_mm = 9.572
-tip_from_end_in = 2.060
-tip_from_end_min_in = 2.050
-tip_from_end_max_in = 2.069
-kink_mark_from_end_in = 1.921
-foot_mark_from_end_in = 0.510
+tip_from_end_in = 2.071
+tip_from_end_min_in = 2.062
+tip_from_end_max_in = 2.081
+kink_mark_from_end_in = 1.935
+foot_mark_from_end_in = 0.518
 # --- Setup 3 readings over the #30's shank in the hole ---
 # Each drawing station from the hole's axis plus the shank's radius
 # (.0643), rounded inward to the calipers' .001: the pad's end (.17-.19),
@@ -143,13 +146,13 @@ web_least_in = 0.0766
 # Setup 3's rough marks, each from the hole's centre: a nominal edge's
 # station (the pad's end .18, the pad's forward edge .19, the aft edge .19,
 # the wing's face .15 toward the tip, the strip's forward edge .06 forward,
-# the tip 1.880) plus 1/32 outside it (cam.py recomputes each).
+# the tip 1.891) plus 1/32 outside it (cam.py recomputes each).
 mark_end_from_hole_in = 0.211
 mark_edge_from_hole_in = 0.221
 mark_aft_from_hole_in = 0.221
 mark_wing_from_hole_in = 0.181
 mark_strip_edge_from_hole_in = 0.091
-mark_tip_from_hole_in = 1.911
+mark_tip_from_hole_in = 1.9226
 # --- Setup 2: layout on the spoil plate (work X/Y) ---
 # The hole's station on the piece: .30 from its left (pad) end, across its
 # middle. The piece's left end .25 from the plate's left end, its back edge
@@ -191,8 +194,8 @@ cover_height_min_mm = 18.796
 cover_height_max_mm = 19.304
 # The cover's top over Z0 at the limits: two tape stacks, the strip, the
 # cover (recomputed).
-cover_top_min_mm = 19.618
-cover_top_max_mm = 20.364
+cover_top_min_mm = 20.018
+cover_top_max_mm = 20.828
 # The #30's full diameter runs this far into the plate (authored): its tip
 # then stands under Z0 by its 118° point and this; cam.py checks it.
 hole_drill_past_mm = 0.25
@@ -201,7 +204,7 @@ hole_tip_z_mm = -1.231   # As posted (the recipe's 3 places): prints Z-.0485, th
 # 12.7 thick and scored by every part).
 spoil_cut_max_mm = 1.5
 # From the cover's highest top to the tip (prechips drill_pecking's depth).
-hole_depth_mm = 21.5946
+hole_depth_mm = 22.0582
 # Pecks of the #30: under one diameter, full retract.
 hole_peck_mm = 3.0
 # The #30 drill (shop tools.riser-drill-30.diameter_mm); cam.py checks it.
@@ -222,7 +225,7 @@ drill_30_oal_mm = 69.85
 drill_30_flute_mm = 44.45
 # The least length the #30 stands out of the chuck: the chuck clears the
 # cover's top by 5 mm with the tip at depth; cam.py checks it.
-drill_30_projection_min_mm = 27.0
+drill_30_projection_min_mm = 27.5
 
 [[tools]]
 id = "saw"
@@ -315,8 +318,8 @@ title = "Bench: check the strip, saw the piece"
 uses = ["plate"]
 machine = "Bench vise"
 indexing = "none"
-holding = "The roll's corner flat between two scrap wood blocks in the bench vise, the cut line just clear of the blocks' top edges."
-diagram = { file = "diagrams/blank.svg", alt = "To scale: the corner of the 6 in roll from above, the piece {{process.blank_width_in:.2dot}} wide and {{process.blank_length_in:.2dot}} long along the roll's length marked on it. Below, the roll's corner between two wood blocks in the bench vise, the junior hacksaw on the {{process.blank_length_in:.2dot}} in cut along the edge." }
+holding = "The sheet's remainder flat between two scrap wood blocks in the bench vise, the cut line just clear of the blocks' top edges."
+diagram = { file = "diagrams/blank.svg", alt = "To scale: a corner of the sheet's ~1.9 x 3.6 in offcut from above, the piece {{process.blank_width_in:.2dot}} wide and {{process.blank_length_in:.2dot}} long along its 3.6 in edge marked on it. Below, the remainder between two wood blocks in the bench vise, the junior hacksaw on the {{process.blank_length_in:.2dot}} in cut along the edge." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
@@ -327,14 +330,14 @@ speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
-instruction = "Mark a {{process.blank_length_in:.2dot}} (along the roll's length; bends cross the rolling direction) × {{process.blank_width_in:.2dot}} in piece on the roll's corner. Clamp flat between two wood blocks and saw both lines on the waste side with light strokes."
+instruction = "Mark a {{process.blank_length_in:.2dot}} (along the 3.6 in edge) × {{process.blank_width_in:.2dot}} in piece on a corner of the sheet's remainder. Clamp flat between two wood blocks and saw both lines on the waste side with light strokes."
 
 [[setups.operations]]
 id = "file-saw-burr"
 steps = [
   { kind = "action", text = "Lay the piece on the spoil plate and file the saw burr off its sawn edges, the file flat on the plate's top." },
   { kind = "check", text = "The piece lies flat on the plate: no end stands up when the middle is pressed." },
-  { kind = "stop", text = "An end still stands up: press it flat between thumb and plate and check again; still up, saw a new piece off the roll (Ops {{op.saw-blank:d}}–{{op.file-saw-burr:d}})." },
+  { kind = "stop", text = "An end still stands up: press it flat between thumb and plate and check again; still up, saw a new piece off the remainder (Ops {{op.saw-blank:d}}–{{op.file-saw-burr:d}})." },
 ]
 
 [[setups]]
@@ -401,8 +404,8 @@ speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Brush one drop on the #30's point and flutes only, none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 600 (the file runs about 2 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
-fluid = "drill"
+instruction = "Brush one drop on the #30's point and flutes only (for the 6061 cover; the brass needs none), none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 2800 (the file runs under 1 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+fluid = "aluminium.drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
 hole_depth_mm = "{{process.hole_depth_mm}}"
@@ -474,7 +477,7 @@ drilling = "none"
 sizing = "other"
 instruction = "File the wing face square (over #30 shank), the strip forward edge from wing to tip (sharp inside corner with file edge), and the tip square to the developed length from the pad end."
 inspection = "Wing reading {{process.wing_reading_min_in:.3dot}}–{{process.wing_reading_max_in:.3dot}} (face {{cad.pad_wing_length_min_in:.2dot}}–{{cad.pad_wing_length_max_in:.2dot}}); strip width {{cad.strip_edge_width_min_in:.2dot}}–{{cad.strip_edge_width_max_in:.2dot}}; corner sharp, R{{cad.pad_relief_radius_max_in:.3dot}} max under the loupe (the wing and strip windows hold HOLE WEB {{process.hole_web_min_in:.3dot}} MIN); tip {{process.tip_from_end_min_in:.3dot}}–{{process.tip_from_end_max_in:.3dot}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.07, 52.5526] }]
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.pad_wing_length_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.strip_edge_width_band_mm}}" }, { gauge = "calipers", band_mm = [52.3748, 52.8574] }]
 
 [[setups.operations]]
 id = "stone-faces"
@@ -527,10 +530,10 @@ speed_kind = "other"
 tool = "mandrel"
 drilling = "none"
 sizing = "other"
-diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, past square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
+diagram = { file = "diagrams/form-foot.svg", alt = "To scale, end view along the shank from the vise's left end: the strip upright on the fixed jaw, blade down and the kink hanging below the jaws, the foot's mark level with the jaw tops; the foot bent over the shank {{process.bend_on_shank_deg:.1f}}°, just short of square, a 1/2 in parallel pressing it. Callout: the ticked aft edge toward the viewer, the wing away." }
 steps = [
   { kind = "action", text = "Foot bend: clamp blade down, foot mark at jaw tops, shank top {{process.shank_top_over_jaw_mm:in.3dot}} over jaws. Verify I face and kink inside toward shank, wing RIGHT, ticked aft edge LEFT." },
-  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just past square, end ~.02 below root); bend to square first, check on {{setup.bench-check-free-form}} template and sneak up." },
+  { kind = "action", text = "Press foot over shank with 1/2 in parallel to {{process.bend_on_shank_deg:.1f}}° (just short of square); stop short of square first, check on {{setup.bench-check-free-form}} template and sneak up." },
 ]
 
 [[setups]]
@@ -556,7 +559,7 @@ steps = [
   { kind = "action", text = "Spring on its aft edge on the template, foot's outside face on the foot line, hole centre on its mark; read each band straight down with a loupe." },
   { kind = "check", text = "Foot tangent {{cad.bend_foot_len_min_in:.3dot}}–{{cad.bend_foot_len_max_in:.3dot}}; kink start {{cad.kink_free_h_min_in:.3dot}}–{{cad.kink_free_h_max_in:.3dot}} and {{cad.kink_free_v_min_in:.3dot}}–{{cad.kink_free_v_max_in:.3dot}}; flat {{cad.kink_included_angle_min_deg:.0f}}°–{{cad.kink_included_angle_max_deg:.0f}}°, {{cad.flat_length_min_in:.2dot}}–{{cad.flat_length_max_in:.2dot}} long." },
   { kind = "stop", text = "Short of band (kink start under-bent too): {{op.bend-kink}} or {{op.bend-foot}} a degree more, then this op again." },
-  { kind = "stop", text = "Past band, or kink start off the box over-bent (full-hard bends crack if reopened): scrap; remake from {{setup.bench-check-strip-saw}}." },
+  { kind = "stop", text = "Past band, or kink start off the box over-bent: open that bend back by hand a degree at a time on the shank, then this op again; a bend cracked on its outside: scrap; remake from {{setup.bench-check-strip-saw}}." },
 ]
 
 [[setups.operations]]

@@ -1,6 +1,6 @@
 r"""Build the pinion return spring (book ch. 25; 1 used).
 
-17-7 PH stainless leaf spring holding the alignment-pinion drum disengaged
+C26000 H02 brass leaf spring holding the alignment-pinion drum disengaged
 (p. 68-69 img01/img03/img04; video v4_pinion_013/018/019). Screwed to the base
 east of the back swing strap (per dt-pinion-spring-rederive-20260924; img01's
 far-left screw is the drum/east side), its blade leans west to bear on the
@@ -115,9 +115,9 @@ from dt_pinion_spring_geometry import (
 )
 
 PART_NAME = "dt-pinion-spring"
-# #859 rulings 3-4: 17-7 PH Condition C stainless (registry specifies stock;
-# SolidWorks library uses "AISI 304" as a density stand-in, 7.81 vs 8.0 g/cc).
-MATERIAL = "AISI 304"
+# C26000 H02 brass (#4712; the registry row names the stock), as the
+# MHA-PD-03 platen clips.
+MATERIAL = "Brass"  # see _appearance.apply_material docstring
 
 # Nominals come from dt_pinion_spring_spec (shared with the drawing): FOOT_LEN
 # heads east clear of the strap/lift rod (bend located by FOOT_FROM_HOLE), and

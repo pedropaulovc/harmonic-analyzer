@@ -1,8 +1,8 @@
 r"""Pure-data dimensional contract for the pinion return leaf spring and its
 manufacturing drawing.
 
-No SolidWorks/COM imports. Bent 17-7 PH stainless leaf spring (0.015 in /
-0.381 mm strip): flat screw-down foot with a square pad at its free end, R3.3
+No SolidWorks/COM imports. Bent C26000 H02 brass leaf spring (0.032 in /
+0.813 mm sheet, #4712): flat screw-down foot with a square pad at its free end, R3.3
 bend up to a blade leaning BLADE_LEAN_DEG west of vertical toward the strap,
 then an R3.3 crest turning 25 deg east to a short free flat. Nominals drive
 the part's equation globals and the drawing's coordinate math;
@@ -128,16 +128,18 @@ if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
 # sheet's .XXX (#290).
 HOLE_CALLOUT_PRECISION = 3
 
-# The bend coupon qualifies a blank cut along the roll length with bends across
-# the rolling direction (cad/docs/tolerance-policy.md); the blank also fits
-# across the roll, so the print specifies the grain direction (Codex #859,
-# PRRT_kwDOPHDy386mTtoA). Notes state requirements only, leaving work sequence
-# to the shop (machinist review, PR #1675).
+# Notes state requirements only, leaving work sequence to the shop (machinist
+# review, PR #1675).  C26000 H02 bends to R/t 0 either way across the grain,
+# so the blank takes any orientation (#4712).  The fitter sets the preset by
+# hand at assembly (MHA-DT-00 check 7A); an assembly instruction on the part
+# sheet is narration (machinist review, #4715), so no note repeats it.  The
+# kink is the same shape free and installed, so detail A's sizes, read off
+# either crest, hold for both (#4715 machinist review).
 DRAWING_NOTES = "\n".join(
     (
-        "CUT BLANK ALONG ROLL LENGTH (BENDS ACROSS ROLLING DIRECTION).",
         "RADII AND FORMED-PROFILE DIMENSIONS ARE TO THE INSIDE SURFACE.",
         "PHANTOM PROFILE IS THE FREE FORM; SOLID IS AS INSTALLED.",
+        "DETAIL A SIZES APPLY TO BOTH PROFILES.",
     )
 )
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"

@@ -735,11 +735,12 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     (lift,) = re.findall(r"4L\. [^.]*\.", check)
     (drill,) = re.findall(r"4M\. [^.]*\.", check)
     (blow,) = re.findall(r"4N\. [^.]*\.", check)
-    (untaped,) = re.findall(r"4P\. [^.]*\.", check)
-    (back,) = re.findall(r"4Q\. [^.]*\.", check)
-    (tighten,) = re.findall(r"4R\. [^.]*\.", check)
-    (holds,) = re.findall(r"4S\. [^.]*\.", check)
-    (accept,) = re.findall(r"4T\. .*? BY HAND\.", check)
+    (refit,) = re.findall(r"4P\. [^.]*\.", check)
+    (untaped,) = re.findall(r"4Q\. [^.]*\.", check)
+    (back,) = re.findall(r"4R\. [^.]*\.", check)
+    (tighten,) = re.findall(r"4S\. [^.]*\.", check)
+    (holds,) = re.findall(r"4T\. [^.]*\.", check)
+    (accept,) = re.findall(r"4U\. .*? BY HAND\.", check)
     # The indicators stand on MHA-FR-01 (4B) and 4G records them at the set.
     assert "4B. ZERO INDICATORS ON MHA-FR-01: EACH MHA-DT-02 IN X, THE FRONT IN Y." in check
     # DT-00 machinist round 1 (farm run 7, rule 22): the tripwire is a sheet
@@ -756,12 +757,12 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     # past the MHA-DT-02 upright, so the seat is spotted through the foot
     # hole with the clamps on, and the bank comes off for the drilling and
     # tapping and the chips.  Round 6 (r6-10): the undrilled-seat steps run
-    # once, so a redo goes from 4H to the tightening (4R).  DT-00 machinist
+    # once, so a redo goes from 4H to the tightening (4S).  DT-00 machinist
     # round 1 (rule 22): the drill and the blow-out, the tightening and its
     # two checks, are a step each.  #2367: the lift carries the MHA-CH-00
     # pairs hanging on the cams, so their arms go off and back as one taped
     # bundle, untaped before the tightening (and every gear-turning check).
-    assert spot.startswith("4J. UNDRILLED SEATS (4J-4Q):"), spot
+    assert spot.startswith("4J. UNDRILLED SEATS (4J-4R):"), spot
     assert "TRANSFER-PUNCH" in spot and "FOOT HOLE" in spot
     arms = f"{drawing.ROCKER_ARM} ARMS"
     assert "TAPE" in taped and arms in taped
@@ -771,19 +772,22 @@ def test_the_pedestals_are_set_by_feel_then_spotted_with_one_tripwire() -> None:
     # r6-10: the Ø.180 foot holes let each pedestal float, so the refit goes
     # on MHA-DT-VN-62 snug and each pedestal is tapped back to its 4G
     # readings (its X set and the front's Y zero) before the tightening.
-    assert back == "4Q. TAP EACH MHA-DT-02 TO ITS 4G READINGS."
-    assert untaped == "4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS."
-    assert tighten == "4R. TIGHTEN MHA-DT-VN-62."
-    # Codjiflo r7-14: the tightening keeps the 4G readings 4Q tapped back to.
-    assert holds == "4S. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS."
+    assert back == "4R. TAP EACH MHA-DT-02 TO ITS 4G READINGS."
+    # #4715 machinist review: the refit and the untaping, a step each.
+    assert refit == "4P. SET THE BANK BACK ON ITS SEATS, MHA-DT-VN-62 IN SNUG."
+    assert untaped == "4Q. TAKE THE TAPE OFF THE ARMS."
+    assert tighten == "4S. TIGHTEN MHA-DT-VN-62."
+    # Codjiflo r7-14: the tightening keeps the 4G readings 4R tapped back to.
+    assert holds == "4T. CHECK THAT THE INDICATORS STILL HOLD THE 4G READINGS."
     # Codjiflo round 4 on #3550 (r4-9, rule 23): the screwed pedestals get
     # their hand check once MHA-DT-VN-62 holds them.
-    assert accept == "4T. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.", accept
+    assert accept == "4U. CHECK THAT NEITHER MHA-DT-02 TURNS OR MOVES BY HAND.", accept
     # One hold-down word for the clamps (first time) and MHA-DT-VN-62 (redo).
     assert "4C. EASE EACH MHA-DT-02'S HOLD-DOWN" in check
     assert "Y ZERO" in snug and "HOLD-DOWN" in snug and "CLAMP" not in snug
     texts = (
-        snug, tripwire, remedy, spot, taped, lift, drill, blow, untaped, back, tighten, holds,
+        snug, tripwire, remedy, spot, taped, lift, drill, blow, refit, untaped, back, tighten,
+        holds,
         accept,
     )
     order = [check.index(text) for text in texts]
@@ -1695,10 +1699,10 @@ def test_every_hole_made_near_the_hanging_pairs_is_made_under_a_cover() -> None:
     tape, lift, untape, tighten = (
         checks.index(f"4K. TAPE THE FREE ENDS OF THE {drawing.ROCKER_ARM} ARMS"),
         checks.index("4L. WITH THE CONE SET SWUNG OUT, LIFT THE BANK AND TAPED ARMS OFF."),
-        checks.index("4P. WITH THE BANK ON MHA-DT-VN-62 SNUG, TAKE THE TAPE OFF THE ARMS."),
-        checks.index("4R. TIGHTEN MHA-DT-VN-62."),
+        checks.index("4Q. TAKE THE TAPE OFF THE ARMS."),
+        checks.index("4S. TIGHTEN MHA-DT-VN-62."),
     )
-    assert tape < lift < untape < checks.index("4Q. TAP EACH MHA-DT-02") < tighten
+    assert tape < lift < untape < checks.index("4R. TAP EACH MHA-DT-02") < tighten
 
 
 def test_torque_shaft_pins_go_in_before_the_cams() -> None:

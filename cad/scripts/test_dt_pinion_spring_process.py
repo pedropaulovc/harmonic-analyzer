@@ -80,8 +80,8 @@ def test_context_accepts_the_plan_and_numbers_the_tool(ctx) -> None:
     assert ctx["numbers"] == {"drill-30": 1}
     assert ctx["manual"] == {}
     job = ctx["jobs"][0]
-    # The shop setting: 600 rpm, .0005 in per lip, two lips.
-    assert (job["rpm"], round(job["feed"], 3)) == (600.0, 15.24)
+    # The shop setting: 2800 rpm, .0005 in per lip, two lips.
+    assert (job["rpm"], round(job["feed"], 3)) == (2800.0, 71.12)
 
 
 def test_the_recipes_program_passes_every_check_it_declares(ctx, tmp_path) -> None:
@@ -201,7 +201,7 @@ def _seed(ctx: dict, old: str, new: str) -> dict:
         # The #30 stopped above the strip's underside: no hole through.
         ("G1 Z-1.231 F{feed}", "G1 Z0.000 F{feed}", "holes"),
         # A peck re-entry rapided past the depth already drilled.
-        ("G0 Z2.864", "G0 Z1.500", "rapid"),
+        ("G0 Z3.328", "G0 Z1.500", "rapid"),
         # The hole moved over the fixed jaw.
         ("G0 X13.970 Y-13.970", "G0 X13.970 Y0.500", "keep_out"),
     ],

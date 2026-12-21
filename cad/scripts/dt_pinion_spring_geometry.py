@@ -34,6 +34,7 @@ from dt_pinion_spring_section import (
     WIDTH_PLACES as WIDTH_PLACES,
 )
 from pinion_rig_park_geometry import STRAP_LEAN_DEG
+from sh_vn_fillister_screw_90280a108_spec import HEAD_DIA as FOOT_SCREW_HEAD_DIA
 
 # Strap the blade bears on (asserted equal in the drive train).
 STRAP_HALF_WIDTH = 7.5
@@ -42,16 +43,12 @@ STRAP_HALF_WIDTH = 7.5
 PIVOT_LX = -7.88
 PIVOT_LY = BORE_UP
 
-# Minimum inside bend radius (#859 ruling 4, Main 2026-09-25). No 17-7 PH
-# bulletin publishes one for Condition C (ATI 17-7 TDS; Cleveland-Cliffs
-# 17-7 PH 07/2024; ASTM A693-02 Table 6 covers solution-treated only). Using
-# NASA SP-5089 (1968) Table XXXI ("Design standard bend radii used for brake
-# forming", 17-7 PH STA, 0.012-0.016 in sheet: R 0.13 in) as a proxy. Because
-# Condition C is less ductile (A693-02 Table 5: 1% min elongation vs 3-5% STA),
-# the bend trial in cad/docs/tolerance-policy.md is required before release.
-MIN_INSIDE_BEND_R = 0.13 * 25.4  # 3.302
-R_BEND = MIN_INSIDE_BEND_R
-R_KINK = MIN_INSIDE_BEND_R  # crest
+# Inside bend radii: C26000 H02's published 90 deg minimum bend is R/t 0,
+# across and along the rolling direction (Aurubis C26000 datasheet, as
+# MHA-PD-14 cites), so the radius is free; both bends keep the .130 formed over
+# the #2 drill's shank, so the outline is unchanged (#4712).
+R_BEND = 0.13 * 25.4  # 3.302
+R_KINK = R_BEND  # crest
 KINK_DEG = 25.0  # flick turns back east above the crest
 FLAT_LEN = 2.032  # .08 (#290: the flick past the contact sets no preload)
 FOOT_Y = THICK  # the foot's top face (the path); its underside is the base top
@@ -96,17 +93,20 @@ PAD_RELIEF_PLACES = 3
 # PAD_Z local +z of the strip's mid-plane.
 PAD_Z = (PAD_WIDTH - WIDTH) / 2.0
 
-# Spring rate and preset, 17-7 PH Condition C (#859 ruling 4). Modeled in its
-# installed, parked shape (O2); the maker forms the free shape with the blade
-# turned PRESET_DEG further toward the strap about the bend center so the free
-# crest stands PRESET into the parked flank.
-# E = 200 GPa (29.0e3 ksi), aged-condition value (Cleveland-Cliffs 17-7 PH
-# 07/2024 Table 7 for TH 1050 / RH 950; Armco 17-7 PH 10/2022 static CH 900);
-# neither bulletin lists Condition C.
-MODULUS_MPA = 200_000.0
+# Spring rate and preset (#4712). Modeled in its installed, parked shape (O2);
+# the maker forms the free shape with the blade turned PRESET_DEG further
+# toward the strap about the bend center so the free crest stands PRESET into
+# the parked flank, and the fitter sets it by hand at assembly (bends the
+# blade until the cam pins stay on their cams through the swing; MHA-DT-00
+# check 7A): a half-hard leaf that takes a slight set on its first swing
+# settles to its working shape.
+# E = 16,000 ksi (110.3 GPa), the C26000 H02 modulus MHA-PD-14 uses
+# (pd_latch_hook_spec SHEET_E, McMaster-Carr 8859K86).
+MODULUS_MPA = 110_316.112  # 16,000 ksi x 6.894757
 # Hand-formed profile band (Main's r6 ruling (c)), printed as
-# dt_pinion_spring_spec.FORMED_TOLERANCE_MM. Drive train checks preload at the
-# low end and stress at the high end, each at its stock corner.
+# dt_pinion_spring_spec.FORMED_TOLERANCE_MM. The fit-up absorbs it: the drive
+# train gates the nominal leaf and reports the band's stock corners as
+# information (Main, 2026-12-20, #4712).
 FORMED_BAND_MM = 0.508  # +/-.020
 # Pad hole location prints .XX (sheet dimensions on blank edges).
 HOLE_PLACES = 2
@@ -172,21 +172,22 @@ PAD_HOLE_WEB_MIN = round(
     * _WEB_STEP,
     9,
 )
-# Design yield: ASTM A693-02 Table 5, Type 631 (S17700) cold rolled at mill
-# (Condition C), 0.0015-0.050 in: 0.2% yield 175 ksi (1205 MPa) min, tensile
-# 200 ksi min. The standard specifies yield directly, so ruling 1's tensile
-# scaling does not apply. Optional CH 900 age (482 C, 1 h) is uncounted.
-YIELD_MPA = 1205.0
-# Raised-pivot design: the longer blade needs more free-form preset.  Owner
-# ruling 2026-11-20 (#1037): "B", the option "Re-form the blade ≈0.64° less
-# preset (8.2° → ≈7.56°): window centred at ±0.67 mm".  7.52 deg from the
-# _FREE_REF_CONTACT_T reference contact fixed the FREE form (52.319 mm
-# mid-surface developed length; .522 / 1.444 FREE, 81.60 deg foot bend).
-# Re-deriving the installed solid from that FREE form at equal mid-surface
-# developed length (#3778, owner ruling 2026-12-12, Q3 Option A) leaves the
-# FREE form unchanged and computes PRESET_DEG = FREE_BLADE_LEAN_DEG -
-# BLADE_LEAN_DEG below (~7.399 deg).
-_FREE_REF_PRESET_DEG = 7.52
+# Design yield: C26000 H02 minimum 0.2 % yield 290 MPa, ASTM B888 (Wieland M30
+# datasheet), as pd_latch_hook_spec SHEET_YIELD_MIN["H02"]; the stock's ASTM
+# B36 and the McMaster-Carr page rate none.
+YIELD_MPA = 290.0
+# Free-form preset (#4712): the historical _FREE_REF_CONTACT_T reference
+# contact turned this much further toward the strap fixes the FREE form, and
+# the installed solid is re-derived from it at equal mid-surface developed
+# length (#3778, owner ruling 2026-12-12, Q3 Option A), so PRESET_DEG =
+# FREE_BLADE_LEAN_DEG - BLADE_LEAN_DEG below (~1.47 deg).  The 17-7 leaf's
+# 7.52 deg (#1037) would bend brass past yield; 2.25 deg gives the nominal
+# leaf 2.2x the parked gravity moment and holds full swing at 1.2x under
+# yield (drive train SPRING_PRELOAD_RATIO, SPRING_STRESS_SF), and stands the
+# free leg's inside face .02 clear of the installed leg's outside face, so the
+# sheet's FREE phantom reads apart from the solid (machinist review, #4715;
+# 1.5 deg laid the two lines on top of each other).
+_FREE_REF_PRESET_DEG = 2.25
 
 _LAM = math.radians(STRAP_LEAN_DEG)
 STRAP_U = (math.sin(_LAM), math.cos(_LAM))  # up the strap axis
@@ -370,20 +371,61 @@ PRESET = (
     - PARKED_AIR
 )
 
-# Cantilever from the physical as-formed blade root (the free bend's exit,
-# FREE_BLADE_STRAIGHT_LEN below KINK_START) to the contact. The installed
-# solid wraps an extra PRESET_DEG around rigid R_BEND so its 5-segment chain
-# conserves the 52.319 mm mid-surface length (#3778), shifting the CAD tangent
-# BEND_EXIT 0.451 mm up the strip; physically the cut strip bends elastically
-# from its formed bend root (exact inextensible elastica gives parked contact
-# 22.42 mm and engaged peak stress 451 MPa, SF = 2.67, vs this conservative
-# linear cantilever).
+# Elastic leaf (#4712): Castigliano's integral of the bending moment along the
+# mid-surface from the screw head's edge, where the pad is clamped, through
+# the free foot, the foot bend and the blade to the crest, under a unit force
+# along the flank normal through the parked contact.  The free foot carries
+# the full moment and lifts off the base under load, so the leaf is softer,
+# and less stressed for the swing's deflection, than a cantilever rooted at
+# the bend exit (1.6x at this outline).
+_CLAMP_X = HOLE_X - FOOT_SCREW_HEAD_DIA / 2.0
+_SAMPLES = 400
+_HALF_T = THICK / 2.0
+_MID_PATH = (
+    [
+        (_CLAMP_X + (FOOT_TAN[0] - _CLAMP_X) * i / _SAMPLES, FOOT_Y - _HALF_T)
+        for i in range(_SAMPLES)
+    ]
+    + [
+        _add(
+            _BEND_C,
+            (math.cos(-math.pi / 2 - _BEND_SWEEP * i / _SAMPLES),
+             math.sin(-math.pi / 2 - _BEND_SWEEP * i / _SAMPLES)),
+            R_BEND + _HALF_T,
+        )
+        for i in range(_SAMPLES)
+    ]
+    + [
+        _add(_add(BEND_EXIT, _B, BLADE_STRAIGHT_LEN * i / _SAMPLES), _W, _HALF_T)
+        for i in range(_SAMPLES + 1)
+    ]
+)
+
+
+def _moment_arm(p: tuple[float, float]) -> float:
+    """Lever arm (mm) of the flank-normal contact force about ``p``."""
+    return abs((p[0] - CREST[0]) * STRAP_N[1] - (p[1] - CREST[1]) * STRAP_N[0])
+
+
+_SEGMENTS = list(zip(_MID_PATH, _MID_PATH[1:]))
+LEAF_COMPLIANCE_MM3 = sum(  # integral of arm^2 ds
+    _moment_arm(((p[0] + q[0]) / 2.0, (p[1] + q[1]) / 2.0)) ** 2
+    * math.hypot(q[0] - p[0], q[1] - p[1])
+    for p, q in _SEGMENTS
+)
+LEAF_MOMENT_ARM_MAX = max(_moment_arm(p) for p in _MID_PATH)  # at the clamp
+# The straight blade from the as-formed root (the free bend's exit) to the
+# contact: formed_contact's arm. A formed corner that lengthens it by d adds
+# d to the peak lever and ((arm + d)^3 - arm^3) / 3 to the integral.
 BLADE_ARM = (
     FREE_BLADE_STRAIGHT_LEN
     + (CREST[0] - KINK_START[0]) * _B[0]
     + (CREST[1] - KINK_START[1]) * _B[1]
 )
-RATE_N_PER_MM = MODULUS_MPA * WIDTH * THICK**3 / (4.0 * BLADE_ARM**3)
+
+
+def _compliance(arm: float) -> float:
+    return LEAF_COMPLIANCE_MM3 + (arm**3 - BLADE_ARM**3) / 3.0
 
 
 def contact_force(
@@ -393,16 +435,21 @@ def contact_force(
     arm: float = BLADE_ARM,
 ) -> float:
     """Normal force (N) at the crest for a crest deflection (mm), for a strip
-    of ``thick`` x ``width`` on a cantilever ``arm`` long (the nominal part by
+    of ``thick`` x ``width`` whose blade arm is ``arm`` (the nominal part by
     default)."""
-    return MODULUS_MPA * width * thick**3 / (4.0 * arm**3) * deflection_mm
+    return MODULUS_MPA * width * thick**3 / 12.0 / _compliance(arm) * deflection_mm
 
 
 def root_stress(
     deflection_mm: float, thick: float = THICK, arm: float = BLADE_ARM
 ) -> float:
-    """Bending stress (MPa) at the blade root for a crest deflection (mm)."""
-    return 1.5 * MODULUS_MPA * thick * deflection_mm / arm**2
+    """Peak bending stress (MPa), at the screw head's edge, for a crest
+    deflection (mm)."""
+    lever = LEAF_MOMENT_ARM_MAX + arm - BLADE_ARM
+    return MODULUS_MPA * thick / 2.0 * lever / _compliance(arm) * deflection_mm
+
+
+RATE_N_PER_MM = contact_force(1.0)
 
 
 # The formed profile as the print holds it (Codex #859, PRRT_kwDOPHDy386mTao2):
@@ -473,8 +520,6 @@ if (KINK_START[0] - BEND_EXIT[0]) * _B[0] + (KINK_START[1] - BEND_EXIT[1]) * _B[
     1
 ] <= 0.0:
     raise AssertionError("the blade runs backwards between bend and crest")
-if min(R_BEND, R_KINK) < MIN_INSIDE_BEND_R - 1e-9:
-    raise AssertionError("an inside radius is tighter than the 17-7 PH minimum")
 if abs(INSTALLED_DEVELOPED_LENGTH - FREE_DEVELOPED_LENGTH) > 1e-9:
     raise AssertionError(
         "installed solid and FREE form mid-surface developed lengths diverge"
