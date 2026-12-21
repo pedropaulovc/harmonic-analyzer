@@ -60,6 +60,7 @@ from _session import run_build
 import _telemetry
 from pd_guide_lock_spec import (
     CORNER_R,
+    CORNER_R_LIMITS,
     DRAWING_PRECISION_BY_NAME,
     HOLE_LOCATION_PLACES,
     HOLE_SPEC,
@@ -266,8 +267,8 @@ requirement(
     requirements=("radius",),
     fields={
         "radius": (
-            limits(CORNER_R, _P["CornerR"], unit=UNIT),
-            ("CORNER_R", "UNIT", (_SELF, "FRONT_KEEP")),
+            list(CORNER_R_LIMITS),
+            ("CORNER_R_LIMITS", (_SELF, "FRONT_KEEP")),
         ),
         "radius_nominal": (CORNER_R, ("CORNER_R",)),
         "count": (4, ((_SELF, "DIMENSION_PREFIXES"),)),

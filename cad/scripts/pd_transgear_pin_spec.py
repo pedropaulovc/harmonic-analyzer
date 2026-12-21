@@ -251,7 +251,12 @@ if TAIL_THREAD_RUNOUT < 1.5 * TAIL_THREAD_PITCH - 1e-9:
 TIP_STATION = 46.99  # 1.85, head seat to the tip's apex
 TIP_STATION_PLACES = 2
 TIP_STATION_BAND = printed_band_mm(TIP_STATION_PLACES, unit=UNIT)
-TIP_DOME_R = 1.778  # .07
+# The tip dome: R 5/64, printed as the LIMIT pair R.0625-.0938, the owned
+# Haas 09-0241 gauge's 1/16 and 3/32 leaves (delegated ruling 2026-12-21, R52
+# option B, #4171/#2144: no .XX band can be read end to end on 1/64 leaves).
+TIP_DOME_R = 1.984375  # 5/64
+TIP_DOME_R_PLACES = 4
+TIP_DOME_R_LIMITS = (1.5875, 2.38252)  # .0625 .. .0938
 TIP_DOME_SAG = TIP_DOME_R - math.sqrt(TIP_DOME_R**2 - (TAIL_DIA / 2.0) ** 2)
 # The tail's full thread, from the head seat, at its least: the shoulder at
 # its forward limit plus the runout, to the dome's junction with the tip at
@@ -304,7 +309,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     },
     "HeadDomeProfile": {"HeadDomeR": 2, "HeadDomeSagDim": 2},
     "TipDomeProfile": {
-        "TipDomeR": 2,
+        "TipDomeR": TIP_DOME_R_PLACES,
         "TipDomeSagDim": 2,
         "TipDomeZ": TIP_STATION_PLACES,
     },

@@ -27,7 +27,7 @@
 # is turned from Ø.125 to the #4-40 die's major, Ø.1061-.1112, from the tip
 # back to the shoulder 1.52 from the seat, cut #4-40 UNC with the owned
 # Drill America die (tools-reamers-taps.toml dies-zoro-wb7365521946,
-# DWTH1316-440), its tip domed R.07. The drawing states the FULL thread
+# DWTH1316-440), its tip domed R 5/64. The drawing states the FULL thread
 # from the tip to within .04 of the shoulder (machinist review, farm run
 # 4: a die cannot cut full thread to a dead shoulder): the die's incomplete
 # turns there are the thread's runout (the drawing's thread_incomplete_max,
@@ -44,7 +44,7 @@
 # and the journal with the sharp-nose tool, polish the journal down to the
 # micrometer's .1250 with abrasive cloth on a file, turn the tail to the
 # die's major with the sharp-nose tool from the stub to the shoulder by the
-# DRO zeroed on the seat, plunge the R.07 dome's steps with the blade and
+# DRO zeroed on the seat, plunge the R 5/64 dome's steps with the blade and
 # cut in to Ø.04 cores at the tip's station and at the head (the blade's
 # faces per #3312, test_part_off_datum), all with the centre in, and saw
 # the head's core by hand with the centre still in. The
@@ -111,33 +111,29 @@
 # convex 0-.75 in dia, 3/8 shank) for all 14 domes; step-and-file is the
 # fallback for any dome it cannot reach. Confirm each dome is convex and
 # reachable before buying."). Reach test, from the spec (dome-pattern,
-# 2026-11-23): both convex, ball Ø.36 and Ø.14 under the tool's .75, each cut
+# 2026-11-23): both convex, ball Ø.36 and Ø.16 under the tool's .75, each cut
 # on a free end. The frame's arms reach .19 either side of the pivot along Z,
 # so a dome's centre must stand .25 out of the jaws: stick-out R + .25.
 # - Head R.18 (.XX, R.17-.19) on the Ø.19-.21 head: R + .25 = .43 out, which
 #   is over 3 × Ø.125 = .375 on the shank (lathe_holding, no centre).
 #   The head can only be domed head out after the part-off
 #   (on the bar it faces the chuck). Not reachable.
-# - Tip R.07 (.XX, R.06-.08) on the Ø.112 tail: R + .25 = .32 out, over
-#   3 × Ø.1061 = .318 on the tail. Not reachable.
+# - Tip R 5/64 (printed R.0625-.0938) on the Ø.112 tail: R + .25 = .33 out,
+#   over 3 × Ø.1061 = .318 on the tail. Not reachable.
 # Step-and-file, the pattern's fallback (precedent dt_pinion_arbor's crowns):
 # each dome stepped from the turned_shaft table (process.dome_steps), the
 # head's faced by the AR tool at the head-out regrip, the tip's plunged by
 # the P1 blade on the bar with the centre in; filed with the smooth file and
 # read with radius gauges at its band: the head screened with the Haas set's
-# 11/64 and 3/16 leaves, the tip read at both drawn limits with two Starrett
-# 167 decimal radius gauges, the .060 and the .080 (to order,
-# gauges.radius-gages-starrett-167-060-080, as mg_wheel_axle's dome;
-# delegated ruling 2026-12-06 (Main), Q75 (a), auto-selected after timeout
-# 2026-12-06, owner may reverse; precedent: owner ruling 2026-11-28, a radius
-# gauge bought for MHA-PD-12's R.07 corners; owner review #2144): the Haas
-# set has no leaf between 3/64 and 1/16, so its 1/16 and 5/64 leaves held the
-# tip to R.0625-.0781 and scrapped good domes down to the drawn R.060. They
-# replace the R.180 and R.070 form tools (form-tool-r180, form-tool-r070).
+# 11/64 and 3/16 leaves, the tip read at both drawn limits with its 1/16 and
+# 3/32 leaves. The tip was R.07 (.XX, R.060-.080), which no pair of the set's
+# 1/64 leaves reads end to end; the drawing now prints those two leaves as
+# its limits (delegated ruling 2026-12-21, R52 option B, #4171/#2144), so no
+# gauge is bought. They replace the R.180 and R.070 form tools
+# (form-tool-r180, form-tool-r070).
 #
 # Flagged: to order: the sharp-nose turning tool
-# (cad/config/shop-equipment/tools-special-cutters.toml) and the .060/.080
-# radius gauges (radius-gages-starrett-167-060-080); to make: the .020
+# (cad/config/shop-equipment/tools-special-cutters.toml); to make: the .020
 # grooving tool (grooving-tool-020, hand-ground from tools.lathe-tool-sharp-nose).
 # The pin-gauge set (gauges.pin-gauges, 3 Class ZZ sets, owner ruling
 # 2026-12-11, #3079), the .1260 reamer (on hand since 2026-12-03), the junior
@@ -241,22 +237,21 @@ bush_stickout_mm = 6.35
 # Each dome is stepped from the turned_shaft table (its height in
 # dome_steps + 1 equal Z steps, each step's corner on the drawn sphere
 # through the apex: cad.dome_datum_step_k_* / cad.dome_far_step_k_*), then
-# filed: three steps leave a face about Ø.10 (head) and Ø.07 (tip) at the
+# filed: three steps leave a face about Ø.10 (head) and Ø.06 (tip) at the
 # apex and step corners a file takes off.
 dome_steps = 3
 # The radius gauges that read each filed dome: a concave leaf larger than the
 # dome touches it at the apex, a smaller one rests on its rim. Head R.17-.19,
 # the Haas set's 11/64 (R.1719) and 3/16 (R.1875) leaves: the lesser resting
 # on the rim, the greater touching at the apex, the dome lies between them,
-# inside the drawn band. Tip R.06-.08 (the title block's .XX ±.01 on R.07),
-# read at the drawing's two limits with the Starrett .060 and .080: the .060
-# resting on the rim (or touching all over) holds it at R.060 or over, the
-# .080 touching at the apex (or all over) at R.080 or under. Each gauge's
-# 180° notch opens .120 / .160 wide, over the Ø.112 tail.
+# inside the drawn band. Tip R.0625-.0938, the set's 1/16 and 3/32 leaves
+# themselves (R52 option B): the 1/16 resting on the rim (or touching all
+# over) holds it at R.0625 or over, the 3/32 touching at the apex (or all
+# over) at R.0938 or under.
 dome_datum_leaf_radius_min_in = 0.171875
 dome_datum_leaf_radius_max_in = 0.1875
-dome_far_leaf_radius_min_in = 0.06
-dome_far_leaf_radius_max_in = 0.08
+dome_far_leaf_radius_min_in = 0.0625
+dome_far_leaf_radius_max_in = 0.09375
 # The head's thickness, seat face to faced end, before its dome is stepped:
 # the .08-.10 head land plus the dome's height. That height is
 # R - √(R² - (Ø/2)²) for whatever radius the leaves pass (11/64 to 3/16) on
@@ -364,12 +359,6 @@ id = "radius"
 # Haas Tooling 09-0241.
 name = "Radius gauges, 1/32–1/4 in by 64ths"
 ref = "radius-gauges"
-
-[[tools]]
-id = "radius-tip"
-name = "Starrett 167 radius gauges, .060 and .080"
-short = ".060 and .080 radius gauges"
-ref = "radius-gages-starrett-167-060-080"
 
 [[tools]]
 id = "drill-31"
@@ -538,7 +527,7 @@ speed_kind = "spindle"
 tool = "blade"
 drilling = "none"
 sizing = "other"
-instruction = "Lower the blade to about Ø.16, clear of the tail; bring its chuck-side face onto the seat face and set DRO Z there to -{{cad.far_end_station_in:.3dot}}: Z0 is then the tip's station, the dome's apex. Step the R.07 dome with the centre still in, its chuck-side face at each Z, plunged in to the Ø, largest first: Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}. The blade's width runs on past Z0 into the stub, waste. The dome meets the tail about Z−{{cad.dome_far_height_in:.3dot}}."
+instruction = "Lower the blade to about Ø.16, clear of the tail; bring its chuck-side face onto the seat face and set DRO Z there to -{{cad.far_end_station_in:.3dot}}: Z0 is then the tip's station, the dome's apex. Step the R{{cad.dome_far_radius_nominal_in:fraction}} dome with the centre still in, its chuck-side face at each Z, plunged in to the Ø, largest first: Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}. The blade's width runs on past Z0 into the stub, waste. The dome meets the tail about Z−{{cad.dome_far_height_in:.3dot}}."
 diagram = { file = "diagrams/bar-dome.svg", alt = "To scale: the 1/16 P1 blade on the tail's end, the live centre still in the stub; hatched, the three steps it plunges, each from its Z out of the tail's O.D. down to its diameter, the blade at the last one." }
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
@@ -704,12 +693,12 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.far_end_station_band_mm}}
 id = "file-tip-dome"
 speed_kind = "other"
 tool = "file"
-uses = ["radius-tip"]
+uses = ["radius"]
 drilling = "none"
 sizing = "other"
-instruction = "Pin in split bush, tail up, as Holding. File steps off the dome with the smooth file (apex out to rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, off the tail's length). Check across axis against light, two ways at 90°, with the {{process.dome_far_leaf_radius_min_in:.3dot}} and {{process.dome_far_leaf_radius_max_in:.3dot}} radius gauges."
-inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: {{process.dome_far_leaf_radius_min_in:.3dot}} rests on rim, {{process.dome_far_leaf_radius_max_in:.3dot}} touches apex, no flat/step. Over: file rim inward. Under: stroke apex lightly, re-check seat-to-apex ≥{{cad.far_end_station_min_in:.3dot}} (under: scrap)."
-gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
+instruction = "Pin in split bush, tail up, as Holding. File steps off the dome with the smooth file (apex out to rim, blending the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, off the tail's length). Check across axis against light, two ways at 90°, with the radius gauges' {{process.dome_far_leaf_radius_min_in:fraction}} and {{process.dome_far_leaf_radius_max_in:fraction}} concave leaves."
+inspection = "Dome R{{cad.dome_far_radius_min_in:.4dot}}–{{cad.dome_far_radius_max_in:.4dot}}: {{process.dome_far_leaf_radius_min_in:fraction}} rests on rim, {{process.dome_far_leaf_radius_max_in:fraction}} touches apex, no flat/step. Over: file rim inward. Under: stroke apex lightly, re-check seat-to-apex ≥{{cad.far_end_station_min_in:.3dot}} (under: scrap)."
+gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
 id = "cut-thread"
@@ -802,7 +791,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished pin: the R.18 head dome, the Ø.20 head, the one-diameter (Ø.125) shank made to fit its mates, the #4-40 tail and the R.07 tip dome." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished pin: the R.18 head dome, the Ø.20 head, the one-diameter (Ø.125) shank made to fit its mates, the #4-40 tail and the R 5/64 tip dome." }
 
 [[setups.operations]]
 id = "deburr"

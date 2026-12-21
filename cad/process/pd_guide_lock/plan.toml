@@ -3,7 +3,7 @@
 # drawing's process reads: saw and file the outline, file the four corner
 # radii, black oxide. Setup 1 at the saw: five .95 pieces off the 1/16 x 5/8
 # 1018 strip (four and a spare). Setup 2 at the bench vise: file each piece's
-# edges to the .45 height, its ends to the .89 width, its four corners to R.07;
+# edges to the .45 height, its ends to the .89 width, its four corners to R 5/64;
 # deburr and inspect. Setup 3: blacken (Brownells Oxpho-Blue, owner ruling
 # 2026-11-28) and oil. The two Ø.125 screw holes are not made here: they are
 # transferred from MHA-PD-11 and drilled at assembly (MHA-PD-00), and are left
@@ -14,16 +14,14 @@
 # order: cad/config/shop-equipment/stock-to-order.toml 1018-strip-1-16x5-8):
 # the shop has no shear for the 16 x 16 in sheet. The thickness is used as
 # supplied and nothing cut here depends on it, so it is not miked (the drawing
-# gives it as REF). The four R.07 corners (.XX, R.060-.080) are read at the
-# drawing's two limits with two Starrett 167 decimal radius gauges, the .060
-# and the .080 (to order, gauges.radius-gages-starrett-167-060-080, as
-# mg_wheel_axle's dome; delegated ruling 2026-12-06 (Main), Q75 (a),
-# auto-selected after timeout 2026-12-06, owner may reverse; precedent: owner
-# ruling 2026-11-28, a radius gauge bought for these R.07 corners; owner
-# review #2144), each by its 90° concave corner, whose straight sides
-# lie along the plate's edges: the owned Haas 1/64 set has no leaf between
-# 3/64 and 1/16, so its 1/16 and 5/64 leaves held the corners to
-# R.0625-.0781 and scrapped good corners down to the drawn R.060.
+# gives it as REF). The four R 5/64 corners print R.0625-.0938, the owned
+# Haas 09-0241 radius gauges' 1/16 and 3/32 leaves as the two limits
+# (gauges.radius-gauges; delegated ruling 2026-12-21, R52 option B,
+# #4171/#2144), each read by its concave leaf held square across the corner,
+# its straight sides along the plate's edges. The corners were R.07 (.XX,
+# R.060-.080), which no pair of the set's 1/64 leaves reads end to end, so
+# the Starrett .060/.080 gauges the 2026-12-06 ruling would have bought are
+# not needed.
 title = "Guide Lock"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -61,6 +59,12 @@ blank_thickness_in = 0.0625
 # The strip's width over the plate's .45 height: what Setup 2 files off its
 # two long edges, about half from each.
 edge_stock_in = 0.175
+# The radius gauge leaves that read each corner at the drawing's two limits,
+# R.0625-.0938 (the leaves themselves; R52 option B): the 1/16 resting on
+# both ends holds the corner at R.0625 or over, the 3/32 touching at its
+# middle at R.0938 or under.
+leaf_radius_min_in = 0.0625
+leaf_radius_max_in = 0.09375
 
 [[tools]]
 id = "saw"
@@ -79,9 +83,9 @@ ref = "combination-square-starrett-c11h-12"
 
 [[tools]]
 id = "radius"
-name = "Starrett 167 radius gauges, .060 and .080"
-short = ".060 and .080 radius gauges"
-ref = "radius-gages-starrett-167-060-080"
+name = "Radius gauges, 1/16 and 3/32 leaves" # Haas 09-0241
+short = "radius gauges"
+ref = "radius-gauges"
 
 [[tools]]
 id = "deburr"
@@ -178,9 +182,9 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:.2dot}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step. Read each with the .060 and .080 radius gauges' 90° concave corners held square across it, against the light."
-inspection = "Each corner R{{cad.corners_radius_min_in:.3dot}}–{{cad.corners_radius_max_in:.3dot}}: the .060 rests on its two ends (light at its middle or none), the .080 touches at its middle (light at its two ends or none). Under R{{cad.corners_radius_min_in:.3dot}}: roll the file again and re-check. Over R{{cad.corners_radius_max_in:.3dot}}: scrap the plate and use the spare (saw and file another spare)."
-gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.corners_radius_band_mm}}" }]
+instruction = "Corners: file each of the four corners round to R{{cad.corners_radius_nominal_in:fraction}}: first a 45° flat across the corner, then roll the smooth file over it, rocking from one edge round to the other, blending into both edges without a step. Read each with the radius gauges' {{process.leaf_radius_min_in:fraction}} and {{process.leaf_radius_max_in:fraction}} concave leaves held square across it, against the light."
+inspection = "Each corner R{{cad.corners_radius_min_in:.4dot}}–{{cad.corners_radius_max_in:.4dot}}: the {{process.leaf_radius_min_in:fraction}} rests on its two ends (light at its middle or none), the {{process.leaf_radius_max_in:fraction}} touches at its middle (light at its two ends or none). Under R{{cad.corners_radius_min_in:.4dot}}: roll the file again and re-check. Over R{{cad.corners_radius_max_in:.4dot}}: scrap the plate and use the spare (saw and file another spare)."
+gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.corners_radius_band_mm}}" }]
 
 [[setups.operations]]
 id = "deburr"

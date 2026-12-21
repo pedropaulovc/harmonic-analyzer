@@ -10,7 +10,7 @@
 # stub (rigid at 1.6 x Ø), then pull it out to .65 and turn the #4-40 blank on
 # the tailstock dead centre (the .35 in of Ø.11 is over 3 × Ø out of the
 # collet, so it is not turned from the chuck alone). With the centre still in,
-# the .020 grooving tool plunges the R.07 dome's three steps from the Z/Ø
+# the .020 grooving tool plunges the R 5/64 dome's three steps from the Z/Ø
 # table and parts the stub off at Z0 to the centre (traveler review
 # 2026-11-30, rule T9: no turning or parting cut runs on the Ø.11 end without
 # the tailstock; the stub stays on the centre's point). Then, the centre
@@ -25,34 +25,32 @@
 # convex 0-.75 in dia, 3/8 shank) for all 14 domes; step-and-file is the
 # fallback for any dome it cannot reach. Confirm each dome is convex and
 # reachable before buying."). Reach test, from the spec (dome-pattern,
-# 2026-11-23): convex, R.07 (.XX, R.06-.08) through the #4-40 blank's
-# Ø.1061-.1112 major edge, ball Ø.14 under the tool's .75; but the die starts
+# 2026-11-23): convex, R 5/64 (printed R.0625-.0938, delegated ruling
+# 2026-12-21, R52 option B) through the #4-40 blank's
+# Ø.1061-.1112 major edge, ball Ø.16 under the tool's .75; but the die starts
 # on the dome, so the dome is cut before the thread and the relief, on the
 # slender end (the ball turner would sweep it with no centre): the
-# Ø.11 blank stands .352 out of the Ø.1875 shoulder (.324 thread + .028
+# Ø.11 blank stands .348 out of the Ø.1875 shoulder (.324 thread + .024
 # dome) even with the shoulder at the collet's nose, over the shop's 3 × Ø
 # unsupported rule (lathe_holding) on its least Ø, 3 × .1061 = .318, which
 # the dome pattern (tool-travelers, 2026-11-23) makes part of the ball
 # turner's reach test. Not reachable by that test: step-and-file, as the pattern's
 # fallback (precedent dt_pinion_arbor's crowns), from the turned_shaft
 # stepped-turning table (process.dome_steps), filed with the smooth file and
-# read at both drawn limits with two Starrett 167 decimal radius gauges, the
-# .060 and the .080 (to order, gauges.radius-gages-starrett-167-060-080;
-# delegated ruling 2026-12-06 (Main), Q75 (a), auto-selected after timeout
-# 2026-12-06, owner may reverse; precedent: owner ruling 2026-11-28, a radius
-# gauge bought for MHA-PD-12's R.07 corners; owner review #2144): the
-# owned Haas 1/64 set has no leaf between 3/64 (.0469) and 1/16 (.0625), so
-# its 1/16 and 5/64 leaves held the dome to R.0625-.0781 and scrapped good
-# domes down to the drawn R.060 (#4171). It replaces the R.070 form tool
-# (form-tool-r070).
+# read at both drawn limits with the owned Haas 09-0241 radius gauges'
+# 1/16 and 3/32 leaves (gauges.radius-gauges). The dome was R.07 (.XX,
+# R.060-.080), which no pair of the set's 1/64 leaves reads end to end
+# (#4171); the drawing now prints the two leaves as its limits (delegated
+# ruling 2026-12-21, R52 option B, #2144), so no gauge is bought. It
+# replaces the R.070 form tool (form-tool-r070).
 #
 # Stock: the 3/16 O1 drill rod is on hand (stock.o1-drill-rod-3-16, McMaster
 # 8893K178, PO 1103PCAMPOS). Flagged: the .020 grooving tool (grooving-tool-020)
-# is to make (hand-ground from tools.lathe-tool-sharp-nose, to_order) and the
-# .060/.080 radius gauges (radius-gages-starrett-167-060-080) are to order
-# (cad/config/shop-equipment/); the lathe's MT3 dead centre is on record
-# (dead-centre-mt3). The #4-40 die, the 13/16 die stock and the size 1 centre
-# drill are on hand. No thread gauge is on record: the thread is accepted on
+# is to make (hand-ground from tools.lathe-tool-sharp-nose, to_order;
+# cad/config/shop-equipment/); the lathe's MT3 dead centre is on record
+# (dead-centre-mt3). The #4-40 die, the 13/16 die stock, the size 1 centre
+# drill and the radius gauges are on hand. No thread gauge is on record: the
+# thread is accepted on
 # the MHA-MG-00 #4-40 nut.
 #
 # Setup 2 keeps the MT3 dead centre. Tail-end clearance comes from the Z
@@ -132,19 +130,19 @@ rough_radial_doc_mm = 0.15
 finish_radial_doc_mm = 0.03
 turn_feed_mm_rev = 0.1016
 # The dome is stepped from the turned_shaft table: its height cut into
-# dome_steps + 1 equal Z steps, each step's corner on the R.07 sphere through
-# the apex (cad.dome_far_step_k_z / _dia), then filed. Three steps on a .026
-# high dome leave a Ø.06 face at the apex and corners under .004 deep, a
-# file's work (dt_pinion_arbor's precedent steps at .05 Ø).
+# dome_steps + 1 equal Z steps, each step's corner on the R 5/64 sphere
+# through the apex (cad.dome_far_step_k_z / _dia), then filed. Three steps on
+# a .024 high dome leave a Ø.06 face at the apex and corners a file takes
+# off (dt_pinion_arbor's precedent steps at .05 Ø).
 dome_steps = 3
-# The radius gauges that read the filed dome at the drawing's two limits
-# (R.06-.08, the title block's .XX ±.01 on R.07): a concave leaf larger than
-# the dome touches it at the apex, a smaller one rests on its rim. The .060
-# resting on the rim (or touching all over) holds the dome at R.060 or over;
-# the .080 touching at the apex (or all over) holds it at R.080 or under.
-# Each gauge's 180° notch opens .120 / .160 wide, over the Ø.1112 rim.
-leaf_radius_min_in = 0.06
-leaf_radius_max_in = 0.08
+# The radius gauge leaves that read the filed dome at the drawing's two
+# limits, R.0625-.0938 (the leaves themselves; R52 option B): a concave leaf
+# larger than the dome touches it at the apex, a smaller one rests on its
+# rim. The 1/16 resting on the rim (or touching all over) holds the dome at
+# R.0625 or over; the 3/32 touching at the apex (or all over) holds it at
+# R.0938 or under.
+leaf_radius_min_in = 0.0625
+leaf_radius_max_in = 0.09375
 
 [[tools]]
 id = "saw"
@@ -164,9 +162,9 @@ ref = "centre-drills-carbide-60"
 
 [[tools]]
 id = "radius"
-name = "Radius gauges, .060 and .080" # Starrett 167
-short = ".060 and .080 radius gauges"
-ref = "radius-gages-starrett-167-060-080"
+name = "Radius gauges, 1/16 and 3/32 leaves" # Haas 09-0241
+short = "radius gauges"
+ref = "radius-gauges"
 
 [[tools]]
 id = "die"
@@ -319,7 +317,7 @@ speed_kind = "spindle"
 tool = "groove"
 drilling = "none"
 sizing = "other"
-instruction = "The centre still in. Touch the .020 grooving tool's chuck-side edge on the shoulder face and set DRO Z to {{cad.step_far_out_far_z_mm:in.3dot}}: the DRO reads that edge. Zero the cross-slide dial with its tip on the blank's O.D. Step the R.07 dome: at each line, that edge at the Z, plunge to the Ø ((the miked blank − Ø)/2 on the dial): Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}."
+instruction = "The centre still in. Touch the .020 grooving tool's chuck-side edge on the shoulder face and set DRO Z to {{cad.step_far_out_far_z_mm:in.3dot}}: the DRO reads that edge. Zero the cross-slide dial with its tip on the blank's O.D. Step the R{{cad.dome_far_radius_nominal_in:fraction}} dome: at each line, that edge at the Z, plunge to the Ø ((the miked blank − Ø)/2 on the dial): Z{{cad.dome_far_step_1_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_1_dia_in:.3dot}}; Z{{cad.dome_far_step_2_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_2_dia_in:.3dot}}; Z{{cad.dome_far_step_3_end_z_mm:in.4dot}} to Ø{{cad.dome_far_step_3_dia_in:.3dot}}."
 settings = "lathe-groove-o1"
 cut_diameter_mm = "{{cad.step_dia_mm}}"
 diagram = { file = "diagrams/dome.svg", alt = "Detail at the tip: the grooving tool's third plunge, its chuck-side edge at Z{{cad.dome_far_step_3_end_z_mm:in.4dot}}, the stub still on the dead centre." }
@@ -344,15 +342,15 @@ tool = "file"
 uses = ["radius"]
 drilling = "none"
 sizing = "other"
-instruction = "Low range, the tailstock away: file the steps off the dome with the smooth file in its handle, held left-handed clear of the collet nut, light strokes from the apex out to the rim, blending in the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, until the step corners are just gone. Spindle stopped: hold each of the {{process.leaf_radius_min_in:.3dot}} and {{process.leaf_radius_max_in:.3dot}} radius gauges' half-round notch across the dome through the axis, against the light: the {{process.leaf_radius_min_in:.3dot}} rests on the rim, the {{process.leaf_radius_max_in:.3dot}} touches at the apex."
+instruction = "Low range, the tailstock away: file the steps off the dome with the smooth file in its handle, held left-handed clear of the collet nut, light strokes from the apex out to the rim, blending in the Ø{{cad.dome_far_step_3_dia_in:.2dot}} apex face, until the step corners are just gone. Spindle stopped: hold each of the radius gauges' {{process.leaf_radius_min_in:fraction}} and {{process.leaf_radius_max_in:fraction}} concave leaves across the dome through the axis, against the light: the {{process.leaf_radius_min_in:fraction}} rests on the rim, the {{process.leaf_radius_max_in:fraction}} touches at the apex."
 rpm = 200
-inspection = "Dome R{{cad.dome_far_radius_min_in:.3dot}}–{{cad.dome_far_radius_max_in:.3dot}}: the {{process.leaf_radius_min_in:.3dot}} radius gauge rests on the rim (light at the apex or none), the {{process.leaf_radius_max_in:.3dot}} touches at the apex (light at the rim or none); no flat, no step."
-gauge_checks = [{ gauge = "radius-gages-starrett-167-060-080", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
+inspection = "Dome R{{cad.dome_far_radius_min_in:.4dot}}–{{cad.dome_far_radius_max_in:.4dot}}: the {{process.leaf_radius_min_in:fraction}} leaf rests on the rim (light at the apex or none), the {{process.leaf_radius_max_in:fraction}} touches at the apex (light at the rim or none); no flat, no step."
+gauge_checks = [{ gauge = "radius-gauges", band_mm = "{{cad.dome_far_radius_band_mm}}" }]
 
 [[setups.operations]]
 id = "rework-dome"
 cut_kind = "other"
-instruction = "If the {{process.leaf_radius_max_in:.3dot}} gauge shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.3dot}}): file again from the rim inward, then read both gauges again as {{op.file-dome}}. If the {{process.leaf_radius_min_in:.3dot}} gauge touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.3dot}}): scrap the blank and make another from {{setup.saw-blank}}."
+instruction = "If the {{process.leaf_radius_max_in:fraction}} leaf shows light at the apex, a flat or a step (over R{{cad.dome_far_radius_max_in:.4dot}}): file again from the rim inward, then read both leaves again as {{op.file-dome}}. If the {{process.leaf_radius_min_in:fraction}} leaf touches at the apex with light at the rim (under R{{cad.dome_far_radius_min_in:.4dot}}): scrap the blank and make another from {{setup.saw-blank}}."
 
 [[setups.operations]]
 id = "die-thread"
@@ -422,7 +420,7 @@ indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/inspect.svg", alt = "The finished axle: the 1.85 shank, the #4-40 thread .352 from the shoulder to the dome's apex, the relief and the R.07 dome." }
+diagram = { file = "diagrams/inspect.svg", alt = "The finished axle: the 1.85 shank, the #4-40 thread .348 from the shoulder to the dome's apex, the relief and the R 5/64 dome." }
 
 [[setups.operations]]
 id = "deburr-edges"

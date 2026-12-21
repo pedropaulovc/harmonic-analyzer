@@ -90,6 +90,7 @@ from pd_transgear_pin_spec import (
     TAIL_THREAD_RUNOUT,
     TAIL_THREAD_RUNOUT_PLACES,
     TIP_DOME_R,
+    TIP_DOME_R_LIMITS,
     TIP_DOME_SAG,
     TIP_STATION,
     TIP_STATION_BAND,
@@ -257,10 +258,7 @@ requirement(
     fields={
         "plane": ({"frame": "model", "axis": "z", "value": LENGTH}, ("LENGTH",)),
         "outward": ([0.0, 0.0, 1.0], ("LENGTH",)),
-        "radius": (
-            limits(TIP_DOME_R, _P["TipDomeR"], unit=UNIT),
-            ("TIP_DOME_R", "UNIT", _KEEP),
-        ),
+        "radius": (list(TIP_DOME_R_LIMITS), ("TIP_DOME_R_LIMITS", _KEEP)),
         "radius_nominal": (TIP_DOME_R, ("TIP_DOME_R",)),
         "height_ref": (TIP_DOME_SAG, ("TIP_DOME_SAG", _KEEP)),
         "length_ref": (

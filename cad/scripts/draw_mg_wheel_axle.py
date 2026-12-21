@@ -70,6 +70,7 @@ from mg_wheel_axle_spec import (
     BACK_Y,
     DOME_H,
     DOME_R,
+    DOME_R_LIMITS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     LIMIT_PAIRS,
@@ -102,7 +103,7 @@ from _printed_limits import limits
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # part frame (axis +Y: back end at BACK_Y is the length datum, shank to STEP_Y,
-# relief, #4-40 blank to THREAD_END_Y, R.07 dome to TIP_Y). Shank is stock Ø3/16
+# relief, #4-40 blank to THREAD_END_Y, R 5/64 dome to TIP_Y). Shank is stock Ø3/16
 # drill rod (REF, callouts.PIN_LIMITS); thread blank carries ASME B1.1 #4-40
 # UNC-2A major limits; relief root rounds print R.008 MAX.
 _P = DRAWING_PRECISION["PinProfile"]
@@ -151,7 +152,7 @@ requirement(
         "outward": ([0.0, 1.0, 0.0], ("TIP_Y",)),
         "length_ref": (PIN_LEN, ("PIN_LEN",)),
         "length_from": ("datum_end", ("PIN_LEN",)),
-        "radius": (limits(DOME_R, _P["DomeR"], unit=UNIT), ("DOME_R", "UNIT")),
+        "radius": (list(DOME_R_LIMITS), ("DOME_R_LIMITS",)),
         "radius_nominal": (DOME_R, ("DOME_R",)),
         "height_ref": (DOME_H, ("DOME_H",)),
     },
@@ -835,7 +836,8 @@ def _pin_stock_reference(adapter: Any, named: dict[str, Any]) -> None:
 
 def _assert_relief_limits(named: dict[str, Any]) -> None:
     """Each relief size imported with its part's native tolerance: the root
-    radius's single limit, the width's LIMIT pair."""
+    radius's single limit, the width's LIMIT pair; and the dome R's LIMIT
+    pair (DOME_R_LIMITS)."""
     for (_feature, name), (limit, tol_type) in SINGLE_LIMITS.items():
         dimension = _early_bound(_display(named[name]).GetDimension2(0), "IDimension")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
@@ -845,7 +847,8 @@ def _assert_relief_limits(named: dict[str, Any]) -> None:
             )
         if not math.isclose(float(dimension.SystemValue), limit / 1000.0, abs_tol=1e-9):
             raise RuntimeError(f"{name} does not measure its part's limit {limit}")
-    for (_feature, name), (low, high) in LIMIT_PAIRS.items():
+    pairs = {**LIMIT_PAIRS, ("PinProfile", "DomeR"): DOME_R_LIMITS}
+    for (_feature, name), (low, high) in pairs.items():
         dimension = _early_bound(_display(named[name]).GetDimension2(0), "IDimension")
         tolerance = _early_bound(dimension.Tolerance, "IDimensionTolerance")
         value = float(dimension.SystemValue)

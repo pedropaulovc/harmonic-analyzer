@@ -40,8 +40,10 @@ from _drawing_marks import (
 )
 from _hole_spec import blind_cut_dia_mm
 from _holes import wizard_holes
+from _limit_tolerance import set_limits
 from pd_guide_lock_spec import (
     CORNER_R,
+    CORNER_R_LIMITS,
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     HOLE_SPEC,
@@ -50,6 +52,7 @@ from pd_guide_lock_spec import (
     LOCK_HEIGHT,
     LOCK_THICK,
     LOCK_WIDTH,
+    UNIT,
 )
 from pd_vn_guide_lock_screw_spec import SHANK_DIA as LOCK_SCREW_SHANK_DIA
 
@@ -176,7 +179,17 @@ def build(adapter) -> dict[str, str]:
 
     # Drawing precision and marks (drawing-simplicity-policy.md). Hole
     # coordinates use title-block .XXX (transferred from guide taps,
-    # pd_guide_lock_spec.HOLE_PLACEMENT_BAND); sheet thickness prints as stock REF (#290).
+    # pd_guide_lock_spec.HOLE_PLACEMENT_BAND); sheet thickness prints as stock
+    # REF (#290); the 4X corner R its Haas-leaf limits about the 5/64 model
+    # (pd_guide_lock_spec.CORNER_R_LIMITS; R52 option B).
+    set_limits(
+        adapter,
+        "Corners",
+        "CornerR",
+        limits=CORNER_R_LIMITS,
+        places=DRAWING_PRECISION["Corners"]["CornerR"],
+        display_unit=UNIT,
+    )
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():

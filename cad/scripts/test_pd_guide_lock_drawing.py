@@ -273,18 +273,21 @@ def test_the_views_sit_centred_between_the_border_and_title_block() -> None:
 
 def test_the_four_rounded_corners_print_once_4x_clear_of_the_holes() -> None:
     """2026-10-11 (user): the plate's corners are rounded per the ch22 back
-    photo (R ~1.75 measured -> R.07); one printed 4X radius at .XX, and the
-    holes stay outside every corner's R x R square at the printed worst case,
-    so their edge ligaments still run to straight edges."""
+    photo; R 5/64 printed once 4X as the Haas leaves' R.0625-.0938 (R52
+    option B), and the holes stay outside every corner's R x R square at the
+    largest printed radius, so their edge ligaments still run to straight
+    edges."""
 
     r = pd_guide_lock_spec.CORNER_R
-    assert r == pytest.approx(0.07 * 25.4)
+    assert r == pytest.approx(5.0 / 64.0 * 25.4)
+    low, high = pd_guide_lock_spec.CORNER_R_LIMITS
+    assert (low / 25.4, high / 25.4) == pytest.approx((0.0625, 0.0938))
     assert pd_guide_lock_spec.DRAWING_DIMENSIONS["Corners"] == {"CornerR"}
-    assert pd_guide_lock_spec.DRAWING_PRECISION_BY_NAME["CornerR"] == 2
+    assert pd_guide_lock_spec.DRAWING_PRECISION_BY_NAME["CornerR"] == 4
     # A custom prefix replaces SolidWorks' own "R" (farm run
     # 20261012T061737079Z printed "4X 1.8"), so the prefix carries it.
     assert drawing.DIMENSION_PREFIXES["CornerR"] == "4X R"
-    r_max = r + _TWO_PLACES
+    r_max = high
     x_min = min(x for x, _ in pd_guide_lock_spec.HOLE_XY) - _HOLE_BAND
     x_from_right = (
         pd_guide_lock_spec.LOCK_WIDTH
@@ -313,7 +316,7 @@ def test_the_corner_radius_stands_off_the_top_right_corner() -> None:
     """The 4X R text rides above and right of the plate: clear of the Height's
     extension lines (left), the drill callout below it, and the right view."""
     x, y = drawing.FRONT_KEEP["CornerR"]
-    half = len("4X R.07") * _CHAR_WIDTH / 2.0
+    half = len("4X R.0938") * _CHAR_WIDTH / 2.0
     top_edge_y = drawing._sheet_y(pd_guide_lock_spec.LOCK_HEIGHT)
     assert y > top_edge_y + 0.010
     assert x - half > drawing.RIGHT_EDGE_X
