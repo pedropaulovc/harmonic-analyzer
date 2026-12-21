@@ -18,7 +18,7 @@
   <text class="label" x="542" y="300">P1 blade: its tailstock-side</text>
   <text class="label" x="542" y="316">face at Z-{{cad.crown_overall_in:.3dot}}: face B;</text>
   <text class="label" x="542" y="332">the pip is inside the bore</text>
-  <text class="label" x="250" y="46">the seat, turned away from the blade</text>
+  <text class="label" x="250" y="46">the seat, .075 clear of the cut</text>
   <line class="leader" x1="330" y1="52" x2="530" y2="150"/>
   <circle class="leader-dot" cx="530" cy="150" r="2"/>
   <text class="label" x="40" y="350">3-jaw on the 5/8 end, {{process.part_off_stickout_mm:in.2f}} out</text>

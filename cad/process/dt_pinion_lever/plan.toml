@@ -267,10 +267,12 @@ bore_overhang_mm = -8.763
 # fills the collet's 40 mm in both setups, over the REGO-FIX ER manual's
 # 2/3 of it (27 mm; cad/scripts/test_rod_collet_session.py); the rest runs
 # into the holder's bore (the session's .250 rod proves it). Faced to
-# 3.386-3.394 (calipers): on the seat's floor that puts the tip inside the
+# 3.388-3.394 (calipers): on the seat's floor that puts the tip inside the
 # drawing's 3.38-3.40 from the hub's axis. The floor's place reads from the
 # turned O.D.'s crest at its nominal radius: an O.D. anywhere in its .500-.520
-# band moves it up to .005, the crest's probe touch about .001.
+# band moves it up to .005, the crest's probe touch about .001; the seated
+# end, its edge left sharp, sinks into the drill's point at most .002 (a .248
+# rod in a .254 hole: .003 ÷ tan 59°).
 rod_stock_dia_in = 0.25
 rod_stock_dia_mm = 6.35
 rod_saw_length_in = 3.43
@@ -279,19 +281,20 @@ rod_stickout_mm = 10.16
 collet_mm = 7
 s2_collet_grip_mm = 40.0
 s3_collet_grip_mm = 40.0
-rod_len_min_in = 3.386
+rod_len_min_in = 3.388
 rod_len_max_in = 3.394
-rod_len_min_mm = 86.0044
+rod_len_min_mm = 86.0552
 rod_len_max_mm = 86.2076
 #
 # Setup 10: the rod's tip to the hub's back (calipers): the rod's 3.38-3.40
 # plus the hub's radius .250-.260; that reading less half the hub's miked Ø
 # is the rod's length from the axis. The station: face B to the rod's near
-# side (calipers' depth rod), the .19-.21 less the rod's radius .124-.125.
+# side (calipers' depth rod), the .19-.21 less the rod's radius .124-.125,
+# the window both radii keep inside it: .066-.085.
 tip_to_back_min_mm = 92.202
 tip_to_back_max_mm = 92.964
-station_side_min_mm = 1.651
-station_side_max_mm = 2.1844
+station_side_min_mm = 1.6764
+station_side_max_mm = 2.159
 
 [[tools]]
 id = "ball"
@@ -483,7 +486,7 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped, the rod out: break both end edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file, without rounding the faced ends' flats. Mark the end faced here T (the tip): the other goes into the seat."
+instruction = "Spindle stopped, the rod out: break the end faced here (the tip) R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max with the smooth file, without rounding its flat, and mark it T. The other end goes into the seat: take its burr off only, its edge left sharp (a broken edge sinks it into the drill's point; the bore cuts that end away)."
 
 [[setups]]
 id = "lathe-face-turn-barrel"
@@ -578,7 +581,7 @@ holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick se
 zero = { offset = "`G54`", x = "the crown's apex, +X along the blank", y = "the turned O.D.'s axis, +Y toward the fixed jaw", z = "the turned O.D.'s crest" }
 datum = "Program dt-pinion-lever-02-seat. The seat is {{process.seat_station_mm:in.3dot}} along X from the apex: {{cad.crown_overall_in:.2dot}} less the rod's {{cad.grip_rod_station_in:.2dot}} from face B, which {{setup.lathe-part-barrel}} parts {{cad.crown_overall_in:.2dot}} from the apex."
 diagram = { file = "diagrams/seat.svg", alt = "dt-pinion-lever-02-seat T3, to scale, from the front: the blank on the 1 in parallel on edge, the turned end out past the jaws' left face, the offcut on the parallel's right end; the E drill in the seat {{process.seat_station_mm:in.3dot}} from the apex, its full diameter down to the hub's axis." }
-envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.seat_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
+envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.seat_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_e_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.blank_faced_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.seat_riser_mm}}", overhang_mm = ["{{process.seat_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_faced_mm}}"], clamp_mm = ["{{process.seat_overhang_mm}}", "{{process.blank_faced_mm}}"], section_mm = { diameter = "{{cad.hub_dia_mm}}" }, vise_left = "start" }
 
@@ -643,7 +646,7 @@ speed_kind = "spindle"
 tool = "cutoff"
 drilling = "none"
 sizing = "other"
-instruction = "Bring the blade's chuck-side face onto the crown's apex (a cigarette paper between) and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.crown_overall_in:.3dot}}, steady hand feed, the seat turned away from the blade. Let the barrel fall onto the bed. The pip left at face B's centre is inside the bore."
+instruction = "Bring the blade's chuck-side face onto the crown's apex (a cigarette paper between) and set DRO Z there to the blade's width, read across its cutting edge with the calipers ({{process.blade_width_in:.4dot}} nominal): the DRO then reads the blade's tailstock-side face. Part off with that face at Z-{{cad.crown_overall_in:.3dot}}, steady hand feed. Let the barrel fall onto the bed. The pip left at face B's centre is inside the bore."
 fluid = "form"
 settings = "lathe-part-1018"
 cut_diameter_mm = "{{cad.hub_dia_mm}}"
@@ -705,9 +708,13 @@ beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bore_face_b
 
 [[setups.operations]]
 id = "probe-bore"
-instruction = "`G54` X0 Y0 the hub's axis, Z0 face B: 3D probe; face B level along X."
-instruction_detailed = "3D probe in. Y0: the ball down in the gap between the jaws .3 in left of the barrel, midway between the two jaws' faces (they grip the O.D.: midway between them is its axis), as Reading a size says. X0: the ball at Y0, .10 under face B, left of the barrel: Zero tab X, corner BL, on the O.D.'s −X side, then `G10 L20 P1 X<the DRO X − half the O.D. on the job's tag ({{op.turn-od}})>` (that side at minus half the O.D.: X0 on the axis). Raise Z clear of face B, then MDI `G0 X-.1500 Y0`: Z zero + setter reference on face B; then the ball on face B at X.1500: it reads within .003 of zero (face B level, item 2 down on the parallel). Probe out."
-inspection = "Face B at X.1500 within .003 of Z0. Out: unclamp, press item 2 onto the parallel, close the vise again and probe again."
+instruction = "`G54` X0 Y0 the hub's axis, Z0 face B: 3D probe."
+instruction_detailed = "3D probe in. Y0: the ball down in the gap between the jaws .15 in left of the barrel (inside the jaws' .60), midway between the two jaws' faces (they grip the O.D.: midway between them is its axis), as Reading a size says. X0: the ball at Y0, .10 under face B, left of the barrel: Zero tab X, corner BL, on the O.D.'s −X side, then `G10 L20 P1 X<the DRO X − half the O.D. on the job's tag ({{op.turn-od}})>` (that side at minus half the O.D.: X0 on the axis). Raise Z clear of face B, then MDI `G0 X-.1500 Y0`: Z zero + setter reference on face B. Probe still in."
+
+[[setups.operations]]
+id = "level-face-b"
+instruction = "Face B level along X: its place at X.1500 (MDI `G0 X.1500 Y0`), read with the 3D probe as Reading a size reads a face's place, Z alike; Z0 back as Reading a size says. Probe out."
+inspection = "Face B at X.1500 within .003 of Z0 (item 2 down on the parallel). Out: unclamp, press item 2 onto the parallel, close the vise again and redo {{op.probe-bore}}."
 gauge_checks = [{ gauge = "mill-z-dro", offset_band_mm = [-0.0762, 0.0762] }]
 
 [[setups.operations]]

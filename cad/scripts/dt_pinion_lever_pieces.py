@@ -230,11 +230,15 @@ if PIN_HOLE_WEB_NOMINAL <= 0.0:
     raise AssertionError("the pin hole meets the rod's seat at nominal")
 
 # The seams the sheet draws in DETAIL B (section A-A, the rod's axis plane
-# x = 0): the modelled rod's two flanks run on into the barrel from the hub's
-# round down to the bore, model (z, y) mm.  The crown-side flank meets the
-# bore's floor plane (the grip's .20 and the rod's .12 make the bore's .32).
+# x = 0): the seat's two walls run on into the barrel from the hub's round
+# down to the bore, model (z, y) mm.  The seat (Ø.250 on the grip's .20)
+# reaches .005 past the bore's .32 floor plane at nominal, .027 at the
+# printed limits: inside the bore the floor cuts flush through item 2 and its
+# bond, and the drill point's sliver past the rod's end (at most .016 along
+# item 2, .027 deep) stays under the floor.  The floor carries no fit
+# (MHA-DT-17 is held by the MHA-DT-30 pin, not stopped on it).
 SEAM_SEGMENTS = tuple(
-    ((side * ROD_DIA / 2.0, BORE / 2.0), (side * ROD_DIA / 2.0, HUB_OD / 2.0))
+    ((side * SEAT_DIA / 2.0, BORE / 2.0), (side * SEAT_DIA / 2.0, HUB_OD / 2.0))
     for side in (1.0, -1.0)
 )
 
@@ -250,7 +254,8 @@ _CLEARANCE = f"{inch_text(BOND_CLEARANCE[0], 3)}-{inch_text(BOND_CLEARANCE[1], 3
 BUILT_UP_PERMISSION_NOTE = "\n".join(
     (
         f"{BOND_NOTE_NUMBER}. ITEM 2 IN ITS SEAT, CLEARANCE {_CLEARANCE}; DEGREASE; {BOND_COMPOUND} ON ITEM 2,",
-        f"   NOT THE SEAT; CURE {BOND_CURE_HOURS} H BEFORE ANY CUT. THE BORE FINISHES ITEM 2'S END.",
+        f"   NOT THE SEAT; HOLD ITEM 2 SQUARE TO THE BARREL'S AXIS; CURE {BOND_CURE_HOURS} H BEFORE",
+        "   ANY CUT. CURED, ITEM 2 DOES NOT TURN BY HAND. THE BORE FINISHES ITS END.",
     )
 )
 DRAWING_NOTES = BUILT_UP_PERMISSION_NOTE

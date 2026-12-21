@@ -433,7 +433,7 @@ def context(
     bar_grip = faced - turned
     if bar_grip < max(grip_min, faced * shop["limits"]["vise_grip_fraction_min"]):
         raise ValueError("the jaws do not grip enough of the blank's 5/8 part")
-    if crown_jaw_top > -turned + bar_grip:
+    if crown_jaw_top >= 0.0:
         raise ValueError("the jaws stand over the blank's top")
     crown_clear = CLEAR_MM
     lines: dict[str, list[str]] = {}
