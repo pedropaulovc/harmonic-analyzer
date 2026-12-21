@@ -2,12 +2,15 @@
 # (owner ruling 2026-11-21: turned parts get lathe travelers, no NC), from
 # the owned 1/2 in 1018 rod (stock-bought 1018-round-1-2). Owner ruling
 # 2026-12-02 (Q40 B, simplified custom handle) and 2026-12-20 (#4694, the
-# end cup): a slotted head Ø.300 x .110 that sits inside the MHA-DT-40 cup
-# epoxied in MHA-DT-08's end, a Ø.172 +/-.005 shoulder 2.035 long on which
-# the handle, the cup and the loose MHA-DT-34 ring turn, the #4-40 thread
+# end cup): a slotted head Ø.300 that sits inside the MHA-DT-40 cup epoxied
+# in MHA-DT-08's end, a Ø.172 +/-.005 shoulder 2.035 long on which the
+# handle, the cup and the loose MHA-DT-34 ring turn, the #4-40 thread
 # unchanged. The handle's end play comes from the four printed lengths
-# (2.035 - .280 - 1.900 + .175 = .030 +/-.020): nothing is measured off the
-# handle, and the screw can be made before or after it.
+# (2.035 - .280 - 1.900 + .175 = .030 +/-.020). The head is parted off long
+# and its face filed to fit, .000-.015 below the cup's rim with the handle
+# pushed onto the ring on the shoulder (owner feedback 2026-12-20, #4694:
+# flush as in the photographs): the screw is made last, with MHA-DT-08 (its
+# cup glued in) and MHA-DT-34 on hand.
 #
 # - Saw a blank. Lathe, 3-jaw, the tip about .75 out: face and centre-drill
 #   it; on the tailstock dead centre ("CENTRE OK" at the tip) turn the #4-40
@@ -19,11 +22,12 @@
 #   (R.004 MAX; the AR insert's R0.4 nose cannot). Plunge the relief at the
 #   seat with the blade and cut its 45° lead with the blade's corner on the
 #   compound (after the turning: the Ø.070 neck would carry the centre's
-#   load). Chamfer the head; part in at the head's length to a Ø.060 core,
-#   the centre still in, and break the screw off by hand.
-# - Bench: file the part-off pip, saw the screwdriver slot with the 32 TPI
-#   junior hacksaw to a scribed depth, deburr, oil (FINISH: bright turned,
-#   oiled).
+#   load). Chamfer the head; part in .155 past the under-head face (the head
+#   left long for its fit) to a Ø.060 core, the centre still in, and break the
+#   screw off by hand.
+# - Bench: file the head face to fit in MHA-DT-08's cup on MHA-DT-34, saw the
+#   screwdriver slot with the 32 TPI junior hacksaw to a scribed depth,
+#   deburr, oil (FINISH: bright turned, oiled).
 #
 # Rigidity (owner ruling 2026-11-29, Pedro: rigidity gates; turned work more
 # than about 3 diameters out needs the tailstock or a steady under a cut):
@@ -77,19 +81,21 @@ stock_dia_mm = 12.7
 blank_x_in = 0.5
 blank_y_in = 0.5
 # The drawn stations from the tip (Z0): the seat, the under-head face (the
-# seat plus the 2.035 shoulder) and the part-off (plus the .110 head). The
-# tip is faced (.03 off) and centre-drilled about .75 out of the jaw fronts,
-# then the rod is drawn out to the stickout S = P + .30, jaw fronts to the
-# faced tip (the head turn's end at P + .10 then stands .20 clear of the
-# jaws), about .57 in the jaws: the blank B = P + .90, 3.425, sawn 3.43.
+# seat plus the 2.035 shoulder) and the part-off (plus the head left .155
+# long, past the longest stack's .145 less the fit's .015: the drawing's
+# HEAD_AS_PARTED_MIN, so the filing always reaches the fit). The tip is faced
+# (.03 off) and centre-drilled about .75 out of the jaw fronts, then the rod
+# is drawn out to the stickout S = P + .30, jaw fronts to the faced tip (the
+# head turn's end at P + .10 then stands .20 clear of the jaws), about .57 in
+# the jaws: the blank B = P + .90, 3.470, sawn 3.47.
 seat_z_in = 0.380
 under_head_z_in = 2.415
-part_off_z_in = 2.525
-blank_length_in = 3.43
-blank_z_in = 3.43
-stickout_in = 2.825
-stickout_mm = 71.755
-jaw_front_z_mm = -71.755
+part_off_z_in = 2.570
+blank_length_in = 3.47
+blank_z_in = 3.47
+stickout_in = 2.870
+stickout_mm = 72.898
+jaw_front_z_mm = -72.898
 # Turning on the centres: the thread blank's passes start at the tip face
 # (the centre's point is inside the countersink there, under the blank's
 # Ø), on the dead centre; the head's and the shoulder's start at
@@ -114,8 +120,8 @@ finish_feed_mm_rev = 0.0254
 turn_feed_mm_rev = 0.0635
 # The head's diameter turned over the whole stickout, to .10 past the
 # part-off: Z of its end.
-head_turn_end_z_in = 2.625
-head_turn_end_z_mm = -66.675
+head_turn_end_z_in = 2.670
+head_turn_end_z_mm = -67.818
 # Aims, mm: the head at the middle of its drawn Ø.295-.305 (.300); the
 # shoulder roughed to .181 and finished at the middle of its drawn
 # .167-.177 (.172); the thread blank at .1085, inside cad.thread_dia (the
@@ -138,7 +144,7 @@ shoulder_rough_end_z_in = 2.405
 shoulder_rough_end_z_mm = -61.087
 # The head's kept span (the under-head face to the drawn part-off), for the
 # turning-deflection check; the tip's Z0 for the thread's.
-part_off_z_mm = -64.135
+part_off_z_mm = -65.278
 tip_z_mm = 0.0
 # The 1/16 P1 cutoff blade (tools-cutting.toml cutoff-blade-p1 width_in).
 blade_width_in = 0.0625
@@ -472,12 +478,12 @@ machine_kind = "other"
 title = "Bench: the head face, slot, deburr, oil"
 uses = ["soft-jaws"]
 machine = "Bench"
-holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
+holding = "The bench vise with aluminium soft jaws, the shoulder next to the head gripped over a paper wrap, the head up just clear of the jaws. For the head's trial fit, the screw out of the vise: MHA-DT-08 (its cup glued in, cup end first) then MHA-DT-34 slid onto the shoulder from the thread end; the screw stood thread down between the soft jaws opened about 1/8, its seat face and MHA-DT-34 on the jaw tops. For the tip chamfer, turned over: the shoulder next to the seat gripped the same way, the thread up."
 indexing = "none"
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-diagram = { file = "diagrams/slot.svg", alt = "{{op.file-head-face}}, to scale: the screw upright in the soft jaws over a paper wrap on the shoulder, the head just clear of them; the smooth file flat across the head face, filing the part-off pip flat." }
+diagram = { file = "diagrams/slot.svg", alt = "{{op.file-head-face}}, to scale: the screw upright in the soft jaws over a paper wrap on the shoulder, the head, parted off long, just clear of them; the smooth file flat across the head face." }
 
 [[setups.operations]]
 id = "file-head-face"
@@ -485,9 +491,9 @@ speed_kind = "other"
 tool = "file"
 drilling = "none"
 sizing = "other"
-instruction = "File the part-off pip flat with the smooth file, flat across the head face. Caliper head length from under-head face beside shoulder to head face."
-inspection = "Head length {{cad.head_length_min_in:.3dot}}–{{cad.head_length_max_in:.3dot}}.\nStop: Over {{cad.head_length_max_in:.3dot}}: file flat again and recheck. Under {{cad.head_length_min_in:.3dot}}: scrap; restart from {{setup.saw-blank}}."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_length_band_mm}}" }]
+instruction = "File the part-off pip flat with the smooth file, flat across the head face. Trial fit: stand the screw thread down between the open soft jaws with MHA-DT-08 and MHA-DT-34 on the shoulder, press MHA-DT-08 down onto MHA-DT-34 and that onto the jaw tops, and read the calipers' depth rod from the cup's rim to the head face. File the face flat and repeat until it reads {{cad.head_recess_min_in:.3dot}}–{{cad.head_recess_max_in:.3dot}} below the rim."
+inspection = "Head face {{cad.head_recess_min_in:.3dot}}–{{cad.head_recess_max_in:.3dot}} below MHA-DT-40's rim, MHA-DT-08 pressed onto MHA-DT-34; never proud.\nStop: Proud, or less than {{cad.head_recess_min_in:.3dot}} below: file flat again and recheck. More than {{cad.head_recess_max_in:.3dot}} below: scrap; restart from {{setup.saw-blank}}."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_recess_band_mm}}" }]
 
 [[setups.operations]]
 id = "saw-slot"
@@ -495,7 +501,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Scribe two depth lines round head (calipers from under-head face at {{op.file-head-face}} head length minus {{cad.slot_depth_min_in:.3dot}} and minus {{cad.slot_depth_max_in:.3dot}}). Hacksaw slot square through head centre until floor lies between lines on both sides; gauge with {{cad.slot_width_min_in:.3dot}} and {{cad.slot_width_max_in:.3dot}} pins."
+instruction = "Scribe two depth lines round head (calipers from the filed head face, {{cad.slot_depth_min_in:.3dot}} and {{cad.slot_depth_max_in:.3dot}} below it). Hacksaw slot square through head centre until floor lies between lines on both sides; gauge with {{cad.slot_width_min_in:.3dot}} and {{cad.slot_width_max_in:.3dot}} pins."
 inspection = "Slot {{cad.slot_width_min_in:.2dot}}–{{cad.slot_width_max_in:.2dot}} wide ({{cad.slot_width_min_in:.3dot}} pin enters, {{cad.slot_width_max_in:.3dot}} does not), {{cad.slot_depth_min_in:.2dot}}–{{cad.slot_depth_max_in:.2dot}} deep (floor between lines).\nStop: Narrow/shallow: saw lightly and recheck. Wide/deep: scrap."
 gauge_checks = [{ gauge = "pin-gauges", band_mm = "{{cad.slot_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.slot_depth_band_mm}}" }]
 diagram = { file = "diagrams/slot-saw.svg", alt = "{{op.saw-slot}}, to scale: the head's face scribed {{cad.slot_depth_min_in:.3dot}} and {{cad.slot_depth_max_in:.3dot}} below it; the hacksaw blade through the head's centre, the slot's floor between the lines." }

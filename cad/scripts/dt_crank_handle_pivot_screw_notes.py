@@ -7,7 +7,12 @@ them re-keys only this sheet.
 
 from __future__ import annotations
 
-from dt_crank_handle_pivot_screw_spec import CHAMFER_CALLOUT, THREAD_CALLOUT
+from dt_crank_handle_pivot_screw_spec import (
+    CHAMFER_CALLOUT,
+    HEAD_FIT_RECESS,
+    THREAD_CALLOUT,
+    inch_text,
+)
 
 # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): the shoulder
 # length is a printed size, one of the four lengths (with MHA-DT-34's,
@@ -37,12 +42,17 @@ SHOULDER_FIT_CALLOUT = "RUNNING FIT IN\nMHA-DT-08, -34, -40"
 # MAX corner (rule 3's CLEARS form, rule 4).  Rows of 18 characters at most.
 UNDER_HEAD_RADIUS_CALLOUT = "SEATS HEAD ON\nMHA-DT-40 FLOOR"
 HEAD_CHAMFER_CALLOUT = f"{CHAMFER_CALLOUT}\nCLEARS MHA-DT-40\nFLOOR RADIUS"
-# The head's two three-place sizes name what their places keep (rule 4): the
-# diameter clears the cup's bore through the head's float
-# (HEAD_BORE_CLEARANCE_MIN), the length keeps the head below the cup's rim at
-# every printed stack (HEAD_RECESS_MIN).  Rows of 18 characters at most.
+# The head's diameter names what its third place keeps (rule 4): it clears
+# the cup's bore through the head's float (HEAD_BORE_CLEARANCE_MIN).  The
+# head's length is made to fit and prints REF: the fit is the requirement,
+# filed at the bench with MHA-DT-08 pushed onto MHA-DT-34 on the shoulder
+# ([dwg.spec.fit-necessity], owner feedback 2026-12-20, #4694).  Rows of 18
+# characters at most.
 HEAD_DIA_CALLOUT = "CLEARS MHA-DT-40\nBORE"
-HEAD_LENGTH_CALLOUT = "KEEPS HEAD BELOW\nMHA-DT-40 RIM"
+_FIT = "-".join(inch_text(value, 3) for value in HEAD_FIT_RECESS)
+HEAD_LENGTH_CALLOUT = (
+    f"FILE TO SUIT:\n{_FIT} BELOW\nMHA-DT-40 RIM,\nMHA-DT-08 PUSHED\nON MHA-DT-34"
+)
 
 # The sheet prints no numbered note (export_features reads this).
 DRAWING_NOTES = ""

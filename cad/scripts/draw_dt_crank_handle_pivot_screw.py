@@ -100,6 +100,7 @@ from dt_crank_handle_pivot_screw_notes import (
 from dt_crank_handle_pivot_screw_spec import (
     END_PLAY_RANGE,
     HEAD_DIA,
+    HEAD_FIT_RECESS,
     HEAD_LENGTH,
     OVERALL_LENGTH,
     REFERENCE_DIMENSIONS,
@@ -447,15 +448,16 @@ requirement(
     },
     precision={"station": _P["ShoulderLength"]},
 )
-# The head: Ø.300 and .110 at the .XXX row (SIDE_KEEP "HeadDia",
-# "HeadLength"), each naming what its places keep; its under-head edge broken
-# .020 X 45 at the .XXX row, clearing MHA-DT-40's floor R.012 MAX
-# (DETAIL_B_KEEP "HeadChamfer").
+# The head: Ø.300 at the .XXX row, clearing MHA-DT-40's bore (SIDE_KEEP
+# "HeadDia"); its length REF, the face filed to fit .000-.015 below
+# MHA-DT-40's rim with MHA-DT-08 pushed onto MHA-DT-34 (SIDE_KEEP
+# "HeadLength"); its under-head edge broken .020 X 45 at the .XXX row,
+# clearing MHA-DT-40's floor R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
 requirement(
     "head",
     kind="outside_cylinder",
     faces=(CylinderFace(HEAD_DIA),),
-    requirements=("dia", "length", "chamfer"),
+    requirements=("dia", "recess", "chamfer"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
@@ -465,11 +467,8 @@ requirement(
         ),
         "nominal_dia": (HEAD_DIA, ("HEAD_DIA",)),
         "callout": (HEAD_DIA_CALLOUT, ((_NOTES, "HEAD_DIA_CALLOUT"),)),
-        "length": (
-            limits(HEAD_LENGTH, _P["HeadLength"], unit=UNIT),
-            ("HEAD_LENGTH", "UNIT", (_SELF, "SIDE_KEEP")),
-        ),
-        "length_nominal": (HEAD_LENGTH, ("HEAD_LENGTH",)),
+        "length_nominal": (HEAD_LENGTH, ("HEAD_LENGTH", "REFERENCE_DIMENSIONS")),
+        "recess": (list(HEAD_FIT_RECESS), ("HEAD_FIT_RECESS", "HEAD_STACK")),
         "length_callout": (HEAD_LENGTH_CALLOUT, ((_NOTES, "HEAD_LENGTH_CALLOUT"),)),
         "chamfer": (
             list(HEAD_CHAMFER_LIMITS),
@@ -480,7 +479,7 @@ requirement(
     },
     precision={
         "dia": _P["HeadDia"],
-        "length": _P["HeadLength"],
+        "recess": _P["HeadLength"],
         "chamfer": _P["HeadChamfer"],
     },
 )

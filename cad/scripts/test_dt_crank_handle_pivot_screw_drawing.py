@@ -101,7 +101,7 @@ def test_model_owns_places_and_bands() -> None:
         "SlotDepth": 2,
         "OverallLength": 2,
     }
-    assert spec.REFERENCE_DIMENSIONS == {"OverallLength"}
+    assert spec.REFERENCE_DIMENSIONS == {"OverallLength", "HeadLength"}
     # No band tighter than the title block's: the shoulder's old necessity
     # band and its exception retire with the fitted length.
     assert model_toleranced_dimensions(part) == {}
@@ -125,12 +125,11 @@ def test_geometry_matches_the_u33_ruling() -> None:
     xx = printed_band_mm(2, unit=spec.UNIT)
     xxx = printed_band_mm(3, unit=spec.UNIT)
     assert spec.HEAD_DIA_TOL == pytest.approx(xxx)
-    assert spec.HEAD_LENGTH_TOL == pytest.approx(xxx)
     assert spec.SLOT_DEPTH_TOL == pytest.approx(xx)
-    # The banded head under the banded slot keeps a head web at the worst
-    # case, and the slot can never print as nothing (re-review).
+    # The shortest filed head under the banded slot keeps a head web at the
+    # worst case, and the slot can never print as nothing (re-review).
     assert spec.SLOT_WEB_MIN == pytest.approx(
-        spec.HEAD_LENGTH - spec.HEAD_LENGTH_TOL - (spec.SLOT_DEPTH + spec.SLOT_DEPTH_TOL)
+        spec.HEAD_LENGTH_FILED[0] - (spec.SLOT_DEPTH + spec.SLOT_DEPTH_TOL)
     )
     assert spec.SLOT_WEB_MIN > spec.SLOT_DEPTH + spec.SLOT_DEPTH_TOL
     assert spec.SLOT_DEPTH - spec.SLOT_DEPTH_TOL > 0.0
@@ -145,10 +144,11 @@ def test_geometry_matches_the_u33_ruling() -> None:
     assert spec.OVERALL_LENGTH == pytest.approx(spec.SEAT_STATION + spec.THREAD_LENGTH)
     # The largest tip chamfer stays within the thread depth (17/24 H).
     assert spec.TIP_CHAMFER_MAX <= 0.61343 * 25.4 / 40.0
-    # Owner ruling 2026-12-20 (#4694): the slotted head Ø.300 x .110 inside
-    # the MHA-DT-40 cup, its .03 slot hacksawed across, from the owned 1/2 rod.
+    # Owner ruling 2026-12-20 (#4694): the slotted head Ø.300 inside the
+    # MHA-DT-40 cup, its .03 slot hacksawed across, from the owned 1/2 rod;
+    # its length REF .140, filed to fit (owner feedback 2026-12-20).
     assert spec.HEAD_DIA == pytest.approx(0.300 * 25.4)
-    assert spec.HEAD_LENGTH == pytest.approx(0.110 * 25.4)
+    assert spec.HEAD_LENGTH == pytest.approx(0.140 * 25.4)
     assert spec.SLOT_WIDTH == spec.SLOT_DEPTH == pytest.approx(0.03 * 25.4)
     assert spec.HEAD_DIA + spec.HEAD_DIA_TOL < spec.STOCK_DIA == pytest.approx(0.5 * 25.4)
 
@@ -172,10 +172,16 @@ def test_u33_running_fit_end_play_and_engagement() -> None:
     assert spec.END_PLAY_NOMINAL == pytest.approx(
         spec.SHOULDER_LENGTH - spec.RING_LENGTH - spec.HANDLE_OVERALL_LENGTH + spec.CUP_DEPTH
     )
-    # The head sits inside the cup, below its rim at every printed stack.
-    assert spec.HEAD_RECESS_NOMINAL == pytest.approx(0.035 * 25.4)
-    assert spec.HEAD_RECESS_MIN == pytest.approx(0.015 * 25.4)
-    assert spec.HEAD_RECESS_ON_FLOOR_MAX == pytest.approx(0.075 * 25.4)
+    # The head is filed to the stack: .000-.015 below the rim with the handle
+    # pushed onto the ring, never proud, whatever the ring, the oak and the
+    # shoulder come to; the model's .140 head sits .005 below.
+    assert spec.HEAD_FIT_RECESS == pytest.approx((0.0, 0.015 * 25.4))
+    assert spec.HEAD_STACK == pytest.approx(0.145 * 25.4)
+    assert spec.HEAD_STACK_TOL == pytest.approx(0.015 * 25.4)
+    assert spec.HEAD_RECESS_NOMINAL == pytest.approx(0.005 * 25.4)
+    assert spec.HEAD_LENGTH_FILED == pytest.approx((0.115 * 25.4, 0.160 * 25.4))
+    assert spec.HEAD_AS_PARTED_MIN == pytest.approx(0.145 * 25.4)
+    assert spec.HEAD_RECESS_ON_FLOOR_MAX == pytest.approx(0.065 * 25.4)
     # It clears the cup's bore by .014 on diameter at the worst stack.
     assert spec.HEAD_BORE_CLEARANCE_MIN == pytest.approx(0.014 * 25.4)
     # The shortest threaded section always spans the stock arm.
@@ -518,12 +524,14 @@ def test_shoulder_length_prints_with_its_end_play_function() -> None:
     assert notes.SHOULDER_FIT_CALLOUT == "RUNNING FIT IN\nMHA-DT-08, -34, -40"
     assert max(map(len, notes.SHOULDER_FIT_CALLOUT.splitlines())) <= 21
     assert not re.search(r"\d\.|\.\d|TRIAL|TURN", notes.SHOULDER_FIT_CALLOUT)
-    # The head's three-place sizes name what their places keep, words only.
+    # The head's diameter names what its places keep, words only; its length
+    # is REF and its fit the requirement.
     assert notes.HEAD_DIA_CALLOUT == "CLEARS MHA-DT-40\nBORE"
-    assert notes.HEAD_LENGTH_CALLOUT == "KEEPS HEAD BELOW\nMHA-DT-40 RIM"
+    assert notes.HEAD_LENGTH_CALLOUT == (
+        "FILE TO SUIT:\n.000-.015 BELOW\nMHA-DT-40 RIM,\nMHA-DT-08 PUSHED\nON MHA-DT-34"
+    )
     for callout in (notes.HEAD_DIA_CALLOUT, notes.HEAD_LENGTH_CALLOUT):
         assert max(map(len, callout.splitlines())) <= 18
-        assert not re.search(r"\.\d", callout)
 
 
 def test_sheet_placements_stay_inside_the_border() -> None:
