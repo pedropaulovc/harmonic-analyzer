@@ -710,7 +710,7 @@ def test_the_pivot_bore_is_one_drill_running_clear_on_any_shoulder() -> None:
     # before the spacer is bonded.
     allowed = geometry.PIVOT_SHOULDER_END_SQUARENESS_ALLOWED
     assert allowed == pytest.approx(0.00149 * 25.4, abs=0.0005)
-    assert geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED == pytest.approx(0.00798, abs=1e-5)
+    assert geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED == pytest.approx(0.00795, abs=1e-5)
     assert allowed == pytest.approx(
         shoulder_min * math.tan(geometry.PIVOT_SHOULDER_END_ANGLE_ALLOWED)
     )
@@ -769,7 +769,7 @@ def test_the_section_texts_stand_inside_the_left_border_and_off_the_section() ->
     right end up through the text, so the text stands right of its line,
     clear of section A-A's caption (centred under the section, about 46 mm
     wide); the isometric moved to sheet 2 (review of 67d749fb4)."""
-    lines = [".2717 \u00b1.002", *arm_notes.FLOOR_CALLOUT.splitlines()]
+    lines = [".272 \u00b1.002", *arm_notes.FLOOR_CALLOUT.splitlines()]
     width = max(map(len, lines)) * _CAPS_CHAR_WIDTH
     half_height = len(lines) * _LINE_PITCH / 2.0
     x, y = drawing.FLOOR_TEXT_XY
@@ -1514,8 +1514,8 @@ def test_arm_feature_bands_are_the_printed_ones() -> None:
     assert "diametral_clearance" not in pivot  # analysis, not printed
     spot = features["spot_face"]
     assert spot["dia"] == pytest.approx([_in(0.49), _in(0.51)])
-    # The native ±.002 qualifies the 6.9 model floor (.2717 printed).
-    assert spot["floor"] == pytest.approx([6.9 - _in(0.002), 6.9 + _in(0.002)])
+    # The native ±.002 qualifies the .272 model floor (owner direction 2026-12-20, R18).
+    assert spot["floor"] == pytest.approx([_in(0.270), _in(0.274)])
     assert spot["floor_from"] == "front_face"
     pin = features["pin_bore"]
     # The reamed holes print the reamer's size and no band: so they export,

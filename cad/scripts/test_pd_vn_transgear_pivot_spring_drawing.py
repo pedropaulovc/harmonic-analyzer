@@ -51,10 +51,10 @@ def test_spec_carries_the_live_catalogue_facts() -> None:
     assert spec.RATE_N_PER_MM == pytest.approx(9.0 * LBF / (0.020 * IN))
     # Default models the installed spring at the nominal room under the head:
     # loaded, but never past the rated working deflection.
-    assert spec.MODEL_HEIGHT == spec.INSTALLED_HEIGHT == pytest.approx(0.80)
+    assert spec.MODEL_HEIGHT == spec.INSTALLED_HEIGHT == pytest.approx(0.7912)
     assert spec.WORKING_HEIGHT <= spec.MODEL_HEIGHT < spec.FREE_HEIGHT
     assert (spec.FREE_HEIGHT - spec.MODEL_HEIGHT) * spec.RATE_N_PER_MM == (
-        pytest.approx(31.0, abs=0.05)
+        pytest.approx(31.7, abs=0.05)
     )
     # "For 0.190" shaft": the bore clears the size it is sold for.
     assert spec.ID > 0.190 * IN

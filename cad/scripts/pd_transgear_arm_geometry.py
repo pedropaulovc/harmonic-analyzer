@@ -160,13 +160,13 @@ SPOT_FACE_DIA_MIN = SPOT_FACE_DIA - SPOT_FACE_DIA_BAND_MM
 # sees the arm's stock thickness (transgear_hanger_joints.SPRING_ROOM_*).
 # 6.9 (was 6.4; owner ruling 2026-10-31, #290): the spot face is 0.5
 # shallower and gives the spring the room the retired MHA-PD-VN-67 shim
-# restored.  It is the spring's seat (exempt from the inch grid, the spring
-# model is untouched): it keeps 6.9, so the room's nominal stays the
-# spring's 0.80 model height, and prints .2717 ±.0020; the room is judged
-# at that print's reach (0.693..0.957 with the spacer's .197 ±.002, inside
-# the spring's travel).
-SPOT_FACE_FLOOR_FROM_FRONT = 6.9
-SPOT_FACE_FLOOR_PLACES = 4
+# restored.  Owner direction 2026-12-20 (#2144 R18, "round to the .001 grid
+# unless something breaks"): the floor prints .272 ±.002 on the inch grid
+# (was 6.9 mm printed .2717); the spring's installed height follows the
+# room (pd_vn_transgear_pivot_spring_spec.INSTALLED_HEIGHT), still inside
+# its working..free travel at every printed corner.
+SPOT_FACE_FLOOR_FROM_FRONT = 0.272 * MM_PER_IN  # 6.9088
+SPOT_FACE_FLOOR_PLACES = 3
 SPOT_FACE_FLOOR_TOLERANCE = 0.0508  # ±.002
 SPOT_FACE_FLOOR_BAND = printed_reach_mm(
     SPOT_FACE_FLOOR_FROM_FRONT,
