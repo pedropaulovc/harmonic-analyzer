@@ -1,46 +1,35 @@
 r"""Pure-data dimensional contract shared by the crank handle and its
 manufacturing drawing.
 
-PURE DATA, no SolidWorks/COM imports.  A turned, ebonized oak pear grip that
-spins on the MHA-DT-32 shoulder.  Owner ruling 2026-12-02 (Q40 B, the
-simplified custom handle): the oak is turned in one chucking with no tenon:
-the butt faced, a counterbore for the MHA-DT-32 head cut in it, a 3/16 hole
-drilled through from the butt in one pecked pass (Q41 a), the outside turned
-to the profile below with the nose at Ø.50, parted off and ebonized.  A loose
-brass ring MHA-DT-34 sits between the nose and the crank arm as the thrust
-washer; the slotted MHA-DT-32 head in the counterbore is the bright disc at
-the butt.  Nothing is bonded and nothing is cut to a measured stack: the end
-play comes from printed lengths (MHA-DT-32's ``END_PLAY_RANGE``).
+PURE DATA, no SolidWorks/COM imports.  A turned, ebonized oak grip that spins
+on the MHA-DT-32 shoulder.  Owner rulings 2026-12-20 (#4694): the grip takes
+the P4 outline the owner adjusted in the Bezier editor, drilled 3/16 straight
+through; then "make the end blunter, ring should be actually a cup glued to
+handle and screw goes through it" (his section sketch): the last curve is
+re-fitted to a Ø.440 end, and a counterbore in the end takes the steel cup
+MHA-DT-40, glued with its rim flush with the end face.  MHA-DT-32 passes
+through the cup's floor, its head inside the cup.  A loose brass ring
+MHA-DT-34 sits between the nose and the crank arm as the thrust washer.
+Nothing is cut to a measured stack: the end play comes from printed lengths
+(MHA-DT-32's ``END_PLAY_RANGE``).
 
-User rulings 2026-09-30 (ch30 eight-views-4, the true side view, and the
-approved CadQuery concept v4) give the outside: the grip flares from the nose
-down to a slim waist, swells in an S-curve to the maximum at 0.72 of the
-length, and domes down to an end round on the flat oak butt round the
-counterbore.  Five tangent arcs, in turn:
+The outline is five cubic Beziers in inches, x from the nose face (the face
+against the ring), y the radius (``OUTLINE_IN``: the owner's
+``dt08-p4-adjusted.json``, its last curve re-fitted to the blunter end).  It
+is the single source: the builder fits its spline through stations on these
+curves, the drawing's station table and the traveler's turning stations read
+them.
 
-* flare      -- concave, from the nose OD to the waist;
-* S concave  -- from the waist (horizontal tangent) to the inflection;
-* S convex   -- from the inflection to the swell (horizontal tangent);
-* dome       -- convex, from the swell towards the butt;
-* end round  -- convex, tangent to the dome, cresting on the flat butt.
-
-The sheet prints what the turner sets out and calipers: the stations from the
-nose face, the waist, swell and crest diameters and the end round, at the
-title block's .XX band (the walls read them, so .X is not open to them); the
-tangencies fix the other radii, which print as references.
-
-Owner ruling B on #1375 derives the butt crest from the counterbore's largest
-diameter, the .XX band, both eccentricities, the counterbore mouth's break
-(#2170) and the rule-17 oak wall target plus a radial margin.
-
-Issue #290: the sheet prints decimal inch (``drawing_unit: in``).  Every
-nominal is the exact millimetre decimal of its printed inch value, and every
-band, edge break and wall limit below is the inch title block's.
+The sheet prints what the turner sets out and calipers: the nose, end and
+station diameters at three places within +/-.010 (the owner's kit, M20-P4
+sheet 3: "Finished outside diameters +/-.010 in", the title block's .XX row
+written to the outline's thousandths), the overall length at the .XXX row
+that sets the end play, the 3/16 drill through and the cup's counterbore.
 
 Frame: the handle axis is local +X and x=0 is the MHA-DT-34 ring's
 arm-bearing face, the plane the drive train seats on the arm, with the oak
 pushed against the ring.  The oak runs from its nose at the ring's length to
-its butt at HANDLE_LENGTH.
+its end face OVERALL_LENGTH further on.
 """
 
 from __future__ import annotations
@@ -51,9 +40,16 @@ from _inch_wall_limits import WALL_FLOOR_MM, WALL_TARGET_MM
 from _printed_tolerance import (
     drilled_oversize_mm,
     edge_break_chamfer_mm,
+    inside_corner_radius_mm,
     printed_band_mm,
 )
 from _title_block_units import render_number
+from dt_crank_handle_cup_spec import (
+    LENGTH as CUP_LENGTH,
+    LENGTH_TOL as CUP_LENGTH_TOL,
+    OUTER_DIA_MAX as CUP_OUTER_DIA_MAX,
+    OUTER_DIA_MIN as CUP_OUTER_DIA_MIN,
+)
 from dt_crank_handle_ferrule_spec import LENGTH as RING_LENGTH
 
 UNIT = "in"
@@ -61,216 +57,328 @@ MM_PER_IN = 25.4
 
 
 def inch_text(value_mm: float, places: int) -> str:
-    """``value_mm`` as this sheet prints it: ``.395``, ``2.28``."""
+    """``value_mm`` as this sheet prints it: ``.395``, ``1.900``."""
     return render_number(round(value_mm / MM_PER_IN, places), "in", places)
 
 
-def _to_grid(value_mm: float, places: int, rounding) -> float:
-    """``value_mm`` moved onto the printed inch grid by ``rounding``
-    (``math.ceil`` or ``math.floor``), as exact millimetres."""
-    steps = rounding(round(value_mm / MM_PER_IN * 10**places, 6))
-    return round(steps / 10**places * MM_PER_IN, 6)
-
-
 EDGE_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)
-
-# 2026-09-02 user re-read, kept by the 2026-12-02 ruling: 2.28 from the arm
-# face to the butt, the ring and the oak together.
-HANDLE_LENGTH = 57.912  # 2.28 basic: ring arm face to oak butt
-HANDLE_MAX_DIA = 21.082  # .83 at the swell
-# The title block's .XX band governs every grip size (MHA-DT-08 machinist
-# review of 2026-10-18: a tighter contour allowance had no mate to justify it).
 _GENERAL_2PL = printed_band_mm(2, unit=UNIT)
-_GENERAL_3PL = printed_band_mm(3, unit=UNIT)
-# The pivot hole: the owned 3/16 jobber drill through from the butt, one
-# pecked pass (owner ruling 2026-12-02, Q41 a), a plain drilled hole at
-# DRILLED HOLES (+.004/0, .1875-.1915) that runs on the MHA-DT-32 shoulder.
-# The band below is that drilled range, an analysis band for the walls and
-# the shoulder's clearance, not a printed one: the sheet prints the drill.
+
+# Owner ruling 2026-12-20 (#4694): the owner-adjusted P4 outline, five cubic
+# Beziers with tangent-continuous joins, inches, x from the nose face, y the
+# radius.  The nose is Ø.500 at x=0 (the ring's diameter).  The owner's
+# follow-up ruling ("make the end blunter", the cup) re-fits only the last
+# curve: its start point and start handle (the tangent there) stay, its end
+# moves from Ø.385 to Ø.440 at x=1.900 and its end handle by the same .0275,
+# so the end tangent keeps the owner's -47.7 degrees.  Ø.440 is the smallest
+# end that holds the cup, its glue clearance and the oak round it at the book
+# photographs' proportions (cup : end about .93-.95): MHA-DT-40's OD over END_DIA.
+OUTLINE_IN: tuple[tuple[tuple[float, float], ...], ...] = (
+    ((0.0, 0.25), (0.080568, 0.191991), (0.191883, 0.18432), (0.287816, 0.186845)),
+    ((0.287816, 0.186845), (0.431234, 0.190619), (0.650136, 0.264216), (0.787893, 0.318941)),
+    ((0.787893, 0.318941), (1.052441, 0.424035), (1.179801, 0.428392), (1.304955, 0.428392)),
+    ((1.304955, 0.428392), (1.448107, 0.428392), (1.618604, 0.380602), (1.737097, 0.309506)),
+    ((1.737097, 0.309506), (1.774839, 0.286861), (1.886, 0.2354), (1.9, 0.22)),
+)
+
+# The nose: the oak's crank-end face, bearing on the MHA-DT-34 ring.
+NOSE_X = RING_LENGTH
+# The outline in model millimetres.
+SEGMENTS: tuple[tuple[tuple[float, float], ...], ...] = tuple(
+    tuple((NOSE_X + x * MM_PER_IN, y * MM_PER_IN) for x, y in segment)
+    for segment in OUTLINE_IN
+)
+
+# Nose face to end face, 1.900 at .XXX: with MHA-DT-34's .280, MHA-DT-40's
+# depth and MHA-DT-32's shoulder it sets the end play (MHA-DT-32's
+# END_PLAY_RANGE), so it prints the .XXX row.
+OVERALL_LENGTH = 48.26  # 1.900
+OVERALL_LENGTH_PLACES = 3
+OAK_END_X = round(NOSE_X + OVERALL_LENGTH, 6)
+# Arm face to the oak's end face, pushed against the ring.
+HANDLE_LENGTH = OAK_END_X
+NOSE_DIA = 2.0 * SEGMENTS[0][0][1]  # .500
+NOSE_R = NOSE_DIA / 2.0
+END_DIA = 2.0 * SEGMENTS[-1][-1][1]  # .440
+END_R = END_DIA / 2.0
+# The swell: the third curve ends on its horizontal tangent.
+PEAK_X = SEGMENTS[2][3][0]
+PEAK_R = SEGMENTS[2][3][1]
+HANDLE_MAX_DIA = 2.0 * PEAK_R  # .857
+
+# Every finished outside diameter: three places, +/-.010 (the owner's kit,
+# M20-P4 sheet 3 note 1), the width of the title block's .XX row, so the
+# outline's thousandths stay what the turner reads.  (upper, lower).
+OD_PLACES = 3
+OD_TOL = _GENERAL_2PL
+OD_BAND = (OD_TOL, -OD_TOL)
+
+# The pivot hole: the owned 3/16 jobber drill through, one pecked pass, a
+# plain drilled hole at DRILLED HOLES (+.004/0, .1875-.1915) that runs on the
+# MHA-DT-32 shoulder.  The band below is that drilled range, an analysis band
+# for the walls and the shoulder's clearance, not a printed one.
 PIVOT_BORE_DRILL = "3/16"
 PIVOT_BORE_DIA = 4.7625  # .1875
 PIVOT_BORE_BAND = (drilled_oversize_mm(unit=UNIT), 0.0)  # +.004/0
 PIVOT_BORE_FIT_MAX = PIVOT_BORE_DIA + PIVOT_BORE_BAND[0]  # .1915
 
-# The nose: the oak's crank-end face, bearing on the MHA-DT-34 ring (owner
-# ruling 2026-12-02: "the nose at Ø.50").  The ring is 1/2 rod as supplied,
-# so its OD may stand a few thousandths off the nose: appearance only.
-NOSE_X = RING_LENGTH
-NOSE_DIA = 12.7  # .50
-NOSE_R = NOSE_DIA / 2.0
-# Nose face to counterbore floor, 1.830 at .XXX: with MHA-DT-34's .280 and
-# MHA-DT-32's 2.135 it sets the end play, so it prints the .XXX row
-# (2.135 - .280 - 1.830 = .025 +/-.015).
-NOSE_TO_FLOOR = 46.482  # 1.830
-NOSE_TO_FLOOR_PLACES = 3
-# The counterbore the MHA-DT-32 head sits in (Ø.45 x .17, the ruling's), at
-# the title block's .XX row; its floor is the head's outward seat.
-COUNTERBORE_DIA = 11.43  # .45
-COUNTERBORE_R = COUNTERBORE_DIA / 2.0
-COUNTERBORE_DIA_MAX = COUNTERBORE_DIA + _GENERAL_2PL
-COUNTERBORE_DIA_MIN = COUNTERBORE_DIA - _GENERAL_2PL
-COUNTERBORE_DEPTH = 4.318  # .17
-COUNTERBORE_FLOOR_X = NOSE_X + NOSE_TO_FLOOR
-OAK_END_X = round(COUNTERBORE_FLOOR_X + COUNTERBORE_DEPTH, 6)
-# drawing-guidelines.md rule 16 (design for the cutter: say the largest
-# acceptable inside radius): the counterbore's floor corner is modelled AT
-# this limit and prints the single limit "R.012 MAX" (swTolMAX prints the
-# nominal, so nominal = limit; the band runs from sharp up to it).  The title
-# block's R.040 could stand the MHA-DT-32 head off its floor and close the
-# end play; the head's .020 X 45 break clears this one
-# (dt_crank_handle_head_seat_spec, necessity N-01).
-INSIDE_CORNER_R_MAX = 0.3048  # .012
-INSIDE_CORNER_R_BAND = (0.0, -INSIDE_CORNER_R_MAX)  # (upper, lower)
-INSIDE_CORNER_R_TOL_TYPE = 6  # swTolType_e.swTolMAX: prints "R.012 MAX"
-
-# Stations inferred from the side views (#4587). Keep the .37 waist for
-# the drilled-hole wall. Move the rise outward to narrow the middle.
-# X is from the arm face. The drawing dimensions start at the oak nose.
-WAIST_X = 17.78  # .70 from arm, .42 from nose
-WAIST_R = 9.398 / 2.0  # Ø.37
-INFLECTION_X = 27.432  # 1.08 from arm, .80 from nose
-PEAK_X = 43.688  # 1.72 from arm, 1.44 from nose
-PEAK_R = HANDLE_MAX_DIA / 2.0
-
 # Unprinted design margin: the walls budget .004 of wander between the
-# drilled hole and the turned outside.  The hole is drilled with the work
-# turning, so the drill runs on the spindle axis it is fed along; no run-out
-# prints (MHA-DT-08 machinist review of 2026-10-18: a TIR on a hand-cranked
-# wooden grip is over-specification).
+# drilled hole and the turned outside (the kit's ".004 radial offset").
 BORE_ECCENTRICITY = 0.1016  # .004
-# Owner ruling B on #1375: the flat oak butt keeps the rule-17 wall target
-# plus a radial design margin round the counterbore.  Derive its crest from
-# the counterbore's .XX upper limit, the .XX diameter band, the outside and
-# counterbore each off the hole by the eccentricity in opposite directions,
-# and the title-block break on the counterbore's mouth (Owner ruling
-# 2026-11-08 (Pedro), #2144 item 7.1: the crest is tangent to the end round,
-# so only the mouth is an edge), up to the next printed hundredth.
-BUTT_WALL_RULING_MARGIN_MM = 0.0508  # .002
-BUTT_WALL_DESIGN_MIN_MM = round(WALL_TARGET_MM + BUTT_WALL_RULING_MARGIN_MM, 6)
-CREST_DIA = _to_grid(
-    COUNTERBORE_DIA_MAX
-    + _GENERAL_2PL
-    + 2.0 * (2.0 * BORE_ECCENTRICITY + BUTT_WALL_DESIGN_MIN_MM + EDGE_BREAK_MAX_MM),
-    2,
-    math.ceil,
-)
-END_ROUND_R = 1.524  # .06
-END_ROUND_CY = CREST_DIA / 2.0
 
-# Flare: concave, centre above the waist, through the nose point.
-FLARE_R = ((WAIST_X - NOSE_X) ** 2 + (NOSE_R - WAIST_R) ** 2) / (
-    2.0 * (NOSE_R - WAIST_R)
+# The cup's counterbore in the end (owner ruling 2026-12-20, #4694): Ø.420 at
+# the .XXX row over MHA-DT-40's Ø.410 +/-.005, a .000-.020 glue clearance.
+# The cup is glued with its rim flush with the end face, not bottomed, so the
+# floor sits deep enough that the title block's R.040 MAX floor corner never
+# meets the cup's bottom edge: nose to floor 1.59 at the .XX row, the depth
+# .310 +/-.015 against the cup's .250 at its longest (COUNTERBORE checks).
+COUNTERBORE_DIA = 10.668  # .420
+COUNTERBORE_R = COUNTERBORE_DIA / 2.0
+COUNTERBORE_PLACES = 3
+COUNTERBORE_TOL = printed_band_mm(COUNTERBORE_PLACES, unit=UNIT)
+COUNTERBORE_DIA_MIN = COUNTERBORE_DIA - COUNTERBORE_TOL
+COUNTERBORE_DIA_MAX = COUNTERBORE_DIA + COUNTERBORE_TOL
+NOSE_TO_FLOOR = 40.386  # 1.59
+NOSE_TO_FLOOR_PLACES = 2
+NOSE_TO_FLOOR_TOL = printed_band_mm(NOSE_TO_FLOOR_PLACES, unit=UNIT)
+COUNTERBORE_FLOOR_X = round(NOSE_X + NOSE_TO_FLOOR, 6)
+COUNTERBORE_DEPTH = round(OVERALL_LENGTH - NOSE_TO_FLOOR, 6)  # .310
+COUNTERBORE_DEPTH_MIN = round(
+    COUNTERBORE_DEPTH - NOSE_TO_FLOOR_TOL - printed_band_mm(OVERALL_LENGTH_PLACES, unit=UNIT),
+    6,
 )
-FLARE_CENTER = (WAIST_X, WAIST_R + FLARE_R)
-# S-curve: two arcs, horizontal at the waist and at the swell, tangent at the
-# inflection, so their centres are |S| apart with S = R_concave + R_convex.
-_S_DX, _S_DH = PEAK_X - WAIST_X, PEAK_R - WAIST_R
-_S = (_S_DX**2 + _S_DH**2) / (2.0 * _S_DH)
-S_CONCAVE_R = _S * (INFLECTION_X - WAIST_X) / _S_DX
-S_CONVEX_R = _S - S_CONCAVE_R
-S_CONCAVE_CENTER = (WAIST_X, WAIST_R + S_CONCAVE_R)
-S_CONVEX_CENTER = (PEAK_X, PEAK_R - S_CONVEX_R)
-INFLECTION = (
-    S_CONCAVE_CENTER[0] + S_CONCAVE_R / _S * (S_CONVEX_CENTER[0] - S_CONCAVE_CENTER[0]),
-    S_CONCAVE_CENTER[1] + S_CONCAVE_R / _S * (S_CONVEX_CENTER[1] - S_CONCAVE_CENTER[1]),
-)
-# End round: crest (rightmost point) on the butt face at END_ROUND_CY, so its
-# centre sits END_ROUND_R inside that face.
-END_ROUND_CX = OAK_END_X - END_ROUND_R
-END_ROUND_CENTER = (END_ROUND_CX, END_ROUND_CY)
-# Dome: convex, centre below the swell (horizontal tangent there), internally
-# tangent to the end round:
-# (Cx - Xp)^2 + (Cy - Yp + Rd)^2 = (Rd - R)^2, solved for Rd in closed form.
-_D_DX = END_ROUND_CX - PEAK_X
-_D_DY = END_ROUND_CY - PEAK_R
-DOME_R = (END_ROUND_R**2 - _D_DX**2 - _D_DY**2) / (2.0 * (_D_DY + END_ROUND_R))
-DOME_CENTER = (PEAK_X, PEAK_R - DOME_R)
-_d = math.hypot(END_ROUND_CX - DOME_CENTER[0], END_ROUND_CY - DOME_CENTER[1])
-DOME_END = (
-    DOME_CENTER[0] + DOME_R * (END_ROUND_CX - DOME_CENTER[0]) / _d,
-    DOME_CENTER[1] + DOME_R * (END_ROUND_CY - DOME_CENTER[1]) / _d,
-)
+INSIDE_CORNER_R_MAX = inside_corner_radius_mm(unit=UNIT)  # the title block's R.040
+
+
+def _bezier(segment: tuple[tuple[float, float], ...], t: float) -> tuple[float, float]:
+    u = 1.0 - t
+    a, b, c, d = u**3, 3.0 * u * u * t, 3.0 * u * t * t, t**3
+    return (
+        a * segment[0][0] + b * segment[1][0] + c * segment[2][0] + d * segment[3][0],
+        a * segment[0][1] + b * segment[1][1] + c * segment[2][1] + d * segment[3][1],
+    )
+
+
+def outline_point(segment_index: int, t: float) -> tuple[float, float]:
+    """Model point (x, radius) at parameter ``t`` of curve ``segment_index``."""
+    return _bezier(SEGMENTS[segment_index], t)
+
+
+def _segment_parameter(x: float) -> tuple[int, float]:
+    """The curve and parameter at station ``x``: each curve's x rises
+    monotonically with t (its handles progress in x), so bisection inverts it."""
+    for index, segment in enumerate(SEGMENTS):
+        if segment[0][0] - 1e-9 <= x <= segment[3][0] + 1e-9:
+            low, high = 0.0, 1.0
+            for _ in range(60):
+                mid = (low + high) / 2.0
+                if _bezier(segment, mid)[0] < x:
+                    low = mid
+                else:
+                    high = mid
+            return index, (low + high) / 2.0
+    raise ValueError(f"station {x} mm lies off the grip")
 
 
 def profile_radius(x: float) -> float:
-    """The grip's nominal radius at station ``x`` (nose to butt)."""
-
-    def upper(center: tuple[float, float], r: float) -> float:
-        # Clamped: the end round's crest sits exactly on the butt station.
-        return center[1] + math.sqrt(max(0.0, r * r - (x - center[0]) ** 2))
-
-    def lower(center: tuple[float, float], r: float) -> float:
-        return center[1] - math.sqrt(r * r - (x - center[0]) ** 2)
-
-    if x <= WAIST_X:
-        return lower(FLARE_CENTER, FLARE_R)
-    if x <= INFLECTION[0]:
-        return lower(S_CONCAVE_CENTER, S_CONCAVE_R)
-    if x <= PEAK_X:
-        return upper(S_CONVEX_CENTER, S_CONVEX_R)
-    if x <= DOME_END[0]:
-        return upper(DOME_CENTER, DOME_R)
-    return upper(END_ROUND_CENTER, END_ROUND_R)
+    """The grip's nominal radius at station ``x`` (model mm, nose to end)."""
+    index, t = _segment_parameter(x)
+    return _bezier(SEGMENTS[index], t)[1]
 
 
-# The oak, nose to butt: the blank's cut-off length, a reference on the sheet
-# (the nose-to-floor length and the counterbore depth print).
-OVERALL_LENGTH = round(OAK_END_X - NOSE_X, 6)
+def profile_slope(x: float) -> float:
+    """dr/dx of the nominal outline at station ``x``."""
+    index, t = _segment_parameter(x)
+    p0, p1, p2, p3 = SEGMENTS[index]
+    u = 1.0 - t
+    dx = 3 * (u * u * (p1[0] - p0[0]) + 2 * u * t * (p2[0] - p1[0]) + t * t * (p3[0] - p2[0]))
+    dy = 3 * (u * u * (p1[1] - p0[1]) + 2 * u * t * (p2[1] - p1[1]) + t * t * (p3[1] - p2[1]))
+    return dy / dx
 
-# The oak round the largest counterbore at the butt, its thinnest place: the
-# crest turned its .XX band small, off the hole by the eccentricity one way
-# and the counterbore the other, less the break on the counterbore's mouth.
-BUTT_WALL_MIN = round(
-    (CREST_DIA - _GENERAL_2PL) / 2.0
-    - 2.0 * BORE_ECCENTRICITY
-    - COUNTERBORE_DIA_MAX / 2.0
-    - EDGE_BREAK_MAX_MM,
-    6,
+
+# The builder's spline fit points: each curve sampled at equal parameter
+# steps no longer than about .010 along x, every join included once.
+def _fit_points() -> tuple[tuple[float, float], ...]:
+    points: list[tuple[float, float]] = []
+    for index, segment in enumerate(SEGMENTS):
+        span = segment[3][0] - segment[0][0]
+        steps = max(4, math.ceil(span / (0.010 * MM_PER_IN)))
+        start = 0 if index == 0 else 1
+        points += [_bezier(segment, k / steps) for k in range(start, steps + 1)]
+    return tuple(points)
+
+
+FIT_POINTS = _fit_points()
+# The builder reads the native spline back against the outline at these
+# samples: no point of the outline may stand further than this from it.
+SPLINE_FIT_TOLERANCE_MM = 0.0127  # .0005
+READBACK_SAMPLES = tuple(
+    outline_point(index, k / 40.0) for index in range(len(SEGMENTS)) for k in range(41)
 )
-# Oak at the waist over the largest hole, the waist turned its .XX band small
-# (the ruling's "waist wall .080 min").
+
+# The table of stations the sheet prints (x from the nose face): every .10,
+# with the waist's station added; the waist and the swell named.
+WAIST_STATION = round(0.26 * MM_PER_IN, 6)
+SWELL_STATION = round(1.30 * MM_PER_IN, 6)
+TABLE_STATIONS: tuple[float, ...] = tuple(
+    sorted({round(k * 0.10 * MM_PER_IN, 6) for k in range(1, 19)} | {WAIST_STATION})
+)
+STATION_NAMES = {WAIST_STATION: "WAIST", SWELL_STATION: "SWELL"}
+WAIST_X = NOSE_X + WAIST_STATION
+WAIST_R = profile_radius(WAIST_X)
+
+
+def station_dia(station: float) -> float:
+    """The nominal diameter at ``station`` mm from the nose face."""
+    return 2.0 * profile_radius(NOSE_X + station)
+
+
+TABLE_TITLE = "TURNING STATIONS"
+# The zero names its face by the diameter the sheet prints there (DT-08
+# machinist review: "nose face" is the shop's word, not the sheet's).
+TABLE_HEADER = (f"FROM Ø{inch_text(NOSE_DIA, 3)} END", f"Ø ±{inch_text(OD_TOL, 3)}")
+TABLE_ROWS: tuple[tuple[str, str], ...] = tuple(
+    (
+        " ".join(
+            filter(None, (inch_text(station, 2), STATION_NAMES.get(station, "")))
+        ),
+        inch_text(station_dia(station), OD_PLACES),
+    )
+    for station in TABLE_STATIONS
+)
+
+# The outline's thinnest diameter, found on a fine grid of the curves.
+PROFILE_MIN_DIA = min(
+    2.0 * outline_point(index, k / 2000.0)[1]
+    for index in range(len(SEGMENTS))
+    for k in range(2001)
+)
+
+# Oak at the waist over the largest hole, the outline at its thinnest turned
+# its band small, off the hole by the eccentricity.
 WAIST_WALL_MIN = round(
-    ((2.0 * WAIST_R - _GENERAL_2PL) - PIVOT_BORE_FIT_MAX) / 2.0 - BORE_ECCENTRICITY,
-    6,
+    ((PROFILE_MIN_DIA - OD_TOL) - PIVOT_BORE_FIT_MAX) / 2.0 - BORE_ECCENTRICITY, 6
 )
-# Oak at the nose face, the nose turned its .XX band small, where the hole's
-# mouth and the OD's edge each take the title block's break.
+# The oak round the cup at the end face: the end at its smallest over the
+# largest counterbore, off it by END_ECCENTRICITY.  The owner's sketch draws
+# no oak lip there (the outline ends at the cup's outer corner, the
+# photographs' cup : end .95), so the oak is thinnest there and thickens
+# inward along the end's -47.7 degree slope; the glued cup backs it.  Below
+# the .060 floor: an exception (cad/config/exceptions/dt-crank-handle.yaml,
+# #2144); the sheet states it ([dwg.dfm.shortfalls]).  The end prints the
+# title block's .XXX band, not the outline's +/-.010: the lip is what it
+# holds.  The ring's edges print SHARP, NO BURR (dt_crank_handle_notes), so
+# no edge break comes off it.
+END_TOL = printed_band_mm(OD_PLACES, unit=UNIT)  # +/-.005
+# The end is turned on the dead centre and the counterbore bored after it
+# with the tailstock back, both on the spindle's axis in one chucking: the
+# two axes differ by the dead centre's offset from the spindle's axis (the
+# tailstock set on its witness line), charged as the cup's one-chucking
+# wander is (dt_crank_handle_cup_spec).  The drilled hole's wander off the
+# outside (BORE_ECCENTRICITY) does not enter: the counterbore is bored, not
+# led by the hole.
+END_ECCENTRICITY = 0.0508  # .002
+END_LIP_NOMINAL = round((END_DIA - COUNTERBORE_DIA) / 2.0, 6)  # .010
+END_LIP_MIN = round(
+    ((END_DIA - END_TOL) - COUNTERBORE_DIA_MAX) / 2.0 - END_ECCENTRICITY, 6
+)  # .003
+# The diametral glue clearance round MHA-DT-40, from both printed bands
+# (owner ruling 2026-12-20, #4694: Ø.420 over the cup's Ø.410 +/-.005).
+# "+ 0.0" prints the line-to-line end as .000, not -0.000.
+GLUE_CLEARANCE = (
+    round(COUNTERBORE_DIA_MIN - CUP_OUTER_DIA_MAX, 6) + 0.0,
+    round(COUNTERBORE_DIA_MAX - CUP_OUTER_DIA_MIN, 6) + 0.0,
+)
+
+
+def counterbore_wall_min(x: float) -> float:
+    """Oak over the largest counterbore at ``x`` (model mm), turned small and
+    off the counterbore by END_ECCENTRICITY."""
+    return profile_radius(x) - OD_TOL / 2.0 - COUNTERBORE_DIA_MAX / 2.0 - END_ECCENTRICITY
+
+
+# Depth in from the end face where the oak round the counterbore reaches the
+# .060 floor (bisection on the monotone end slope).
+def _lip_floor_depth() -> float:
+    lo, hi = COUNTERBORE_FLOOR_X, OAK_END_X
+    for _ in range(60):
+        mid = (lo + hi) / 2.0
+        lo, hi = (mid, hi) if counterbore_wall_min(mid) >= WALL_FLOOR_MM else (lo, mid)
+    return round(OAK_END_X - lo, 6)
+
+
+END_LIP_FLOOR_DEPTH = _lip_floor_depth()
+# Oak at the nose face, where the hole's mouth and the outside's edge each
+# take the title block's break.
 NOSE_WALL_MIN = round(
-    ((NOSE_DIA - _GENERAL_2PL) - PIVOT_BORE_FIT_MAX) / 2.0
+    ((NOSE_DIA - OD_TOL) - PIVOT_BORE_FIT_MAX) / 2.0
     - BORE_ECCENTRICITY
     - 2.0 * EDGE_BREAK_MAX_MM,
     6,
 )
-# Q41 a: the hole is drilled from the counterbore floor through the nose and
-# on past the part-off, so the drill's flutes must reach the nose with the
-# whole oak to clear: the hole's own depth over its diameter.
-PIVOT_HOLE_DEPTH_OVER_DIA = NOSE_TO_FLOOR / PIVOT_BORE_DIA
+# The hole is drilled from one end through the whole oak, so the drill's
+# flutes must reach the far end: the hole's depth over its diameter.
+PIVOT_HOLE_DEPTH_OVER_DIA = OVERALL_LENGTH / PIVOT_BORE_DIA
+
+
+def _joins_tangent() -> bool:
+    for a, b in zip(OUTLINE_IN, OUTLINE_IN[1:]):
+        if a[3] != b[0]:
+            return False
+        incoming = (a[3][0] - a[2][0], a[3][1] - a[2][1])
+        outgoing = (b[1][0] - b[0][0], b[1][1] - b[0][1])
+        if abs(incoming[0] * outgoing[1] - incoming[1] * outgoing[0]) > 1e-4 * math.hypot(
+            *incoming
+        ) * math.hypot(*outgoing):
+            return False
+    return True
+
 
 for _ok, _what in (
     (
-        abs(OAK_END_X - HANDLE_LENGTH) < 1e-6,
-        "the ring, the nose-to-floor length and the counterbore do not make the "
-        "2.28 envelope",
+        abs(OUTLINE_IN[-1][-1][0] * MM_PER_IN - OVERALL_LENGTH) < 1e-6,
+        "the outline does not end at the printed 1.900 length",
+    ),
+    (
+        all(s[k][0] < s[k + 1][0] for s in OUTLINE_IN for k in range(3)),
+        "an outline handle does not progress along the axis",
+    ),
+    (_joins_tangent(), "the outline's curves do not meet tangent"),
+    (
+        abs(2.0 * WAIST_R - PROFILE_MIN_DIA) < 0.001,
+        "the waist station is not the outline's thinnest place",
     ),
     (WAIST_WALL_MIN >= WALL_TARGET_MM, "the waist leaves under .080 over the hole"),
+    (END_LIP_MIN >= -1e-9, "the end turned small leaves the cup's rim outside the oak"),
+    (
+        counterbore_wall_min(COUNTERBORE_FLOOR_X) >= WALL_TARGET_MM,
+        "the oak round the counterbore's floor is under .080",
+    ),
+    (
+        COUNTERBORE_DIA_MIN >= CUP_OUTER_DIA_MAX - 1e-9,
+        "the largest MHA-DT-40 cup does not enter the smallest counterbore",
+    ),
+    (
+        COUNTERBORE_DEPTH_MIN - (CUP_LENGTH + CUP_LENGTH_TOL) >= INSIDE_CORNER_R_MAX,
+        "the counterbore's floor corner meets the flush cup's bottom edge",
+    ),
+    (GLUE_CLEARANCE[1] <= 0.02 * MM_PER_IN + 1e-9, "the cup's glue clearance is over .020"),
     (NOSE_WALL_MIN >= WALL_TARGET_MM, "the nose leaves under .080 over the hole"),
     (
-        BUTT_WALL_MIN >= BUTT_WALL_DESIGN_MIN_MM >= WALL_TARGET_MM,
-        "the butt leaves under the .080 target and its margin of oak round the "
-        "counterbore (owner ruling B on #1375)",
-    ),
-    (WAIST_R < NOSE_R and WAIST_R < PEAK_R, "the waist is not the neck's minimum"),
-    (
-        DOME_CENTER[0] < END_ROUND_CX < OAK_END_X and 0.0 < END_ROUND_R < DOME_R,
-        "the end round does not sit inside the dome",
+        all(
+            ((station_dia(s) - OD_TOL) - PIVOT_BORE_FIT_MAX) / 2.0 - BORE_ECCENTRICITY
+            >= WALL_TARGET_MM
+            for s in TABLE_STATIONS
+        ),
+        "a printed station leaves under .080 over the hole",
     ),
     (
-        DOME_END[0] > PEAK_X and DOME_END[1] > END_ROUND_CY,
-        "the dome does not run from the swell down to the end round",
-    ),
-    (
-        COUNTERBORE_R - INSIDE_CORNER_R_MAX > PIVOT_BORE_FIT_MAX / 2.0,
-        "the counterbore's floor corner reaches the hole",
+        all(
+            counterbore_wall_min(NOSE_X + s) >= WALL_TARGET_MM
+            for s in TABLE_STATIONS
+            if COUNTERBORE_FLOOR_X <= NOSE_X + s < OAK_END_X - END_LIP_FLOOR_DEPTH
+        ),
+        "a printed station over the counterbore leaves under .080, short of the end's exception band",
     ),
     (WALL_FLOOR_MM < WALL_TARGET_MM, "the rule-17 floor is above its target"),
 ):
@@ -278,47 +386,31 @@ for _ok, _what in (
         raise AssertionError(f"MHA-DT-08: {_what}")
 
 # Marked dimensions, all on the one revolve profile: the drilled hole, the
-# nose, the stations from the nose face, the grip diameters and the end
-# round, the nose-to-floor length, the counterbore, its floor corner's single
-# limit, and the tangency-fixed radii, the S-curve's tangent-point diameter
-# and the oak overall as references.
+# nose and end diameters, the overall length and the cup's counterbore.  The
+# stations between print in the sheet's table, read from OUTLINE_IN.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "HandleProfile": {
         "PivotBoreDia",
         "NoseDia",
-        "WaistStation",
-        "WaistDia",
-        "InflectionStation",
-        "InflectionDia",
-        "PeakStation",
-        "PeakDia",
-        "CrestDia",
-        "EndRoundR",
-        "NoseToFloor",
+        "EndDia",
         "OverallLength",
-        "CounterboreDepth",
         "CounterboreDia",
-        "FlareR",
-        "SConcaveR",
-        "SConvexR",
-        "DomeR",
-        "CounterboreFloorRadius",
+        "NoseToFloor",
     },
 }
-# Decimal places are the tolerance (drawing-guidelines.md rule 3 (decimal
-# places carry the tolerance)): the drilled hole prints the 3/16 drill's own
-# decimal, the nose-to-floor length the .XXX row for the end play it sets,
-# the floor corner its R.012 MAX at three; every other size at two, the .XX
-# band the walls are judged at.
-_PRECISION_EXCEPTIONS = {
-    "PivotBoreDia": 4,
-    "NoseToFloor": NOSE_TO_FLOOR_PLACES,
-    "CounterboreFloorRadius": 3,
-}
+# Decimal places are the tolerance (drawing-guidelines.md rule 3): the
+# drilled hole prints the 3/16 drill's own decimal; the overall length the
+# .XXX row for the end play it sets; the nose three places with its own
+# +/-.010 (OD_BAND), the end three places at the title block's .XXX
+# (END_TOL: the oak ring round the cup).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "HandleProfile": {
-        name: _PRECISION_EXCEPTIONS.get(name, 2)
-        for name in DRAWING_DIMENSIONS["HandleProfile"]
+        "PivotBoreDia": 4,
+        "NoseDia": OD_PLACES,
+        "EndDia": OD_PLACES,
+        "OverallLength": OVERALL_LENGTH_PLACES,
+        "CounterboreDia": COUNTERBORE_PLACES,
+        "NoseToFloor": NOSE_TO_FLOOR_PLACES,
     },
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
@@ -328,18 +420,10 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 }
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked MHA-DT-08 dimension needs authored places")
-# The oak overall is the sum of the nose-to-floor length and the counterbore
-# depth, both printed: a reference for the blank's cut-off.
-REFERENCE_DIMENSIONS = frozenset({"OverallLength"})
-# Driven by the tangencies: references.
-REFERENCE_RADII = frozenset({"FlareR", "SConcaveR", "SConvexR", "DomeR"})
-# The tangent point the inflection station ends on, where the S-curve's
-# concave arc meets its convex one: its diameter, fixed by the tangencies,
-# prints as a reference so the turner reads the template point there
-# (MHA-DT-08 machinist review of 69eda6e4c).  The convex arc meets the dome
-# at the swell, on the peak station, whose diameter already prints.
-TANGENT_POINT_DIAMETERS = frozenset({"InflectionDia"})
+# The diameters that carry OD_BAND; the end prints the title block's band.
+BANDED_DIAMETERS = frozenset({"NoseDia"})
 
 RING_NUMBER = "MHA-DT-34"
 SCREW_NUMBER = "MHA-DT-32"
+CUP_NUMBER = "MHA-DT-40"
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW SCALE 1:1"

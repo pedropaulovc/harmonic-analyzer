@@ -1,25 +1,26 @@
 r"""Pure-data contract for MHA-DT-32, the crank handle pivot screw (user ruling U33).
 
-A made slotted shoulder screw at a printed length (owner ruling 2026-12-02,
-Q40 B, the simplified custom handle).  The oak handle MHA-DT-08 spins on the
-shoulder, the loose brass ring MHA-DT-34 between it and the arm; the thread
-screws into the crank arm MHA-DT-06's #4-40 tapped through hole and the
-shoulder seats tight on the arm face.  The Ø.42 x .12 slotted head sits in
-MHA-DT-08's butt counterbore, is the bright disc at the butt, and bears on
-the counterbore's floor when the handle is drawn outward.  The end play is
-the printed shoulder less the ring and MHA-DT-08's nose-to-floor length:
-2.135 - .280 - 1.830 = .025 +/-.015, nothing cut to a measured stack.  The tip
+A made slotted shoulder screw at a printed length.  The oak handle MHA-DT-08
+spins on the shoulder, the loose brass ring MHA-DT-34 between it and the arm;
+the thread screws into the crank arm MHA-DT-06's #4-40 tapped through hole
+and the shoulder seats tight on the arm face.  Owner rulings 2026-12-20
+(#4694: "ring should be actually a cup glued to handle and screw goes through
+it", his section sketch): the shoulder passes through the floor of the steel
+cup MHA-DT-40 glued in MHA-DT-08's end; the Ø.300 slotted head sits inside
+the cup and bears on the cup's floor when the handle is drawn outward; its
+slot runs right across the head and stops at the cup (the book photographs).
+The end play is the printed shoulder less the ring, MHA-DT-08's overall and
+back the cup's depth: 2.035 - .280 - 1.900 + .175 = .030 +/-.020, nothing cut
+to a measured stack.  The head's face is filed to fit, .000-.015 below the
+cup's rim with the handle pushed onto the ring, never proud (owner feedback
+2026-12-20, #4694: flush as in the photographs); its length is REF.  The tip
 is filed flush with the arm's inboard face at assembly (``INSTALLED_CONFIG``).
 
 Route (settled before drawing, Main's condition of 2026-12-02): turned from
 the owned 1/2 in 1018 rod between the 3-jaw and the tailstock dead centre in
 the tip's centre hole, the route MHA-DT-32's reviewed traveler already runs
-on a Ø.156 x 2.20 shoulder.  The Ø.172 shoulder is 2.135 long, 12.4 x its
-diameter, and is about 1.5 times stiffer than that shoulder (d^4); the head's
-Ø.42 needs the 1/2 in rod.  Ground 11/64 drill rod as the shoulder would add
-a fitted head, its joint (which carries the slot's seating torque) and a rod
-to buy; a bought #4-40 shoulder screw stops at 1 in.  Neither changes a
-ruled size, and neither is simpler.
+on a Ø.156 x 2.20 shoulder.  The Ø.172 shoulder is 2.035 long, 11.8 x its
+diameter.  The slot is hacksawed across the head.
 
 Local frame: the axis is local +Z.  The slotted head face is at z=0, the head
 runs to the under-head face at z=HEAD_LENGTH, the shoulder to the arm seat face
@@ -53,11 +54,17 @@ from dt_crank_handle_ferrule_spec import (
     LENGTH as RING_LENGTH,
     LENGTH_TOL as RING_LENGTH_TOL,
 )
+from dt_crank_handle_cup_spec import (
+    BORE_DIA_MIN as CUP_BORE_DIA_MIN,
+    BORE_ECCENTRICITY as CUP_BORE_ECCENTRICITY,
+    DEPTH as CUP_DEPTH,
+    DEPTH_TOL as CUP_DEPTH_TOL,
+    FLOOR_HOLE_DIA_MAX as CUP_HOLE_DIA_MAX,
+    FLOOR_HOLE_DIA_MIN as CUP_HOLE_DIA_MIN,
+)
 from dt_crank_handle_spec import (
-    COUNTERBORE_DEPTH,
-    COUNTERBORE_DIA_MIN,
-    NOSE_TO_FLOOR,
-    NOSE_TO_FLOOR_PLACES,
+    OVERALL_LENGTH as HANDLE_OVERALL_LENGTH,
+    OVERALL_LENGTH_PLACES as HANDLE_OVERALL_LENGTH_PLACES,
     PIVOT_BORE_BAND,
     PIVOT_BORE_DIA,
     UNIT as HANDLE_UNIT,
@@ -84,29 +91,37 @@ EDGE_BREAK_MAX_MM = edge_break_chamfer_mm(unit=UNIT)
 _GENERAL_2PL = printed_band_mm(2, unit=UNIT)
 _GENERAL_3PL = printed_band_mm(3, unit=UNIT)
 # The owned 1/2 in 1018 cold-finished round (shop-equipment stock
-# 1018-round-1-2), for the Ø.42 head.
+# 1018-round-1-2).
 STOCK_DIA = 0.5 * MM_PER_IN
 
-# The head (owner ruling 2026-12-02: "a Ø.42 x .12 head that is the bright
-# disc"), both at the title block's .XX row.
-HEAD_DIA = 10.668  # .42
-HEAD_DIA_TOL = _GENERAL_2PL
-HEAD_LENGTH = 3.048  # .12
-HEAD_LENGTH_TOL = _GENERAL_2PL
+# The head (book photographs: the slotted head is about .75 of the cup's
+# rim, its face about flush with the rim): Ø.300 at the title block's .XXX
+# row, so it bears on MHA-DT-40's floor outside the 3/16 hole and clears its
+# bore at every limit.  Its length is made to fit ([dwg.spec.fit-necessity];
+# owner feedback 2026-12-20, #4694: "appears more sunk in ... than in device
+# pic"): parted off long, then its face filed at the bench until it stands
+# HEAD_FIT_RECESS below the cup's rim with MHA-DT-08 pushed onto MHA-DT-34 on
+# the shoulder (HEAD_STACK below).  The sheet prints the length as REF, the
+# model's .140, and the fit as the requirement.
+HEAD_DIA = 7.62  # .300
+HEAD_DIA_TOL = _GENERAL_3PL
+HEAD_FIT_RECESS = (0.0, 0.381)  # .000-.015 below the rim, never proud
+HEAD_LENGTH = 3.556  # .140 REF
 # The head's outer under-head edge: .020 X 45 at the title block's .XXX row
-# (.015-.025), so the smallest break clears MHA-DT-08's R.012 MAX
-# counterbore floor corner with the head against the counterbore's wall
-# (dt_crank_handle_head_seat_spec).  At .XX the smallest (.010) would land on
-# that corner and stand the head off its floor.
+# (.015-.025), so the smallest break clears MHA-DT-40's R.012 MAX floor
+# corner with the head against the cup's bore (dt_crank_handle_head_seat_spec).
+# At .XX the smallest (.010) would land on that corner and stand the head off
+# the floor.
 HEAD_CHAMFER = 0.508  # .020
 HEAD_CHAMFER_TOL = _GENERAL_3PL
 HEAD_CHAMFER_LIMITS = (
     round(HEAD_CHAMFER - HEAD_CHAMFER_TOL, 6),
     round(HEAD_CHAMFER + HEAD_CHAMFER_TOL, 6),
 )  # .015-.025
-SLOT_WIDTH = 1.016  # .04
-# Banded (MHA-DT-32 re-review): at .X the slot could print as nothing.
-SLOT_DEPTH = 1.016  # .04
+# The slot, hacksawed right across the head (one blade's kerf), .03 wide and
+# deep at the .XX row.
+SLOT_WIDTH = 0.762  # .03
+SLOT_DEPTH = 0.762  # .03
 SLOT_DEPTH_TOL = _GENERAL_2PL
 
 # The running surface in the oak hole (#290 fit F12): Ø.172 at the title
@@ -115,9 +130,10 @@ SLOT_DEPTH_TOL = _GENERAL_2PL
 # up) by .0105 at the least.
 SHOULDER_DIA = 4.3688  # .172
 SHOULDER_DIA_TOL = _GENERAL_3PL
-# Under-head face to seat face, 2.135 at the .XXX row: the end play's
-# controlling length (owner ruling 2026-12-02: "shoulder ... x 2.135").
-SHOULDER_LENGTH = 54.229  # 2.135
+# Under-head face to seat face, 2.035 at the .XXX row: the end play's
+# controlling length (MHA-DT-34 .280 + MHA-DT-08's 1.900 - MHA-DT-40's
+# .175 depth + .030 of play).
+SHOULDER_LENGTH = 51.689  # 2.035
 SHOULDER_LENGTH_TOL = _GENERAL_3PL
 # The shoulder's thread-end face is the seat on the arm face.  Under the
 # title block's edge break on it and on the tapped mouth, a #6-32 left no
@@ -126,16 +142,24 @@ SHOULDER_LENGTH_TOL = _GENERAL_3PL
 # under the title block's own edge break, so no tighter break prints.
 SEAT_EDGE_BREAK_MAX = EDGE_BREAK_MAX_MM
 
-# The handle's end play: the shoulder less the ring and MHA-DT-08's nose to
-# counterbore floor, each at its printed .XXX row (owner ruling 2026-12-02:
-# ".025 +/-.015 from printed lengths, nothing cut to a measured stack").
-END_PLAY_NOMINAL = round(SHOULDER_LENGTH - RING_LENGTH - NOSE_TO_FLOOR, 6)
-_NOSE_TO_FLOOR_TOL = printed_band_mm(NOSE_TO_FLOOR_PLACES, unit=HANDLE_UNIT)
-_END_PLAY_SPREAD = round(SHOULDER_LENGTH_TOL + RING_LENGTH_TOL + _NOSE_TO_FLOOR_TOL, 6)
+# The handle's end play, the head's travel off the cup floor with the oak
+# pushed to the ring: the shoulder less the ring and MHA-DT-08's overall, back
+# the cup's depth (its rim glued flush with the oak's end face), each at the
+# title block's .XXX row.  Nothing is cut to a measured stack (owner ruling
+# 2026-12-02); the coordinator's 2026-12-20 ruling takes the four-term stack
+# at title-block bands, .010-.050, rather than tighten a band to hold the
+# kit's .040: a wooden grip with a little more end float fails nothing.  The
+# nominal keeps it from binding at the tightest stack.  The head's filed
+# length (HEAD_FIT_RECESS) is not one of its terms.
+END_PLAY_NOMINAL = round(
+    SHOULDER_LENGTH - RING_LENGTH - HANDLE_OVERALL_LENGTH + CUP_DEPTH, 6
+)
+_OVERALL_TOL = printed_band_mm(HANDLE_OVERALL_LENGTH_PLACES, unit=HANDLE_UNIT)
+_END_PLAY_SPREAD = round(SHOULDER_LENGTH_TOL + RING_LENGTH_TOL + _OVERALL_TOL + CUP_DEPTH_TOL, 6)
 END_PLAY_RANGE = (
     round(END_PLAY_NOMINAL - _END_PLAY_SPREAD, 6),
     round(END_PLAY_NOMINAL + _END_PLAY_SPREAD, 6),
-)  # .010-.040
+)  # .010-.050
 
 # #4-40 (user ruling 2026-09-30): leaves a shoulder seat on the arm and clears
 # 1.5D engagement in the 5/16-in arm at worst case (U33b exception retired).
@@ -246,23 +270,48 @@ HANDLE_BORE_MAX = round(PIVOT_BORE_DIA + _BORE_UPPER, 6)
 # Wood-on-steel running clearance, on diameter, at its least: the smallest
 # 3/16 hole over the largest shoulder, .1875 - .177 = .0105.  The ring's hole
 # is the same drill.
-SHOULDER_CLEARANCE_MIN = round(min(HANDLE_BORE_MIN, RING_BORE_DIA_MIN) - SHOULDER_DIA_MAX, 6)
+SHOULDER_CLEARANCE_MIN = round(
+    min(HANDLE_BORE_MIN, RING_BORE_DIA_MIN, CUP_HOLE_DIA_MIN) - SHOULDER_DIA_MAX, 6
+)
 # The oak's side float on the shoulder at its largest, on radius: the largest
 # hole over the smallest shoulder.
 HANDLE_SIDE_FLOAT_MAX = round((HANDLE_BORE_MAX - SHOULDER_DIA_MIN) / 2.0, 6)
 
-# Head top below the oak's butt at nominal, the handle pushed to the arm (the
-# end play open under the head): the head reads recessed in the counterbore
-# (the photographs).  At the far printed stack it may come flush or stand a
-# few thousandths proud: appearance only, nothing bears there.
-HEAD_RECESS_NOMINAL = round(
-    (RING_LENGTH + NOSE_TO_FLOOR + COUNTERBORE_DEPTH) - (SHOULDER_LENGTH + HEAD_LENGTH),
+# The head's face below the cup's rim (the oak's end face) with the handle
+# pushed onto the ring at the arm, the end play open under the head.  The
+# ring, the oak and the shoulder come to HEAD_STACK at their printed limits;
+# the head is filed to it, so its face ends HEAD_FIT_RECESS below the rim at
+# any stack and never stands proud (owner ruling 2026-12-20, #4694:
+# "countersunk so entire body is smooth").  The model's .140 head sits .005
+# below.  Drawn outward onto the floor, the head sits the fit's depth plus
+# the end play below the rim.
+HEAD_STACK = round(RING_LENGTH + HANDLE_OVERALL_LENGTH - SHOULDER_LENGTH, 6)  # .145
+HEAD_STACK_TOL = round(RING_LENGTH_TOL + _OVERALL_TOL + SHOULDER_LENGTH_TOL, 6)  # .015
+HEAD_RECESS_NOMINAL = round(HEAD_STACK - HEAD_LENGTH, 6)  # .005
+# The filed head's length over the stack's and the fit's limits.
+HEAD_LENGTH_FILED = (
+    round(HEAD_STACK - HEAD_STACK_TOL - HEAD_FIT_RECESS[1], 6),  # .115
+    round(HEAD_STACK + HEAD_STACK_TOL - HEAD_FIT_RECESS[0], 6),  # .160
+)
+# The head as parted off must reach the fit at the longest stack before any
+# filing: at least the longest stack less the fit's deepest.
+HEAD_AS_PARTED_MIN = round(HEAD_STACK + HEAD_STACK_TOL - HEAD_FIT_RECESS[1], 6)  # .145
+HEAD_RECESS_ON_FLOOR_MAX = round(HEAD_FIT_RECESS[1] + END_PLAY_RANGE[1], 6)  # .065
+# The handle's end float on the shoulder, on radius at its largest: the
+# cup's #15 floor hole (.180-.184) is the closer of the handle's two holes,
+# so it carries the end and the 3/16 oak hole floats free of it.
+CUP_FLOAT_MAX = round((CUP_HOLE_DIA_MAX - SHOULDER_DIA_MIN) / 2.0, 6)
+# The head inside the cup's bore, on diameter at its least: the smallest bore
+# over the largest head, less the head's float in the cup both ways and the
+# bore's wander off the hole.
+HEAD_BORE_CLEARANCE_MIN = round(
+    CUP_BORE_DIA_MIN
+    - (HEAD_DIA + HEAD_DIA_TOL)
+    - 2.0 * (CUP_FLOAT_MAX + CUP_BORE_ECCENTRICITY),
     6,
 )
-# The slot's worst-case web: the shortest head under the deepest slot.
-SLOT_WEB_MIN = round(
-    HEAD_LENGTH - HEAD_LENGTH_TOL - (SLOT_DEPTH + SLOT_DEPTH_TOL), 6
-)
+# The slot's worst-case web: the shortest filed head under the deepest slot.
+SLOT_WEB_MIN = round(HEAD_LENGTH_FILED[0] - (SLOT_DEPTH + SLOT_DEPTH_TOL), 6)
 SLOT_WEB_NOMINAL = round(HEAD_LENGTH - SLOT_DEPTH, 6)
 TIP_CHAMFER_MAX = TIP_CHAMFER  # the printed single limit
 # Engagement in the MHA-DT-06 tapped through hole.  The relief sits in the arm's
@@ -363,8 +412,8 @@ SHOULDER_LENGTH_OVER_DIA = SHOULDER_LENGTH / SHOULDER_DIA
 
 for _ok, _what in (
     (
-        abs(END_PLAY_RANGE[0] - 0.254) < 1e-6 and abs(END_PLAY_RANGE[1] - 1.016) < 1e-6,
-        "the printed lengths do not give the ruled .010-.040 end play",
+        END_PLAY_RANGE[0] >= 0.254 - 1e-6,
+        "the printed lengths leave under .010 of end play: the grip can bind",
     ),
     (SHOULDER_CLEARANCE_MIN > 0.0, "shoulder can bind in the oak hole or the ring"),
     (
@@ -414,11 +463,15 @@ for _ok, _what in (
     ),
     (HEAD_DIA - HEAD_DIA_TOL > HANDLE_BORE_MAX, "head passes through the handle hole"),
     (
-        HEAD_DIA + HEAD_DIA_TOL < COUNTERBORE_DIA_MIN,
-        "the largest head does not enter the smallest MHA-DT-08 counterbore",
+        HEAD_BORE_CLEARANCE_MIN >= 0.010 * MM_PER_IN,
+        "the largest head clears the smallest MHA-DT-40 bore by under .010",
     ),
     (HEAD_DIA + HEAD_DIA_TOL < STOCK_DIA, "head is not turnable from 1/2-in rod"),
-    (HEAD_RECESS_NOMINAL >= 0.0, "the head stands proud of the oak's butt at nominal"),
+    (HEAD_FIT_RECESS[0] >= 0.0, "the head's fit lets it stand proud of the cup's rim"),
+    (
+        HEAD_RECESS_NOMINAL >= HEAD_FIT_RECESS[0] and HEAD_RECESS_NOMINAL <= HEAD_FIT_RECESS[1],
+        "the model's head sits outside its own fit",
+    ),
     (SHOULDER_DIA_MIN > THREAD_MODEL_DIA, "shoulder has no seat annulus"),
     (
         SLOT_WEB_NOMINAL >= WALL_TARGET_MM,
@@ -431,7 +484,8 @@ for _ok, _what in (
 
 # Axial locations reference the faced tip (MHA-DT-32 re-reviews, 2026-09-29):
 # seat face at ThreadLength (.XX), under-head face ShoulderLength (.XXX)
-# from it, head face HeadLength (.XX) from that, and the overall a reference.
+# from it, the head face HeadLength REF from that (filed to fit), and the
+# overall a reference.
 # SlotDepth, ReliefWidth, ReliefLead and TipChamfer are local feature sizes.
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "ScrewProfile": {
@@ -450,15 +504,16 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "StationReference": {"OverallLength"},
 }
 # Decimal places select the general tolerance (rule 3):
-# - 3 places: ShoulderDia and ShoulderLength (the ruling's +/-.005; the
-#   shoulder's clearance in the oak and the end play), ReliefDia, ReliefLead,
-#   TipChamfer (MAX).
-# - 2 places: HeadDia, HeadLength, ReliefWidth, ThreadLength, SlotWidth,
-#   SlotDepth, and the reference OverallLength.
+# - 3 places: HeadDia (clears MHA-DT-40's bore), ShoulderDia and
+#   ShoulderLength (the ruling's +/-.005; the shoulder's clearance in the oak
+#   and the end play), ReliefDia, ReliefLead, TipChamfer (MAX), and the
+#   reference HeadLength (filed to fit).
+# - 2 places: ReliefWidth, ThreadLength, SlotWidth, SlotDepth, and the
+#   reference OverallLength.
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "ScrewProfile": {
-        "HeadDia": 2,
-        "HeadLength": 2,
+        "HeadDia": 3,
+        "HeadLength": 3,
         "ShoulderDia": 3,
         "ShoulderLength": 3,
         "ThreadLength": 2,
@@ -478,6 +533,6 @@ DRAWING_PRECISION_BY_NAME: dict[str, int] = {
 }
 if set(DRAWING_PRECISION_BY_NAME) != set().union(*DRAWING_DIMENSIONS.values()):
     raise AssertionError("every marked MHA-DT-32 dimension needs authored places")
-REFERENCE_DIMENSIONS = frozenset({"OverallLength"})
+REFERENCE_DIMENSIONS = frozenset({"OverallLength", "HeadLength"})
 
 ISOMETRIC_VIEW_NOTE = "ISOMETRIC VIEW\nSCALE 1:1"

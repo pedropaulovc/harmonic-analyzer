@@ -133,7 +133,7 @@ ACCEPTANCES = (
     ),
     (
         "post-screw-cut",
-        _step_ref("post-and-tip-block", "L"),
+        _step_ref("post-and-tip-block", "M"),
         "EACH MHA-DT-VN-61 CUT END TO THE MHA-DT-20 UNDERSIDE",
         f"FLUSH TO {POST_SCREW_SHORT_TEXT} SHORT",
         # Owner ruling 2026-11-24, fit audit part 2 S2: "Flush to .015 short
@@ -280,10 +280,10 @@ ACCEPTANCES = (
     # the cell to say so) and the hesitation in check 5C accepts.  The cell
     # reads RECORD ONLY on one line: its two-line 'RECORD ONLY, NO
     # ACCEPTANCE' touched both row rules (machinist review of #4617, rule
-    # [dwg.layout.text-placement]); step 2F still prints NO ACCEPTANCE.
+    # [dwg.layout.text-placement]); step 2G still prints NO ACCEPTANCE.
     (
         "spigot-gear-runout",
-        _step_ref("post-and-tip-block", "F"),
+        _step_ref("post-and-tip-block", "G"),
         f"{' AND '.join(f'T{teeth:03d}' for teeth in cone_gear.SPIGOT_TEETH)}, "
         f"\u00d8{inch_text(cone_gear.over_pins_pin_dia_mm(cone_gear.SPIGOT_TEETH[0]), 3)} GAUGE PIN, "
         f"SETUP AS T{_LAND_2_TEETH:03d}",

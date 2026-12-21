@@ -437,6 +437,13 @@ DRAWINGS: tuple[DrawingSpec, ...] = (
         layout=DrawingLayout.LANDSCAPE,
     ),
     DrawingSpec(
+        name="dt_crank_handle_cup",
+        part="dt_crank_handle_cup",
+        artifact_stem="dt-crank-handle-cup",
+        script_name="draw_dt_crank_handle_cup.py",
+        layout=DrawingLayout.LANDSCAPE,
+    ),
+    DrawingSpec(
         name="dt_crank_handle_ferrule",
         part="dt_crank_handle_ferrule",
         artifact_stem="dt-crank-handle-ferrule",

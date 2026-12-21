@@ -4,12 +4,13 @@ The SLDPRT remains authoritative.  A screw carries no datum and no
 geometric-control frame (drawing-guidelines.md rule 5 (avoid excessive GD&T)): the running shoulder keeps one
 bearing-surface finish, the tip chamfer its single MAX limit, and every other
 size is an ordinary model dimension at its part-authored places under the
-title block's bands (#2314).  Owner ruling 2026-12-02 (Q40 B, simplified
-custom handle): the shoulder is Ø.172 x 2.135 at the .XXX row, its length one
-of the three printed lengths that set the handle's end play, and the Ø.42
-slotted head sits in MHA-DT-08's butt counterbore.  The thread relief's
-45-degree lead prints in DETAIL A, a 10:1 native detail of the seat corner
-(#2172), and the head seat on MHA-DT-08's counterbore floor -- the under-head
+title block's bands (#2314).  Owner rulings 2026-12-02 (Q40 B, simplified
+custom handle) and 2026-12-20 (#4694, the end cup): the shoulder is Ø.172 x
+2.035 at the .XXX row, its length one of the four printed lengths that set
+the handle's end play, and the Ø.300 slotted head sits inside the steel cup
+MHA-DT-40 glued in MHA-DT-08's end.  The thread relief's 45-degree lead
+prints in DETAIL A, a 10:1 native detail of the seat corner (#2172), and the
+head seat on MHA-DT-40's floor -- the under-head
 radius's single MAX limit and the head break -- in DETAIL B, a 10:1 native
 detail of the under-head face (#1757).
 
@@ -86,6 +87,8 @@ from dt_crank_handle_head_seat_spec import (
 )
 from dt_crank_handle_pivot_screw_notes import (
     HEAD_CHAMFER_CALLOUT,
+    HEAD_DIA_CALLOUT,
+    HEAD_LENGTH_CALLOUT,
     RELIEF_CALLOUT,
     RELIEF_LEAD_CALLOUT,
     SHOULDER_FIT_CALLOUT,
@@ -97,6 +100,7 @@ from dt_crank_handle_pivot_screw_notes import (
 from dt_crank_handle_pivot_screw_spec import (
     END_PLAY_RANGE,
     HEAD_DIA,
+    HEAD_FIT_RECESS,
     HEAD_LENGTH,
     OVERALL_LENGTH,
     REFERENCE_DIMENSIONS,
@@ -180,17 +184,19 @@ RELIEF_FLOOR_MID_X = (_sheet_x(SEAT_STATION + RELIEF_LEAD) + RELIEF_END_X) / 2.0
 _ROW_Y = (SIDE_CENTER[1] - 0.034, SIDE_CENTER[1] - 0.049, SIDE_CENTER[1] - 0.064)
 SIDE_KEEP = {
     "ThreadLength": ((TIP_X + SEAT_X) / 2.0, _ROW_Y[0]),
-    # Right of head face outside its extension lines, clear of the head-face,
-    # under-head and overall extension lines.
-    "HeadLength": (HEAD_FACE_X + 0.010, _ROW_Y[0]),
+    # Right of the head face outside its extension lines: its two-line fit
+    # callout (about 80 mm wide) centred under it, its left end clear of the
+    # head-face, under-head and overall extension lines.
+    "HeadLength": (HEAD_FACE_X + 0.046, _ROW_Y[0]),
     # The shoulder, seat face to under-head, its end-play function under it.
     "ShoulderLength": ((SEAT_X + UNDERHEAD_X) / 2.0, _ROW_Y[1]),
     "OverallLength": ((TIP_X + HEAD_FACE_X) / 2.0, _ROW_Y[2]),
     # Diameters on the side view: ShoulderDia sits right of ReliefDia's 46-mm
     # callout block and clear of the Ra 63 leader; HeadDia clears the head face.
     "ShoulderDia": (SEAT_X + 0.062, SIDE_CENTER[1] + 0.030),
-    # Above the head, right of the head face, clear of the SlotDepth text.
-    "HeadDia": (HEAD_FACE_X + 0.014, SIDE_CENTER[1] + 0.032),
+    # Above the head, right of the head face, clear of the SlotDepth text;
+    # its bore callout under it.
+    "HeadDia": (HEAD_FACE_X + 0.018, SIDE_CENTER[1] + 0.034),
     # Thread-relief groove against the seat face: ReliefWidth above, ReliefDia
     # below on the groove floor; the 45-degree lead is dimensioned in Detail A.
     "ReliefWidth": (RELIEF_MID_X, SIDE_CENTER[1] + 0.022),
@@ -282,7 +288,7 @@ DETAIL_KEEP = {
     ),
 }
 # DETAIL B (#1757, #3743): 10:1 detail of the flat under-head seat on the
-# MHA-DT-08 counterbore floor carrying UnderHeadRadius (.004 MAX) and
+# MHA-DT-40 cup floor carrying UnderHeadRadius (.004 MAX) and
 # HeadChamfer (.020 at .XXX). Fence centers on the diagonal between shoulder
 # tangent and OD corner, above axis.
 DETAIL_B_LETTER = "B"
@@ -336,7 +342,7 @@ def _detail_b_xy(model_z_mm: float, radius_mm: float) -> tuple[float, float]:
 # the arc centre's side, right of detail A, its leader reaching the arc over
 # open space.
 HEAD_CHAMFER_TEXT_WIDTH = 0.041
-UNDER_HEAD_RADIUS_TEXT_WIDTH = 0.041  # "MHA-DT-08 FLOOR", the widest row
+UNDER_HEAD_RADIUS_TEXT_WIDTH = 0.041  # "MHA-DT-40 FLOOR", the widest row
 DETAIL_B_KEEP = {
     "HeadChamfer": (
         _detail_b_xy(*_BREAK_ON_OD)[0] + 0.004 + HEAD_CHAMFER_TEXT_WIDTH / 2.0,
@@ -419,8 +425,8 @@ requirement(
         "station_from": ("tip_face", ((_SELF, "SIDE_KEEP"),)),
     },
 )
-# The under-head face, the shoulder length 2.135 from the seat at the .XXX
-# row, one of the three printed lengths that set the handle's end play
+# The under-head face, the shoulder length 2.035 from the seat at the .XXX
+# row, one of the four printed lengths that set the handle's end play
 # (SIDE_KEEP "ShoulderLength").
 requirement(
     "under_head_face",
@@ -443,14 +449,16 @@ requirement(
     },
     precision={"station": _P["ShoulderLength"]},
 )
-# The head: Ø.42 and .12 at the .XX row (SIDE_KEEP "HeadDia", "HeadLength");
-# its under-head edge broken .020 X 45 at the .XXX row, clearing the
-# counterbore floor's R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
+# The head: Ø.300 at the .XXX row, clearing MHA-DT-40's bore (SIDE_KEEP
+# "HeadDia"); its length REF, the face filed to fit .000-.015 below
+# MHA-DT-40's rim with MHA-DT-08 pushed onto MHA-DT-34 (SIDE_KEEP
+# "HeadLength"); its under-head edge broken .020 X 45 at the .XXX row,
+# clearing MHA-DT-40's floor R.012 MAX (DETAIL_B_KEEP "HeadChamfer").
 requirement(
     "head",
     kind="outside_cylinder",
     faces=(CylinderFace(HEAD_DIA),),
-    requirements=("dia", "length", "chamfer"),
+    requirements=("dia", "recess", "chamfer"),
     fields={
         "at": ([0.0, 0.0, 0.0], (_FRAME,)),
         "axis": ([0.0, 0.0, 1.0], (_FRAME,)),
@@ -459,11 +467,10 @@ requirement(
             ("HEAD_DIA", "UNIT", (_SELF, "SIDE_KEEP")),
         ),
         "nominal_dia": (HEAD_DIA, ("HEAD_DIA",)),
-        "length": (
-            limits(HEAD_LENGTH, _P["HeadLength"], unit=UNIT),
-            ("HEAD_LENGTH", "UNIT", (_SELF, "SIDE_KEEP")),
-        ),
-        "length_nominal": (HEAD_LENGTH, ("HEAD_LENGTH",)),
+        "callout": (HEAD_DIA_CALLOUT, ((_NOTES, "HEAD_DIA_CALLOUT"),)),
+        "length_nominal": (HEAD_LENGTH, ("HEAD_LENGTH", "REFERENCE_DIMENSIONS")),
+        "recess": (list(HEAD_FIT_RECESS), ("HEAD_FIT_RECESS", "HEAD_STACK")),
+        "length_callout": (HEAD_LENGTH_CALLOUT, ((_NOTES, "HEAD_LENGTH_CALLOUT"),)),
         "chamfer": (
             list(HEAD_CHAMFER_LIMITS),
             ("HEAD_CHAMFER_LIMITS", (_SELF, "DETAIL_B_KEEP")),
@@ -473,11 +480,11 @@ requirement(
     },
     precision={
         "dia": _P["HeadDia"],
-        "length": _P["HeadLength"],
+        "recess": _P["HeadLength"],
         "chamfer": _P["HeadChamfer"],
     },
 )
-# The driver slot across the head: .04 wide and deep at .XX (END_KEEP
+# The driver slot hacksawed across the head: .03 wide and deep at .XX (END_KEEP
 # "SlotWidth", SIDE_KEEP "SlotDepth").
 requirement(
     "slot",
@@ -506,7 +513,8 @@ requirement(
     precision={"width": _P["SlotWidth"], "depth": _P["SlotDepth"]},
 )
 # The running shoulder: Ø.172 at the title block's .XXX row, a running fit in
-# MHA-DT-08's and MHA-DT-34's 3/16 drilled holes (SHOULDER_FIT_CALLOUT,
+# MHA-DT-08's and MHA-DT-34's 3/16 and MHA-DT-40's #15 drilled holes
+# (SHOULDER_FIT_CALLOUT,
 # SIDE_KEEP "ShoulderDia"), Ra 63 (SURFACE_FINISHES "pivot_shoulder"); its
 # under-head corner R.004 MAX (DETAIL_B_KEEP "UnderHeadRadius").
 requirement(
@@ -938,6 +946,8 @@ def build(adapter: Any) -> dict[str, str]:
             "ReliefLead": RELIEF_LEAD_CALLOUT,
             "UnderHeadRadius": UNDER_HEAD_RADIUS_CALLOUT,
             "HeadChamfer": HEAD_CHAMFER_CALLOUT,
+            "HeadDia": HEAD_DIA_CALLOUT,
+            "HeadLength": HEAD_LENGTH_CALLOUT,
         },
         location="below",
     )

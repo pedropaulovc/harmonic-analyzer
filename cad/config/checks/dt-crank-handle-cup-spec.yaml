@@ -1,0 +1,25 @@
+checks:
+  - id: C-01
+    check: "the cup is not turnable from 1/2-in rod"
+    kind: gap
+    reason: "the cup's OD needs larger stock"
+    source: "OUTER_DIA_MAX .415 under the owned 1/2 in 1018 rod (shop-equipment 1018-round-1-2)"
+    basis: worst_case
+  - id: C-02
+    check: "the cup's wall vanishes at its limits"
+    kind: wall
+    reason: "the bore breaks through the cup's side"
+    source: "WALL_MIN = (.405 - .350) / 2 - .002 = .0255; delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle-cup.yaml, stated on the sheet as WALL .025 MIN"
+    basis: worst_case
+  - id: C-03
+    check: "the cup's floor is under .060 at its limits"
+    kind: wall
+    reason: "the floor dishes under the screw head"
+    source: "FLOOR_MIN = .245 - .175 - .005 - .005 = .060, the .060 floor of [dwg.dfm.walls]"
+    basis: worst_case
+  - id: C-04
+    check: "the floor corner leaves no flat floor round the hole"
+    kind: gap
+    reason: "the corner radius runs into the hole's mouth"
+    source: "BORE_DIA_MIN / 2 - INSIDE_CORNER_R_MAX = .170 - .012 = .158 over the #15 hole's .184 / 2 + the title block's .010 mouth break = .102"
+    basis: worst_case

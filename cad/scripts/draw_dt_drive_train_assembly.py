@@ -639,6 +639,9 @@ CONE_TIP_DETAIL_LETTER_CLEARANCE = CLUSTER_BALLOON_CLEARANCE["cone-set"]
 # The boundary circle's radius beyond the parts' half-diagonal, at the parent's
 # scale, so its line clears their ink.
 CONE_TIP_DETAIL_BOUNDARY_PAD = 0.002
+# The boundary line's air round every 1:3 view balloon: the PR #4698 review
+# (run 20261221T024409823Z) found the circle through balloon 15's numerals.
+CONE_TIP_DETAIL_BOUNDARY_CLEARANCE = CLUSTER_BALLOON_CLEARANCE["cone-set"]
 
 # --- note fields (x0, top, x1, bottom), metres --------------------------------
 # Tops sit under the one-line sheet heading at HEADING_XY.  Sheet 7's right
@@ -659,7 +662,7 @@ NOTE_BLOCK_GAP = 0.006
 HEADING_XY = (0.018, 0.263)
 # Sheet 1's four-line heading sits over the isometric, clear of the top view.
 ASSEMBLED_HEADING_XY = (0.222, 0.263)
-BOM_REFERENCE_VIEW_BOTTOM = 0.025
+BOM_REFERENCE_VIEW_BOTTOM = 0.021
 # Every sheet's 1:8 reference view sits 7 mm lower than it first did (as sheet
 # 12's did first) so the right note fields over it hold two more lines; its
 # caption still prints ~3 mm over the title block (rubric sample round 4: the
@@ -733,17 +736,18 @@ SETTING_TABLE_TOP = NOTE_FIELD_LEFT[1] + 0.0025
 # station table field; at this gap it ends 2.15 mm over it and the feeler
 # stack table 11.6 mm over the interface notes.
 SETTING_TABLE_GAP = 0.004
-# With 27 data rows the first piece ends near y=80 mm (the historical header
-# measured 10.2 mm). The 1:8 reference view is wholly below that piece; its
-# complete metadata, including scale, sits beside it. The native table budget
-# reserves this field.
+# With 28 data rows (#4694's MHA-DT-40 cup made the count even) the first
+# piece ends near y=73.8 mm (the historical header measured 10.2 mm). The 1:8
+# reference view is wholly below that piece, 3.5 mm lower than it was over 27
+# rows (nothing prints under it); its complete metadata, including scale,
+# sits beside it. The native table budget reserves this field.
 BOM_REFERENCE_FIELD = (
     BOM_ANCHOR[0],
-    0.077,
+    0.0735,
     BOM_ANCHOR[0] + BOM_COLUMN_WIDTH,
     0.0127 + BOM_SHEET_CLEARANCE,
 )
-BOM_REFERENCE_ISO_CENTER = (0.060, 0.0515)
+BOM_REFERENCE_ISO_CENTER = (0.060, 0.048)
 BOM_REFERENCE_VIEW_FIELD = (
     BOM_REFERENCE_FIELD[0],
     BOM_REFERENCE_FIELD[1],
@@ -821,6 +825,7 @@ BOM_PART_NUMBERS = {
     "dt-vn-keeper-chain-screw": "MHA-DT-VN-70",
     "dt-crank-handle": "MHA-DT-08",
     "dt-crank-handle-ferrule": "MHA-DT-34",
+    "dt-crank-handle-cup": "MHA-DT-40",
     "dt-crank-handle-pivot-screw": "MHA-DT-32",
     "dt-crank-hub": "MHA-DT-31",
     "dt-vn-crank-hub-pin": "MHA-DT-VN-59",
@@ -886,6 +891,7 @@ BOM_DESCRIPTIONS = {
     "dt-vn-keeper-chain-screw": "#2-56 BINDING HEAD, MCMASTER 92443A077",
     "dt-crank-handle": "CRANK HANDLE",
     "dt-crank-handle-ferrule": "CRANK HANDLE FERRULE",
+    "dt-crank-handle-cup": "CRANK HANDLE CUP",
     "dt-crank-handle-pivot-screw": "CRANK HANDLE PIVOT SCREW",
     "dt-crank-hub": "CRANK HUB",
     "dt-vn-crank-hub-pin": "5/32 X 1/2 DOWEL PIN, MCMASTER 98381A487",
@@ -1390,7 +1396,7 @@ CHANNEL_RODS_SET_AT = _step_ref("cylinder-stack-accepted", "D")
 # key defines TNNN for MHA-DT-03 only (review of 5994f29c83, rule 4).
 CRANK_CHAIN_WHEEL = str(_config.parts("pd-transgear-removable")["number"])
 PLATEN_NUMBER = str(_config.parts("pd-platen")["number"])
-# Steps 1T and 2C's phasing comb is a shop tool in the cone-gear indexing kit, never
+# Steps 1T and 2D's phasing comb is a shop tool in the cone-gear indexing kit, never
 # a BOM row (owner rulings 2026-11-09 and 2026-11-10); the code key names it
 # and its blade (machinist review of bd81283964: an undefined tool and word).
 PHASING_COMB = str(_config.parts("dt-cone-gear-tl-phasing-comb")["number"])
@@ -1549,8 +1555,8 @@ CONE_CRANK_STEPS = _note_text(
         # re-bond only if a gear hesitates in the 80-turn running check."  So
         # 1W records, before the comb check, so the remedy follows that check
         # alone (rule 22); a bonded gear that hesitates in check 5C is
-        # stripped by 2H, a keyed one checked at 3P-3S.  DT-00 machinist
-        # round 1: 1W, 2E and 2F say plainly that they record and accept
+        # stripped by 2J, a keyed one checked at 3P-3S.  DT-00 machinist
+        # round 1: 1W, 2F and 2G say plainly that they record and accept
         # nothing (C5), and add no remedy.  Step 1 has one letter left for
         # the clean, which names the redo it prepares.
         f"1W. RECORD ONLY, NO ACCEPTANCE: T024 TOOTH RUNOUT ({acceptance_ref('t024-runout')}).",
@@ -1565,20 +1571,22 @@ CONE_CRANK_STEPS = _note_text(
         "2A. BOND MHA-DT-37 IN MHA-DT-04, T018 ON T024, PER THE SHEET 1 NOTE.",
         # #2473 (owner ruling 2026-11-22, option G): MHA-DT-37 cures in the
         # socket wherever its float and tilt leave it, so its pivot is tapped
-        # true while the 638 is wet and recorded after cure (2E) on its
+        # true while the 638 is wet and recorded after cure (2F) on its
         # runout about MHA-DT-04's journal, the value cone_set_stack books.
         # Both read in the sheet 16 row's setup, the one 1S left standing:
         # MHA-DT-04 on end, its journal in a V-block.  The comb is a flat U
         # round the pivot, so the pivot is centred before it goes on and read
         # after it has come off.  The pivot is held home through the centring
-        # as through 2D: the socket's trapped air pushes it out until the
+        # as through 2E: the socket's trapped air pushes it out until the
         # bonds grab.
         f"2B. HOLDING MHA-DT-37 HOME, TAP ITS PIVOT TRUE ON AN INDICATOR BEFORE IT GRABS ({acceptance_ref('pivot-runout')}).",
         # Round 2's wet joints sit beside the deeper blades, and 1Q's film has
         # been through 1U and 1V, so the blades are coated again (Codjiflo
-        # review of PR #2735); step 2 has no letter left for a step of its own.
-        # MHA-DT-04 still stands on end in the V-block from 1S and 1T.
-        f"2C. CLIP {PHASING_COMB}, BLADES WAXED AGAIN, OVER THE TIP, BOTH ARMS ON T036, T030'S BLADE BESIDE THE KEY.",
+        # review of PR #2735), a step of its own (one thing a step: DT-00
+        # machinist review on #4698).  MHA-DT-04 still stands on end in the
+        # V-block from 1S and 1T.
+        f"2C. COAT THE {PHASING_COMB} BLADES WITH {HANDLE_RELEASE} AGAIN.",
+        "2D. CLIP IT OVER THE TIP: BOTH ARMS ON T036, T030'S BLADE BY THE KEY.",
         # #2470: the coated spigot seals the blind socket's air in as it
         # enters; held home, the compressed air cannot back T018 off T024
         # before the bonds grab.  Standing on its journal does not hold it:
@@ -1588,16 +1596,16 @@ CONE_CRANK_STEPS = _note_text(
         # and the pivot record), so the hold is the condition 2B starts and
         # this step ends: the comb comes off once the bonds grab, as 1U takes
         # it off.
-        f"2D. REMOVE {PHASING_COMB} ONCE THE BONDS GRAB, MHA-DT-37 HELD HOME ON T024 UNTIL THEN.",
-        # 2E records the pivot and 2F, in the same setup, T012's and T018's
+        f"2E. REMOVE {PHASING_COMB} ONCE THE BONDS GRAB, MHA-DT-37 HELD HOME ON T024 UNTIL THEN.",
+        # 2F records the pivot and 2G, in the same setup, T012's and T018's
         # teeth (#2473, owner ruling 2026-11-22: the pivot's reading does not
         # see MHA-DT-04's socket standing off its journal); one reading a step
         # (rule 22, DT-00 machinist round 1).  Owner ruling 2026-11-24, audit
         # part 2 C5: the readings are a record only; the tip is stripped and
-        # re-bonded only if a bonded gear hesitates in check 5C's run, so 2H
+        # re-bonded only if a bonded gear hesitates in check 5C's run, so 2J
         # names that run beside the comb check it follows.
-        f"2E. ONCE CURED, RECORD ONLY, NO ACCEPTANCE: MHA-DT-37 PIVOT RUNOUT ABOUT MHA-DT-04 ({acceptance_ref('pivot-runout')}).",
-        f"2F. RECORD ONLY, NO ACCEPTANCE: T012 AND T018 TOOTH RUNOUT, SAME SETUP ({acceptance_ref('spigot-gear-runout')}).",
+        f"2F. ONCE CURED, RECORD ONLY, NO ACCEPTANCE: MHA-DT-37 PIVOT RUNOUT ABOUT MHA-DT-04 ({acceptance_ref('pivot-runout')}).",
+        f"2G. RECORD ONLY, NO ACCEPTANCE: T012 AND T018 TOOTH RUNOUT, SAME SETUP ({acceptance_ref('spigot-gear-runout')}).",
         # The cured tip is accepted on the comb before the post is assembled,
         # so a failure costs no more than the tip: the one remedy parts every
         # tip bond, cleans the film off the coated spigot and the pivot too,
@@ -1605,13 +1613,13 @@ CONE_CRANK_STEPS = _note_text(
         # so it is bonded back on at 1L (Codjiflo reviews of PR #2531;
         # machinist review of PR #2557 named the parts and the restart).  The
         # clean names the redo it prepares, as 1Z does.
-        f"2G. CHECK THAT {PHASING_COMB} CLIPS OVER ALL FIVE GEARS, BOTH ARMS ON T036.",
+        f"2H. CHECK THAT {PHASING_COMB} CLIPS OVER ALL FIVE GEARS, BOTH ARMS ON T036.",
         # Codjiflo round 1 on #3550, delegated ruling 2026-11-24 (Main), no
         # precedent; owner review #2144: stripping the tip helps only the
         # bonded gears it parts; a keyed gear (T030-T054 on land 1, not
         # bonded) that hesitates is taken off after this and checked at 3P-3S.
-        "2H. IF IT FAILS, OR A BONDED GEAR HESITATES IN CHECK 5C, AT 250 DEG C TAKE MHA-DT-37, T018, T012, T024 AND MHA-DT-38 OFF.",
-        "2J. CLEAN THE CURED 638 OFF EVERY PARTED FACE: SPIGOT, PIVOT, LAND, BORES, SOCKET, FOR A REDO FROM 1L.",
+        "2J. IF IT FAILS, OR A BONDED GEAR HESITATES IN CHECK 5C, AT 250 DEG C TAKE MHA-DT-37, T018, T012, T024 AND MHA-DT-38 OFF.",
+        "2K. CLEAN THE CURED 638 OFF EVERY PARTED FACE: SPIGOT, PIVOT, LAND, BORES, SOCKET, FOR A REDO FROM 1L.",
         # U37c cut-to-fit acceptance survives the taller post and longer stock:
         # MHA-DT-VN-61's registry/spec own the selected screw and reference length.
         # Each screw is cut against its own matched post/platform hole, never
@@ -1620,7 +1628,7 @@ CONE_CRANK_STEPS = _note_text(
         # The sheet states the actual minimum, never the governance label.
         # Rubric sample round 6 (rule 22): the stock is the BOM row's, so the
         # step does one thing.
-        "2K. ALIGN THE MHA-DT-05 COUNTERBORES TO THE MHA-DT-20 TAPS.",
+        "2L. ALIGN THE MHA-DT-05 COUNTERBORES TO THE MHA-DT-20 TAPS.",
         # The exact maximum short the part sheet allows (.015 in = 0.381, owner
         # ruling 2026-11-24, audit part 2 S2): a
         # maximum never rounds outward, and the part's places print it whole
@@ -1629,15 +1637,15 @@ CONE_CRANK_STEPS = _note_text(
         # engagement are the cut's own facts.  FLUSH TO .015 SHORT is the
         # never-proud limit (MHA-DT-VN-61's own sheet dropped NEVER PROUD as a
         # restatement; PR 2 round 4 needed its line here).
-        "2L. CUT EACH MHA-DT-VN-61 TO FIT, "
+        "2M. CUT EACH MHA-DT-VN-61 TO FIT, "
         f"({inch_text(post_screw.CUT_LENGTH_MM, post_screw.DRAWING_PRECISION_BY_NAME[post_screw.CUT_LENGTH_DIMENSION])}) "
         f"REF LONG, TO THE MHA-DT-20 UNDERSIDE ({acceptance_ref('post-screw-cut')}), "
         + POST_MOUNT_ENGAGEMENT_ASSEMBLY_FACT,
-        "2M. DEBURR THE CUT ENDS.",
-        "2N. RUN BOTH MHA-DT-VN-61 IN, LOOSE ENOUGH TO TURN MHA-DT-05.",
+        "2N. DEBURR THE CUT ENDS.",
+        "2P. RUN BOTH MHA-DT-VN-61 IN, LOOSE ENOUGH TO TURN MHA-DT-05.",
         # #1074: the collar's bearing on the boss end reacts the end screw's
         # load (#914), and the model mates it (#1058).
-        "2P. JOURNAL MHA-DT-04 IN MHA-DT-05 UNTIL ITS COLLAR BEARS ON THE BOSS.",
+        "2Q. JOURNAL MHA-DT-04 IN MHA-DT-05 UNTIL ITS COLLAR BEARS ON THE BOSS.",
         # User ruling 2026-09-29 (eight-views-4 photo): MHA-DT-21 is a prism
         # standing directly on MHA-DT-20, held by one #4-40 socket head cap
         # screw up from under the plate through its counterbored hole.
@@ -1650,8 +1658,8 @@ CONE_CRANK_STEPS = _note_text(
         # its one screw.  The block never comes off: the dowel goes in from
         # below, coated per the sheet 1 note, the plate's hole wiped so the
         # pair still lifts off together (3-3E).
-        "2Q. STAND MHA-DT-21 ON MHA-DT-20, RIGHT FACE SQUARE TO ITS BACK EDGE.",
-        "2R. RUN MHA-DT-VN-60 UP THRU THE MHA-DT-20 COUNTERBORE, SNUG.",
+        "2R. STAND MHA-DT-21 ON MHA-DT-20, RIGHT FACE SQUARE TO ITS BACK EDGE.",
+        "2S. RUN MHA-DT-VN-60 UP THRU THE MHA-DT-20 COUNTERBORE, SNUG.",
         # Owner decision C1 keyed (2026-11-09, PR #1992): T006's pivot runs in
         # MHA-DT-39's drilled end hole.  Its lateral error is taken up by
         # turning MHA-DT-05 on its screws' clearance (Codex P1 on #1136,
@@ -1660,19 +1668,19 @@ CONE_CRANK_STEPS = _note_text(
         # TIP_VERTICAL_CAPACITY_MM).  User decision 2026-10-12: the post is
         # held pushed toward the tip block while it is turned and its screws
         # tightened (dt_cone_tip_air books that).
-        "2S. THREAD MHA-DT-39 INTO MHA-DT-21 OVER THE MHA-DT-37 PIVOT.",
+        "2T. THREAD MHA-DT-39 INTO MHA-DT-21 OVER THE MHA-DT-37 PIVOT.",
         # #2472: closing the split thread shifts MHA-DT-39 sideways by part of
         # its 2A/2B clearance (more than the pivot's running clearance), so
         # MHA-DT-VN-56 is snugged first and MHA-DT-05 aligned on the pinched
-        # screw, then loosened at 2X before step 3 sets the end play.
-        "2T. SNUG MHA-DT-VN-56 ACROSS THE SLIT.",
-        "2U. HOLD MHA-DT-05 PUSHED TOWARD MHA-DT-21 ALONG THE SHAFT THROUGH 2W.",
-        "2V. TURN MHA-DT-05 ON ITS SCREWS UNTIL THE MHA-DT-37 PIVOT RUNS FREE.",
-        "2W. TIGHTEN BOTH MHA-DT-VN-61 AND MHA-DT-VN-60: THE PIVOT RUNS FREE.",
-        "2X. LOOSEN MHA-DT-VN-56.",
+        # screw, then loosened at 2Y before step 3 sets the end play.
+        "2U. SNUG MHA-DT-VN-56 ACROSS THE SLIT.",
+        "2V. HOLD MHA-DT-05 PUSHED TOWARD MHA-DT-21 ALONG THE SHAFT THROUGH 2X.",
+        "2W. TURN MHA-DT-05 ON ITS SCREWS UNTIL THE MHA-DT-37 PIVOT RUNS FREE.",
+        "2X. TIGHTEN BOTH MHA-DT-VN-61 AND MHA-DT-VN-60: THE PIVOT RUNS FREE.",
+        "2Y. LOOSEN MHA-DT-VN-56.",
         # DT-00 machinist round 1 (rule 22): the tip-block dowel is its own
         # block at the head of step 3, so the push and the plate hole's wipe
-        # are one step each and step 2 keeps a letter for 2F's record.
+        # are one step each and step 2 keeps a letter for 2G's record.
         "3. DRILL 1/16 UP THRU MHA-DT-20 INTO MHA-DT-21 PER BOTH CALLOUTS.",
         "3A. OPEN THE MHA-DT-20 HOLE TO #52 FROM BELOW, MHA-DT-21 IN PLACE.",
         "3B. COAT MHA-DT-VN-69 WITH LOCTITE 638 PER THE SHEET 1 NOTE.",
@@ -1686,7 +1694,7 @@ CONE_CRANK_STEPS = _note_text(
         # the blind foot only hot (LOCTITE 638 TDS, disassembly), the block
         # on its own, away from the bonded cone set and the oiled journal.
         # Codjiflo r1 on #3721: the block comes off only with MHA-DT-VN-60
-        # out too, and it goes back over its drilled holes (2Q-2S, then 2V
+        # out too, and it goes back over its drilled holes (2R-2T, then 2W
         # tightens MHA-DT-VN-60 again; the post screws stay as set), so the
         # redo is the block's seating and the dowel's own steps.
         "3E. ONCE CURED, CHECK MHA-DT-21 DOES NOT TURN ON MHA-DT-20 BY HAND.",
@@ -1694,7 +1702,7 @@ CONE_CRANK_STEPS = _note_text(
         "3G. IF 3E FAILED, LIFT MHA-DT-21 OFF MHA-DT-20.",
         "3H. IF 3E FAILED, PULL MHA-DT-VN-69 OUT OF MHA-DT-21 AT 250 DEG C.",
         "3J. IF 3E FAILED, CLEAN BOTH HOLES OF CURED 638.",
-        "3K. IF 3E FAILED, REDO 2Q-2T AND 2W-2X, HOLES IN LINE, THEN 3B-3E.",
+        "3K. IF 3E FAILED, REDO 2R-2U AND 2X-2Y, HOLES IN LINE, THEN 3B-3E.",
         # Owner decision C1 keyed (2026-11-09, PR #1992): the end screw sets
         # MHA-DT-04's end play against MHA-DT-38 (cone_stack_end_play
         # SHAFT_END_PLAY: 1/8 turn of 1/4-28 is 0.113) and the pinch screw
@@ -1733,28 +1741,28 @@ CONE_CRANK_STEPS = _note_text(
         "3S. CHECK THAT MHA-DT-39 DOES NOT TURN IN MHA-DT-21 BY HAND.",
         # #2472: verify the MHA-DT-37 pivot still runs free after 3N pinches
         # MHA-DT-39 across the slit and 3P accepts the end play; if it binds,
-        # re-align MHA-DT-05 on the pinched screw (2N, 2U-2W) and recheck 3P-3T.
+        # re-align MHA-DT-05 on the pinched screw (2P, 2V-2X) and recheck 3P-3T.
         "3T. CHECK THAT THE MHA-DT-37 PIVOT STILL RUNS FREE.",
-        "3U. IF 3T BINDS, REDO 2N, 2U-2W, THEN 3P-3T.",
+        "3U. IF 3T BINDS, REDO 2P, 2V-2X, THEN 3P-3T.",
         # Owner rulings 2026-11-20 (#1177 friction-only, #3085 option B): a
-        # post screw loosened later re-sets the post (2N eases both screws,
-        # 2U-2W set its yaw) and, as the post can shift along the shaft on the
+        # post screw loosened later re-sets the post (2P eases both screws,
+        # 2V-2X set its yaw) and, as the post can shift along the shaft on the
         # screws' float, indicates the end play again (3P-3T).  It lives here,
         # among the steps it cites, so check 5G can name it by one STEP head.
-        "3V. IF A MHA-DT-VN-61 IS EVER LOOSENED, REDO 2N, 2U-2W, THEN 3P-3T.",
+        "3V. IF A MHA-DT-VN-61 IS EVER LOOSENED, REDO 2P, 2V-2X, THEN 3P-3T.",
         # Codjiflo round 1 on #3550, delegated ruling 2026-11-24 (Main), no
         # precedent; owner review #2144: a keyed gear (T030-T054) that
-        # hesitates in check 5C is not bonded, so 2H's strip cannot help it.
+        # hesitates in check 5C is not bonded, so 2J's strip cannot help it.
         # What opens its centre past the set (cone_set_stack.after_set_terms_mm)
         # is its own tooth runout about its bore and its float on land 1,
         # both its MHA-DT-03 sheet's (bore reamed .3760, tooth runout) and
         # MHA-DT-04 note 1's (each slides on, no shake); the key only clocks
-        # it.  It comes off only past T024 and the tip, so 2H-2J part them
+        # it.  It comes off only past T024 and the tip, so 2J-2K part them
         # first; the redo from 1B re-stacks, re-bonds and re-taps the tip.
         # Steps 1 and 2 have no letter left, so the remedy lives here beside
         # 3V, check 5G's remedy; 3X-3Z are conditioned on 3W's taking off as
         # 4L is on its recut.
-        "3W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2H-2J.",
+        "3W. IF A KEYED GEAR HESITATES IN CHECK 5C, TAKE IT OFF AFTER 2J-2K.",
         "3X. CHECK IT TO MHA-DT-03 (BORE, TEETH) WITH NO SHAKE ON MHA-DT-04.",
         "3Y. IF IT FAILS, REMAKE IT TO THAT SHEET.",
         "3Z. AFTER 3W, REDO FROM 1B.",
@@ -1902,12 +1910,22 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
         "6U. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
-        # Owner ruling 2026-12-02 (Q40 B, simplified custom handle): nothing
-        # is bonded; MHA-DT-34 is a loose ring and the end play comes from
-        # the three printed lengths, none cut to a measured stack.  Rule 23:
-        # the handle spins on the MHA-DT-32 shoulder, so the screw is staked
-        # in the arm's through tap (user ruling 2026-10-15); no threadlocker.
-        "7. PASS MHA-DT-32 THRU MHA-DT-08 FROM THE BUTT, HEAD IN COUNTERBORE.",
+        # Owner ruling 2026-12-20 (#4694): the MHA-DT-40 cup is epoxied in
+        # MHA-DT-08's end with its rim flush; the counterbore is deeper than
+        # the cup, so the plate under rim and end face is the axial stop and
+        # the #15 drill centres it ([dwg.assembly.retention]).
+        "6V. COAT MHA-DT-40'S OD ONLY WITH 30-MINUTE EPOXY.",
+        "6W. PUSH MHA-DT-40 INTO MHA-DT-08 ON A #15 DRILL THRU BOTH.",
+        "6X. STAND THEM RIM AND END FACE DOWN ON TAPE ON A PLATE: RIM FLUSH.",
+        "6Y. AT 1 H, PULL THE #15 DRILL OUT OF MHA-DT-40 AND MHA-DT-08.",
+        "6Z. AFTER 24 H, CHECK BY FINGERNAIL THAT THE MHA-DT-40 RIM IS FLUSH.",
+        # Owner rulings 2026-12-02 (Q40 B, simplified custom handle) and
+        # 2026-12-20 (#4694): MHA-DT-34 is a loose ring; the end play comes
+        # from the four printed lengths, none cut to a measured stack.
+        # Rule 23: the handle spins on the MHA-DT-32 shoulder, so the screw
+        # is staked in the arm's through tap (user ruling 2026-10-15); no
+        # threadlocker.
+        "7. PASS MHA-DT-32 THRU MHA-DT-40 AND MHA-DT-08, HEAD IN MHA-DT-40.",
         "7A. SLIDE MHA-DT-34 ON MHA-DT-32'S SHOULDER AGAINST MHA-DT-08'S NOSE.",
         "7B. THREAD MHA-DT-32 INTO MHA-DT-06, NO THREADLOCKER, SHOULDER TIGHT.",
         "7C. CHECK MHA-DT-08'S END PLAY ON MHA-DT-32 "
@@ -1915,7 +1933,7 @@ CONE_CRANK_STEPS = _note_text(
         # Every term of the end play is a printed length, so a stack that
         # fails has a part off its sheet.
         "7D. IF 7C FAILED, REPLACE THE PART OFF ITS SHEET",
-        "   (MHA-DT-08, MHA-DT-32 OR MHA-DT-34) AND REDO 7-7C.",
+        "   (MHA-DT-08 WITH MHA-DT-40, MHA-DT-32 OR MHA-DT-34) AND REDO 7-7C.",
         "7E. FILE THE MHA-DT-32 TIP FLUSH TO THE ARM INBOARD FACE.",
         f"7F. STAKE THE TAP MOUTH ONTO IT AT {HANDLE_STAKE_POINTS} (SHEET {FULL_DETAIL_SHEET}).",
         "7G. CHECK THAT MHA-DT-32 DOES NOT TURN BY HAND.",
@@ -2629,7 +2647,7 @@ CHECKS = _note_text(
         "5B. TIGHTEN MHA-DT-VN-51 THERE: THE CONE SET DOES NOT SWING BY HAND.",
         # Owner ruling 2026-11-24, audit part 2 C5: the bonded gears'
         # after-cure readings are a record; a bonded gear that hesitates in
-        # this run is what strips and re-bonds the tip (step 2H).  A keyed one
+        # this run is what strips and re-bonds the tip (step 2J).  A keyed one
         # is not bonded, so 5D sends it to step 3P (Codjiflo round 1 on #3550,
         # delegated ruling 2026-11-24 (Main), no precedent; owner review
         # #2144); the two routes take 5D to two lines.
@@ -2638,14 +2656,14 @@ CHECKS = _note_text(
         # Rubric sample round 9 (rule 22): the check, its remedy, the hold and
         # the redo are one step each.
         "5D. IF ONE BINDS, LOOSEN MHA-DT-VN-51 THERE "
-        f"(A BONDED GEAR HESITATES: STEP {_step_ref('post-and-tip-block', 'H')}, "
+        f"(A BONDED GEAR HESITATES: STEP {_step_ref('post-and-tip-block', 'J')}, "
         f"A KEYED ONE: STEP {_step_ref('end-play-set', 'W')}).",
         "5E. REDO 5A-5C.",
         # Owner ruling 2026-11-20 (Pedro, #1177: no blind plate hole, so no
         # post dowel; #3085 option B): only the two MHA-DT-VN-61 screws'
-        # friction holds MHA-DT-05's yaw, which steps 2U-2W set, so the hold
+        # friction holds MHA-DT-05's yaw, which steps 2V-2X set, so the hold
         # names them beside the pedestals, and a loosened post screw re-sets
-        # the post by the remedy step 3V (2N, 2U-2W, then the end play again
+        # the post by the remedy step 3V (2P, 2V-2X, then the end play again
         # at 3P-3T) before the checks are redone.  A check cites steps only
         # under a STEP head, so 5G names 3V.  The hold and the redo stay one
         # line each ("A SCREW" is the only screw 5F names).  Rule 22's lint:
@@ -2787,7 +2805,7 @@ def _split_sequence_chain(
 
 # The fields, in reading order (package_note_fields): sheet 7's left field
 # carries the direction key, step 1 and step 2's head line, its full-height
-# right field 2A-2V (the spigot's bond round, the post and the tip block)
+# right field 2A-2Y (the spigot's bond round, the post and the tip block)
 # and step 3's head line; sheet 8 carries 3A-6L (MHA-PD-00 cites 4 and 5
 # on CRANK_SHEET); sheets 9-11 carry 6M-23, each
 # field cut at a sub-step by the constants below.  Sub-step splits keep every
@@ -2795,13 +2813,14 @@ def _split_sequence_chain(
 # 2 and 4); test_every_note_field_holds_its_stacked_blocks proves each fits.
 # Step 3G (#1177/#3085, 2026-11-20) took the right field's last spare line,
 # so step 2's head line moved to the left field; #2473's pivot centring and
-# reading (2B, 2E) then moved step 3 whole to sheet 8, whose heading names
+# reading (2B, 2F) then moved step 3 whole to sheet 8, whose heading names
 # the cone set for it.  DT-00 machinist round 1 moved the tip-block dowel
 # (3-3E) to step 3's head, so step 6 opened sheet 8's right field.  D54
 # (#3633/#3646, 2026-11-26) added the bonds' cure waits, checks and remedies
 # (3E-3K, 4B, 4S-4V, 6G-6H, 7C-7F, 14A-14L), so step 3's head line went
 # back to sheet 7's spare and every split from 4U on moved back (4U, 6M,
-# 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.
+# 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.  #4694's cup bond
+# (6V-6Z) moved the bank's splits back (8N, 9H) and the rig's (12B, 14M).
 CONE_CONTINUED_FROM = f"{steps.step_number('post-and-tip-block')}A"
 CRANK_SHEET_FROM = str(steps.step_number("end-play-set"))
 CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}S"
@@ -2824,8 +2843,8 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}T"
-BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}N"
+BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}H"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,
     (BANK_CONTINUED_FROM, _BANK_CONTINUED_HEADING),
@@ -2842,10 +2861,13 @@ BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
 # checks' tip-gap reset cites it.  #4713's cut-to-fit lines (11D-11H) moved
 # the first split back into step 12, at its wet bond (12E): the dry fit
 # stays with the collar on the left, the bond opens the right field.
+# #4694's cup bond (6V-6Z) pushed the bank's last lines (9H on) onto sheet
+# 10, so the rig splits at 12B (the pin gauge opens the right field) and at
+# 14M (the wax wipe opens sheet 11, after step 14's checks and remedies).
 RIG_SPLITS = (
-    (f"{steps.step_number('drum-bonded')}E", RIG_SEQUENCE_HEADING),
+    (f"{steps.step_number('drum-bonded')}B", RIG_SEQUENCE_HEADING),
     (
-        str(steps.step_number("straps-pinned-to-torque-shaft")),
+        f"{steps.step_number('cam-pins-bonded')}M",
         f"{RIG_SEQUENCE_HEADING} {CODE_KEY_POINTER}",
     ),
     (str(steps.step_number("rig-seats-transferred")), RIG_SEQUENCE_HEADING),
@@ -3207,6 +3229,42 @@ def cone_tip_detail_boundary(
     return centre, half_diagonal * ratio + CONE_TIP_DETAIL_BOUNDARY_PAD
 
 
+def cone_tip_boundary_clear_of_balloons(
+    centre: tuple[float, float],
+    radius: float,
+    detail_outline: tuple[float, float, float, float],
+    ratio: float,
+    balloons: Sequence[tuple[float, float]],
+) -> float:
+    """The boundary radius, sheet m, shrunk until its line clears every 1:3
+    view balloon circle (centres ``balloons``) by the clearance.  The
+    half-diagonal circle is the box's; the parts' ink seldom reaches its
+    corners, so it may shrink to the box's longer half-side (at the parent's
+    scale, plus the pad), which still spans the parts' extent along it.
+    Raises when that floor is reached."""
+    x0, y0, x1, y1 = detail_outline
+    floor = max(x1 - x0, y1 - y0) / 2.0 * ratio + CONE_TIP_DETAIL_BOUNDARY_PAD
+    # A line moved to exactly ``reach`` inside a balloon clears it: the
+    # nanometre keeps rounding from striking it again.
+    reach = BALLOON_DIAMETER / 2.0 + CONE_TIP_DETAIL_BOUNDARY_CLEARANCE
+    strike = reach - 1e-9
+    for _ in range(len(balloons) + 1):
+        struck = [
+            distance
+            for distance in (math.dist(balloon, centre) for balloon in balloons)
+            if abs(distance - radius) < strike
+        ]
+        if not struck:
+            return radius
+        radius = min(struck) - reach
+        if radius < floor:
+            break
+    raise RuntimeError(
+        "cone tip detail: its boundary circle cannot clear the 1:3 view's balloons "
+        f"above the parts' half-side ({floor * 1000.0:.1f} mm)"
+    )
+
+
 def _segment_meets_box(
     segment: LeaderSegment, box: tuple[float, float, float, float]
 ) -> bool:
@@ -3518,7 +3576,7 @@ def code_key_text(rows: Sequence[tuple[int, str]], cylinder_gears: int) -> str:
     MHA-DT-03 codes as the model configures them, by station front to back
     (``rows``, from the placed cone gears), two columns, GEAR 0 to the last of
     the ``cylinder_gears`` MHA-DT-12, counted from the front, and steps 1T
-    and 2C's phasing comb and its blades (a shop tool on its own print, no
+    and 2D's phasing comb and its blades (a shop tool on its own print, no
     BOM row)."""
     code = rows[0][1]
     digits = "N" * (len(code) - 1)
@@ -5251,6 +5309,13 @@ def _balloon_cone_tip_detail(
     )
     ratio = (parent_scale[0] / parent_scale[1]) / (scale[0] / scale[1])
     centre, radius = cone_tip_detail_boundary(outline, origin, parent_origin, ratio)
+    # The final uncross only swaps balloons between ring slots, so the slots
+    # read here are the ones the audit reads.
+    parent_leaders = _placed_balloon_leaders(adapter, parent_balloons)
+    balloon_centres = [_leader_centre(segments) for segments in parent_leaders.values()]
+    radius = cone_tip_boundary_clear_of_balloons(
+        centre, radius, outline, ratio, balloon_centres
+    )
     _setting_circle(adapter, parent, centre, radius)
     adapter.currentModel.ClearSelection2(True)
     # The letter is the 1:3 view's own note, as DETAIL A's is its parent's.
@@ -5260,9 +5325,6 @@ def _balloon_cone_tip_detail(
         raise RuntimeError(f"cannot activate the cone set view for the {label} letter")
     letter = add_note_block(adapter, CONE_TIP_DETAIL_LETTER, centre, label=f"{label} letter")
     letter_extent = note_extent(adapter, letter, label=f"{label} letter")
-    # The final uncross only swaps balloons between ring slots, so the slots
-    # read here are the ones the audit reads.
-    parent_leaders = _placed_balloon_leaders(adapter, parent_balloons)
     anchor_note(
         adapter,
         letter,
@@ -5270,7 +5332,7 @@ def _balloon_cone_tip_detail(
             centre,
             radius,
             (letter_extent[2] - letter_extent[0], letter_extent[3] - letter_extent[1]),
-            [_leader_centre(segments) for segments in parent_leaders.values()],
+            balloon_centres,
             [segment for segments in parent_leaders.values() for segment in segments],
         ),
         label=f"{label} letter",

@@ -341,6 +341,7 @@ from dt_crankshaft_spec import (  # noqa: E402
     SPIGOT_DIA,
     WHEEL_SEAT_FLOAT,
 )
+from dt_crank_handle_cup_spec import LENGTH as HANDLE_CUP_LENGTH  # noqa: E402
 from dt_crank_handle_spec import HANDLE_LENGTH as HANDLE_BASIC_LENGTH  # noqa: E402
 from dt_crank_handle_spec import HANDLE_MAX_DIA  # noqa: E402
 from dt_crank_handle_pivot_screw_spec import (  # noqa: E402
@@ -2215,6 +2216,10 @@ CRANK_COLUMN_BANDS = (
 # filed flush with the arm inboard face (placed in INSTALLED configuration).
 HANDLE_SCREW_Z0 = CRANK_ARM_Z0 - HANDLE_SCREW_SEAT_STATION  # slotted head face
 HANDLE_SCREW_TIP_Z = CRANK_ARM_Z0 + HANDLE_SCREW_INSTALLED_THREAD
+# MHA-DT-40, the steel cup epoxied in the handle's end with its rim flush with
+# the oak's end face (owner ruling 2026-12-20, #4694): its bottom face, in the
+# handle's frame, the cup's length in from that end.
+HANDLE_CUP_Z0 = CRANK_ARM_Z0 - (HANDLE_BASIC_LENGTH - HANDLE_CUP_LENGTH)
 
 _LEV_Z = _LEV_ROD_Z  # rod plane through the throw
 
@@ -3681,6 +3686,15 @@ def build(adapter) -> dict[str, str]:
         ground=False,
         label="crank-handle-ferrule (MHA-DT-34, loose ring on the shoulder)",
     )
+    handle_cup = place_component(
+        adapter,
+        "dt-crank-handle-cup",
+        [X_CRANK, Y_CRANK - ARM_C2C, HANDLE_CUP_Z0],
+        [0.0, 90.0, 0.0],
+        ROT_Y_POS90,
+        ground=False,
+        label="crank-handle-cup (MHA-DT-40, epoxied in the handle's end)",
+    )
     # MHA-DT-32 in installed configuration (tip filed flush with arm inboard face).
     handle_screw = place_component(
         adapter,
@@ -3868,6 +3882,13 @@ def build(adapter) -> dict[str, str]:
         named_ref(f"Front Plane@{handle_ferrule}", "PLANE"),
         named_ref(f"Front Plane@{handle}", "PLANE"),
         label="MHA-DT-34 ring located with the handle",
+    )
+    # The cup is epoxied in the handle's end counterbore: it rides the handle.
+    lock_mate(
+        adapter,
+        named_ref(f"Front Plane@{handle_cup}", "PLANE"),
+        named_ref(f"Front Plane@{handle}", "PLANE"),
+        label="MHA-DT-40 cup epoxied in the handle",
     )
     hs_o = _org(adapter, handle_screw)
     coincident_mate(

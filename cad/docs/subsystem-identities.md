@@ -30,7 +30,7 @@ Components of a built-up part are the detail parts a finished part may be made f
 |---|---|---:|---:|
 | `ha` / `HA` | Harmonic analyzer | 0 | 0 |
 | `ch` / `CH` | Channel | 10 | 5 |
-| `dt` / `DT` | Drive train | 36 | 15 |
+| `dt` / `DT` | Drive train | 37 | 15 |
 | `fr` / `FR` | Frame | 5 | 4 |
 | `mg` / `MG` | Magnifier | 10 | 4 |
 | `pd` / `PD` | Paper drive | 26 | 11 |
@@ -51,6 +51,7 @@ The 2026-11-30 owner ruling on #3902 (design F) closes the disc cluster with the
 The 2026-12-02 owner ruling on the crank handle (Q40 B, the simplified custom handle) turns the oak MHA-DT-08 in one chucking with no tenon, makes MHA-DT-34 a loose brass ring and puts the MHA-DT-32 head in the butt counterbore as the bright disc, and retires the MHA-DT-35 butt cup: DT fabricated parts went from 37 to 36. Surviving comments that cite its builder as an example (the knob bush's and knob cup's) read as `0e6a8fcfbe:cad/scripts/build_dt_crank_handle_butt_cup.py`, not as a live module.
 The pinion cam set screw, until then only an ASME designation on MHA-DT-23's note 1, became the McMaster 94355A085 `dt-vn-pinion-cam-set-screw` (MHA-DT-VN-72) on 2026-12-06: the machinist review of #4168 found the note named a purchased part with no drawing number (drawing-guidelines.md, "Every mate is named by its drawing number"). DT vendor families went from 13 to 14.
 The steel shim washers stacked under the MHA-DT-VN-52 head at MHA-DT-00 step 23N, until then a shop-equipment record only, became the Precision Brand 25100 set `dt-vn-cone-pivot-shim` (MHA-DT-VN-73) on 2026-12-08: the machinist review of the #4203 re-key found that step fitting parts that stay in the machine with no drawing number, BOM row or quantity. Owner ruling 2026-12-08 (Pedro; Q: pivot relief and shims; his choices "(c) relief only when needed" and M3, the shim its own modelled part): MHA-DT-20 gets its top relief only on a bar thicker than the shoulder, and the shims take up .000-.007 on the rest; MHA-DT-00 lists them AS REQ'D without placing them. DT vendor families went from 14 to 15.
+The 2026-12-20 owner ruling on #4694 ("ring should be actually a cup glued to handle and screw goes through it") adds the steel end cup `dt-crank-handle-cup` (MHA-DT-40), epoxied in MHA-DT-08's end with MHA-DT-32 through its floor; the retired MHA-DT-35 butt cup's Number is not reissued: DT fabricated parts went from 36 to 37.
 
 SH contains fabricated parts used directly by several assemblies, currently the front and back column clamps, `sh-column-clamp-front` (MHA-SH-01) and `sh-column-clamp-back` (MHA-SH-02), and the shared vendor parts listed under [Shared vendor families](#shared-vendor-families). Each keeps one shared identity. The wheel axle nut, `mg-vn-wheel-axle-nut`, is a vendor part by commercial-process evidence. HA holds the top assembly only: its two former parts, the measuring stick and its stop, moved into the MS category on 2026-10-09 when the stop was re-derived as a block, a plate and stock screws inside their own `ms-measuring-stick` sub-assembly.
 

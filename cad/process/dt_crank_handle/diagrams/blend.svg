@@ -1,26 +1,23 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak in the 4-jaw, .82 in the jaws and 2.68 out (process.stickout_in), the butt end to the right. The chuck is schematic; tools' bodies end in break lines. The blended handle on the dead centre, the smooth file across it, and the stations (from the floor, Z0) where the calipers read the nose, the waist and the swell. -->
+  <!-- Hand picture: from above (the cross-slide at the bottom), to scale at 150 px/in: the 1-1/16 in square oak in the 4-jaw, .82 in the jaws and 2.68 out (process.stickout_in), the handle's end to the right, Z0 its faced plane. The chuck is schematic; tools' bodies end in break lines. The end's half (Z0 to the swell) blended on the dead centre, the smooth file across it; the nose's half still the Ø.90 round; the stations where the calipers read the end and the swell. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
-  <text class="title" x="20" y="22">{{setup.lathe-drill-counterbore-turn}}, {{op.file-profile}}: the steps blended to the profile; where the calipers read (to scale)</text>
+  <text class="title" x="20" y="22">{{setup.lathe-drill-turn-counterbore}}, {{op.file-end-half}}: the end's half blended; where the calipers read (to scale)</text>
   <rect class="clamp" x="20" y="44.31" width="120" height="46"/>
   <rect class="clamp" x="20" y="249.69" width="120" height="46"/>
   <rect class="fixture-vise" x="-6" y="24.31" width="26" height="291.38"/>
   <text class="label-on-clamp" x="24" y="60.31">4-jaw</text>
-  <path class="part-kept" d="M537.50 170.00L537.50 118.59 L537.50 119.75 L533.75 112.44 L530.00 110.88 L526.25 110.55 L522.50 110.26 L518.75 110.00 L515.00 109.75 L511.25 109.51 L507.50 109.29 L503.75 109.08 L500.00 108.89 L496.25 108.71 L492.50 108.55 L488.75 108.41 L485.00 108.27 L481.25 108.16 L477.50 108.05 L473.75 107.97 L470.00 107.89 L466.25 107.84 L462.50 107.79 L458.75 107.76 L455.00 107.75 L451.25 107.76 L447.50 107.83 L443.75 107.96 L440.00 108.16 L436.25 108.42 L432.50 108.74 L428.75 109.12 L425.00 109.57 L421.25 110.09 L417.50 110.67 L413.75 111.31 L410.00 112.02 L406.25 112.80 L402.50 113.64 L398.75 114.55 L395.00 115.53 L391.25 116.59 L387.50 117.71 L383.75 118.90 L380.00 120.17 L376.25 121.51 L372.50 122.93 L368.75 124.43 L365.00 126.00 L361.25 127.66 L357.50 129.40 L353.75 131.11 L350.00 132.68 L346.25 134.12 L342.50 135.43 L338.75 136.62 L335.00 137.69 L331.25 138.64 L327.50 139.48 L323.75 140.20 L320.00 140.81 L316.25 141.31 L312.50 141.71 L308.75 141.99 L305.00 142.17 L301.25 142.25 L297.50 142.23 L293.75 142.14 L290.00 141.99 L286.25 141.76 L282.50 141.47 L278.75 141.11 L275.00 140.68 L271.25 140.19 L267.50 139.62 L263.75 138.98 L260.00 138.28 L256.25 137.50 L252.50 136.65 L248.75 135.72 L245.00 134.72 L241.25 133.65 L237.50 132.50 L237.50 132.50 L194.00 132.50 L194.00 102.50 L170.00 102.50 L170.00 90.31 L17.00 90.31L17.00 249.69L17.00 249.69 L170.00 249.69 L170.00 237.50 L194.00 237.50 L194.00 207.50 L237.50 207.50 L241.25 206.35 L245.00 205.28 L248.75 204.28 L252.50 203.35 L256.25 202.50 L260.00 201.72 L263.75 201.02 L267.50 200.38 L271.25 199.81 L275.00 199.32 L278.75 198.89 L282.50 198.53 L286.25 198.24 L290.00 198.01 L293.75 197.86 L297.50 197.77 L301.25 197.75 L305.00 197.83 L308.75 198.01 L312.50 198.29 L316.25 198.69 L320.00 199.19 L323.75 199.80 L327.50 200.52 L331.25 201.36 L335.00 202.31 L338.75 203.38 L342.50 204.57 L346.25 205.88 L350.00 207.32 L353.75 208.89 L357.50 210.60 L361.25 212.34 L365.00 214.00 L368.75 215.57 L372.50 217.07 L376.25 218.49 L380.00 219.83 L383.75 221.10 L387.50 222.29 L391.25 223.41 L395.00 224.47 L398.75 225.45 L402.50 226.36 L406.25 227.20 L410.00 227.98 L413.75 228.69 L417.50 229.33 L421.25 229.91 L425.00 230.43 L428.75 230.88 L432.50 231.26 L436.25 231.58 L440.00 231.84 L443.75 232.04 L447.50 232.17 L451.25 232.24 L455.00 232.25 L458.75 232.24 L462.50 232.21 L466.25 232.16 L470.00 232.11 L473.75 232.03 L477.50 231.95 L481.25 231.84 L485.00 231.73 L488.75 231.59 L492.50 231.45 L496.25 231.29 L500.00 231.11 L503.75 230.92 L507.50 230.71 L511.25 230.49 L515.00 230.25 L518.75 230.00 L522.50 229.74 L526.25 229.45 L530.00 229.12 L533.75 227.56 L537.50 220.25 L537.50 221.41Z"/>
-  <path class="hidden" d="M537.50 136.25L512.00 136.25L512.00 203.75L537.50 203.75"/>
-  <path class="hidden" d="M512.00 155.94L219.50 155.94M512.00 184.06L219.50 184.06"/>
+  <path class="part-kept" d="M537.50 170.00L537.50 137.00L533.75 134.49L530.00 132.45L526.25 130.51L522.50 128.59L518.75 126.66L515.00 124.68L511.25 122.51L507.50 120.48L503.75 118.63L500.00 116.94L496.25 115.40L492.50 113.98L488.75 112.69L485.00 111.51L481.25 110.44L477.50 109.48L473.75 108.62L470.00 107.87L466.25 107.23L462.50 106.69L458.75 106.27L455.00 105.97L451.25 105.79L447.50 105.74L219.50 102.50L219.50 90.31L17.00 90.31L17.00 249.69L219.50 249.69L219.50 237.50L447.50 234.26L451.25 234.21L455.00 234.03L458.75 233.73L462.50 233.31L466.25 232.77L470.00 232.13L473.75 231.38L477.50 230.52L481.25 229.56L485.00 228.49L488.75 227.31L492.50 226.02L496.25 224.60L500.00 223.06L503.75 221.37L507.50 219.52L511.25 217.49L515.00 215.32L518.75 213.34L522.50 211.41L526.25 209.49L530.00 207.55L533.75 205.51L537.50 203.00L537.50 170.00Z"/>
+  <path class="hidden" d="M537.50 155.94L230.00 155.94M537.50 184.06L230.00 184.06"/>
   <line class="centre-line" x1="7" y1="170.0" x2="745" y2="170.0"/>
-  <path class="part-rest" d="M512.00 155.94L572.00 121.30L642.00 117.30L642.00 222.70L572.00 218.70L512.00 184.06Z"/>
-  <path class="hidden" d="M512.00 155.94L487.64 170.00L512.00 184.06"/>
-  <line class="datum" x1="512.00" y1="46" x2="512.00" y2="84"/>
-  <text class="datum-label" x="518.00" y="58">Z0</text>
-  <line class="leader" x1="237.50" y1="132.50" x2="237.50" y2="86.00"/>
-  <text class="label" x="127.50" y="80.00">nose, Z-{{process.nose_z_in:.3dot}}</text>
-  <line class="leader" x1="300.50" y1="142.25" x2="300.50" y2="64.00"/>
-  <text class="label" x="270.50" y="58.00">waist, Z-{{process.waist_z_in:.2dot}}</text>
-  <line class="leader" x1="453.50" y1="107.75" x2="453.50" y2="86.00"/>
-  <text class="label" x="413.50" y="80.00">swell, Z-{{process.peak_z_in:.2dot}}</text>
-  <path class="cutter" d="M267.00 242.00L487.00 220.00L483.00 226.00L489.00 232.00L269.00 254.00L273.00 248.00Z"/>
-  <line class="arrow" x1="317.00" y1="268.00" x2="437.00" y2="256.00"/>
-  <text class="label" x="277.00" y="290.00">smooth file (schematic, both ends broken)</text>
+  <path class="part-rest" d="M506.39 170.00L597.50 135.36L667.50 131.40L667.50 208.60L597.50 204.64Z"/>
+  <line class="datum" x1="537.50" y1="46" x2="537.50" y2="84"/>
+  <text class="datum-label" x="543.50" y="58">Z0</text>
+  <line class="leader" x1="537.50" y1="137.00" x2="551.50" y2="104.00"/>
+  <text class="label" x="553.50" y="100.00">end face</text>
+  <line class="leader" x1="447.50" y1="105.74" x2="447.50" y2="64.00"/>
+  <text class="label" x="407.50" y="58.00">swell, Z-{{process.peak_z_in:.2dot}}</text>
+  <path class="cutter" d="M455.00 252.00L527.50 226.00L523.50 232.00L529.50 238.00L457.00 264.00L461.00 258.00Z"/>
+  <line class="arrow" x1="470.00" y1="282.00" x2="522.50" y2="270.00"/>
+  <text class="label" x="410.00" y="305.00">smooth file (schematic, both ends broken)</text>
+  <text class="label" x="150" y="120.00">nose's half: the Ø.90 round</text>
 </svg>

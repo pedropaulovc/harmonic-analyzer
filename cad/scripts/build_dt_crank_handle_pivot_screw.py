@@ -1,9 +1,10 @@
 r"""Build MHA-DT-32, the crank handle pivot screw (user ruling U33).
 
 A made slotted shoulder screw turned from 1/2-in cold-finished rod.  Owner
-ruling 2026-12-02 (Q40 B, simplified custom handle): the oak handle MHA-DT-08
-and the loose MHA-DT-34 ring spin on the Ø.172 shoulder, 2.135 long; the Ø.42
-slotted head sits in the handle's butt counterbore as the bright disc; the
+rulings 2026-12-02 (Q40 B, simplified custom handle) and 2026-12-20 (#4694):
+the oak handle MHA-DT-08 and the loose MHA-DT-34 ring spin on the Ø.172
+shoulder, 2.035 long; it passes through the floor of the steel cup MHA-DT-40
+glued in the handle's end, and the Ø.300 slotted head sits inside the cup; the
 #4-40 thread screws into the crank arm MHA-DT-06's tapped through hole and the
 shoulder seats tight on the arm face.  Dimensions and the derived fit facts live in
 ``dt_crank_handle_pivot_screw_spec``.
@@ -15,8 +16,8 @@ floor into the seat face) so a die runs out into air and the shoulder seats
 tight, and closing with a 45-degree thread-start chamfer on the tip.  The head
 meets the shoulder in a tangent under-head radius, and its outer under-head
 edge carries a 45-degree break (``dt_crank_handle_head_seat_spec``, #1757), so
-the head seats flat on the MHA-DT-08 counterbore floor.  The driver slot is sketched on the Front
-Plane (the head face) and cut 1.0 deep across the full head, running along
+the head seats flat on MHA-DT-40's floor.  The driver slot is sketched on the
+Front Plane (the head face) and cut across the full head, running along
 local X.  ``ArmSeat`` is a named plane on the shoulder's seat face and
 ``Axis1`` the screw axis, for the assembly mates.
 
@@ -231,7 +232,7 @@ def build(adapter) -> dict[str, str]:
     ]
     head_lines = add_line_chain(adapter, head_points, close=False)
     # add_arc is CCW: shoulder -> face is the 90-degree arc, not the
-    # 270-degree complement (build_dt_crank_handle's counterbore floor round).
+    # 270-degree complement.
     under_head_round = check(
         "under-head round",
         adapter.add_arc(*round_center, *round_on_shoulder, *round_on_face),

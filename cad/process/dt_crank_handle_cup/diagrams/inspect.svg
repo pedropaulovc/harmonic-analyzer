@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 360" width="760" height="360" font-family="sans-serif" font-size="13">
+  <!-- Hand picture: in section on its axis, rim up, to scale at 400 px/in: the length L (rim to bottom), the bore's depth D (written down in Op 60) and the floor L less D under it; the #15 hole through the floor. -->
+  <rect class="paper" x="0" y="0" width="760" height="360"/>
+  <text class="title" x="20" y="22">{{setup.bench-length-edges}}: the cup in section; what the calipers read (to scale, 400 px/in)</text>
+  <path class="section" d="M416.00 300.00L462.00 300.00L462.00 202.00L449.00 202.00L449.00 272.00L416.00 272.00Z"/>
+  <path class="section" d="M344.00 300.00L298.00 300.00L298.00 202.00L311.00 202.00L311.00 272.00L344.00 272.00Z"/>
+  <line class="centre-line" x1="380.0" y1="172.00" x2="380.0" y2="320.00"/>
+  <path class="dims" d="M502.00 202.00L502.00 300.00M494.00 202.00L510.00 202.00M494.00 300.00L510.00 300.00"/>
+  <text class="label" x="516.00" y="252.00">L {{cad.rim_length_min_in:.3dot}}–{{cad.rim_length_max_in:.3dot}}</text>
+  <path class="dims" d="M258.00 202.00L258.00 272.00M250.00 202.00L266.00 202.00M250.00 272.00L266.00 272.00"/>
+  <text class="label" x="148.00" y="236.00">D (depth rod)</text>
+  <text class="label" x="48.00" y="292.00">floor L less D: .060 or more</text>
+</svg>

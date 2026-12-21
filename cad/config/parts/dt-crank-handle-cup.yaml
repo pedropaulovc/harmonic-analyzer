@@ -1,0 +1,12 @@
+dt-crank-handle-cup:
+  title: Crank Handle Cup
+  number: MHA-DT-40
+  description: "CRANK HANDLE CUP"
+  material: AISI 1018 CF rod, 1/2 in
+  material_specification: AISI 1018 cold-finished steel rod, 1/2 in
+  material_title: AISI 1018 CF rod, 1/2 in
+  finish: bright turned; rim polished; OD and bottom bare for the epoxy
+  quantity: 1
+  tolerance_class: machined_block
+  process: "turned and bored from 1/2 in rod, floor drilled #15; epoxied in MHA-DT-08's end counterbore, rim flush"
+  drawing_unit: in
