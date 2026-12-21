@@ -1017,7 +1017,7 @@ def test_worst_stack_sizes_the_torque_shaft_and_the_lift_rod() -> None:
     assert math.isclose(
         bearing_min, sum(RIG.TORQUE_SHAFT_BEARING_STACK.values()), abs_tol=1e-9
     )
-    assert math.isclose(bearing_min, 10.035, abs_tol=5e-3)  # 10.114 before C7's ranges
+    assert math.isclose(bearing_min, 10.008, abs_tol=5e-3)  # flush ±.005 (R23); 10.035 at ±.003, 10.114 before C7's ranges
     assert hub_margin_min >= RIG.HUB_STOP_MARGIN - 1e-9
     assert math.isclose(
         hub_margin_min,
@@ -1056,7 +1056,7 @@ def test_lever_station_clears_at_both_rod_extremes() -> None:
     row = drive.RIG_MARGINS["lever throw plane to the torque shaft's front end"]
     assert math.isclose(row[0], air, abs_tol=1e-9)
     assert air >= RIG.LEVER_THROW_MIN_AIR + RIG.RIG_MARGIN_SPARE - 1e-9
-    assert math.isclose(air, 2.288, abs_tol=5e-3)  # 2.469 before C7's ranges
+    assert math.isclose(air, 2.261, abs_tol=5e-3)  # flush ±.005 (R23); 2.288 at ±.003, 2.469 before C7's ranges
     south = sum(RIG.LEVER_SOUTH_TRAVEL_STACK.values())
     assert drive._LEV_Z[0] - south >= drive._GRIP_HEAD_Z[1] + 0.25
     hub_lo = drive.LEVER_Z - drive.LEVER_HUB_LEN / 2.0 - drive.LEVER_CAP_SAG
@@ -1123,7 +1123,7 @@ def test_pinned_torque_shaft_bears_the_back_block_at_the_worst_stack() -> None:
     assert math.isclose(
         sum(RIG.TORQUE_SHAFT_BACK_BEARING_STACK.values()), bearing, abs_tol=1e-9
     )
-    assert math.isclose(bearing, 10.301, abs_tol=5e-3)  # 10.455 before C7's ranges
+    assert math.isclose(bearing, 10.274, abs_tol=5e-3)  # flush ±.005 (R23); 10.301 at ±.003, 10.455 before C7's ranges
     # The drilling station: the shaft's back end flush with that outer face.
     assert math.isclose(
         drive.PIVOT_SHAFT_Z0 + RIG.TORQUE_SHAFT_LEN,
@@ -1582,10 +1582,13 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Re-deriving the installed solid from the unchanged 52.319 mm FREE form
     # (#3778, owner ruling 2026-12-12, Q3 Option A; physical as-formed blade
     # root cantilever arm) lowers CONTACT_T from 23.0 to 22.543 mm, shifting
-    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.
+    # the #1037 window from ~0.67/0.67 to ~0.607 east / ~0.719 west.  #4713's
+    # shorter, domed MHA-DT-22 lightened the swing (corner gravity moments
+    # 15.08 / 25.64 N.mm, were 15.28 / 25.98), so the east room opened to
+    # ~0.648.
     east = min(east_room)
     west = min(west_room)
-    assert east == pytest.approx(0.6073, abs=0.005)
+    assert east == pytest.approx(0.6484, abs=0.005)
     assert west == pytest.approx(0.7192, abs=0.005)
     window = min(east, west)
 
@@ -1600,8 +1603,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Evaluated on the after_setting RSS basis (tolerance-policy.md, owner
     # rulings 2026-11-11 and 2026-11-24; check register
     # cad/config/checks/test-dt-drive-train-support-layout.yaml):
-    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6073,
-    #   +0.121 mm / +.0047 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
+    # - RSS: bias +/-0.066 + hypot(0.254, 0.33533) = 0.4867 mm east (<= 0.6484,
+    #   +0.162 mm / +.0064 in margin) and 0.3547 mm west (<= 0.7192, +0.365 mm /
     #   +.0144 in margin).
     # - Plain arithmetic sum (reported beside RSS): east 0.6553 mm (+0.320 +
     #   0.33533), west 0.5233 mm (+0.188 + 0.33533).
@@ -1615,8 +1618,8 @@ def test_spring_pad_east_west_placement_fits_the_preload_and_stress_window() -> 
     # Legacy #1037 gage-leaf-against-MHA-DT-18-east-end stop stack
     # (after_setting basis, tolerance-policy.md owner rulings 2026-11-11 and
     # 2026-11-24: combine independent residuals by RSS, with the plain sum
-    # beside it). RSS = 0.4209 mm (+0.186 mm / +.0073 in margin); plain sum =
-    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6073 mm.
+    # beside it). RSS = 0.4209 mm (+0.228 mm / +.0090 in margin); plain sum =
+    # 0.60203 mm (0.0127 + 0.254 + 0.33533) also stays under 0.6484 mm.
     placement = {
         "gage leaf tolerance": _LEAF_TOL,
         "MHA-DT-18 east end from its pivot bore, .XX": printed_deviations(

@@ -21,10 +21,10 @@ necessity:
     reason: "press alone holds latch pin MHA-PD-VN-58, no fastener"
     source: "pd_vn_transgear_latch_pin_spec; owner ruling 2026-10-27 (#1379)"
   - id: N-04
-    feature: "sheet 1, section A-A, counterbore floor .2717 ±.002 from the front face"
+    feature: "sheet 1, section A-A, counterbore floor .272 ±.002 from the front face"
     kind: bought_seat
     reason: "sets installed height of bought spring MHA-PD-VN-63"
-    source: "transgear_hanger_joints.SPRING_ROOM_MIN: .0003 over the working height at ±.002, .0027 under it at ±.005"
+    source: "transgear_hanger_joints.SPRING_ROOM_MIN: .0010 over the working height at ±.002, .0020 under it at ±.005 (.272 on the .001 grid, owner direction 2026-12-20, #2144 R18)"
   - id: N-05
     feature: "sheet 1, section A-A, counterbore floor corner .020 X 45° MAX"
     kind: gap

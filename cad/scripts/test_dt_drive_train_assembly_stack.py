@@ -1385,26 +1385,23 @@ def _pinion_arbor_and_rig_fasteners(drive) -> None:
     # MHA-DT-22 runs in the straps on its two journal lands, so each land must
     # cover its strap in the pose, past both faces (the worst case over every
     # printed band and both drum stops is dt_pinion_arbor_geometry's own stack).
-    for _land_z, _strap_faces, _which in (
-        (
-            dt_pinion_arbor_geometry.FRONT_JOURNAL_Z,
-            (RIG.STRAP_Z_OUTER[0], RIG.STRAP_Z_INNER[0]),
-            "front",
-        ),
-        (
-            dt_pinion_arbor_geometry.BACK_JOURNAL_Z,
-            (RIG.STRAP_Z_INNER[1], RIG.STRAP_Z_OUTER[1]),
-            "back",
-        ),
-    ):
-        _land = (
-            drive.ARBOR_Z0 + _land_z,
-            drive.ARBOR_Z0 + _land_z + dt_pinion_arbor_geometry.JOURNAL_LEN,
+    # #4713: the back land runs out at the dome root, cut to fit flush with the
+    # back strap's outer face, so it covers that strap from inboard to there.
+    _front = drive.ARBOR_Z0 + dt_pinion_arbor_geometry.FRONT_JOURNAL_Z
+    assert (
+        min(
+            RIG.STRAP_Z_OUTER[0] - _front,
+            _front + dt_pinion_arbor_geometry.JOURNAL_LEN - RIG.STRAP_Z_INNER[0],
         )
-        assert (
-            min(_strap_faces[0] - _land[0], _land[1] - _strap_faces[1])
-            >= drive.ARBOR_MIN_LAND_OVER_STRAP - 1e-9
-        ), f"MHA-DT-22's {_which} journal land misses its strap"
+        >= drive.ARBOR_MIN_LAND_OVER_STRAP - 1e-9
+    ), "MHA-DT-22's front journal land misses its strap"
+    _back = drive.ARBOR_Z0 + dt_pinion_arbor_geometry.BACK_JOURNAL_Z
+    assert RIG.STRAP_Z_INNER[1] - _back >= drive.ARBOR_MIN_LAND_OVER_STRAP - 1e-9, (
+        "MHA-DT-22's back journal land misses its strap"
+    )
+    assert abs(
+        _back + dt_pinion_arbor_geometry.BACK_LAND_LEN - RIG.STRAP_Z_OUTER[1]
+    ) <= 1e-9, "MHA-DT-22's dome root is not at the back strap's outer face"
     assert (
         drive.ARBOR_DIA
         == dt_alignment_pinion_spec.BORE_DIA

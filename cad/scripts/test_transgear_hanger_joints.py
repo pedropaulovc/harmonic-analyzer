@@ -88,11 +88,11 @@ def test_the_spring_room_stays_inside_the_springs_catalogue_travel(
     corner, never pressed past its catalogue working height.  A deeper floor
     (7.0) presses it past that height; the old 6.4 floor, without the retired
     MHA-PD-VN-67 shim, leaves it loose."""
-    assert joints.SPRING_ROOM_MIN == pytest.approx(0.719, abs=1e-3)
-    assert joints.SPRING_ROOM_MAX == pytest.approx(0.932, abs=1e-3)
+    assert joints.SPRING_ROOM_MIN == pytest.approx(0.711, abs=1e-3)
+    assert joints.SPRING_ROOM_MAX == pytest.approx(0.922, abs=1e-3)
     assert spring.WORKING_HEIGHT <= joints.SPRING_ROOM_MIN
     assert joints.SPRING_ROOM_MAX < spring.FREE_HEIGHT
-    assert joints.SPRING_PRELOAD_N == pytest.approx((20.63, 37.43), abs=0.01)
+    assert joints.SPRING_PRELOAD_N == pytest.approx((21.42, 38.03), abs=0.01)
     for floor in (7.0, 6.4):
         monkeypatch.setattr(arm, "SPOT_FACE_FLOOR_FROM_FRONT", floor)
         with pytest.raises(AssertionError, match="leaves the spring"):
@@ -102,8 +102,8 @@ def test_the_spring_room_stays_inside_the_springs_catalogue_travel(
 def test_the_shallower_spot_face_gives_the_spring_its_model_room(monkeypatch) -> None:
     """Owner ruling 2026-10-31 (#290): the 9.5 bar grew 0.5 rearward and the
     spacer gave it up (5.5 -> 5.0); the spot-face floor rises 0.5 (6.4 ->
-    6.9) in place of the retired shim, so the room keeps the spring's 0.80
-    model height."""
+    6.9) in place of the retired shim; the .272 print (owner direction
+    2026-12-20, #2144 R18) keeps the spring modelled at the nominal room."""
     assert spacer.LENGTH + arm.SPOT_FACE_FLOOR_FROM_FRONT == pytest.approx(
         pivot.SHOULDER_LEN - spring.MODEL_HEIGHT
     )
@@ -131,8 +131,8 @@ def test_the_spacer_bond_carries_the_spring_drag_and_push() -> None:
         joints.LOCTITE_638_SHEAR_MPA * joints.SPACER_BOND_FACTOR * area
     )
     assert joints.SPACER_BOND_SHEAR_N == pytest.approx(199.2, abs=0.1)
-    assert joints.SPACER_BOND_TORQUE_MARGIN == pytest.approx(4.41, abs=0.01)
-    assert joints.SPACER_BOND_PUSH_MARGIN == pytest.approx(5.32, abs=0.01)
+    assert joints.SPACER_BOND_TORQUE_MARGIN == pytest.approx(4.34, abs=0.01)
+    assert joints.SPACER_BOND_PUSH_MARGIN == pytest.approx(5.24, abs=0.01)
     assert (
         min(joints.SPACER_BOND_TORQUE_MARGIN, joints.SPACER_BOND_PUSH_MARGIN)
         >= joints.SPACER_BOND_MARGIN_MIN

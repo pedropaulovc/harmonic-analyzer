@@ -1,14 +1,14 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 300" width="760" height="300" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, to scale at 68 px/in: the arbor from the side, the head LEFT, stations from the crown's apex (left end): the head Ø.59 (cad.head_dia_in) x .48 (cad.head_length_in) with its SR.43 crown, the cross hole Ø.2510 .23 from the head's rear face (cad.cross_hole_station_mm), the neck Ø.41 x .41, the shaft Ø.3104 (cad.shaft_dia_in) (collar pin hole match-drilled at assembly), the journals 1.82–2.61 and 8.25–9.04, the Ø.28 relief 4.20–6.80 and the SR.28 back crown's rim at 9.35, all from the head's rear face. -->
+  <!-- Hand picture, to scale at 68 px/in: the arbor from the side, the head LEFT, stations from the crown's apex (left end): the head Ø.59 (cad.head_dia_in) x .48 (cad.head_length_in) with its SR.43 crown, the cross hole Ø.2510 .23 from the head's rear face (cad.cross_hole_station_mm), the neck Ø.41 x .41, the shaft Ø.3104 (cad.shaft_dia_in) (collar pin hole match-drilled at assembly), the journals 1.82–2.61 and 8.25 to the back end, the Ø.28 relief 4.20–6.80, all from the head's rear face; the back end at 9.02 (the 9.62 supply less the head), cut to fit and domed at assembly. -->
   <rect class="paper" x="0" y="0" width="760" height="300"/>
   <text class="title" x="20" y="22">{{setup.bench-deburr-check-oil}}: the finished arbor (to scale, 68 px/in)</text>
   <rect class="part-kept" x="60" y="139.94" width="40.61" height="40.12"/>
   <rect class="part-kept" x="100.61" y="146.06" width="27.88" height="27.88"/>
-  <rect class="part-kept" x="128.49" y="149.45" width="611.16" height="21.11"/>
+  <rect class="part-kept" x="128.49" y="149.45" width="585.67" height="21.11"/>
   <rect class="paper" x="386.21" y="149.45" width="176.8" height="1.03"/>
   <rect class="paper" x="386.21" y="169.52" width="176.8" height="1.03"/>
   <rect class="datum" x="224.37" y="174.55" width="53.72" height="3"/>
-  <rect class="datum" x="661.61" y="174.55" width="53.72" height="3"/>
+  <rect class="datum" x="661.61" y="174.55" width="52.55" height="3"/>
   <rect class="holes" x="76.43" y="139.94" width="17.08" height="40.12"/>
   <text class="label" x="40" y="60">.2510 reamed cross hole, {{cad.cross_hole_station_in:.2dot}} from the rear face</text>
   <line class="leader" x1="140" y1="66" x2="84.97" y2="139.94"/>
@@ -16,15 +16,15 @@
   <text class="label" x="150" y="230">journals {{cad.front_journal_station_in:.2f}}–{{cad.front_journal_end_station_in:.2f}}</text>
   <line class="leader" x1="250" y1="218" x2="250.21" y2="176.55"/>
   <circle class="leader-dot" cx="250.21" cy="176.55" r="2"/>
-  <text class="label" x="520" y="230" text-anchor="end">and {{cad.back_journal_station_in:.2f}}–{{cad.back_journal_end_station_in:.2f}}</text>
+  <text class="label" x="520" y="230" text-anchor="end">and {{cad.back_journal_station_in:.2f}} to the back end</text>
   <line class="leader" x1="522" y1="226" x2="685.41" y2="176.55"/>
   <circle class="leader-dot" cx="685.41" cy="176.55" r="2"/>
   <text class="label" x="360" y="100">Ø{{cad.bond_relief_dia_in:.2dot}} relief {{cad.bond_relief_station_in:.2f}}–{{cad.bond_relief_end_station_in:.2f}}</text>
   <line class="leader" x1="420" y1="106" x2="474.61" y2="150.48"/>
   <circle class="leader-dot" cx="474.61" cy="150.48" r="2"/>
-  <text class="label" x="560" y="60">SR.28 crown, rim at {{cad.back_crown_rim_station_in:.2f}}</text>
-  <line class="leader" x1="640" y1="66" x2="736.41" y2="149.45"/>
-  <circle class="leader-dot" cx="736.41" cy="149.45" r="2"/>
+  <text class="label" x="440" y="60">back end: cut to fit and domed at assembly</text>
+  <line class="leader" x1="690" y1="66" x2="712.16" y2="149.45"/>
+  <circle class="leader-dot" cx="712.16" cy="149.45" r="2"/>
   <text class="label" x="40" y="270">stations from the head's rear face; the journals marked under the shaft</text>
   <path class="hidden" d="M60 99.94L100.61 99.94L100.61 139.94L60 139.94Z"/>
   <path class="hidden" d="M60 180.06L100.61 180.06L100.61 220.06L60 220.06Z"/>

@@ -548,7 +548,7 @@ FOOT_BORE_DIA = blind_cut_dia_mm(FOOT_BORE_SPEC)
 # #2697's .XX for it alone): at .XX the cone tip bushing's worst-case air to
 # G19 falls under a shop reading (0.008 mm) once the screw floats take the
 # thread class minimum, and the dowel's +X-face web under the .080 target
-# (.076); at .XXX they are 0.036 mm and .0812 (necessity register N-02).
+# (.076); at .XXX they are 0.022 mm and .0812 (necessity register N-02).
 FOOT_TAP_OFFSET_X = -1.016  # -.04
 FOOT_TAP_X = BLOCK_X / 2.0 + FOOT_TAP_OFFSET_X
 FOOT_TAP_Z = BLOCK_Z / 2.0

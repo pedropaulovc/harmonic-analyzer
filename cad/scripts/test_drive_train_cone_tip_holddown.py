@@ -591,8 +591,10 @@ def test_the_leaf_sees_what_comes_before_it(monkeypatch) -> None:
 
     look = air.look_in_print_air_mm()
     bushing = air.require_air()[air.LOOK_TIER]
-    # Inside the bushing's arithmetic margin, so the sweep stays arithmetic.
-    bump = bushing / 2.0
+    # Inside the bushing's arithmetic margin, so the sweep stays arithmetic,
+    # and inside the look's spare over its leaf, so the look still passes.
+    look_spare = look["tooth_face"] - (air.LOOK_LEAF_MM + air.LEAF_TOLERANCE)
+    bump = min(bushing, look_spare) / 2.0
     terms = dict(air.AXIAL_TERMS_MM)
     terms["shaft thrust collar width"] += bump
     monkeypatch.setattr(air, "AXIAL_TERMS_MM", terms)
