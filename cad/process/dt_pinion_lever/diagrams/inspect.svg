@@ -1,7 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" width="760" height="330" font-family="sans-serif" font-size="13">
-  <!-- Hand picture, the finished lever from the front (item 2 to the right, face B up), to scale at 4 px/mm: the barrel (cad.hub_dia_in, cad.crown_overall_in to the apex), the bore dashed, item 2 (Ø.250 as supplied) with its tip 3.39 from the hub's axis (cad.grip_rod_length_in), its axis .20 under face B (cad.grip_rod_station_in). Where each size is read: the calipers from item 2's tip to the hub's back (across the O.D. opposite item 2); the calipers' depth rod from face B to item 2's near side. -->
+  <!-- Hand picture, the finished lever from the front (item 2 to the right, face B up), to scale at 4 px/mm: the barrel (cad.hub_dia_in, cad.crown_overall_in to the apex), the bore dashed, item 2 (Ø.250 as supplied) with its tip 3.39 from the hub's axis (cad.grip_rod_length_in), its axis .20 under face B (cad.grip_rod_station_in). Where each size is read: the calipers from item 2's tip to the hub's back (across the O.D. opposite item 2); the calipers' depth rod from face B to item 2's near side. The back soft jaw (clamp) across the barrel's O.D. under item 2, the front one not drawn. -->
   <rect class="paper" x="0" y="0" width="760" height="330"/>
   <text class="title" x="20" y="22">{{setup.bench-deburr-inspect-oil}}, {{op.inspect-lever}}: where the lever is read (to scale, 4 px/mm)</text>
+  <rect class="clamp" x="150" y="188" width="100" height="56"/>
   <path class="part-kept" d="M174.1 150L225.9 150L225.9 190.64A41.275 41.275 0 0 1 174.1 190.64Z"/>
   <rect class="part-kept" x="225.9" y="157.62" width="318.5" height="25.4"/>
   <path class="hidden" d="M186.84 150L186.84 182.51L213.16 182.51L213.16 150"/>
@@ -18,4 +19,8 @@
   <text class="label" x="20" y="120">face B</text>
   <line class="leader" x1="70" y1="124" x2="180" y2="150"/>
   <circle class="leader-dot" cx="180" cy="150" r="2"/>
+  <text class="label" x="20" y="300">back soft jaw across the barrel's O.D.;</text>
+  <text class="label" x="20" y="316">the front one not drawn</text>
+  <line class="leader" x1="140" y1="284" x2="158" y2="240"/>
+  <circle class="leader-dot" cx="158" cy="240" r="2"/>
 </svg>

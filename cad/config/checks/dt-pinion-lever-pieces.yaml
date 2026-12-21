@@ -10,13 +10,13 @@ checks:
   - id: C-02
     check: "BOND_CLEARANCE"
     kind: gap
-    reason: "the coated rod will not go in by hand"
-    source: "the module computes it: the 1/4 round as supplied (ASTM A108, +0/-.002) in the .2510 reamer's seat; inside LOCTITE_638_GAP_MAX"
+    reason: "the drilled gap leaves 638's fill; the rod works loose"
+    source: "the module computes it: the 1/4 round as supplied (ASTM A108, +0/-.002) in the E drill's seat at DRILLED HOLES +.004/0; inside LOCTITE_638_GAP_MAX"
     basis: measured
   - id: C-03
     check: "ROD_STOCK_DIA"
     kind: gap
-    reason: "the bought rod leaves the sheet's Ø.24"
+    reason: "the bought rod leaves the rig's Ø.24"
     source: "ASTM A108 cold-drawn size tolerance, rounds to 1-1/2 in, +0/-.002, against dt_pinion_lever_geometry.ROD_DIA at .XX"
     basis: worst_case
   - id: C-04

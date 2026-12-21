@@ -634,7 +634,7 @@ requirement(
 # The grip rod, item 2: the 1/4 round as supplied (ITEM_TABLE_ROWS prints the
 # stock, no diameter on the views), its tip 3.39 from the hub axis
 # (FRONT_KEEP "RodTipY"), its axis .20 from B (DETAIL_KEEP "GripFromB"). It is
-# item 2, bonded into a Ø.251 seat in the barrel (SEAT_CALLOUT in DETAIL B;
+# item 2, bonded into a Ø.250 E drilled seat in the barrel (SEAT_CALLOUT in DETAIL B;
 # note 1 gives the clearance, the grade and the cure); the seat's walls print
 # WALL .045 MIN (RV-01, cad/config/exceptions/dt-pinion-lever.yaml).
 requirement(
@@ -666,10 +666,11 @@ requirement(
         "piece_item": (2, ((_PIECES, "ITEM_TABLE_ROWS"),)),
         "piece_length_ref": (pieces.ROD_PIECE_LEN, ((_PIECES, "ROD_PIECE_LEN"), (_PIECES, "ITEM_TABLE_ROWS"))),
         "seat_dia": (
-            limits(pieces.SEAT_DIA, pieces.SEAT_PLACES, unit=UNIT),
-            ((_PIECES, "SEAT_DIA"), _UNIT, (_PIECES, "SEAT_CALLOUT")),
+            list(pieces.SEAT_BAND),
+            ((_PIECES, "SEAT_BAND"), _UNIT, (_PIECES, "SEAT_CALLOUT")),
         ),
         "seat_dia_nominal": (pieces.SEAT_DIA, ((_PIECES, "SEAT_DIA"),)),
+        "seat_drill": (pieces.SEAT_DRILL, ((_PIECES, "SEAT_DRILL"), (_PIECES, "SEAT_CALLOUT"))),
         "seat_into_bore": (True, ((_PIECES, "SEAT_CALLOUT"),)),
         "seat_wall_min": (pieces.SEAT_WALL_MIN, ((_PIECES, "SEAT_WALL_MIN"), (_PIECES, "SEAT_CALLOUT"))),
         "bond_clearance": (

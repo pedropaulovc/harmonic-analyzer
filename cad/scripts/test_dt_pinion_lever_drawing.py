@@ -214,13 +214,13 @@ def test_the_rod_is_bonded_into_a_seat_the_sheet_prints() -> None:
     pieces = dt_pinion_lever_pieces
     assert not any("Root" in name for name in dt_pinion_lever_spec.DRAWING_DIMENSIONS)
     assert pieces.SEAT_CALLOUT.splitlines() == [
-        "Ø.251 REAM THRU TO BORE FOR ITEM 2",
+        "Ø.250 E DRILL THRU TO BORE FOR ITEM 2",
         "WALL .045 MIN, SEE NOTE 1",
     ]
     assert pieces.SEAT_WALL_MIN <= min(
         pieces.SEAT_WALL_FACE_B_WORST, pieces.SEAT_WALL_CROWN_WORST
     )
-    assert "CLEARANCE .001-.004" in pieces.BUILT_UP_PERMISSION_NOTE
+    assert "CLEARANCE .000-.006" in pieces.BUILT_UP_PERMISSION_NOTE
     assert "LOCTITE 638" in pieces.BUILT_UP_PERMISSION_NOTE
     assert drawing.DRAWING_NOTES == pieces.BUILT_UP_PERMISSION_NOTE
     # The rod's as-made length reaches the seat's floor inside the bore.
@@ -365,9 +365,10 @@ def test_lever_feature_bands_are_the_printed_ones() -> None:
     assert rod["length_from"] == "hub"
     assert rod["station"] == pytest.approx([_in(0.19), _in(0.21)])
     assert rod["station_from"] == "mouth_face_b"
-    assert rod["seat_dia"] == pytest.approx([_in(0.246), _in(0.256)])
+    assert rod["seat_dia"] == pytest.approx([_in(0.250), _in(0.254)])
+    assert rod["seat_drill"] == "E"
     assert rod["seat_into_bore"] is True
-    assert rod["bond_clearance"] == pytest.approx([_in(0.001), _in(0.004)])
+    assert rod["bond_clearance"] == pytest.approx([0.0, _in(0.006)])
     assert rod["bond_compound"] == "LOCTITE 638" and rod["bond_cure_h"] == 24
     assert rod["piece_item"] == 2
     bore = features["bore"]

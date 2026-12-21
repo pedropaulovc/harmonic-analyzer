@@ -8,8 +8,7 @@ checks the posted G-code against :func:`expectations`. The hub, the crown,
 the grip rod (its seat, its bond clearance and its piece's length) and the
 bore come from the feature export; the blank, the parallels, the vise, the
 cuts' depths and speeds from ``plan.toml`` ``[parameters]`` and
-``milling_cuts``; the cutters' diameters from ``shop/``, the .2510 reamer's
-end chamfer from ``cnc.toml`` cnc.ream-full-diameter. Every path is written
+``milling_cuts``; the cutters' diameters from ``shop/``. Every path is written
 here (``rt.custom``). Typed here, because neither record carries them: the #2
 centre drill's catalogue geometry (it sets the spot depths), the twist
 drills' 118° point, the safe and clearance heights and the vise jaws' depth
@@ -27,8 +26,8 @@ the lathe. On the mill:
   semi-finishing stock and on size.
 - dt-pinion-lever-02-seat: the blank lies along the jaws on a 1 in parallel
   on edge, the turned end out past the jaws' left side; the #2 centre drill
-  spots the seat on the turned O.D.'s crest, the D drill drills it and the
-  .2510 reamer reams it to the hub's axis, in solid (no bore yet).
+  spots the seat on the turned O.D.'s crest and the E drill drills it, its
+  full diameter to the hub's axis, in solid (no bore yet).
 - dt-pinion-lever-03-bore: after the rod is bonded in the seat and cured
   and the barrel parted off, the barrel stands face B up between the jaws,
   the rod lying along the gap between them on a 1-1/2 in parallel on edge;
@@ -58,7 +57,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("dt-pinion-lever-01-crown", ("crown_rough", "crown_semi", "crown_finish")),
     (
         "dt-pinion-lever-02-seat",
-        (("seat_spot",), ("seat_drill",), ("seat_ream",)),
+        (("seat_spot",), ("seat_drill",)),
     ),
     (
         "dt-pinion-lever-03-bore",
@@ -72,7 +71,7 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 ENFORCE_GRIP = True
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the saw, the lathe tools, the files and gauges are not).
-CAM_TOOLS = ("ball", "spot", "drill-d", "reamer", "drill-f", "em-hss")
+CAM_TOOLS = ("ball", "spot", "drill-e", "drill-f", "em-hss")
 IN = 25.4
 # ANSI #2 combined drill and countersink, 60° included: the shop record names
 # the tool, not its geometry.
@@ -84,7 +83,7 @@ CENTRE_DRILL = {
 }
 # Jobber drills' point (the shop records give the diameter only).
 DRILL_POINT_DEG = 118.0
-# A drill or reamer's R plane stands this far above the work's top; moves to
+# A drill's R plane stands this far above the work's top; moves to
 # and from a hole run at CLEAR_MM over the highest thing beside it.
 SAFE_MM = 1.0
 CLEAR_MM = 5.0
@@ -240,18 +239,15 @@ def _box(
     }
 
 
-def _hole(xy: list[float], tip: float, clear: float, *, out: str = "G0") -> list[str]:
-    """Down from the R plane to ``tip`` in one feed and out: a rapid
-    (``G0``) for the centre drill and the drill, the same feed (``G1``) for
-    the reamer, which a rapid out of the hole can score."""
+def _hole(xy: list[float], tip: float, clear: float) -> list[str]:
+    """Down from the R plane to ``tip`` in one feed and a rapid out."""
     clear, r_plane = _r(clear), _r(SAFE_MM)
-    back = f"G0 Z{r_plane:.3f}" if out == "G0" else f"G1 Z{r_plane:.3f} F{{feed}}"
     return [
         f"G0 Z{clear:.3f}",
         f"G0 X{xy[0]:.3f} Y{xy[1]:.3f}",
         f"G0 Z{r_plane:.3f}",
         f"G1 Z{_r(tip):.3f} F{{feed}}",
-        back,
+        f"G0 Z{r_plane:.3f}",
         f"G0 Z{clear:.3f}",
     ]
 
@@ -305,7 +301,7 @@ def _geometry(features: dict[str, Any]) -> dict[str, float]:
     """The lever as this recipe assumes it, from the export, in the model
     frame: the hub's axis +Z through the origin, face B a plane across Z
     above, the crown's apex below; the grip rod +Y from the hub's axis, its
-    seat reamed to its floor; the bore down the hub's axis from face B."""
+    seat drilled to its floor; the bore down the hub's axis from face B."""
     model = features["frames"]["model"]
     if model["x"] != [1.0, 0.0, 0.0] or model["y"] != [0.0, 1.0, 0.0]:
         raise ValueError("expected the identity model frame")
@@ -378,10 +374,6 @@ def _geometry(features: dict[str, Any]) -> dict[str, float]:
 def context(
     features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any], step_path: str
 ) -> dict[str, Any]:
-    import _cam_programs
-    import _shop_equipment
-    import cam_nc
-
     g = _geometry(features)
     cure = features["features"]["grip_rod"]["bond_cure_h"]
     if plan["parameters"]["bond_cure_h"] != cure:
@@ -407,13 +399,11 @@ def context(
 
     # Cutters.
     rb = _shop_tool(plan, shop, "ball")["diameter_mm"] / 2
-    d_d = _shop_tool(plan, shop, "drill-d")["diameter_mm"]
-    d_r = _shop_tool(plan, shop, "reamer")["diameter_mm"]
+    d_e = _shop_tool(plan, shop, "drill-e")["diameter_mm"]
     d_f = _shop_tool(plan, shop, "drill-f")["diameter_mm"]
     d_hss = _shop_tool(plan, shop, "em-hss")["diameter_mm"]
     for name, dia in (
-        ("seat drill", d_d),
-        ("seat ream", d_r),
+        ("seat drill", d_e),
         ("bore drill", d_f),
         ("bore floor", d_hss),
     ):
@@ -464,9 +454,9 @@ def context(
     # --- The seat (dt-pinion-lever-02-seat). The blank on a parallel on edge,
     # the turned end out past the jaws' left face; X0 the apex, Z0 the turned
     # O.D.'s crest. The seat's floor is on the hub's axis (the rod's piece
-    # reaches it); the reamer's full diameter to it, its lead below; the D
-    # drill's full diameter past the reamer's end; all of it under the bore's
-    # least radius from the hub's axis, so the bore takes it away.
+    # reaches it); the E drill's full diameter to it, its point below; all of
+    # it under the bore's least radius from the hub's axis, so the bore takes
+    # it away.
     overhang = p["seat_overhang_mm"]
     seat_jaw_top = jaw_height - p["seat_riser_mm"] - bar / 2 - hub_r
     _agree(plan, "seat_jaw_top_mm", seat_jaw_top)
@@ -477,7 +467,7 @@ def context(
     if faced - overhang < max(grip_min, bar):
         raise ValueError("the jaws grip too little of the blank in the seat setup")
     station = -g["apex_z"]  # the rod's axis from the apex
-    if station + d_r / 2 + CENTRE_DRILL["body_mm"] / 2 >= overhang:
+    if station + d_e / 2 + CENTRE_DRILL["body_mm"] / 2 >= overhang:
         raise ValueError("the seat is not in the overhang: the tools reach the jaws")
     seat_frame = _frame([0.0, hub_r, g["apex_z"]], [1.0, 0.0, 0.0], [0.0, 1.0, 0.0])
     sx, sy, sz = _to(seat_frame, [0.0, hub_r, 0.0])
@@ -491,45 +481,31 @@ def context(
         )
     seat_xy = [_r(sx), _r(sy)]
     seat_lo, seat_hi = g["seat_dia"]
-    if not seat_lo <= d_r <= seat_hi:
-        raise ValueError(
-            f"the reamer's Ø{d_r} is outside the seat's band {g['seat_dia']}"
-        )
+    if not math.isclose(seat_lo, d_e, abs_tol=1e-3):
+        raise ValueError(f"the E drill's Ø{d_e} is not the seat's Ø{seat_lo}")
     rod_lo, rod_hi = p["rod_stock_min_mm"], p["rod_stock_max_mm"]
     bond_lo, bond_hi = g["bond_clearance"]
-    if d_r - rod_hi < bond_lo - 1e-6 or d_r - rod_lo > bond_hi + 1e-6:
+    if seat_lo - rod_hi < bond_lo - 1e-6 or seat_hi - rod_lo > bond_hi + 1e-6:
         raise ValueError(
-            "the reamed seat on the rod as supplied is outside the bond's clearance"
+            "the drilled seat on the rod as supplied is outside the bond's clearance"
         )
-    if d_d >= rod_lo:
-        raise ValueError("the D drill's hole would let the rod past the reamer's lead")
     _agree(plan, "rod_piece_mm", g["rod_len"] + g["floor_past"])
-    chamfer = float(
-        _shop_equipment.merge([_cam_programs.CNC_EQUIPMENT_PATH])["cnc"][
-            "ream-full-diameter"
-        ]["chamfer_length_mm"][
-            next(t["ref"] for t in plan["tools"] if t["id"] == "reamer")
-        ]
-    )
-    ream_z = -(hub_r + g["floor_past"])
-    ream_tip = ream_z - chamfer
-    drill_corner = ream_tip - p["seat_drill_past_ream_mm"]
-    drill_tip = drill_corner - _point(d_d)
-    cam_nc.ream_end_face_clear("reamer", ream_tip, drill_corner, -math.inf, -math.inf)
+    seat_floor_z = -(hub_r + g["floor_past"])
+    drill_corner = seat_floor_z
+    drill_tip = drill_corner - _point(d_e)
     bore_r = g["bore_dia"][0] / 2
     corner_past = -drill_corner - hub_r
-    if math.hypot(d_d / 2, corner_past) > bore_r - p["bore_clear_mm"]:
-        raise ValueError("the D drill's corner reaches past the bore's least radius")
+    if math.hypot(d_e / 2, corner_past) > bore_r - p["bore_clear_mm"]:
+        raise ValueError("the E drill's corner reaches past the bore's least radius")
     if -drill_tip - hub_r >= bore_r:
-        raise ValueError("the D drill's point reaches past the bore's least radius")
-    _agree(plan, "seat_ream_z_mm", -ream_z)
-    _agree(plan, "seat_ream_tip_mm", -ream_tip)
+        raise ValueError("the E drill's point reaches past the bore's least radius")
+    _agree(plan, "seat_floor_z_mm", -seat_floor_z)
     _agree(plan, "seat_drill_corner_mm", -drill_corner)
     _agree(plan, "seat_drill_tip_mm", -drill_tip)
     _agree(plan, "seat_station_mm", station)
     seat_spot_z = -_spot_depth(p["seat_spot_dia_mm"])
-    if not p["seat_spot_dia_mm"] < d_d:
-        raise ValueError("the seat's spot is not under the D drill")
+    if not p["seat_spot_dia_mm"] < d_e:
+        raise ValueError("the seat's spot is not under the E drill")
     parallel_top = -(hub_r + bar / 2)
     _agree(plan, "seat_tip_height_mm", drill_tip - parallel_top)
     seat_clear = seat_jaw_top + CLEAR_MM
@@ -575,7 +551,6 @@ def context(
             "crown rings",
             "seat spot",
             "seat drill",
-            "seat ream",
             "bore spot",
             "bore drill",
             "bore floor",
@@ -584,7 +559,6 @@ def context(
     seat_lines = {
         "seat_spot": _hole(seat_xy, seat_spot_z, seat_clear),
         "seat_drill": _hole(seat_xy, drill_tip, seat_clear),
-        "seat_ream": _hole(seat_xy, ream_tip, seat_clear, out="G1"),
     }
     floor_z = -floor
     bore_lines = {
@@ -662,22 +636,13 @@ def context(
             tip=CENTRE_DRILL["point_deg"],
         ),
         job(
-            "drill-d",
+            "drill-e",
             "seat",
             "drill",
-            d_d,
+            d_e,
             "seat drill",
-            [("seat_drill", "drill the seat D")],
+            [("seat_drill", "drill the seat E")],
             tip=DRILL_POINT_DEG,
-        ),
-        job(
-            "reamer",
-            "seat",
-            "endmill",
-            d_r,
-            "seat ream",
-            [("seat_ream", "ream the seat .2510")],
-            flutes=6,
         ),
         job(
             "spot",
@@ -793,7 +758,7 @@ def context(
             "tool_changes",
             {
                 "z_top": seat_jaw_top,
-                "tools": [tn["spot"], tn["drill-d"], tn["reamer"]],
+                "tools": [tn["spot"], tn["drill-e"]],
                 "loads_first": True,
             },
         ],
@@ -804,7 +769,6 @@ def context(
                 "rpm": [
                     [speeds["seat spot"][0]],
                     [speeds["seat drill"][0]],
-                    [speeds["seat ream"][0]],
                 ]
             },
         ],
@@ -834,7 +798,7 @@ def context(
         [bore_prog, "depth", {"z_min": _r(floor_z)}],
     ]
     for k, (bottom, cutter) in enumerate(
-        ((seat_spot_z, CENTRE_DRILL["body_mm"]), (drill_tip, d_d), (ream_tip, d_r))
+        ((seat_spot_z, CENTRE_DRILL["body_mm"]), (drill_tip, d_e))
     ):
         expect += [
             [
@@ -855,8 +819,6 @@ def context(
                 {"radius": cutter / 2, "boxes": seat_boxes},
             ],
         ]
-    # The reamer feeds out of the seat (a rapid out scores it).
-    expect.append([f"{seat_prog}@2", "feed_out", {"z_top": 0.0}])
     for k, (bottom, cutter) in enumerate(
         ((bore_spot_z, CENTRE_DRILL["body_mm"]), (bore_tip, d_f), (floor_z, d_hss))
     ):
@@ -920,8 +882,7 @@ def context(
         "geometry": g,
         "cutters": {
             "rb": rb,
-            "drill_d": d_d,
-            "reamer": d_r,
+            "drill_e": d_e,
             "drill_f": d_f,
             "hss": d_hss,
         },
@@ -936,8 +897,7 @@ def context(
         "seat": {
             "xy": seat_xy,
             "spot": seat_spot_z,
-            "ream_z": ream_z,
-            "ream_tip": ream_tip,
+            "floor_z": seat_floor_z,
             "drill_corner": drill_corner,
             "drill_tip": drill_tip,
             "jaw_top": seat_jaw_top,

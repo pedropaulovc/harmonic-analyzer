@@ -76,35 +76,33 @@ if (
     raise AssertionError("the 1/4 round as supplied leaves the rig's Ø.24")
 
 # The bond (drawing-guidelines [dwg.assembly.retention]): the rod in its seat
-# with a diametral clearance of .001-.004 in, inside LOCTITE 638's 0.25 mm
-# gap (Henkel TDS, May 2024).  The seat prints its size at three places for
-# the rod (rule [dwg.spec.decimal-places]: a three-place size with a stated
-# function); the clearance range is the fit and the size is the supply size
-# (the shop's .2510 reamer, tools.reamer-2510, makes it).
+# inside LOCTITE 638's 0.25 mm gap (Henkel TDS, May 2024).  The seat is
+# drilled ([dwg.spec.fit-necessity]: a named drill at DRILLED HOLES serves a
+# bonded seat whose drilled clearance stays inside its grade's gap): the E
+# drill, .250, at the title block's +.004/0, over the rod as supplied makes
+# .000-.006, which the note prints.  A seat .002 loose only widens the bond's
+# gap, so nothing earns a reamer.
 BOND_COMPOUND = "LOCTITE 638"
 BOND_CURE_HOURS = 24
 LOCTITE_638_GAP_MAX = 0.25  # mm
-BOND_CLEARANCE = (0.001 * MM_PER_IN, 0.004 * MM_PER_IN)
-if not 0.0 < BOND_CLEARANCE[0] < BOND_CLEARANCE[1] <= LOCTITE_638_GAP_MAX:
-    raise AssertionError("the bond clearance leaves LOCTITE 638's gap")
-SEAT_DIA = 0.251 * MM_PER_IN
+SEAT_DIA = 0.250 * MM_PER_IN
+SEAT_DRILL = "E"
 SEAT_PLACES = 3
-if not (
-    ROD_STOCK_DIA[1] + BOND_CLEARANCE[0]
-    <= SEAT_DIA
-    <= ROD_STOCK_DIA[0] + BOND_CLEARANCE[1]
-):
-    raise AssertionError(
-        "the seat's size does not make the bond's clearance on the rod"
-    )
+SEAT_BAND = (SEAT_DIA, SEAT_DIA + drilled_oversize_mm(unit=UNIT))
+BOND_CLEARANCE = (
+    max(0.0, SEAT_BAND[0] - ROD_STOCK_DIA[1]),
+    SEAT_BAND[1] - ROD_STOCK_DIA[0],
+)
+if not 0.0 <= BOND_CLEARANCE[0] < BOND_CLEARANCE[1] <= LOCTITE_638_GAP_MAX:
+    raise AssertionError("the drilled seat's clearance leaves LOCTITE 638's gap")
 
 # The rod as made: cut to reach the seat's floor, which stands on the hub's
 # axis (inside the bore, so the bore takes the rod's end away: even at the
 # rod's flank, .125 off its axis, the end lies inside the bore's .1285
 # radius), with its tip at the sheet's 3.39 from the hub's axis.  REF: the
 # rod is cut to the seat as drilled, the tip's 3.39 is the requirement.  On
-# the axis, not past it: the D drill's corner and the .2510 reamer's lead
-# below the floor then stay inside the bore's radius too
+# the axis, not past it: the E drill's corner and point below the floor
+# then stay inside the bore's radius too
 # (cad/process/dt_pinion_lever/cam.py checks it), so the bore leaves no
 # drilled groove in its wall opposite the rod.
 SEAT_FLOOR_PAST_AXIS = 0.0
@@ -120,7 +118,7 @@ if SEAT_FLOOR_PAST_AXIS + BORE / 2.0 <= 0.0 or SEAT_FLOOR_PAST_AXIS >= BORE / 2.
 # is filled by the bonded rod, so these are supported shells, not free webs:
 # delegated exception (Main, 2026-12-20, #2144, pending owner review), the
 # sheet stating the least as WALL .045 MIN (.0460 at the printed limits).
-_SEAT_R_MAX = _limits(SEAT_DIA, SEAT_PLACES)[1] / 2.0
+_SEAT_R_MAX = SEAT_BAND[1] / 2.0
 _GRIP_MIN, _GRIP_MAX = _limits(HUB_LEN / 2.0, GRIP_FROM_B_PLACES)
 _OD_MAX = _limits(HUB_OD, 2)[1]
 
@@ -270,7 +268,7 @@ ITEM_TABLE_ROWS = (
 )
 SEAT_CALLOUT = "\n".join(
     (
-        f"Ø{inch_text(SEAT_DIA, SEAT_PLACES)} REAM THRU TO BORE FOR ITEM 2",
+        f"Ø{inch_text(SEAT_DIA, SEAT_PLACES)} {SEAT_DRILL} DRILL THRU TO BORE FOR ITEM 2",
         f"{SEAT_WALL_NOTE}, SEE NOTE {BOND_NOTE_NUMBER}",
     )
 )

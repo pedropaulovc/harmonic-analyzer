@@ -8,8 +8,8 @@ posted programs are stood in for by the recipe's own section lines under the
 grbl post's tool-change block, so every check the recipe declares runs on
 them, and seeded faults show each check catches what it guards. The ball's
 crown rings, which the flat-cutter keep-outs cannot judge, are checked here
-against the crown's sphere; the seat's drill and reamer against the bore
-that takes their ends away.
+against the crown's sphere; the seat's drill against the bore that takes its
+end away.
 """
 
 from __future__ import annotations
@@ -93,10 +93,9 @@ def test_context_accepts_the_plan_and_numbers_the_tools(context) -> None:
     assert context["numbers"] == {
         "ball": 1,
         "spot": 2,
-        "drill-d": 3,
-        "reamer": 4,
-        "drill-f": 5,
-        "em-hss": 6,
+        "drill-e": 3,
+        "drill-f": 4,
+        "em-hss": 5,
     }
     assert RECIPE.LOAD_FIRST_TOOL == tuple(name for name, _ops in RECIPE.PROGRAMS)
 
@@ -159,44 +158,41 @@ def test_the_finishing_rings_leave_cusps_under_the_scallop(context) -> None:
 def test_the_rod_on_the_seats_floor_puts_its_tip_at_the_drawings_station(
     context,
 ) -> None:
-    """The reamer's full diameter stops on the hub's axis (the crest less the
-    hub's radius): the rod's piece, as long as its station from the axis,
+    """The E drill's full diameter stops on the hub's axis (the crest less
+    the hub's radius): the rod's piece, as long as its station from the axis,
     stands with its tip there."""
     g, seat = context["geometry"], context["seat"]
-    assert -seat["ream_z"] - g["hub_r"] == pytest.approx(g["floor_past"])
+    assert -seat["floor_z"] - g["hub_r"] == pytest.approx(g["floor_past"])
     lo, hi = FEATURES["features"]["grip_rod"]["length"]
     tip = PLAN["parameters"]["rod_piece_mm"] - g["floor_past"]
     assert lo <= tip <= hi
 
 
-def test_the_seats_drill_and_reamer_end_inside_the_bore(context) -> None:
-    """Everything the seat's tools cut past the floor lies inside the bore's
+def test_the_seats_drill_ends_inside_the_bore(context) -> None:
+    """Everything the seat's drill cuts past the floor lies inside the bore's
     least radius, so the bore leaves no groove in its wall opposite the rod."""
     g, seat, cutters = context["geometry"], context["seat"], context["cutters"]
     bore_r = g["bore_dia"][0] / 2
     corner_past = -seat["drill_corner"] - g["hub_r"]
-    assert math.hypot(cutters["drill_d"] / 2, corner_past) < bore_r
+    assert math.hypot(cutters["drill_e"] / 2, corner_past) < bore_r
     assert -seat["drill_tip"] - g["hub_r"] < bore_r
-    # The reamer's lead stops short of the drill's full diameter.
-    assert seat["ream_tip"] > seat["drill_corner"]
 
 
-def test_the_reamed_seat_makes_the_bond_clearance_on_the_rod_as_supplied(
+def test_the_drilled_seat_makes_the_bond_clearance_on_the_rod_as_supplied(
     context,
 ) -> None:
     g, p = context["geometry"], PLAN["parameters"]
-    reamer = context["cutters"]["reamer"]
+    seat_lo, seat_hi = g["seat_dia"]
     lo, hi = g["bond_clearance"]
-    assert lo <= reamer - p["rod_stock_max_mm"] + 1e-9
-    assert reamer - p["rod_stock_min_mm"] <= hi + 1e-9
-    # The D drill's hole under the reamer is too small for the rod to pass.
-    assert context["cutters"]["drill_d"] < p["rod_stock_min_mm"]
+    assert context["cutters"]["drill_e"] == pytest.approx(seat_lo)
+    assert lo <= seat_lo - p["rod_stock_max_mm"] + 1e-9
+    assert seat_hi - p["rod_stock_min_mm"] <= hi + 1e-9
 
 
 @pytest.mark.parametrize(
     ("key", "value", "detail"),
     [
-        ("seat_ream_z_mm", 6.0, "seat_ream_z_mm"),
+        ("seat_floor_z_mm", 6.0, "seat_floor_z_mm"),
         ("seat_drill_corner_mm", 7.6, "seat_drill_corner_mm"),
         ("crown_jaw_top_mm", 15.0, "crown_jaw_top_mm"),
         ("crown_low_z_mm", 2.5, "crown_low_z_mm"),
@@ -207,11 +203,9 @@ def test_the_reamed_seat_makes_the_bond_clearance_on_the_rod_as_supplied(
         ("bond_cure_h", 12, "drawing note 1 cures"),
         ("floor_dia_mm", 6.4, "floor_dia_mm"),
         ("drill_tip_mm", 7.6, "drill_tip_mm"),
-        # A drill corner that far past the reamer reaches past the bore.
-        ("seat_drill_past_ream_mm", 0.6, "D drill's corner"),
         # The bore setup's parallel under the barrel's crown.
         ("bore_parallel_from_axis_mm", 5.0, "parallel reaches under"),
-        # A rod that thin is loose on the reamed seat.
+        # A rod that thin is loose on the drilled seat.
         ("rod_stock_min_mm", 6.1, "bond's clearance"),
         # Jaws on a 1-1/4 in parallel stand over face B.
         ("bore_parallel_mm", 31.75, "over face B"),
@@ -261,14 +255,6 @@ def _seed(ctx: dict, key: str, pick, change, last: bool = False) -> dict:
             lambda line: "G0 X9.000 Y0.000",
             False,
             "holes",
-        ),
-        # The reamer pulled out of the seat at a rapid.
-        (
-            "seat_ream",
-            lambda line: line.startswith("G1 Z") and "F{feed}" in line,
-            lambda line: "G0" + line[2:].replace(" F{feed}", ""),
-            True,
-            "feed_out",
         ),
         # The bore drilled past its point.
         (

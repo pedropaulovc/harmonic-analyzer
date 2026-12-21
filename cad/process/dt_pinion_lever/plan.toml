@@ -20,8 +20,8 @@
 #   (the CNC holds the SR, as the one-piece route did; no radius gauge is on
 #   record for SR.41).
 # - Setup 6, mill: the blank lies along the jaws, the turned end out past
-#   them; dt-pinion-lever-02-seat spots, drills D and reams .2510 the rod's seat into
-#   the crest, in solid, to the hub's axis; the rod is tried in it dry.
+#   them; dt-pinion-lever-02-seat spots and drills E the rod's seat into the
+#   crest, in solid, to the hub's axis; the rod is tried in it dry.
 # - Setup 7, lathe: the barrel parted off .49 from the apex: the parted face
 #   is face B.
 # - Setup 8, bench: the rod bonded in its seat, LOCTITE 638, 24 h.
@@ -30,17 +30,15 @@
 #   floor (the one-piece route's bore program), taking away the rod's end.
 # - Setup 10, bench: deburr, inspect, try the bore on MHA-DT-17, oil.
 #
-# The joint (dt_pinion_lever_pieces): the seat Ø.251 drilled into the bore
-# (the drawing's callout), reamed with the .2510 reamer (tools.reamer-2510):
-# on the rod as supplied a .001-.003 clearance, inside the drawing's
-# .001-.004 for LOCTITE 638; the reamer holds the size, so the rod's
-# micrometer reading in Setup 2 and the reamer are its acceptance. The seat's
-# floor is on the hub's axis: the rod's piece (3.39 REF) stops on the
-# reamer's lead there (the D drill's hole under it is under the rod), so its
-# tip stands at the drawing's 3.39 from the axis. The reamer's lead and the
-# D drill's corner below the floor stay inside the bore's least radius, so
-# the bore takes them away with the rod's end (cam.py checks it). Wall
-# beside the seat: WALL .045 MIN on the sheet, exception RV-01.
+# The joint (dt_pinion_lever_pieces): the seat Ø.250 E DRILL THRU TO BORE
+# (the drawing's callout): at DRILLED HOLES (+.004/0) on the rod as supplied
+# .000-.006, the drawing's note 1 clearance, inside LOCTITE 638's gap. The
+# seat's floor is on the hub's axis: the drill's full diameter ends there, its
+# point below; the rod's piece (3.39 REF) stops on it, so its tip stands at
+# the drawing's 3.39 from the axis. The drill's corner and point
+# below the floor stay inside the bore's least radius, so the bore takes them
+# away with the rod's end (cam.py checks it). Wall beside the seat: WALL .045
+# MIN on the sheet, exception RV-01.
 #
 # The bore (Ø.257 F DRILL ↧(.32) FLAT BOTTOM; MHA-DT-17 ROD ENTERS BY HAND):
 # the F drill's point stops .010 short of the floor; the 1/4 in HSS end mill
@@ -58,8 +56,8 @@
 # dt-pinion-lever-01-crown, dt-pinion-lever-02-seat, dt-pinion-lever-03-bore. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the places in the tools list among the mill's tools: T1
-# 1/4 in ball end mill, T2 #2 centre drill, T3 D drill, T4 .2510 reamer, T5
-# F drill, T6 1/4 in HSS end mill.
+# 1/4 in ball end mill, T2 #2 centre drill, T3 E drill, T4 F drill, T5 1/4
+# in HSS end mill.
 title = "Pinion engage lever"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
@@ -172,26 +170,22 @@ parallel_length_mm = 152.4
 seat_overhang_mm = 20.32
 seat_jaw_top_mm = 5.1308
 # The seat, at the rod's station seat_station_mm from the apex (.49 − .20):
-# the #2 centre drill spots it Ø.150 on the crest (under the D drill, so the
-# drill's point centres in it); the D drill (.246) drills it, its full
-# diameter seat_drill_past_ream_mm past the reamer's end, in one feed (L/D
-# 1.2); the .2510 reamer, its full diameter to the hub's axis
-# (seat_ream_z_mm under Z0, the nominal O.D.'s radius), its end its .0201 lead
-# (cnc.toml cnc.ream-full-diameter) below. The drill's corner then stands at
-# least bore_clear_mm inside the bore's least radius, its point well inside
-# it (cam.py checks both).
+# the #2 centre drill spots it Ø.150 on the crest (under the E drill, so the
+# drill's point centres in it); the E drill (.250) drills it in one feed (L/D
+# 1.1), its full diameter to the floor on the hub's axis (seat_floor_z_mm
+# under Z0, the nominal O.D.'s radius), its point below. The drill's
+# corner then stands at least bore_clear_mm inside the bore's least radius,
+# its point well inside it (cam.py checks both).
 seat_station_mm = 7.366
 seat_spot_dia_mm = 3.81
-seat_drill_past_ream_mm = 0.127
 bore_clear_mm = 0.0254
-seat_ream_z_mm = 6.477
-seat_ream_tip_mm = 6.9875
-seat_drill_corner_mm = 7.1145
-seat_drill_tip_mm = 8.9917
-seat_tip_height_mm = 5.4228
+seat_floor_z_mm = 6.477
+seat_drill_corner_mm = 6.477
+seat_drill_tip_mm = 8.3847
+seat_tip_height_mm = 6.0298
 # Item 2 as supplied (stock.1018-round-1-4, 1/4 in cold-finished: ASTM A108
-# Table A1.1, to 1-1/2 in -.002): .248-.250. The reamed .2510 seat on it is a
-# .001-.003 clearance (cam.py checks it against the drawing's .001-.004).
+# Table A1.1, to 1-1/2 in -.002): .248-.250. The E drilled seat at DRILLED
+# HOLES on it is the drawing's .000-.006 (cam.py checks it).
 rod_stock_min_mm = 6.2992
 rod_stock_max_mm = 6.35
 # The rod's piece reaches the seat's floor on the hub's axis: its length is
@@ -204,13 +198,10 @@ bond_cure_h = 24
 # 2026-11-20): drilling 60-100 ft/min, the low end taken; AutoDrill
 # "Suggested drilling feed rates" (read 2026-11-20), row Stl, Carbon: 1/8 in
 # .003 in/rev, a size past a column taking that column's feed. Centre drill
-# 1800 rpm × .001 = 1.8 in/min; D (.246) 900 rpm (58 ft/min) × .003 = 2.7
-# in/min; the .2510 reamer 400 rpm (26 ft/min, the LittleMachineShop
-# reaming row's third of drilling) × .004 = 1.6 in/min, as MHA-DT-23's
-# .2510 ream (cad/process/dt_pinion_cam/plan.toml).
+# 1800 rpm × .001 = 1.8 in/min; E (.250) 900 rpm (59 ft/min) × .003 = 2.7
+# in/min.
 seat_spot_feed_per_min_mm = 45.72
 seat_drill_feed_per_min_mm = 68.58
-ream_feed_per_min_mm = 40.64
 #
 # Setup 9, the bore: the barrel face B up between the jaws, bore_jaw_inset_mm
 # from their left face, the rod lying along the gap between them (+X) on one
@@ -247,12 +238,11 @@ floor_feed_per_min_mm = 38.1
 #
 # Holding and machine capacity (mm): the shop vise (workholding.vise-pm-6),
 # tool lengths from the spindle nose to the tip. The ball and the HSS end mill
-# 1.00 in out of the R8 collet; the centre drill, the drills and the reamer
+# 1.00 in out of the R8 collet; the centre drill and the drills
 # in the drill chuck, each out of it at least its projection (its depth and
 # the jaw tops' height over Z0 and 5 mm; cam.py's clearance). The #2
 # combined drill and countersink 1-7/8 in overall; the F drill a jobber's
-# 4-1/8; the D drill a jobber's 4; the .2510 chucking reamer 6 in (ASME
-# B94.2).
+# 4-1/8; the E drill a jobber's 4 (ASME B94.11M).
 vise_bed_height_mm = 73.3044     # Shop workholding.vise-pm-6.bed_height_mm.
 vise_jaw_height_mm = 44.9453     # Shop workholding.vise-pm-6.jaw_height_mm.
 vise_jaw_width_mm = 158.6738     # Shop workholding.vise-pm-6.jaw_width_mm.
@@ -261,13 +251,11 @@ drill_chuck_gauge_mm = 95.0      # Archive holders.drill-chuck-r8.gauge_len_mm.
 ball_projection_mm = 25.4
 em_quarter_projection_mm = 25.4
 spot_projection_min_mm = 20.0
-drill_d_projection_min_mm = 25.4
-reamer_projection_mm = 25.4
+drill_e_projection_min_mm = 25.4
 drill_f_projection_min_mm = 25.4
 centre_drill_oal_mm = 47.625
-drill_d_oal_mm = 101.6
+drill_e_oal_mm = 101.6
 drill_f_oal_mm = 104.775
-reamer_oal_mm = 152.4
 crown_overhang_mm = -71.3994
 bore_overhang_mm = -8.763
 #
@@ -279,9 +267,10 @@ bore_overhang_mm = -8.763
 # fills the collet's 40 mm in both setups, over the REGO-FIX ER manual's
 # 2/3 of it (27 mm; cad/scripts/test_rod_collet_session.py); the rest runs
 # into the holder's bore (the session's .250 rod proves it). Faced to
-# 3.385-3.395 (calipers): on the seat's floor that puts the tip inside the
-# drawing's 3.38-3.40 from the hub's axis (the floor's place: the crest's
-# probe touch and the turned O.D.'s .001 off its aim, about .001).
+# 3.386-3.394 (calipers): on the seat's floor that puts the tip inside the
+# drawing's 3.38-3.40 from the hub's axis. The floor's place reads from the
+# turned O.D.'s crest at its nominal radius: an O.D. anywhere in its .500-.520
+# band moves it up to .005, the crest's probe touch about .001.
 rod_stock_dia_in = 0.25
 rod_stock_dia_mm = 6.35
 rod_saw_length_in = 3.43
@@ -290,10 +279,10 @@ rod_stickout_mm = 10.16
 collet_mm = 7
 s2_collet_grip_mm = 40.0
 s3_collet_grip_mm = 40.0
-rod_len_min_in = 3.385
-rod_len_max_in = 3.395
-rod_len_min_mm = 85.979
-rod_len_max_mm = 86.233
+rod_len_min_in = 3.386
+rod_len_max_in = 3.394
+rod_len_min_mm = 86.0044
+rod_len_max_mm = 86.2076
 #
 # Setup 10: the rod's tip to the hub's back (calipers): the rod's 3.38-3.40
 # plus the hub's radius .250-.260; that reading less half the hub's miked Ø
@@ -315,14 +304,9 @@ name = "#2 centre drill"
 ref = "jig-spot"
 
 [[tools]]
-id = "drill-d"
-name = "D drill"
-ref = "drill-d"
-
-[[tools]]
-id = "reamer"
-name = ".2510 reamer"
-ref = "reamer-2510"
+id = "drill-e"
+name = "E drill"
+ref = "drill-e"
 
 [[tools]]
 id = "drill-f"
@@ -445,7 +429,7 @@ lathe_hold = { chuck = "er32-shank-4jaw", grip_diameter_mm = "{{process.rod_stoc
 id = "mike-rod"
 cut_kind = "other"
 instruction = "Before facing, mike the piece's O.D. at both ends and in the middle."
-inspection = "Ø{{process.rod_stock_min_mm:in.3dot}}–{{process.rod_stock_max_mm:in.3dot}} everywhere (the reamed seat makes its bond clearance on it). Outside: saw another piece from the bar."
+inspection = "Ø{{process.rod_stock_min_mm:in.3dot}}–{{process.rod_stock_max_mm:in.3dot}} everywhere (the drilled seat makes its bond clearance on it). Outside: saw another piece from the bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.rod_stock_min_mm}}", "{{process.rod_stock_max_mm}}"] }]
 
 [[setups.operations]]
@@ -537,7 +521,7 @@ instruction = "Turn the O.D. from Z0 to Z-{{process.turn_length_in:.2f}}: rough 
 settings = "lathe-ar-1018"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{cad.hub_dia_mm}}"
-inspection = "O.D. Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}} at both stations, within .002 of {{cad.hub_dia_in:.3dot}}. Over: another finish pass and re-mike. Under {{cad.hub_dia_min_in:.3dot}}: scrap and remake from {{setup.saw-pieces}}."
+inspection = "O.D. Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}} at both stations, as drawn ({{cad.hub_dia_in:.3dot}} the finish pass's aim). Over: another finish pass and re-mike. Under {{cad.hub_dia_min_in:.3dot}}: scrap and remake from {{setup.saw-pieces}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_dia_band_mm}}" }]
 
 [[setups]]
@@ -589,8 +573,8 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end flush with the jaws' left face (a rule across both). The blank on its top edge along the jaws, the crowned end to the LEFT, its turned shoulder at the jaws' left face (a rule across both); the jaws close on the blank's 5/8 part. The 1 in offcut ({{op.saw-blank}}) on the parallel's right end, so the moving jaw closes square. Tap both down onto the parallel while closing the vise."
 zero = { offset = "`G54`", x = "the crown's apex, +X along the blank", y = "the turned O.D.'s axis, +Y toward the fixed jaw", z = "the turned O.D.'s crest" }
 datum = "Program dt-pinion-lever-02-seat. The seat is {{process.seat_station_mm:in.3dot}} along X from the apex: {{cad.crown_overall_in:.2dot}} less the rod's {{cad.grip_rod_station_in:.2dot}} from face B, which {{setup.lathe-part-barrel}} parts {{cad.crown_overall_in:.2dot}} from the apex."
-diagram = { file = "diagrams/seat.svg", alt = "dt-pinion-lever-02-seat T4, to scale, from the front: the blank on the 1 in parallel on edge, the turned end out past the jaws' left face, the offcut on the parallel's right end; the .2510 reamer in the seat {{process.seat_station_mm:in.3dot}} from the apex, its full diameter down to the hub's axis, the D drill's hole under it." }
-envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.seat_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
+diagram = { file = "diagrams/seat.svg", alt = "dt-pinion-lever-02-seat T3, to scale, from the front: the blank on the 1 in parallel on edge, the turned end out past the jaws' left face, the offcut on the parallel's right end; the E drill in the seat {{process.seat_station_mm:in.3dot}} from the apex, its full diameter down to the hub's axis." }
+envelope = { x_span_mm = ["{{process.blank_length_mm}}", 3.175], y_span_mm = ["{{process.bar_dia_mm}}", 3.175], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.bar_dia_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.seat_riser_mm}}", "{{process.seat_tip_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.centre_drill_oal_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.bar_dia_mm}}", along_jaws_mm = "{{process.blank_faced_mm}}", part_height_mm = "{{process.bar_dia_mm}}", parallel_height_mm = "{{process.seat_riser_mm}}", overhang_mm = ["{{process.seat_overhang_mm}}", "rest"], jaw_offset = "balanced", balance = "spacer", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.blank_faced_mm}}"], clamp_mm = ["{{process.seat_overhang_mm}}", "{{process.blank_faced_mm}}"], section_mm = { diameter = "{{cad.hub_dia_mm}}" }, vise_left = "start" }
 
@@ -605,7 +589,7 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Run dt-pinion-lever-02-seat; at its opening `M6` put T2, the #2 centre drill, in the drill chuck at least {{process.spot_projection_min_mm:in.2f}} in out of it. T2 (set 1800) spots the seat on the crest, Ø{{process.seat_spot_dia_mm:in.3dot}} across; at the `M6` stop the D drill (T3) goes in."
+instruction = "Run dt-pinion-lever-02-seat; at its opening `M6` put T2, the #2 centre drill, in the drill chuck at least {{process.spot_projection_min_mm:in.2f}} in out of it. T2 (set 1800) spots the seat on the crest, Ø{{process.seat_spot_dia_mm:in.3dot}} across; at the `M6` stop the E drill (T3) goes in."
 rpm = 1800
 feed = "{{process.seat_spot_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -616,38 +600,23 @@ milling_cuts = [
 [[setups.operations]]
 id = "drill-seat"
 speed_kind = "spindle"
-tool = "drill-d"
+tool = "drill-e"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.grip_rod_seat_dia_band_mm}}", depth_mm = "{{process.seat_drill_corner_mm}}" }
-instruction = "Cycle Start: the D drill (T3, at least {{process.drill_d_projection_min_mm:in.2f}} in out of the chuck; set 900) drills the seat in one feed, its full diameter {{process.seat_drill_corner_mm:in.3dot}} under the crest; at the `M6` stop the .2510 reamer (T4, at least {{process.reamer_projection_mm:in.2f}} in out of the chuck) goes in."
+instruction = "Cycle Start: the E drill (T3, at least {{process.drill_e_projection_min_mm:in.2f}} in out of the chuck; set 900) drills the seat in one feed, its full diameter {{process.seat_drill_corner_mm:in.3dot}} under the crest: to the hub's axis."
 rpm = 900
 feed = "{{process.seat_drill_feed_per_min_mm:in.2f}} in/min"
 fluid = "drill"
 hole_depth_mm = "{{process.seat_drill_corner_mm}}"
 peck = "none"
 milling_cuts = [
-  { name = "seat drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.2484, flutes = 2, rpm = 900, feed_mm_min = "{{process.seat_drill_feed_per_min_mm}}", stations_mm = "{{process.seat_station_mm}}" },
-]
-
-[[setups.operations]]
-id = "ream-seat"
-speed_kind = "spindle"
-tool = "reamer"
-drilling = "none"
-sizing = "other"
-instruction = "Cycle Start: the reamer (T4, set 400, flooded with {{fluid.ream}}) feeds in until its full diameter reaches the hub's axis, {{process.seat_ream_z_mm:in.3dot}} under the crest, and back out at the same feed, spindle running. The seat's size is the reamer's."
-diagram = { file = "diagrams/seat.svg", alt = "dt-pinion-lever-02-seat T4, to scale: the reamer's full diameter at the hub's axis, its lead below, the D drill's hole under it." }
-rpm = 400
-feed = "{{process.ream_feed_per_min_mm:in.1f}} in/min, in and out"
-fluid = "ream"
-milling_cuts = [
-  { name = "seat ream", kind = "drill", phase = "finish", cutter_dia_mm = 6.3754, flutes = 6, rpm = 400, feed_mm_min = "{{process.ream_feed_per_min_mm}}", stations_mm = "{{process.seat_station_mm}}" },
+  { name = "seat drill", kind = "drill", phase = "rough", cutter_dia_mm = 6.35, flutes = 2, rpm = 900, feed_mm_min = "{{process.seat_drill_feed_per_min_mm}}", stations_mm = "{{process.seat_station_mm}}" },
 ]
 
 [[setups.operations]]
 id = "try-rod-in-seat"
 instruction = "Still clamped, the file ended: blow the seat clean. Item 2's seated end (not the T end) into the seat by hand, dry, to the floor; then out again."
-inspection = "It slides in by hand to the floor with no force and stops hard there. Binds: blow the seat out and try again; still binds, mike the rod again ({{op.mike-rod}}): in band, the seat is undersize: scrap the blank and remake from {{setup.saw-pieces}}."
+inspection = "It goes in to the floor by hand, a push or a twist (a drilled seat may hold it line to line), and stops hard there. Will not go in: blow the seat out and try again; still not, mike the rod again ({{op.mike-rod}}) and try the seat with the E drill's shank: the shank enters but the rod not, take the rod's seated end down with emery until it goes; the shank will not enter, re-run T3 once."
 gauge_checks = "other"
 
 [[setups]]
@@ -725,7 +694,7 @@ machine_ref = "pm-30mv"
 holding = "The PM 6 in vise. One 1-1/2 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end {{process.bore_parallel_from_axis_mm:in.2f}} right of where the hub's axis will stand, its right end out past the jaws' right face. The lever: the barrel between the jaws {{process.bore_jaw_inset_mm:in.2f}} in from their left face, face B UP, item 2 lying along the gap to the right on the parallel's top edge. Close the vise on the barrel's O.D. while pressing item 2 down onto the parallel; the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} under face B."
 zero = { offset = "`G54`", x = "the hub's axis, +X along item 2", y = "the hub's axis, +Y toward the fixed jaw", z = "face B" }
 datum = "Program dt-pinion-lever-03-bore."
-diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-lever-03-bore T6, to scale, a section along item 2 through the hub's axis: the barrel face B up between the jaws, item 2 on the 1-1/2 in parallel on edge; the 1/4 in HSS end mill at the bore's floor, {{cad.bore_depth_in:.3dot}} under face B, on its Ø{{process.floor_dia_mm:in.3dot}} circle; the rod's end gone." }
+diagram = { file = "diagrams/bore-drill.svg", alt = "dt-pinion-lever-03-bore T4, to scale, a section along item 2 through the hub's axis: the barrel face B up between the jaws, item 2 on the 1-1/2 in parallel on edge; the F drill on the hub's axis, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through the rod's end." }
 envelope = { x_span_mm = ["{{process.tip_to_back_max_mm}}", 6.35], y_span_mm = ["{{process.bore_work_width_mm}}", 6.35], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.bore_parallel_mm}}", "{{process.bore_face_b_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.bore_parallel_mm}}", "{{process.bore_floor_height_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_f_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_quarter_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.hub_dia_mm}}", along_jaws_mm = "{{process.tip_to_back_max_mm}}", part_height_mm = "{{process.bore_face_b_height_mm}}", parallel_height_mm = "{{process.bore_parallel_mm}}", overhang_mm = ["{{process.bore_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "z", hold = "cantilever", extent_mm = [0, "{{process.bore_face_b_height_mm}}"], clamp_mm = [0, 6.8453], section_mm = { diameter = "{{cad.hub_dia_mm}}" } }
@@ -757,7 +726,7 @@ speed_kind = "spindle"
 tool = "drill-f"
 drilling = "twist_drill"
 sizing = { kind = "band", band_mm = "{{cad.bore_dia_band_mm}}", depth_mm = "{{process.drill_tip_mm}}" }
-instruction = "Same file, `M6 T5` (F drill, at least {{process.drill_f_projection_min_mm:in.2f}} in out of the drill chuck; set 900): drill the bore, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through item 2's end."
+instruction = "Same file, `M6 T4` (F drill, at least {{process.drill_f_projection_min_mm:in.2f}} in out of the drill chuck; set 900): drill the bore, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through item 2's end."
 rpm = 900
 feed = "{{process.drill_f_feed_per_min_mm:in.2f}} in/min"
 fluid = "drill"
@@ -773,8 +742,8 @@ speed_kind = "spindle"
 tool = "em-hss"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T6` (1/4 in HSS end mill, 1.00 in out of the collet, its corners sharp: they leave the floor's corners R{{cad.bore_floor_corner_r_max_in:.3dot}} MAX; set 1000): plunge the bore to {{cad.bore_depth_in:.3dot}} under face B, turn one circle there at Ø{{process.floor_dia_mm:in.3dot}}, back to the axis and out, all fed: the floor flat, the bore Ø{{process.floor_dia_mm:in.3dot}} to its floor."
-diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-lever-03-bore T6, to scale: the HSS end mill at the bore's floor on its circle." }
+instruction = "Same file, `M6 T5` (1/4 in HSS end mill, 1.00 in out of the collet, its corners sharp: they leave the floor's corners R{{cad.bore_floor_corner_r_max_in:.3dot}} MAX; set 1000): plunge the bore to {{cad.bore_depth_in:.3dot}} under face B, turn one circle there at Ø{{process.floor_dia_mm:in.3dot}}, back to the axis and out, all fed: the floor flat, the bore Ø{{process.floor_dia_mm:in.3dot}} to its floor."
+diagram = { file = "diagrams/bore.svg", alt = "dt-pinion-lever-03-bore T5, to scale: the HSS end mill at the bore's floor on its circle." }
 rpm = 1000
 feed = "{{process.floor_feed_per_min_mm:in.1f}} in/min, in and out"
 fluid = "mill_hss"
@@ -821,7 +790,7 @@ gauge_checks = [
 [[setups.operations]]
 id = "check-bore-fit"
 instruction = "The bore: wipe with {{fluid.fit}} and try the MHA-DT-17 rod by hand to the floor (if not made yet, MHA-DT-00 checks the fit at assembly)."
-inspection = "The rod slides in to the floor and turns by hand. Binds: re-scrape the bore's mouth and blow clean; still binds, check the rod's Ø is in its band, else scrap the lever."
+inspection = "The rod slides in to the floor and turns by hand. Binds: re-scrape the bore's mouth and blow clean; still binds, mike the MHA-DT-17 rod: in its band, the bore is undersize: scrap the lever; out of it, the rod is at fault: remake the rod."
 gauge_checks = "other"
 
 [[setups.operations]]
