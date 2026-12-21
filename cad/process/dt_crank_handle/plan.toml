@@ -400,7 +400,7 @@ tool = "file"
 uses = ["roll-220"]
 drilling = "none"
 sizing = "other"
-instruction = "Blend the end's steps to one curve, Z0 to the swell at Z-{{process.peak_z_in:.2dot}}: smooth file, handle in the left hand, hands clear of the jaws, until no step's corner is left; then a strip of the 220 roll. Leave the end face's edge square. Stopped: the calipers' jaw tips square across the end face's edge and across Z-{{process.peak_z_in:.2dot}} (swell)."
+instruction = "Blend the end's steps to one curve, Z0 to the swell at Z-{{process.peak_z_in:.2dot}}: smooth file, handle in the left hand, hands clear of the jaws, until no step's corner is left; then a strip of the 220 roll. Leave the end face's edge square for now ({{op.break-edges}} breaks it). Stopped: the calipers' jaw tips square across the end face's edge and across Z-{{process.peak_z_in:.2dot}} (swell)."
 diagram = { file = "diagrams/blend.svg", alt = "To scale: the end's half blended on the dead centre, the smooth file across it; the nose's half still the roughed round." }
 rpm = 1200
 cut_diameter_mm = 21.082
@@ -516,7 +516,7 @@ speed_kind = "other"
 tool = "roll-220"
 drilling = "none"
 sizing = "other"
-instruction = "Lightly break the nose's outer edge and the hole's mouth in the nose face with the 220 roll (R{{cad.edge_break_in:.3dot}} max). The end face's thin ring round the counterbore: one light stroke of the 220 across the face to lift the fuzz, its edges left as turned."
+instruction = "Lightly break the nose's outer edge and the hole's mouth in the nose face with the 220 roll (R{{cad.edge_break_in:.3dot}} max). The end face's thin ring round the counterbore: one light stroke of the 220 along each of its two edges, just enough to take the sharpness off (R{{cad.edge_break_in:.3dot}} max), then one across the face to lift the fuzz."
 inspection = "Edges lightly broken; the end face's ring whole, no split or torn fibres (else scrap and restart from {{setup.saw-piece}})."
 gauge_checks = "other"
 
