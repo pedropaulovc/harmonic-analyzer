@@ -215,6 +215,13 @@ seat_drill_feed_per_min_mm = 68.58
 bore_parallel_mm = 38.1
 bore_parallel_from_axis_mm = 7.62
 bore_jaw_inset_mm = 15.24
+# The spacer S at the jaws' right end: owned inch gauge blocks
+# (gauges.gauge-blocks-mitutoyo: a .1001-.1009 for the fourth place when it
+# is not 0, a .101-.149, and one of the .050-step blocks for the rest; .4990
+# = .149 + .350 covers the band's low end), 1.375 long along the jaws and .35
+# tall, its stack the O.D. on the job's tag less .001: inside the moving
+# jaw's play, so the barrel takes the clamp and the jaw stays square.
+bore_spacer_under_od_in = 0.001
 bore_jaw_top_mm = 1.4097
 bore_face_b_height_mm = 8.255
 bore_floor_height_mm = 0.127
@@ -703,7 +710,7 @@ uses = ["probe", "gauge-blocks-mitutoyo"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "The PM 6 in vise. One 1-1/2 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end {{process.bore_parallel_from_axis_mm:in.2f}} right of where the hub's axis will stand, its right end out past the jaws' right face. The spacer S: wring the .400 block and a .1xx block to the O.D. on the job's tag ({{op.turn-od}}), to the nearest .001. The lever: the barrel between the jaws {{process.bore_jaw_inset_mm:in.2f}} in from their left face, face B UP, item 2 lying along the gap to the right on the parallel's top edge. Stand S on the parallel's top edge at the jaws' right end, its 1.375 length along the jaws, so the moving jaw closes square on the barrel. Close the vise on the barrel's O.D. and S while pressing item 2 down onto the parallel; the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} under face B."
+holding = "The PM 6 in vise. One 1-1/2 in, 6 in long parallel of the 1/8 in thick set standing on edge, centred between the jaws, its left end {{process.bore_parallel_from_axis_mm:in.2f}} right of where the hub's axis will stand, its right end out past the jaws' right face. The spacer S = the O.D. on the job's tag ({{op.turn-od}}) − {{process.bore_spacer_under_od_in:.3dot}}: write it on the tag, and wring S from gauge blocks to the nearest .0001 they make (a .100x for the fourth place, a .1xx, and a .050-step block for the rest). The lever: the barrel between the jaws {{process.bore_jaw_inset_mm:in.2f}} in from their left face, face B UP, item 2 lying along the gap to the right on the parallel's top edge. Stand S on the parallel's top edge at the jaws' right end, its 1.375 length along the jaws, so the moving jaw closes square on the barrel. Close the vise on the barrel's O.D. while pressing item 2 down onto the parallel; the jaw tops stand {{process.bore_jaw_top_mm:in.3dot}} under face B. The barrel must not turn by hand: if it does, S is too thick; mike S and re-wring it."
 zero = { offset = "`G54`", x = "the hub's axis, +X along item 2", y = "the hub's axis, +Y toward the fixed jaw", z = "face B" }
 datum = "Program dt-pinion-lever-03-bore."
 diagram = { file = "diagrams/bore-drill.svg", alt = "dt-pinion-lever-03-bore T4, to scale, a section along item 2 through the hub's axis: the barrel face B up between the jaws, item 2 on the 1-1/2 in parallel on edge, the gauge-block spacer S on the parallel at the jaws' right end; the F drill on the hub's axis, its point {{process.drill_tip_mm:in.3dot}} under face B, short of the floor, through the rod's end." }
