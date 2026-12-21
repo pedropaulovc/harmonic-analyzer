@@ -2,5 +2,5 @@ machinist_exceptions:
   - id: "RV-01"
     kind: "accept"
     where: "the #4-40 tip's end dome: its LIMIT radius R.0938/R.0625 (PinProfile DomeR)"
-    finding: "four-place limits off the .001 grid on a plain end radius (rule 3)"
+    finding: "four-place limits off the .001 grid on a plain end radius ([dwg.spec.decimal-places])"
     reason: "delegated ruling 2026-12-21 (R52 option B, #4171), following the owner's 2026-12-20 ask to fit the owned Haas 09-0241 radius gauge (https://github.com/pedropaulovc/harmonic-analyzer/issues/2144): the radius is filed and read only with that set's concave leaves, whose 1/64 steps cannot read a .XX band end to end, so the drawing prints the 1/16 and 3/32 leaves themselves as the two limits, .0625 and .0938, about the R 5/64 model. The four places are the leaves' own sizes, not a tighter band: the band is .031 wide, and on the .001 grid (.062-.094) the limits would no longer be the leaves the shop reads them with. Accepts these two limits' four places only, no other band or callout departure."
