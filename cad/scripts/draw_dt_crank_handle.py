@@ -85,6 +85,7 @@ from dt_crank_handle_spec import (
 )
 from dt_crank_handle_notes import (
     COUNTERBORE_CALLOUT,
+    END_WALL_CALLOUT,
     OVERALL_LENGTH_CALLOUT,
     PIVOT_BORE_CALLOUT,
 )
@@ -209,7 +210,7 @@ requirement(
         ),
         "station_nominal": (spec.OVERALL_LENGTH, ("OVERALL_LENGTH",)),
         "station_from": ("nose_end", ("NOSE_X",)),
-        "lip_min": (spec.END_LIP_MIN, ("END_LIP_MIN",)),
+        "lip_min": (spec.END_LIP_MIN, ("END_LIP_MIN", (_NOTES, "END_WALL_CALLOUT"))),
     },
     precision={"dia": OD_PLACES, "station": _P["OverallLength"]},
 )
@@ -340,7 +341,8 @@ FRONT_KEEP = {
     # outside it, its value over the upper extension line, so neither line
     # runs through the other's text.
     "CounterboreDia": (_front_x(OAK_END_X) + 0.016, FRONT_CENTER[1]),
-    "EndDia": (_front_x(OAK_END_X) + 0.040, _front_y(spec.END_R) + 0.008),
+    # Its wall statement above its value, both clear of the end view.
+    "EndDia": (_front_x(OAK_END_X) + 0.034, _front_y(spec.END_R) + 0.008),
     # The overall length under the section, its text toward the nose so the
     # caption below the middle stays clear of its callout.
     "OverallLength": (_front_x(NOSE_X) + 0.040, _UNDER_SWELL_Y - 0.012),
@@ -364,6 +366,8 @@ DIMENSION_CALLOUTS = {
     "OverallLength": OVERALL_LENGTH_CALLOUT,
     "CounterboreDia": COUNTERBORE_CALLOUT,
 }
+# Above the value: below it the extension line from the end face runs.
+DIMENSION_CALLOUTS_ABOVE = {"EndDia": END_WALL_CALLOUT}
 CUT_START = (RIGHT_CENTER[0], RIGHT_CENTER[1] - END_VIEW_R - 0.006)
 CUT_END = (RIGHT_CENTER[0], RIGHT_CENTER[1] + END_VIEW_R + 0.006)
 
@@ -521,6 +525,7 @@ def build(adapter: Any) -> dict[str, str]:
         dimensions_by_feature=DRAWING_DIMENSIONS,
     )
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
+    set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS_ABOVE, location="above")
     offset_dimension_text(adapter, annotations, {"CounterboreDia": COUNTERBORE_TEXT_XY})
     assert_imported_precision(adapter, annotations, DRAWING_PRECISION_BY_NAME)
     names = sorted(dimension_name(adapter, a) for a in annotations)

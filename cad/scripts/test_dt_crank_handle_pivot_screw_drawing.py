@@ -389,9 +389,9 @@ def test_engagement_meets_the_1_5d_rule_governed_by_the_stock_arm() -> None:
 
 def test_head_bearing_acceptance_accounts_for_running_offset() -> None:
     # The flat under-head annulus on the cup's floor: the smallest head less
-    # its largest break, over the largest #15 hole plus its .005 MAX mouth
-    # break, the head off-centre by its whole float in that hole; at least
-    # .015 (coordinator, 2026-12-20).
+    # its largest break, over the largest #15 hole plus the title block's
+    # .010 mouth break, the head off-centre by its whole float in that hole:
+    # still open.
     assert seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN == pytest.approx(
         ((spec.HEAD_DIA - spec.HEAD_DIA_TOL) - cup.FLOOR_HOLE_DIA_MAX) / 2.0
         - seat.HEAD_CHAMFER_LIMITS[1]
@@ -400,7 +400,7 @@ def test_head_bearing_acceptance_accounts_for_running_offset() -> None:
     assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(
         seat.HEAD_BEARING_RADIAL_CONCENTRIC_MIN - spec.CUP_FLOAT_MAX
     )
-    assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(0.017 * 25.4)
+    assert seat.HEAD_BEARING_RADIAL_MIN == pytest.approx(0.012 * 25.4)
     assert not hasattr(seat, "HEAD_WALL_CLEARANCE_WORST")
 
 

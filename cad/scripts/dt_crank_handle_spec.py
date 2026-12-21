@@ -262,9 +262,22 @@ WAIST_WALL_MIN = round(
 # outline ends at the cup's outer corner, the photographs' cup : end .95), so
 # the oak is thinnest there and thickens inward along
 # the end's -47.7 degree slope; the glued cup backs it.  Below the .060 floor:
-# a delegated exception (cad/config/exceptions/dt-crank-handle.yaml, #2144).
+# an exception (cad/config/exceptions/dt-crank-handle.yaml, #2144); the sheet
+# states it ([dwg.dfm.shortfalls]).  The end's Ø.440 and the counterbore are
+# cut on the spindle's axis in one chucking (the end turned on the dead
+# centre, whose seat was cut on that axis, the counterbore bored after with
+# the tailstock back), so the drilled hole's wander off the turned outside
+# (BORE_ECCENTRICITY) is not charged here; the title block's edge break takes
+# the face's two corners, not the wall under them.
 END_LIP_NOMINAL = round((END_DIA - COUNTERBORE_DIA) / 2.0, 6)  # .010
 END_LIP_MIN = round(((END_DIA - OD_TOL) - COUNTERBORE_DIA_MAX) / 2.0, 6)  # .0025
+# The diametral glue clearance round MHA-DT-40, from both printed bands
+# (owner ruling 2026-12-20, #4694: Ø.420 over the cup's Ø.410 +/-.005).
+# "+ 0.0" prints the line-to-line end as .000, not -0.000.
+GLUE_CLEARANCE = (
+    round(COUNTERBORE_DIA_MIN - CUP_OUTER_DIA_MAX, 6) + 0.0,
+    round(COUNTERBORE_DIA_MAX - CUP_OUTER_DIA_MIN, 6) + 0.0,
+)
 
 
 def counterbore_wall_min(x: float) -> float:
@@ -337,10 +350,7 @@ for _ok, _what in (
         COUNTERBORE_DEPTH_MIN - (CUP_LENGTH + CUP_LENGTH_TOL) >= INSIDE_CORNER_R_MAX,
         "the counterbore's floor corner meets the flush cup's bottom edge",
     ),
-    (
-        (COUNTERBORE_DIA_MAX - CUP_OUTER_DIA_MIN) <= 0.02 * MM_PER_IN + 1e-9,
-        "the cup's glue clearance is over .020",
-    ),
+    (GLUE_CLEARANCE[1] <= 0.02 * MM_PER_IN + 1e-9, "the cup's glue clearance is over .020"),
     (NOSE_WALL_MIN >= WALL_TARGET_MM, "the nose leaves under .080 over the hole"),
     (
         all(

@@ -3,25 +3,25 @@ checks:
     check: "the waist leaves under .080 over the hole"
     kind: wall
     reason: "the oak waist splits over the drilled hole"
-    source: "owner ruling 2026-12-20 (#4694: the adjusted P4 outline, the kit's .080 wall over .004 bore offset), drawing-guidelines rule 17; WAIST_WALL_MIN = ((.3729 - .010) - .1915) / 2 - .004 = .0817 at the outline's thinnest Ø, its +/-.010 band and the 3/16 drill's DRILLED HOLES .1915"
+    source: "owner ruling 2026-12-20 (#4694: the adjusted P4 outline, the kit's .080 wall over .004 bore offset), [dwg.dfm.walls]; WAIST_WALL_MIN = ((.3729 - .010) - .1915) / 2 - .004 = .0817 at the outline's thinnest Ø, its +/-.010 band and the 3/16 drill's DRILLED HOLES .1915"
     basis: worst_case
   - id: C-02
     check: "the nose leaves under .080 over the hole"
     kind: wall
     reason: "the oak nose splits over the drilled hole"
-    source: "owner ruling 2026-12-20 (#4694: nose Ø.500), drawing-guidelines rule 17; NOSE_WALL_MIN = ((.500 - .010) - .1915) / 2 - .004 - 2 x .010 = .1253"
+    source: "owner ruling 2026-12-20 (#4694: nose Ø.500), [dwg.dfm.walls]; NOSE_WALL_MIN = ((.500 - .010) - .1915) / 2 - .004 - 2 x .010 = .1253"
     basis: worst_case
   - id: C-03
     check: "a printed station leaves under .080 over the hole"
     kind: wall
     reason: "the oak splits at a turned station"
-    source: "owner ruling 2026-12-20 (#4694: the adjusted P4 outline), drawing-guidelines rule 17; every TABLE_STATIONS diameter less its +/-.010 band over the 3/16 drill's DRILLED HOLES .1915, less .004 offset"
+    source: "owner ruling 2026-12-20 (#4694: the adjusted P4 outline), [dwg.dfm.walls]; every TABLE_STATIONS diameter less its +/-.010 band over the 3/16 drill's DRILLED HOLES .1915, less .004 offset"
     basis: worst_case
   - id: C-04
     check: "the oak round the counterbore's floor is under .080"
     kind: wall
     reason: "the oak splits round the cup's counterbore"
-    source: "owner ruling 2026-12-20 (#4694: the MHA-DT-40 cup glued in the end), drawing-guidelines rule 17; counterbore_wall_min at the floor (nose to floor 1.59) = the outline's radius there less half its .010 band less half the Ø.425 largest counterbore = .159"
+    source: "owner ruling 2026-12-20 (#4694: the MHA-DT-40 cup glued in the end), [dwg.dfm.walls]; counterbore_wall_min at the floor (nose to floor 1.59) = the outline's radius there less half its .010 band less half the Ø.425 largest counterbore = .159"
     basis: worst_case
   - id: C-05
     check: "the largest MHA-DT-40 cup does not enter the smallest counterbore"
@@ -45,5 +45,5 @@ checks:
     check: "the end turned small leaves the cup's rim outside the oak"
     kind: wall
     reason: "the cup's rim stands past the oak's end"
-    source: "END_LIP_MIN = ((.440 - .010) - .425) / 2 = .0025; delegated ruling 2026-12-20 (coordinator, derived from the owner's cup sketch and photo proportions; #2144, exception cad/config/exceptions/dt-crank-handle.yaml)"
+    source: "END_LIP_MIN = ((.440 - .010) - .425) / 2 = .0025; delegated ruling 2026-12-20, precedent owner ruling 2026-12-02 Q43a (MHA-DT-05 RV-03: a wall under the floor backed by a bonded part), #2144; exception RV-01 in cad/config/exceptions/dt-crank-handle.yaml, stated on the sheet as WALL .002 MIN"
     basis: worst_case

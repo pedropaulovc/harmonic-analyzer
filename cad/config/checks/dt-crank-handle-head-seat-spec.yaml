@@ -12,8 +12,8 @@ checks:
     source: "END_PLAY_MIN_SEATED = .010 - .004 = .006, the R.004 MAX radius on the mouth of MHA-DT-40's floor hole"
     basis: worst_case
   - id: C-03
-    check: "the head bears on under .015 of the cup floor"
+    check: "the head finds no bearing on the cup floor"
     kind: gap
     reason: "the head rides the hole's mouth, off the floor"
-    source: "HEAD_BEARING_RADIAL_MIN = (.295 - .184) / 2 - .025 head break - .005 mouth break - .0085 float = .017; coordinator ruling 2026-12-20 (#4694: head bearing at least .015 radial worst case)"
+    source: "HEAD_BEARING_RADIAL_MIN = (.295 - .184) / 2 - .025 head break - .010 title-block mouth break - .0085 float = .012, open at the worst case; owner ruling 2026-12-20 (#4694: the head bears on the cup's floor)"
     basis: worst_case

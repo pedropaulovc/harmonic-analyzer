@@ -67,7 +67,7 @@ bore_aim_dia_mm = 8.763
 depth_aim_in = 0.175
 # The No. 3 centre drill's 60° cone fed .004 past its touch on the floor
 # hole's mouth: a break .004 along the hole and .004 x tan 30° = .0023 across
-# the floor, inside the drawing's .005 MAX.
+# the floor, inside the title block's .010 MAX.
 mouth_feed_in = 0.004
 # The blade's tailstock-side face at .250: the bench files the bottom to the
 # drawing's length.
@@ -213,7 +213,7 @@ speed_kind = "spindle"
 tool = "bore-em"
 drilling = "none"
 sizing = "other"
-instruction = "Bore in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z−{{process.depth_aim_in:.3dot}} and wound out across the floor to the hole, to Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (aim Ø{{process.bore_aim_dia_mm:in.3dot}}). The end mill's end leaves the floor flat, its square corner inside R{{cad.bore_corner_radius_max_mm:in.3dot}} MAX."
+instruction = "Bore in passes of {{process.bore_pass_in:.3dot}} a side or less, each fed in to Z−{{process.depth_aim_in:.3dot}} and then the cross-slide wound in across the floor toward the hole, to Ø{{cad.bore_dia_min_in:.3dot}}–{{cad.bore_dia_max_in:.3dot}} (aim Ø{{process.bore_aim_dia_mm:in.3dot}}). The end mill's end leaves the floor flat, its square corner inside R{{cad.bore_corner_radius_max_mm:in.3dot}} MAX."
 diagram = { file = "diagrams/bore.svg", alt = "{{op.bore-cup}}, to scale: the 3/16 end mill in the AXA No. 2 holder, its end on the floor at Z−{{process.depth_aim_in:.3dot}} and its near flute on the wall." }
 settings = "lathe-bore-em-3-16-1018"
 cut_diameter_mm = 8.763
@@ -227,11 +227,11 @@ speed_kind = "spindle"
 tool = "centre-3"
 drilling = "none"
 sizing = "other"
-instruction = "The No. 3 centre drill in the tailstock drill chuck (its 1/4 body enters the bore). Spindle running: touch its cone on the #15 hole's mouth on the floor, zero the quill scale, feed on {{process.mouth_feed_in:.3dot}} and back out: a 60° break inside the drawing's .005 MAX, which leaves MHA-DT-32's head its bearing on the floor."
+instruction = "The No. 3 centre drill in the tailstock drill chuck (its 1/4 body enters the bore). Spindle running: touch its cone on the #15 hole's mouth on the floor, zero the quill scale, feed on {{process.mouth_feed_in:.3dot}} and back out: a 60° break inside the title block's .010 MAX, which leaves MHA-DT-32's head its bearing on the floor."
 diagram = { file = "diagrams/mouth.svg", alt = "{{op.break-hole-mouth}}, to scale: the No. 3 centre drill from the tailstock inside the bore, its cone fed {{process.mouth_feed_in:.3dot}} past its touch on the #15 hole's mouth on the floor." }
 settings = "lathe-centre-1018"
 cut_diameter_mm = 6.35
-inspection = "Under the loupe: an even bright ring round the hole's mouth, no wider than the hole's own edge burr was; no step on the floor. Wider than .005 across: scrap."
+inspection = "Under the loupe: an even bright ring round the hole's mouth, no wider than the hole's own edge burr was; no step on the floor. Wider than .010 across: scrap."
 gauge_checks = "other"
 
 [[setups.operations]]

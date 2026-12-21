@@ -1906,9 +1906,15 @@ CONE_CRANK_STEPS = _note_text(
         # Rule 23 (rubric sample round 12, #1): the taper-pinned crank arm's
         # bench acceptance.
         "6U. CHECK THAT MHA-DT-06 DOES NOT TURN OR SLIDE ON MHA-DT-11 BY HAND.",
+        # Owner ruling 2026-12-20 (#4694): the MHA-DT-40 cup is epoxied in
+        # MHA-DT-08's end with its rim flush; the counterbore is deeper than
+        # the cup, so the plate under rim and end face is the axial stop and
+        # the #15 drill centres it ([dwg.assembly.retention]).
+        "6V. 30-MINUTE EPOXY ON MHA-DT-40'S OD ONLY; SLIDE IT INTO MHA-DT-08.",
+        "6W. RIM AND END FACE ON A PLATE, CENTRED ON A #15 DRILL THRU BOTH.",
+        "6X. DRILL OUT AT 1 H; AFTER 24 H, CHECK THE RIM FLUSH BY FINGERNAIL.",
         # Owner rulings 2026-12-02 (Q40 B, simplified custom handle) and
-        # 2026-12-20 (#4694): MHA-DT-34 is a loose ring; the MHA-DT-40 cup
-        # comes epoxied in MHA-DT-08's end (its traveler); the end play comes
+        # 2026-12-20 (#4694): MHA-DT-34 is a loose ring; the end play comes
         # from the four printed lengths, none cut to a measured stack.
         # Rule 23: the handle spins on the MHA-DT-32 shoulder, so the screw
         # is staked in the arm's through tap (user ruling 2026-10-15); no
@@ -2793,7 +2799,8 @@ def _split_sequence_chain(
 # (#3633/#3646, 2026-11-26) added the bonds' cure waits, checks and remedies
 # (3E-3K, 4B, 4S-4V, 6G-6H, 7C-7F, 14A-14L), so step 3's head line went
 # back to sheet 7's spare and every split from 4U on moved back (4U, 6M,
-# 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.
+# 8N; the rig's 15, 18B, 22C) to refill sheets 8-11.  #4694's cup bond
+# (6V-6X) moved the bank's splits back (8Q, 9K) and the rig's first to 12F.
 CONE_CONTINUED_FROM = f"{steps.step_number('post-and-tip-block')}A"
 CRANK_SHEET_FROM = str(steps.step_number("end-play-set"))
 CRANK_SHEET_RIGHT_FROM = f"{steps.step_number('crank-mesh-checked')}S"
@@ -2816,8 +2823,8 @@ _CRANK_CONTINUED_HEADING = f"ASSEMBLY SEQUENCE CONT. - CRANK {CODE_KEY_POINTER}"
     (CRANK_CONTINUED_FROM, _CRANK_CONTINUED_HEADING),
 )
 _BANK_CONTINUED_HEADING = "ASSEMBLY SEQUENCE CONT. - CYLINDER BANK"
-BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}T"
-BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}L"
+BANK_CONTINUED_FROM = f"{steps.step_number('cylinder-stack-accepted')}Q"
+BANK_LAST_FROM = f"{steps.step_number('cylinder-bank-located')}K"
 BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
     BANK_STEPS,
     (BANK_CONTINUED_FROM, _BANK_CONTINUED_HEADING),
@@ -2833,7 +2840,7 @@ BANK_PRIMARY, BANK_CONTINUED, BANK_LAST = _split_sequence_chain(
 # heading its own field.  Step 18E stays on CONTINUATION_SHEET, where the
 # checks' tip-gap reset cites it.
 RIG_SPLITS = (
-    (str(steps.step_number("handle-bonded")), RIG_SEQUENCE_HEADING),
+    (f"{steps.step_number('drum-bonded')}F", RIG_SEQUENCE_HEADING),
     (
         str(steps.step_number("straps-pinned-to-torque-shaft")),
         f"{RIG_SEQUENCE_HEADING} {CODE_KEY_POINTER}",

@@ -66,7 +66,6 @@ from dt_crank_handle_cup_spec import (
     DRAWING_PRECISION_BY_NAME,
     FLOOR_HOLE_DIA,
     FLOOR_HOLE_DRILL,
-    FLOOR_HOLE_MOUTH_BREAK_MAX,
     FLOOR_MIN,
     FLOOR_THICKNESS,
     INSIDE_CORNER_R_MAX,
@@ -230,7 +229,7 @@ requirement(
         ),
         "nominal_dia": (OUTER_DIA, ("OUTER_DIA",)),
         "length_nominal": (LENGTH, ("LENGTH",)),
-        "wall_min": (WALL_MIN, ("WALL_MIN",)),
+        "wall_min": (WALL_MIN, ("WALL_MIN", (_NOTES, "BORE_CALLOUT"))),
     },
     precision={"dia": _P["OuterDia"]},
 )
@@ -299,10 +298,6 @@ requirement(
         "thru": (True, ((_NOTES, "FLOOR_HOLE_CALLOUT"),)),
         "process": ("drill", ((_NOTES, "FLOOR_HOLE_CALLOUT"),)),
         "drill": (FLOOR_HOLE_DRILL, ("FLOOR_HOLE_DRILL",)),
-        "mouth_break_max": (
-            FLOOR_HOLE_MOUTH_BREAK_MAX,
-            ("FLOOR_HOLE_MOUTH_BREAK_MAX", (_NOTES, "FLOOR_HOLE_CALLOUT")),
-        ),
     },
     precision={"dia": _P["FloorHoleDia"]},
 )

@@ -1,6 +1,6 @@
 machinist_exceptions:
   - id: "RV-01"
-    kind: "accept"
-    where: "section A-A, the oak between the Ø.440 end and the Ø.420 counterbore at the end face"
-    finding: "the oak round the cup's rim is .010 nominal and .0025 at the limits (the end turned .010 small over the largest counterbore), under the .060 rule-17 floor for about the outer .10 of the counterbore"
-    reason: "Delegated ruling 2026-12-20 (coordinator, #2144; owner review pending), derived from the owner's cup sketch (#4694: the outline ends at the cup's outer corner, no oak lip) and the book photographs (cup : end about .95). The oak thickens along the end's -47.7 degree slope and the epoxied steel cup backs it. Accepts this wall only, no other band or callout departure."
+    kind: "minor"
+    where: "section A-A, the oak between the Ø.440 end and the Ø.420 counterbore at the end face, stated on the sheet as WALL .002 MIN over the end's diameter"
+    finding: "the oak round the cup's rim is .010 nominal and .0025 at the limits (the end turned .010 small over the largest counterbore), under the .060 floor of [dwg.dfm.walls] for about the outer .10 of the counterbore"
+    reason: "Delegated ruling 2026-12-20 (coordinator, #2144), following owner ruling 2026-12-02 (Pedro, Q43a; MHA-DT-05 RV-03: feather edges accepted where a bonded part backs them). Derived from the owner's cup sketch (#4694: the outline ends at the cup's outer corner, no oak lip) and the book photographs (cup : end about .95). The oak thickens along the end's -47.7 degree slope and the epoxied steel cup backs it. Accepts this wall only, no other band or callout departure."

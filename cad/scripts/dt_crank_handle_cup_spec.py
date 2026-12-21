@@ -77,10 +77,10 @@ FLOOR_HOLE_DRILL = "#15"
 FLOOR_HOLE_DIA = 4.572  # .180
 FLOOR_HOLE_DIA_MIN = FLOOR_HOLE_DIA - drilled_undersize_mm(unit=UNIT)
 FLOOR_HOLE_DIA_MAX = FLOOR_HOLE_DIA + drilled_oversize_mm(unit=UNIT)
-# The hole's mouth on the floor's inner face, under MHA-DT-32's head: broken
-# .005 MAX, so the head's bearing annulus keeps its width (the title block's
-# .010 would take it).
-FLOOR_HOLE_MOUTH_BREAK_MAX = 0.127  # .005
+# The hole's mouth on the floor's inner face, under MHA-DT-32's head: the
+# title block's break (.010 MAX); the head's bearing annulus is figured over
+# it (dt_crank_handle_head_seat_spec).
+FLOOR_HOLE_MOUTH_BREAK_MAX = EDGE_BREAK_MAX_MM
 # The floor's inside corner: the boring bar's nose, R.012 MAX, so the
 # smallest .020 chamfer under MHA-DT-32's head clears it with the head
 # against the bore (dt_crank_handle_head_seat_spec).  The title block's

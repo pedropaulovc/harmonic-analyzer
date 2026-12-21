@@ -9,7 +9,7 @@ checks:
     check: "the printed lengths leave under .010 of end play: the grip can bind"
     kind: gap
     reason: "the handle binds between the ring and the head"
-    source: "END_PLAY_RANGE = 2.035 - .280 - 1.900 + .175 = .030 +/-.020 (.010-.050) from four printed .XXX lengths; owner ruling 2026-12-02 (nothing cut to a measured stack), coordinator ruling 2026-12-20 (#4694: title-block bands, the end play the stack gives)"
+    source: "END_PLAY_RANGE = 2.035 - .280 - 1.900 + .175 = .030 +/-.020 (.010-.050) from four printed .XXX lengths; owner ruling 2026-12-02 (nothing cut to a measured stack)"
     basis: worst_case
   - id: C-03
     check: "the shoulder's seat on the arm face is under 0.2 radial"
@@ -27,7 +27,7 @@ checks:
     check: "the largest head clears the smallest MHA-DT-40 bore by under .010"
     kind: gap
     reason: "the head rubs the cup's bore as the handle spins"
-    source: "HEAD_BORE_CLEARANCE_MIN = .340 - .305 - 2 x (.0085 float in the #15 hole + .002 bore wander) = .014 on diameter; coordinator ruling 2026-12-20 (#4694: at least ~.010 diametral worst case)"
+    source: "HEAD_BORE_CLEARANCE_MIN = .340 - .305 - 2 x (.0085 float in the #15 hole + .002 bore wander) = .014 on diameter; an author check: .010 on diameter keeps the spinning head off the bore at every limit"
     basis: worst_case
   - id: C-06
     check: "the head's fit lets it stand proud of the cup's rim"

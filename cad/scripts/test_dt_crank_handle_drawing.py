@@ -132,7 +132,8 @@ def test_diameters_carry_the_kits_band_and_the_drill_its_decimal() -> None:
     assert set(model_toleranced_dimensions(handle)) == {("HandleProfile", "name")}
     assert spec.BANDED_DIAMETERS == {"NoseDia", "EndDia"}
     assert notes.PIVOT_BORE_CALLOUT == "3/16 DRILL THRU"
-    assert notes.COUNTERBORE_CALLOUT == "MHA-DT-40 EPOXIED IN\n.000-.020 CLEARANCE"
+    assert notes.COUNTERBORE_CALLOUT == "MHA-DT-40 EPOXIED IN\n(CLEARANCE .000-.020)"
+    assert notes.END_WALL_CALLOUT == "WALL .002 MIN"
 
 
 def test_station_table_prints_the_outline_from_the_nose_face() -> None:
