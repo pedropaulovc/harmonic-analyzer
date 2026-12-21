@@ -222,16 +222,18 @@ def _stamp_text(
                 # so the printed characters "BUILD" remain strictly verified.
                 boxes.append((lx0 - 1, ly0 - 1, lx1 + 1, ly1 + 1))
 
-    # A declared cell value is one whole text object inside the title block.
+    # A declared cell value is one whole text object inside the title block,
+    # matched as printed (inner spaces kept). Only its inked glyphs are
+    # masked; the text multiset already skips whitespace.
     cells = []
     for glyphs in runs.values():
         inked = [glyph for glyph in glyphs if not glyph.char.isspace()]
-        value = "".join(glyph.char for glyph in inked)
+        value = "".join(glyph.char for glyph in glyphs).strip()
         if not inked or value not in title_values or not in_title(_box(inked)):
             continue
         stamp.append(value)
         cells.append((value, (inked[0].box[0], _box(inked)[3])))
-        for glyph in glyphs:
+        for glyph in inked:
             ignored.add(id(glyph))
             left, top, right, bottom = glyph.box
             boxes.append((left - 1, top - 1, right + 1, bottom + 1))

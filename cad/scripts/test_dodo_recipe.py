@@ -6880,14 +6880,14 @@ def test_part_configuration_outputs_fails_loud_on_mistyped_top_level_key(
     )
     monkeypatch.setattr(dodo, "CONFIG_DIR", tmp_path)
     monkeypatch.setattr(_config, "CONFIG_DIR", tmp_path)
-    _config._doc.cache_clear()
+    _config._doc.cache_clear()
     try:
         with pytest.raises(ValueError, match="must define exactly the part 'bad-part'"):
             part_configuration_outputs("bad_part", tmp_path)
         with pytest.raises(ValueError, match="must define exactly the part 'bad-part'"):
             dodo._part_configuration_outputs("bad_part")
     finally:
-        _config._doc.cache_clear()
+        _config._doc.cache_clear()
 
 
 def test_write_digest_sidecar_restores_external_overwrite_and_clears_cache(tmp_path):
