@@ -588,7 +588,7 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "rework-cross-hole-ream"
-instruction = "The rod does not enter: T3 still in, MDI `G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394`, `M3 S400`; spindle on at its switch, set 400, hands clear; `G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; try the rod again. Still tight: try another offcut of the 1/4 bar."
+instruction = "The rod does not enter: T3 still in, MDI `G0 X{{cad.cross_hole_z_from_min_mm:in.4dot}} Y0 Z.0394`, `M3 S400`; set 400; `G1 Z{{process.cross_ream_tip_mm:in.4dot}} F{{process.ream_feed_per_min_mm:in.1f}}`, `G1 Z0 F{{process.ream_feed_per_min_mm:in.1f}}`, `G0 Z.3937`, `M5`; try the rod again. Still tight: try another offcut of the 1/4 bar."
 
 [[setups.operations]]
 id = "fix-cross-hole-hand-ream"
@@ -596,7 +596,7 @@ speed_kind = "other"
 tool = "reamer-adj"
 drilling = "none"
 sizing = "other"
-instruction = "Still tight: mike the rod; set the adjustable reamer's piece that spans it to the rod + {{process.cross_ream_over_rod_in:.3dot}} (micrometer over its blades). Spindle stopped and jogged clear: turn it through the cross hole by hand in the tap wrench and out the same way. Try the rod again: it enters now, the bond gap inside the callout's."
+instruction = "Still tight: mike the rod; set the adjustable reamer's piece that spans it to the rod + {{process.cross_ream_over_rod_in:.3dot}} (micrometer over its blades). Jogged clear: turn it through the cross hole by hand in the tap wrench and out the same way. Try the rod again: it enters now, the bond gap inside the callout's."
 fluid = "ream"
 feed = "by hand, T-handle tap wrench"
 
@@ -681,7 +681,7 @@ feed = "carriage and cross-slide handwheels, light"
 id = "check-head-neck"
 cut_kind = "other"
 instruction = "Spindle stopped: the head and the neck with the calipers' outside jaws; across the head with them too, one jaw on the faced end's centre, the other on the ring of the head's rear face outside the neck."
-inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}; neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}; faced end to the head's rear face aimed at {{process.head_rear_z_in:.4dot}} (in process), accepted from {{process.head_rear_min_in:.4dot}} to the lesser of {{process.head_rear_max_in:.4dot}} and the length written in {{setup.back-end-face-length}} less 9.3912 (the back crown's last step): the cross hole then stands .23 ±.01 from the rear face; {{setup.bench-deburr-check-oil}} accepts it."
+inspection = "Head Ø{{cad.head_dia_min_in:.3dot}}–{{cad.head_dia_max_in:.3dot}}; neck Ø{{cad.neck_dia_min_in:.3dot}}–{{cad.neck_dia_max_in:.3dot}}; faced end to the head's rear face aimed at {{process.head_rear_z_in:.4dot}} (in process), accepted from {{process.head_rear_min_in:.4dot}} to {{process.head_rear_max_in:.4dot}}: the cross hole then stands .23 ±.01 from the rear face; {{setup.bench-deburr-check-oil}} accepts it."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.head_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.neck_dia_band_mm}}" }]
 
 [[setups.operations]]
