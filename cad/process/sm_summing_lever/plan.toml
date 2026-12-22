@@ -427,7 +427,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Two 5/8 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack under it .75 from that end, screwed up snug. The lower {{process.face_a_jaw_top_mm:in.4dot}} of it is in the jaws." # HHIP 3900-0070
+holding = "Two 5/8 in parallels on the vise bed, one against each jaw. The blank on them A up, gripped on its long edges, P against the fixed jaw, E the right end, its left end {{process.face_left_overhang_mm:in.2dot}} past the jaws' left ends; the right end overhangs about 2.13 with the machinist's jack under it .75 from that end, screwed up snug. The lower {{process.face_a_jaw_top_mm:in.4dot}} of it is in the jaws." # HHIP 3900-0070
 zero = { offset = "`G54`", x = "the blank's left end", y = "the fixed jaw (P)", z = "the parallels' top (set from the fixed jaw's top, {{process.face_a_jaw_top_mm:in.4dot}} over them)" }
 datum = "Program sm-summing-lever-01-face-a."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.face_cutter_dia_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{process.gate_width_max_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_a_parallel_height_mm}}", "{{process.gate_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.face_a_parallel_height_mm}}", "{{process.face_a_thickness_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
@@ -699,6 +699,12 @@ material_key = "4140-ht-28-32-hrc"
 milling_material = "steel_o1"
 
 [[setups.operations]]
+id = "vise-back"
+instruction = "The vise back on the table, swivel off, its nuts snug. Test indicator in the spindle: sweep the fixed jaw end to end, tap the vise until it reads the same, nuts tight, sweep again."
+inspection = "Nuts tight, at most .001 end to end. If over: nuts snug, tap, sweep again."
+gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
+
+[[setups.operations]]
 id = "zero-shank-vise"
 speed_kind = "spindle"
 tool = "em-quarter"
@@ -823,7 +829,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 [[setups.operations]]
 id = "fit-shanks"
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: {{setup.insert-shanks-square}} again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4380>` or `<wF − .4380>` ({{op.measure-slots}}): -36 then cuts flat 2 to that reading less .002; deburr as {{op.deburr-inserts}}; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
+inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: {{setup.insert-shanks-square}} again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<wE − .4375>` or `<wF − .4375>` ({{op.measure-slots}}): -36 then cuts flat 2 to that reading less .0015; deburr as {{op.deburr-inserts}}; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
@@ -1010,7 +1016,7 @@ beam = "other"
 
 [[setups.operations]]
 id = "bond-inserts"
-instruction = "Lever and inserts at room temperature, the heat gun unplugged and no flame near: degrease shank and slot with acetone and let it dry off. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
+instruction = "Lever and inserts at room temperature, the heat gun unplugged and no flame near. LOCTITE 638 on the shank; insert E into the slot at E, F into the far one: S on the floor, W pushed against the slot's plate-side wall, its shoulder flush with the end face. A 1/2 in parallel on edge in the slot on the shank's top, a 3 in C-clamp over it and B, pressing the shank onto the floor. Cure 24 h before load."
 
 [[setups.operations]]
 id = "check-ridges"
