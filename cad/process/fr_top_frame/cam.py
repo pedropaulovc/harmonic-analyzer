@@ -304,6 +304,9 @@ MIN_CONTACT_MM = 6.35
 # row's steady width; the moment a blind row's end meets the scallop the
 # row before left at the wall is shorter than that.
 ENGAGEMENT_CELL_MM = 0.25
+# The check passes a level up to one cell over its declared depth: file 11's
+# old .0944 levels stood .24 over (#4750), inside the cell above.
+LEVEL_CELL_MM = 0.1
 
 
 def _stack(p: dict[str, Any], s: dict[str, Any]) -> dict[str, Any]:
@@ -1421,21 +1424,27 @@ def context(
     cb_wall = -flange_pw
     cb_stations = _stations(-(pocket_end_z - r12), pocket_end_z - r12, face_step)
 
+    # Every level at the plan's declared depth or under it; the engagement
+    # check holds the posted passes to it. Depth only: in the web pocket the
+    # 5 mm links between rows, along the flange, meet up to 11.04 mm of the
+    # cutter's width against the 5.08 declared (#4750, open).
+    cb_level = _cut(plan, "crossbar side", "axial_doc_mm")
     cb_lines = _drop_raster([], r12 + APPROACH_MM, -hpw - r12 - APPROACH_MM, cb_stations,
-                            _levels(cb_blank_w, side_z, p["side_level_max_mm"]), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
+                            _levels(cb_blank_w, side_z, cb_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
     cb_lines += _drop_raster(
         [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)],
         -hpw - r12 - APPROACH_MM, cb_wall - r12, cb_stations,
-        _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
+        _levels(side_z, web_z, cb_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM, along="Y")
     # The rows run into the flange's underside across it, leaving cusps up
     # to .02 between them: one pass along it at each level (riding the root
     # as the rows do), so the ball meets only the root.
     cb_lines += _drop_raster(
         [("box", -BIG, BIG, cb_wall - rb, cb_wall, web_z + rb)], -(pocket_end_z - r12), pocket_end_z - r12, [cb_wall - r12],
-        _levels(side_z, web_z, rebate_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM)
+        _levels(side_z, web_z, cb_level), r12, cb_blank_w, cb_blank_w + CLEAR_MM)
     stock_11 = ((-cb_len / 2, cb_len / 2), (-hpw, 0.0), (0.0, cb_blank_w))
     name = "fr-top-frame-11-crossbar-side"
-    section(name, "em-half", "crossbar side", cb_blank_w, [["crossbar_side", "the side waste and the web pocket", cb_lines]], stock_11)
+    section(name, "em-half", "crossbar side", cb_blank_w, [["crossbar_side", "the side waste and the web pocket", cb_lines]], stock_11,
+            engage={"max_axial": cb_level, "max_radial": None, "opening_radial": None, "cell": LEVEL_CELL_MM})
     # The pocket's ends keep the end mill's R.25: taken down to the root's
     # top first, the root pass then plunges a root deep at the near end.
     cb_corners: list[str] = []
