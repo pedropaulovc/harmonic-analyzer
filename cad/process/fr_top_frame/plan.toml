@@ -799,8 +799,14 @@ sizing = "other"
 fluid = "mill"
 instruction = "Run fr-top-frame-01-bars-top (`M6 T1`, the 1/2 in end mill, in the Weldon holder ({{process.em_half_projection_mm:in.2f}} in out); set 2800): zigzag rows across all three tops in levels down to {{process.preweld_height_mm:in.4dot}} above the parallels."
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
+# A "full width" cut, here and in the 1/2 in end mill's other operations at
+# this setting: a level's first row and the links between rows, wider than the
+# rows. The program runs them at the slotting setting's feed (cam.py
+# _slow_wide), 20 % under the operation's; prechips judges them at the
+# operation's, so its bending figure for them reads high.
 milling_cuts = [
   { name = "bars top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-187.325, 187.325] },
+  { name = "bars top full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.779, radial_woc_mm = 11.43, traverse_mm = [-187.325, 187.325] },
 ]
 inspection = "Each piece {{process.preweld_height_mm:in.4dot}} ±.005 high (calipers at both ends and the middle; the fit-up's flush tops need no closer). If one is high: run the file again with it alone in the vise, Z on its top as {{op.probe-bar-tops}}'s, from its measured height. If one is low: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [39.5605, 39.8145] }]
@@ -888,6 +894,7 @@ instruction = "Same file, `M6 T2` (the ball; set 2800): first the end mill's R.2
 settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.175, radial_woc_mm = 3.175, traverse_mm = [-187.325, 187.325] },
+  { name = "rails inner root corners", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 6.223, radial_woc_mm = 4.572, traverse_mm = [-187.325, 187.325] },
 ]
 inspection = "Calipers: flange .350–.410 thick at both ends ({{cad.rails_flange_t_min_in:.3dot}}–{{cad.rails_flange_t_max_in:.3dot}} + .060 top allowance); slot .010–.030 over the {{cad.crossbar_width_nominal_in:.3dot}} tongue; each land .92–.98 past the slot. Slot narrow: file both walls evenly into band; other out: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [8.89, 10.414] }, { gauge = "calipers", band_mm = [23.368, 24.892] }]
@@ -960,6 +967,7 @@ instruction = "Run fr-top-frame-05-side-rails-top (`M6 T1`; set 2800): zigzag ro
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "side rails top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails top full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.779, radial_woc_mm = 11.43, traverse_mm = [-99.695, 99.695] },
 ]
 inspection = "EAST {{process.east_preweld_height_mm:in.4dot}} and WEST {{process.preweld_height_mm:in.4dot}} high, each ±.005 (calipers at both ends and the middle). If one is high: tap it down on the parallels and run the file again; still high: Z on its top as {{op.probe-bar-tops}}'s, from its measured height, and run again. If one is low: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = [45.7708, 46.0248] }, { gauge = "calipers", band_mm = [39.5605, 39.8145] }]
@@ -998,6 +1006,7 @@ instruction = "Run fr-top-frame-06-side-rails-inner (`M6 T1`; set 2800): the inn
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
   { name = "side rails inner", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails inner faces", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.388, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
 ]
 
 [[setups.operations]]
@@ -1011,6 +1020,7 @@ instruction = "Same file, `M6 T2` (the ball; set 2800): first the end mill's R.2
 settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "side rails inner root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.175, radial_woc_mm = 3.175, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails inner root corners", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 6.223, radial_woc_mm = 4.572, traverse_mm = [-99.695, 99.695] },
 ]
 
 # ---------------------------------------------------------------- Setup 8
@@ -1086,6 +1096,7 @@ instruction = "Run fr-top-frame-08-east-hub (`M6 T1`; set 2800): round the hub's
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "east hub", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 6.35, traverse_mm = [-99.695, 99.695] },
+  { name = "east hub full width", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
 ]
 inspection = "The hub's barrel Ø{{cad.hub_dia_min_in:.3dot}}–{{cad.hub_dia_max_in:.3dot}}; the full-height pad {{cad.hub_rib_width_min_in:.2dot}}–{{cad.hub_rib_width_max_in:.2dot}} along EAST; each gusset plate {{cad.hub_gusset_t_min_in:.2dot}}–{{cad.hub_gusset_t_max_in:.2dot}} thick, the two {{cad.hub_gusset_span_min_in:.2dot}}–{{cad.hub_gusset_span_max_in:.2dot}} end to end (calipers). Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.hub_dia_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_rib_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_gusset_t_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.hub_gusset_span_band_mm}}" }]
@@ -1128,6 +1139,7 @@ instruction = "Run fr-top-frame-09-side-rails-outer (`M6 T1`; set 2800): the out
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
   { name = "side rails outer", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails outer faces", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.388, radial_woc_mm = 12.7, traverse_mm = [-99.695, 99.695] },
 ]
 
 [[setups.operations]]
@@ -1141,6 +1153,7 @@ instruction = "Same file, `M6 T2` (the ball; set 2800): first the end mill's R.2
 settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "side rails outer root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.175, radial_woc_mm = 3.175, traverse_mm = [-99.695, 99.695] },
+  { name = "side rails outer root corners", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 6.223, radial_woc_mm = 4.572, traverse_mm = [-99.695, 99.695] },
 ]
 
 [[setups.operations]]
@@ -1154,6 +1167,7 @@ instruction = "Same file, `M6 T6` (the 1/4 in end mill, {{process.quarter_projec
 settings = "endmill-carbide-3fl-1-4-1018-cf"
 milling_cuts = [
   { name = "set spot face", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 1.524, radial_woc_mm = 3.556, traverse_mm = [-5.0, 5.0] },
+  { name = "set spot face full width", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 1.524, radial_woc_mm = 6.35, traverse_mm = [-5.0, 5.0] },
 ]
 
 [[setups.operations]]
@@ -1241,6 +1255,7 @@ instruction = "Run fr-top-frame-11-crossbar-side (`M6 T1`; set 2800): the side b
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "crossbar side", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 5.08, traverse_mm = [-80.0, 80.0] },
+  { name = "crossbar side full width", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.159, radial_woc_mm = 12.7, traverse_mm = [-80.0, 80.0] },
 ]
 
 [[setups.operations]]
@@ -1254,6 +1269,7 @@ instruction = "Same file, `M6 T2` (the ball; set 2800): first the end mill's R.2
 settings = "ball-endmill-carbide-2fl-1-4-1018-cf"
 milling_cuts = [
   { name = "crossbar root", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.175, radial_woc_mm = 3.175, traverse_mm = [-80.0, 80.0] },
+  { name = "crossbar root corners", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 6.223, radial_woc_mm = 4.572, traverse_mm = [-80.0, 80.0] },
 ]
 inspection = "After the second run: the web {{cad.crossbar_web_min_in:.3dot}}–{{cad.crossbar_web_max_in:.3dot}} at both ends of the pocket; the flange {{cad.crossbar_width_min_in:.2dot}}–{{cad.crossbar_width_max_in:.2dot}} across (D's size); the pocket {{cad.crossbar_pocket_length_min_in:.2dot}}–{{cad.crossbar_pocket_length_max_in:.2dot}} long on each side (calipers). Out: stop and note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crossbar_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crossbar_pocket_length_band_mm}}" }]
@@ -1314,7 +1330,7 @@ gauge_checks = [
 rpm = 950
 feed = "2.9 in/min"
 milling_cuts = [
-  { name = "boss counterbore", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 2, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 0.4826, traverse_mm = [19.939, 28.829] },
+  { name = "boss counterbore", kind = "side", phase = "finish", cutter_dia_mm = 7.9375, flutes = 2, rpm = 950, feed_mm_min = 73.66, axial_doc_mm = 2.0, radial_woc_mm = 7.9375, traverse_mm = [19.939, 28.829] },
 ]
 
 [[setups.operations]]
@@ -1394,7 +1410,8 @@ fluid = "mill"
 instruction = "Run fr-top-frame-14-crossbar-ends (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): at both ends, the side waste file 11 left beyond the pocket's ends, the gussets and the tongue in rows of .150 at most, from the end in to the gussets' ends, then from the pocket's end out along the gussets; every row enters from CB's side, none drops into the waste; levels of .125, through."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
-  { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 3.81, traverse_mm = [-104.775, 104.775] },
+  { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 4.064, traverse_mm = [-104.775, 104.775] },
+  { name = "crossbar ends row entries", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 5.969, traverse_mm = [-104.775, 104.775] },
 ]
 inspection = "Gussets {{cad.crossbar_gusset_min_in:.3dot}}–{{cad.crossbar_gusset_max_in:.3dot}} (caliper); each tongue drops into a rail's land slot. If one binds: stop, note it in the logbook."
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}" }]
@@ -1632,6 +1649,7 @@ instruction = "Run fr-top-frame-16-rough-under-rear (`M6 T1`; set 2800): rows ov
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "rough underside rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough underside rear full width", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1685,6 +1703,7 @@ instruction = "Run fr-top-frame-17-rough-under-front (`M6 T1`; set 2800): the fr
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "rough underside front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough underside front full width", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1755,6 +1774,7 @@ instruction = "Run fr-top-frame-18-rough-top-rear (`M6 T1`; set 2800): the rear 
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "rough top rear", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough top rear full width", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.794, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1773,6 +1793,7 @@ instruction = "Run fr-top-frame-19-rough-top-front (`M6 T1`; set 2800): the fron
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "rough top front", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "rough top front full width", kind = "face", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.794, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
 ]
 
 # ---------------------------------------------------------------- Setup 19
@@ -1808,6 +1829,8 @@ instruction = "Run fr-top-frame-20-under-rear (`M6 T1`; set 2800): the rear half
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "underside rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "underside rear full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
+  { name = "underside rear sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -1940,6 +1963,8 @@ instruction = "Run fr-top-frame-21-under-front (`M6 T1`; set 2800): the front ha
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "underside front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "underside front full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
+  { name = "underside front sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -2044,6 +2069,8 @@ instruction = "Run fr-top-frame-22-top-rear (`M6 T1`; set 2800): the rear half's
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "top rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "top rear full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
+  { name = "top rear sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -2143,6 +2170,8 @@ instruction = "Run fr-top-frame-23-top-front (`M6 T1`; set 2800): the front half
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 milling_cuts = [
   { name = "top front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
+  { name = "top front full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
+  { name = "top front sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]

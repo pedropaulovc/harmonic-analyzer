@@ -1729,7 +1729,9 @@ def check_outline(
     element at one of that pass's levels (no gouge, no stray), no pass's
     point comes after a later pass's, and every point runs the element's way
     (anticlockwise elements: conventional outside the part with a clockwise
-    spindle). Each pass covers the whole outline at each of its levels.
+    spindle). Each pass covers the whole outline at each of its levels; one
+    with an ``x``, a list of X ranges, runs round only the outline there and
+    has no point outside them.
 
     Each of ``clearing`` is waste cleared before the passes, an ``x`` range
     and its ``levels``: there a point farther from the outline than every
@@ -1836,6 +1838,11 @@ def check_outline(
     def at(z: float, zs: Iterable[float]) -> bool:
         return any(_close(z, v) for v in zs)
 
+    def spans(p: dict, x: float) -> bool:
+        return "x" not in p or any(
+            lo - _TOL_MM <= x <= hi + _TOL_MM for lo, hi in p["x"]
+        )
+
     # (pass index, level) -> grid cell -> that pass's cutter-centre points
     grids: dict[tuple[int, float], dict[tuple[int, int], list[Point]]] = {}
     stray: list[str] = []
@@ -1856,9 +1863,15 @@ def check_outline(
     # What a declared cut finds, by kind, each with its points.
     wrong: dict[str, list[str]] = {}
     cell = farthest + max(e["tol"] for e in elements) + _SAMPLE_MM
+    run_end: Point | None = None
     for m in moves:
         previous = m.start
-        for point in _xy_points(m):
+        # A run's first point is cut too, though _xy_points leaves it out.
+        opens = _close(m.start[2], m.end[2]) and (
+            run_end is None or math.dist(run_end, m.start) > _TOL_MM
+        )
+        run_end = m.end
+        for point in (*([m.start] if opens else []), *_xy_points(m)):
             nearest = [(*_element_distance(e, point), e) for e in elements]
             distance, tangent, element = min(nearest, key=lambda item: item[0])
             step = (point[0] - previous[0], point[1] - previous[1])
@@ -1913,12 +1926,13 @@ def check_outline(
                     for k, p in enumerate(passes)
                     if abs(distance - p["offset"]) <= element["tol"]
                     and at(point[2], p["levels"])
+                    and spans(p, point[0])
                 ]
                 if not stages:
                     where = f"{_where(point)} is {distance:.3f}"
                     stray.append(f"{where} from {element['name']}")
                     continue
-                if cut is not None:
+                if cut is not None and step != (0.0, 0.0):
                     _judge_cut(point, step, tangent, element, part, cut, m.spindle, wrong)
             # A point two passes could own goes to the earliest not yet done.
             chosen = min((s for s in stages if s >= stage), default=min(stages))
@@ -1936,6 +1950,20 @@ def check_outline(
         _report(findings, name, what, items, check="cut")
     _report(findings, name, "points of a pass cut after a later pass", late)
     samples = [(e, s) for e in elements for s in _element_samples(e, 1.0)]
+
+    def reached(p: dict, element: dict, s: Point) -> bool:
+        """Whether pass ``p`` cuts outline point ``s``: its ``x`` ranges limit
+        the cutter's centre, which stands the offset off ``s``, square to the
+        element on the side away from the part (its left when not stated)."""
+        start, end, c = element["start"], element["end"], element.get("centre")
+        if c is None:
+            tangent = (end[0] - start[0], end[1] - start[1])
+        else:
+            sign = 1.0 if _cross(c, start, end) > 0 else -1.0
+            tangent = (-sign * (s[1] - c[1]), sign * (s[0] - c[0]))
+        off = p["offset"] if part != "right" else -p["offset"]
+        return spans(p, s[0] + off * tangent[1] / math.hypot(*tangent))
+
     for k, p in enumerate(passes):
         reach = p["offset"]
         for z in p["levels"]:
@@ -1943,7 +1971,7 @@ def check_outline(
             excused = [t for t in tabs if z < t["top"] - _TOL_MM]
             uncovered = []
             for element, s in samples:
-                if any(inside(t, s) for t in excused):
+                if not reached(p, element, s) or any(inside(t, s) for t in excused):
                     continue
                 limit = reach + element["tol"]
                 cx, cy = int(s[0] // cell), int(s[1] // cell)
@@ -2498,6 +2526,9 @@ def check_engagement(
     plunge_feed: float | None = None,
     opening_radial: float | None = None,
     max_plunge: float | None = None,
+    wide_feed: float | None = None,
+    cuts: Sequence[Sequence[float]] = (),
+    lead_ins: Sequence[Sequence[float]] = (),
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
     that: the program cuts the box ``stock`` (:func:`engagements`, with its
@@ -2517,7 +2548,12 @@ def check_engagement(
     face's first row, whose overhang the holding bounds) may meet up to that
     instead of ``max_radial``, every later pass at that Z at most
     ``max_radial``: a row that meets more than the declared width after the
-    level is open met stock an earlier row left; with ``max_plunge``, no
+    level is open met stock an earlier row left; with ``wide_feed``, a move
+    may meet more than its width limit when it runs at most that feed (the
+    cutter's full-width setting); with ``cuts``, each (depth, width) the
+    plan declares, every pass fits one of them in both (a plunge, or the
+    level step into a bore's wall ending at one of ``lead_ins``, each its
+    (x, y) and the most it steps: in depth); with ``max_plunge``, no
     selected plunge meets more than that depth of stock (0: every descent
     into stock is a ramp or a helix, or enters from the air beside it);
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
@@ -2557,8 +2593,20 @@ def check_engagement(
         m = e.move
         where = f"X{m.start[0]:.3f} Y{m.start[1]:.3f} -> X{m.end[0]:.3f} Y{m.end[1]:.3f} Z{m.end[2]:.3f}"
         limit = opening_radial if e.index in opening else max_radial
-        if limit is not None and e.radial > limit + cell:
+        slowed = wide_feed is not None and m.feed is not None and m.feed <= wide_feed + _TOL_MM
+        if limit is not None and e.radial > limit + cell and not slowed:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {limit:.3f}"))
+        travel = math.dist(m.start[:2], m.end[:2])
+        depth_only = m.motion is Motion.LINEAR and (travel < _TOL_MM or (
+            abs(m.end[2] - m.start[2]) < _TOL_MM
+            and any(math.dist(m.end[:2], (x, y)) < _TOL_MM and travel <= most + _TOL_MM for x, y, most in lead_ins)
+        ))
+        # A short ramp's stock over its travel can average wider than the cutter.
+        width = 0.0 if depth_only else min(e.radial, 2 * radius)
+        if cuts and not any(e.axial <= a + cell and width <= w + cell for a, w in cuts):
+            findings.append(Finding(
+                program.name, "engagement", f"{where} meets {e.axial:.3f} deep x {e.radial:.3f} wide, over every declared cut"
+            ))
         if max_axial is not None and e.axial > max_axial + cell:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.axial:.3f} deep > {max_axial:.3f}"))
         plunging = (
