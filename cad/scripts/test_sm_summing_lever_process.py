@@ -68,8 +68,7 @@ def _surfacing_built_once():
         return path
 
     with pytest.MonkeyPatch.context() as patch:
-        for name in ("_rough", "_finish", "_round"):
-            patch.setattr(RECIPE, name, once(name, getattr(RECIPE, name)))
+        patch.setattr(RECIPE, "_surfacing", once("_surfacing", RECIPE._surfacing))
         yield
 
 
@@ -482,3 +481,56 @@ def test_the_slot_mill_meets_no_more_than_its_cuts_declare(ctx, tmp_path) -> Non
     _post(ctx, tmp_path, {"a_slots": lines})
     found = _undeclared_moves(ctx, tmp_path)
     assert len(found) == 4 and all(f.startswith("07-side-a-slots") for f in found), found
+
+
+def _overfed(ctx: dict, out: Path, side: str) -> list[str]:
+    """What the posted rough, finish and round files of ``side`` meet, in
+    order on the longest and widest blank the gate passes, past what the plan
+    declares: more section than the operation's heaviest cut (at a slower
+    feed, as much more), a rough move
+    wider than its stepover over the full-width feed, or more than the
+    finishing allowance straight down."""
+    sign, g, p = (1.0 if side == "a" else -1.0), ctx["geometry"], PLAN["parameters"]
+    middle, half = (g["z_minus"] + g["z_plus"]) / 2, p["blank_length_max_mm"] / 2
+    edge = 1.75 * IN + (p["gate_width_max_mm"] - 5.125 * IN) / 2
+    met = RECIPE._Met((edge - p["gate_width_max_mm"], edge), (middle - half, middle + half), 0.0)
+    first = {"a": 3, "b": 8}[side]
+    found = []
+    for n, key in enumerate(("rough", "finish", "round")):
+        name = f"{first + n:02d}-side-{side}-{key}"
+        moves, feeds = [], []
+        for m in _gcode.read_program(out / f"sm-summing-lever-{name}.nc").moves:
+            kind = "R" if m.motion is _gcode.Motion.RAPID else "F"
+            moves.append((kind, sign * m.end[1], m.end[0], m.end[2]))
+            feeds.append(m.feed)
+        cut = f"side {side} {key}"
+        radius = RECIPE._cut(PLAN, cut, "cutter_dia_mm") / 2
+        section = RECIPE._section(PLAN, f"{cut} full width")
+        width = RECIPE._cut(PLAN, cut, "radial_woc_mm")
+        full = RECIPE._setting(PLAN, SHOP, cut)[1]
+        wide_feed = p["rough_full_width_feed_per_min_mm"]
+        for index, at, length, deep, area, wide in met.run(moves, radius, ball=key == "round"):
+            what = None
+            if length == 0.0 and deep > ctx["s"]["allowance"] + 0.05:
+                what = f"{deep:.2f} straight down"
+            elif area * min(1.0, feeds[index] / full) > section * 1.1:
+                what = f"{area:.1f} mm2 at F{feeds[index]:.0f}, over {section:.1f} at F{full:.0f}"
+            elif key == "rough" and deep > RECIPE.LIGHT_MM and wide > width + 0.5 and feeds[index] > wide_feed + 0.5:
+                what = f"{wide:.1f} wide at F{feeds[index]:.0f}"
+            if what:
+                found.append(f"{name} X{at[1]:.1f} Y{sign * at[0]:.1f} Z{at[2]:.2f}: {what}")
+    return found
+
+
+def test_the_surfacing_files_meet_no_more_than_their_cuts_declare(ctx, tmp_path) -> None:
+    _post(ctx, tmp_path)
+    assert _overfed(ctx, tmp_path, "a") == []
+    assert _overfed(ctx, tmp_path, "b") == []
+    # As they were: the rough's first lines at the side-milling feed, and the
+    # finish straight into the corners the rough's cutter leaves standing.
+    finish = RECIPE._finish(RECIPE._Surface(ctx["geometry"]), ctx["s"]).gcode(1.0)
+    rough = [line.replace("{plunge}", "{feed}") for line in _lines(ctx, "a_rough")]
+    _post(ctx, tmp_path, {"a_rough": rough, "a_finish": finish})
+    found = _overfed(ctx, tmp_path, "a")
+    assert any("03-side-a-rough" in f and "wide at" in f for f in found), found
+    assert any("04-side-a-finish" in f and "mm2 at" in f for f in found), found

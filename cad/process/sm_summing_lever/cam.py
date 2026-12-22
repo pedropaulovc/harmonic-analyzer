@@ -163,6 +163,19 @@ MACHINE_Z_TOP_MM = 0.0
 PLAN_TOL_MM = 0.01
 # Height-map cell for the roughing and floor masks, and the path steps.
 MASK_MM = 0.125
+# The stock the surfacing files meet: read on squares this size, averaged over
+# this much travel. Depths under LIGHT_MM are the squares' own noise.
+CELL_MM = 0.25
+TRAVEL_MM = 2.0
+LIGHT_MM = 0.05
+# Most times a stretch is cut into levels before the recipe gives up.
+LEVELLINGS = 6
+# Haas Tooling's chart, 4-flute variable pitch: full-width cuts at 80 % of the
+# side-milling chip load (shop/common.toml, the 03-0060's slotting setting).
+FULL_WIDTH_FEED = 0.8
+# The 1/4 in cutters slow to .001 in a tooth where they meet more, no lighter:
+# prechips' feed-factor table starts there (shop/common.toml).
+LIGHTEST_TOOTH_MM = 0.001 * IN
 PATH_MM = 0.25
 # A polyline keeps a point wherever dropping it would move the path by more.
 CHORD_MM = 0.003
@@ -275,6 +288,16 @@ def _resolve(plan: dict[str, Any], value: Any, what: str) -> float:
 def _cut(plan: dict[str, Any], name: str, key: str) -> float:
     """Field ``key`` of the plan's milling cut ``name``."""
     return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
+
+
+def _chip_load(plan: dict[str, Any], shop: dict[str, Any], name: str) -> float:
+    """Millimetres a tooth, from the shop setting ``name``'s operation names."""
+    return float(shop["settings"][_op_with_cut(plan, name)[0]["settings"]]["chip_load_mm_per_tooth"])
+
+
+def _section(plan: dict[str, Any], name: str) -> float:
+    """The section (mm²) the plan's milling cut ``name`` declares."""
+    return _cut(plan, name, "axial_doc_mm") * _cut(plan, name, "radial_woc_mm")
 
 
 def _setting(
@@ -643,7 +666,7 @@ def _collapsed(a: Any) -> Any:
 class _Path:
     """Moves of one operation in the side's own coordinates (x across, z
     along the pivot, h over the mid-plane): ``("R", x, z, h)`` rapid,
-    ``("F", x, z, h)`` feed."""
+    ``("F", x, z, h)`` feed, ``("W", x, z, h)`` the slower feed (a wide or heavy cut)."""
 
     def __init__(self, top: float, clear: float) -> None:
         self.top, self.clear = top, clear
@@ -685,7 +708,7 @@ class _Path:
     def gcode(self, sign: float) -> list[str]:
         """G-code in the side's work frame: X = z, Y = ``sign`` × x, Z = h
         under the top."""
-        lines, fed = [f"G0 Z{_r(self.clear - self.top):.3f}"], False
+        lines, fed = [f"G0 Z{_r(self.clear - self.top):.3f}"], None
         last: tuple[Any, Any, Any] = (None, None, _r(self.clear - self.top))
         for kind, x, z, h in self.moves:
             here = (_r(z), _r(sign * x), _r(h - self.top))
@@ -700,12 +723,208 @@ class _Path:
             )
             if kind == "R":
                 lines.append(f"G0{words}")
-                fed = False
+                fed = None
             else:
-                lines.append(f"G1{words}" + ("" if fed else " F{feed}"))
-                fed = True
+                feed = "{plunge}" if kind == "W" else "{feed}"
+                lines.append(f"G1{words}" + ("" if fed == feed else f" F{feed}"))
+                fed = feed
             last = here
         return lines
+
+
+class _Met:
+    """What a cutter meets as it runs a path over the blank, on a height
+    field of ``CELL_MM`` squares it cuts as it goes."""
+
+    def __init__(self, x: tuple[float, float], z: tuple[float, float], top: float) -> None:
+        self.xs = np.arange(x[0] + CELL_MM / 2, x[1], CELL_MM)
+        self.zs = np.arange(z[0] + CELL_MM / 2, z[1], CELL_MM)
+        self.h = np.full((len(self.xs), len(self.zs)), float(top))
+
+    def run(
+        self, moves: list[tuple[str, float, float, float]], radius: float, ball: bool = False
+    ) -> list[tuple[int, Any, float, float, float, float]]:
+        """Run ``moves``, one row per millimetre of feed (and per straight
+        descent): its move, where it ends, its length, the deepest stock it
+        meets, and the section (mm²) and width (mm) of the stock it takes off,
+        averaged over the TRAVEL_MM up to there."""
+        rows: list[tuple[int, Any, float, float, float, float]] = []
+        # Length, volume and area of the steps of this feed run still in reach.
+        back: list[tuple[float, float, float]] = []
+        at: Any = None
+        for index, (kind, *end) in enumerate(moves):
+            start, at = at, np.array(end)
+            if kind == "R" or start is None:
+                back = []
+                continue
+            flat = math.dist(start[:2], at[:2])
+            count = max(1, math.ceil(flat))
+            for k in range(count):
+                a = start + (at - start) * k / count
+                b = start + (at - start) * (k + 1) / count
+                volume, area, deep = self._take(a, b, radius, ball)
+                # Along the path, down a wall too: the feed is.
+                length = math.dist(a, b)
+                if flat < 1e-6:
+                    rows.append((index, b, 0.0, deep, 0.0, 0.0))
+                    continue
+                back.append((length, volume, area))
+                while sum(step[0] for step in back[1:]) >= TRAVEL_MM - 1e-6:
+                    back.pop(0)
+                reach = max(sum(step[0] for step in back), 1.0)
+                rows.append((
+                    index, b, length, deep,
+                    sum(step[1] for step in back) / reach,
+                    min(sum(step[2] for step in back) / reach, 2 * radius),
+                ))
+        return rows
+
+    def _take(self, a: Any, b: Any, radius: float, ball: bool) -> tuple[float, float, float]:
+        low = min(a[2], b[2])
+        i = np.searchsorted(self.xs, (min(a[0], b[0]) - radius, max(a[0], b[0]) + radius))
+        j = np.searchsorted(self.zs, (min(a[1], b[1]) - radius, max(a[1], b[1]) + radius))
+        here = self.h[i[0]:i[1], j[0]:j[1]]
+        if not here.size or low >= here.max() - 1e-3:
+            return 0.0, 0.0, 0.0
+        x, z = self.xs[i[0]:i[1], None], self.zs[None, j[0]:j[1]]
+        dx, dz = b[0] - a[0], b[1] - a[1]
+        square = dx * dx + dz * dz
+        along = np.clip(((x - a[0]) * dx + (z - a[1]) * dz) / square, 0.0, 1.0) if square else 0.0
+        off = (x - a[0] - along * dx) ** 2 + (z - a[1] - along * dz) ** 2
+        floor = low + (radius - np.sqrt(np.clip(radius**2 - off, 0.0, None)) if ball else 0.0 * off)
+        cut = (off < radius**2) & (here > floor + 1e-3)
+        if not cut.any():
+            return 0.0, 0.0, 0.0
+        depth = (here - floor)[cut]
+        here[cut] = floor[cut]
+        cell = CELL_MM**2
+        return float(depth.sum()) * cell, float(cut.sum()) * cell, float(depth.max())
+
+
+def _slow(path: _Path, met: _Met, radius: float, over: Any, ball: bool = False) -> None:
+    """Run ``path``'s feed at the slower one (kind "W") wherever ``over`` the
+    section and width met there, and straight down into stock."""
+    rows = met.run(path.moves, radius, ball)
+    heavy = [
+        deep > LIGHT_MM and (length == 0.0 or over(section, width))
+        for _index, _at, length, deep, section, width in rows
+    ]
+    out: list[tuple[str, float, float, float]] = []
+    n = 0
+    for index, move in enumerate(path.moves):
+        if n == len(rows) or rows[n][0] != index:
+            out.append(move)
+            continue
+        while n < len(rows) and rows[n][0] == index:
+            # A millimetre early and a millimetre long.
+            out.append(("W" if any(heavy[max(n - 1, 0) : n + 2]) else "F", *rows[n][1]))
+            n += 1
+    path.moves = _straight(out)
+
+
+def _level_down(path: _Path, met: _Met, radius: float, section: float, ball: bool = False) -> None:
+    """Where ``path`` meets more than ``section`` (mm²) of stock, run that
+    stretch in levels first: up over where it starts (the cutter has just cut
+    there), along it that much higher, back the same way, down to the next
+    level, and last the stretch itself. Over the same line the cutter only
+    ever stands higher, so nothing it leaves is touched."""
+    out: list[tuple[str, float, float, float]] = []
+    k = 0
+    while k < len(path.moves):
+        if path.moves[k][0] == "R":
+            out.append(path.moves[k])
+            k += 1
+            continue
+        last = k
+        while last + 1 < len(path.moves) and path.moves[last + 1][0] != "R":
+            last += 1
+        # One feed run, from the rapid it leaves.
+        run = [out[-1], *path.moves[k : last + 1]]
+        before = met.h.copy()
+        for _again in range(LEVELLINGS):
+            rows = met.run(run, radius, ball)
+            if not any(row[4] > section for row in rows):
+                break
+            met.h[:] = before
+            run = [run[0], *_levelled(rows, section)]
+        else:
+            raise ValueError(f"a cut still meets more than {section:.2f} mm² after {LEVELLINGS} levellings")
+        out += run[1:]
+        k = last + 1
+    path.moves = out
+
+
+def _levelled(steps: list[Any], section: float) -> list[tuple[str, float, float, float]]:
+    """The feed run ``steps`` read, each stretch over ``section`` in levels
+    first."""
+    spans: list[list[int]] = []
+    for n, row in enumerate(steps):
+        if row[4] <= section:
+            continue
+        # The section is read over the travel before it, so start there.
+        first, travel = n, 0.0
+        while first > 0 and travel < TRAVEL_MM + 1.0 and steps[first - 1][2] > 0.0:
+            travel += steps[first][2]
+            first -= 1
+        if spans and first <= spans[-1][1] + 2:
+            spans[-1][1] = n
+        else:
+            spans.append([first, n])
+    out: list[tuple[str, float, float, float]] = []
+    done = 0
+    for first, end in spans:
+        out += [("F", *step[1]) for step in steps[done:first]]
+        # steps[first] ends where the levels start.
+        taken = steps[first : end + 1]
+        line = [step[1] for step in taken]
+        worst = max(taken, key=lambda step: step[4])
+        count, deep = math.ceil(worst[4] / section), worst[3]
+        out.append(("F", *line[0]))
+        for level in range(count - 1, 0, -1):
+            raised = [("F", q[0], q[1], q[2] + deep * level / count) for q in line]
+            out += raised + raised[-2::-1]
+        out += [("F", *q) for q in line]
+        done = end + 1
+    out += [("F", *step[1]) for step in steps[done:]]
+    return _straight(out)
+
+
+def _surfacing(surface: _Surface, s: dict[str, Any]) -> tuple[_Path, _Path, _Path]:
+    """The rough, finish and round paths of a side, in order on ``blank``:
+    the rough's wide moves at the full-width feed, the finish and the round
+    slowed where they meet more than their declared section, in levels where
+    slowing is not enough."""
+    rough, finish, round_ = _rough(surface, s), _finish(surface, s), _round(surface, s)
+    met = _Met(*s["blank"], surface.g["top"])
+    _slow(rough, met, s["rough_dia"] / 2, lambda _section, width: width > s["rough_woc"] + CELL_MM)
+    for path, dia, most, slower, ball in (
+        (finish, s["finish_dia"], s["finish_section"], s["finish_slower"], False),
+        (round_, s["ball_dia"], s["round_section"], s["round_slower"], True),
+    ):
+        # At the slower feed the same load takes that much more section.
+        before = met.h.copy()
+        _level_down(path, met, dia / 2, most / slower, ball)
+        met.h[:] = before
+        _slow(path, met, dia / 2, lambda section, _width, most=most: section > most, ball)
+    return rough, finish, round_
+
+
+def _straight(moves: list[tuple[str, float, float, float]]) -> list[tuple[str, float, float, float]]:
+    """``moves`` without the feed points standing on the line between their
+    neighbours (a stretch cut into millimetres put back together)."""
+    out: list[tuple[str, float, float, float]] = []
+    for move in moves:
+        while len(out) >= 2 and out[-1][0] == move[0] != "R":
+            a, b, c = (np.array(m[1:]) for m in (out[-2], out[-1], move))
+            chord, part = c - a, b - a
+            length = float(np.linalg.norm(chord))
+            along = float(part @ chord) / length if length > 1e-9 else -1.0
+            if not 0.0 <= along <= length or float(np.linalg.norm(part - along * chord / length)) > 1e-6:
+                break
+            out.pop()
+        if not out or out[-1][1:] != move[1:] or out[-1][0] == "R" or move[0] == "R":
+            out.append(move)
+    return out
 
 
 def _thin(points: Any) -> Any:
@@ -1045,7 +1264,11 @@ def _rough(surface: _Surface, s: dict[str, Any]) -> _Path:
                     raise ValueError(
                         "the fine levels' entry is not clear of the cylinder"
                     )
-                path.enter(lead, float(line[0][1]), level)
+                # Down on the bay's second line, then sideways into the strip
+                # the coarse levels' lines leave along the rib's wall.
+                second = min(z for z in bay_stations if z > float(line[0][1]) + s["rough_woc"] / 2)
+                path.enter(lead, second, level)
+                path.cut(lead, float(line[0][1]))
                 path.follow(line)
                 path.cut(lead, float(line[-1][1]))
         ok, lines = _lines(surface, grid, level, radius, allowance, stations)
@@ -1938,8 +2161,6 @@ def context(
         "ball_overrun": BALL_OVERRUN_MM,
         "ball_stop": BALL_STOP_MM,
     }
-    surface = _Surface(g)
-    rough, finish, round_ = _rough(surface, s), _finish(surface, s), _round(surface, s)
 
     clear = CLAMP_TOP_MM + CLEAR_OVER_MM
     speeds = {
@@ -1966,6 +2187,17 @@ def context(
     e_end = [g["z_plus"] + (v - body) / 2 for v in length]
     far_end = [e - v for e, v in zip(e_end, length)]
     width_max = p["gate_width_max_mm"]
+    # The longest and widest blank the gate passes, as the three files meet it.
+    # (the body in the middle of its width, as Setup 4 zeroes it).
+    p_side = (width_max + g["plate_w"] + g["tip_x"] - g["boss_r"]) / 2
+    s["blank"] = ((p_side - width_max, p_side), (far_end[1], e_end[1]))
+    s["finish_section"] = _section(plan, "side a finish full width")
+    s["finish_slower"] = LIGHTEST_TOOTH_MM / _chip_load(plan, shop, "side a finish")
+    s["round_slower"] = LIGHTEST_TOOTH_MM / _chip_load(plan, shop, "side a round")
+    s["round_section"] = _section(plan, "side a round full width")
+    wide_feed = FULL_WIDTH_FEED * _setting(plan, shop, "side a rough")[1]
+    _agree(plan, "rough_full_width_feed_per_min_mm", wide_feed)
+    rough, finish, round_ = _surfacing(_Surface(g), s)
 
     # Fixtures (side A); side B mirrors Y.
     def table_boxes(sign: float) -> list[dict[str, Any]]:
@@ -2354,7 +2586,8 @@ def context(
                 frame,
                 f"side {side} rough",
                 [[f"{side}_rough", f"side {side.upper()} rough", rough.gcode(sign)]],
-            ),
+            )
+            | {"plunge": wide_feed},
             section(
                 "em-quarter",
                 speeds["finish"],
@@ -2362,7 +2595,8 @@ def context(
                 frame,
                 f"side {side} finish",
                 [[f"{side}_finish", f"side {side.upper()} finish", finish.gcode(sign)]],
-            ),
+            )
+            | {"plunge": speeds["finish"][1] * s["finish_slower"]},
             section(
                 "ball-quarter",
                 speeds["round"],
@@ -2370,7 +2604,8 @@ def context(
                 frame,
                 f"side {side} round",
                 [[f"{side}_round", f"side {side.upper()} round", round_.gcode(sign)]],
-            ),
+            )
+            | {"plunge": speeds["round"][1] * s["round_slower"]},
         ]
     jobs += [
         section(

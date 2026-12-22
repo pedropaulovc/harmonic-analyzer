@@ -275,6 +275,10 @@ em_3_8_projection_mm = 57.15
 # "x reference entry" at the setting's .0025 and the whole diameter: more than it is.
 x_reference_entry_feed_per_tooth_mm = 0.0254
 x_reference_entry_feed_per_min_mm = 213.36   # × 3 flutes × 2800 rpm (cam.py checks it).
+# The 1/2 in rough where it meets more than its .200 in stepover (the first
+# line of a level, the links): the Haas chart takes 20 % off the side-milling
+# chip load at full width (shop/common.toml, the 03-0060 slotting setting).
+rough_full_width_feed_per_min_mm = 773.7856
 clamp_stud_past_toe_min_mm = 57.15
 stub_parallel_mm = 12.7
 insert_shank_min_mm = 10.9       # Lower bound of finished shank height over vise bed in Setup 7.
@@ -524,7 +528,10 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Level by level across the bar, .020 left on every surface, to just past the axis's plane."
-milling_cuts = [{ name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] },
+  { name = "side a rough full width", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "finish-side-a"
@@ -541,7 +548,10 @@ gauge_checks = [
   { gauge = "mill-z-dro", offset_band_mm = [-18.994, -18.598], nominal_mm = "{{process.faced_thickness_mm}}" },
 ]
 diagram = { file = "diagrams/a-finish.svg", alt = "To scale, a section across the bar in a bay, A up: the side A half left by the rough, the 1/4 in end mill on a finish pass over the plate's face." }
-milling_cuts = [{ name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side a finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] },
+  { name = "side a finish full width", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 6.35, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "round-side-a"
@@ -553,7 +563,10 @@ fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-gray-iron"
 instruction = "Run sm-summing-lever-05-side-a-round: `M6 T3`, the 1/4 in ball end mill ({{process.ball_insert_projection_mm:in.2f}} out); set 2800. Passes across the pivot axis and around the boss base: the cylinder, the ribs' crests, and all R{{cad.ribs_corner_r_in:.2dot}} body fillets."
 diagram = { file = "diagrams/a-round.svg", alt = "To scale, a section across the bar in a bay, A up: the 1/4 in ball end mill on a pass over the cylinder." }
-milling_cuts = [{ name = "side a round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side a round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] },
+  { name = "side a round full width", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.8, radial_woc_mm = 6.35, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "spot-holes"
@@ -921,7 +934,10 @@ sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
 instruction = "Run sm-summing-lever-08-side-b-rough (T1, set 2800), as {{setup.side-a-rough-finish}}'s rough, mirrored."
-milling_cuts = [{ name = "side b rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side b rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] },
+  { name = "side b rough full width", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "finish-side-b"
@@ -935,7 +951,10 @@ instruction = "Run sm-summing-lever-09-side-b-finish (T2, {{process.quarter_mill
 inspection = "Readings {{process.plate_min_mm:in.3dot}}–{{process.plate_max_mm:in.4dot}}. Over: `M6 T99` (no Measure tool), Z zero + setter reference on B at E's block, `G10 L20 P1 Z<the DRO Z + largest − {{cad.plate_underside_thickness_nominal_in:.4dot}}>` (largest − the plate), Setter reference with current tool; -09, read again; `M6 T99`, Z zero + setter reference there. Under: scrap."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.plate_min_mm}}", "{{process.plate_max_mm}}"] }]
 diagram = { file = "diagrams/b-finish.svg", alt = "To scale, a section across the bar in a bay, B up: side A's half finished below, the 1/4 in end mill on a finish pass over the plate's B face." }
-milling_cuts = [{ name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side b finish", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 3.81, traverse_mm = [-87.0, 81.0] },
+  { name = "side b finish full width", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.508, radial_woc_mm = 6.35, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "round-side-b"
@@ -947,7 +966,10 @@ fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-gray-iron"
 instruction = "Run sm-summing-lever-10-side-b-round (T3, {{process.ball_insert_projection_mm:in.2f}} out; set 2800)."
 diagram = { file = "diagrams/b-round.svg", alt = "To scale, a section across the bar in a bay, B up: the 1/4 in ball end mill on a pass over the cylinder." }
-milling_cuts = [{ name = "side b round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] }]
+milling_cuts = [
+  { name = "side b round", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.508, radial_woc_mm = 0.7, traverse_mm = [-87.0, 81.0] },
+  { name = "side b round full width", kind = "slot", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 0.8, radial_woc_mm = 6.35, traverse_mm = [-87.0, 81.0] },
+]
 
 [[setups.operations]]
 id = "tap-boss"
