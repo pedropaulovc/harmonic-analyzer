@@ -18,7 +18,7 @@
 #   so the web face is square to the bore.
 # - Setup 3, lathe chucking 2 (on the boss, the web face on the jaw fronts):
 #   face the back face to each gear's running-sum aim (the part's process
-#   note); gears numbered 0-19 in envelopes, a tally card.
+#   note); gears numbered 0-19 in envelopes, the thickness card.
 # - Setup 4, lathe: ten blanks on the gang arbor (back faces toward the
 #   shoulder, the C175 collar and the nut at 33 in-lb), the arbor between the
 #   3-jaw on its grip and the live centre; the ten rims turned to the tips'
@@ -204,7 +204,8 @@ rows = [
   ["Make first", "The cam fixture kit MHA-DT-12-TL-01 (sheet MHA-DT-12-TL-00, steps 1–14 at the bench) before {{setup.turn-cam-fixture-mha}}. From the keyed arbor kit MHA-DT-03-TL-05: the C175 collar MHA-DT-03-TL-04 and the nut MHA-DT-03-TL-VN-50. Between Setups {{setup.chucking-1-cam-face:d}} and {{setup.load-ten-blanks-gang:d}}: the gang arbor MHA-DT-12-TL-04 (its traveler), its seat turned to the bores reamed in {{setup.chucking-1-cam-face}}."],
   ["Faces", "Cam face: faced first ({{setup.chucking-1-cam-face}}), the cam's end. Web face: the boss's shoulder, the rim's face on the cam side. Back face: faced last ({{setup.chucking-2-face-back}}), flat across the gear; on the arbor it faces the shoulder."],
   ["Two loads", "Gears 0–9, then gears 10–19: Setups {{setup.load-ten-blanks-gang:d}}–{{setup.bench-deburr-accept-teeth:d}} run once for each load, the zeros and the depth check taken again. {{setup.turn-cam-fixture-mha}} after both loads."],
-  ["Gear numbers", "Gears 0–19 live in numbered envelopes from {{setup.chucking-2-face-back}}, miked thickness on the tally card (no mark on a gear). {{setup.chucking-2-face-back}} aims gear k at .3000 minus earlier gears' summed deviations (clamped to {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}, inside the {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} band so a three-point mean stays off the scrap floor; replacements use the other 19) so the twenty stack to 6.000."],
+  ["Gear numbers", "Gears 0–19 live in numbered envelopes from {{setup.chucking-2-face-back}} (no mark on a gear). The thickness card there gives each gear's aim, so the twenty stack to 6.000; the aim stays {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}, off the scrap limits."],
+  ["Cards", "Filled on these sheets: gears 0–19 ({{op.face-back-to-thickness}}), a replacement gear ({{op.replacement-aim}}), and one index card a load ({{op.index-card-load-1}}, {{op.index-card-load-2}}). A further load, of replacements: print its index card's sheet again."],
 ]
 
 [cad]
@@ -774,12 +775,42 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: the AR tool touched on the back face, DRO Z0. Face it in skims until it cleans up all round. Out of the chuck, mike over the boss: T; chuck it again, touch, Z0. Face to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out, mike at three places 120° apart (mean m); chuck again, touch, Z0; one skim to Z−<m − the aim>; mike the three again, the mean on the card."
+instruction = "Spindle stopped: the AR tool touched on the back face, DRO Z0. Face it in skims until it cleans up all round. Out of the chuck, mike over the boss: T; chuck it again, touch, Z0. Face to Z−<T − the aim − {{process.thickness_rough_over_in:.3dot}}>. Out, mike at three places 120° apart (mean m); chuck again, touch, Z0; one skim to Z−<m − the aim>; mike the three again, and the rim beside each: the gear's row on the card."
 settings = "lathe-ar-c360"
 power_feed = "cross"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
-inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} at the three places. The aim is an in-process target: off it but in band, the gear is good and the next gear's aim takes it up. Over: skim. Under either: scrap; saw another slice."
+inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}} and rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}} at the three places. The aim is an in-process target: off it but in band, the gear is good and the next gear's aim takes it up. Over: skim. Under either: scrap, its row left blank for the next slice."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]
+# The thickness card (owner ruling 2026-12-21, #4731 DT-12). Sum before: the
+# deviations (mean less .3000) of the gears before this one, signed: the row
+# above's Sum before plus its Mean less .3000. The aim is .3000 less that sum,
+# held inside thickness_aim_min_in..thickness_aim_max_in; what the clamp holds
+# back stays in the sum for the next gear. The All 20 row's sum is the stack
+# less 6.000 and starts a replacement's arithmetic. test_dt_cylinder_gear_process.py
+# fills both cards from a worked example.
+table = { columns = ["Gear", "Sum before", "Aim", "T1", "T2", "T3", "Mean", "Mean − .3000", "Rim 1", "Rim 2", "Rim 3"], rows = [
+  ["0", ".0000", ".3000", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["1", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["2", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["3", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["4", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["5", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["6", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["7", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["8", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["9", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["10", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["11", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["12", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["13", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["14", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["15", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["16", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["17", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["18", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["19", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["All 20", "____", "—", "—", "—", "—", "—", "—", "—", "—", "—"],
+] }
 
 [[setups.operations]]
 id = "deburr-bore-back-face"
@@ -789,6 +820,28 @@ tool = "deburr"
 drilling = "none"
 sizing = "other"
 instruction = "Spindle stopped: break the bore's edge at the back face with the countersink, a turn by hand (.010 MAX). Into its envelope."
+
+[[setups.operations]]
+id = "next-gear-aim"
+cut_kind = "other"
+instruction = "The next gear's row on the card ({{op.face-back-to-thickness}}), before its slice goes in the chuck: Sum before = the row above's Sum before + its (Mean − .3000), signs kept. Aim = .3000 − Sum before; under {{process.thickness_aim_min_in:.4dot}}, aim {{process.thickness_aim_min_in:.4dot}}; over {{process.thickness_aim_max_in:.4dot}}, aim {{process.thickness_aim_max_in:.4dot}}. After gear 19 the same sum goes in the All 20 row."
+
+[[setups.operations]]
+id = "replacement-aim"
+cut_kind = "other"
+instruction = "Only for a gear scrapped after the All 20 sum is written: its replacement's aim, on this card, not the first. Sum of the others = the All 20 sum − each scrapped gear's (Mean − .3000) + each finished replacement's (Mean − .3000), signs kept. Aim = .3000 − that sum, held {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}. Face it by {{op.face-back-to-thickness}}, readings here; then {{op.deburr-bore-back-face}}, into the scrapped gear's envelope."
+table = { columns = ["Gear", "Sum of the others", "Aim", "T1", "T2", "T3", "Mean", "Mean − .3000", "Rim 1", "Rim 2", "Rim 3"], rows = [
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+  ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
+] }
 
 [[setups]]
 id = "load-ten-blanks-gang"
@@ -843,7 +896,7 @@ speed_kind = "spindle"
 tool = "ar"
 drilling = "none"
 sizing = "other"
-instruction = "Spindle stopped: the AR tool's nose on blank 10's rim face toward the tailstock; DRO Z{{process.rim_end_in:.4dot}} (Z0 on blank 1's back face). Turn the ten rims together from Z+{{process.x_end_in:.4dot}} to Z-.0300 (in the air over the grip): passes of .010 a side, the last two .002, to Ø{{process.tips_aim_in:.3dot}}; the cut is interrupted, light passes. Spindle stopped: mike blanks 1, 5 and 10; write each on the card (the depth check uses them)."
+instruction = "Spindle stopped: the AR tool's nose on blank 10's rim face toward the tailstock; DRO Z{{process.rim_end_in:.4dot}} (Z0 on blank 1's back face). Turn the ten rims together from Z+{{process.x_end_in:.4dot}} to Z-.0300 (in the air over the grip): passes of .010 a side, the last two .002, to Ø{{process.tips_aim_in:.3dot}}; the cut is interrupted, light passes. Spindle stopped: mike blanks 1, 5 and 10; write each on the load's index card ({{setup.cnc-mill-dividing-head}})."
 settings = "dt-lathe-ar-c360-slow"
 power_feed = "longitudinal"
 cut_diameter_mm = "{{process.slice_dia_mm}}"
@@ -853,7 +906,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 [[setups.operations]]
 id = "file-rim-edges"
 cut_kind = "other"
-instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, clear of the turned Ø. Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
+instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, .003 max, clear of the turned Ø. Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
 
 [[setups]]
 id = "cnc-mill-dividing-head"
@@ -967,13 +1020,61 @@ id = "prove-teeth-in-air"
 cut_kind = "other"
 instruction = "First load only: prove dt-cylinder-gear-01-teeth in air before space 1 (set {{process.cutter_rpm:g}}), the head not indexed for it; before shifting Z0 back, MDI `G55` (its `M2` left `G54`)."
 
+# One index card a load (owner ruling 2026-12-21, #4731 DT-12). The trial
+# spaces are apart from the circuit: spaces 1 and 61 are cut in the trial and
+# run again in the circuit, where they must cut no chips. The circuit's boxes
+# run in cutting order, 62 to 120, then 1 to 61.
+[[setups.operations]]
+id = "index-card-load-1"
+cut_kind = "other"
+instruction = "First load only, gears 0–9: its index card. The trial runs ({{op.cut-trial-spaces}} to {{op.deepen-trial-spaces}}) tick only the Trial rows; the circuit's 120 boxes stay empty until {{op.cut-teeth}}."
+table = { columns = ["Gears 0–9", "Tick each run as it ends"], rows = [
+  ["Tips", "blank 1 Ø____ blank 5 Ø____ blank 10 Ø____"],
+  ["Trial, first run", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Trial, deeper", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Trial, again", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Circuit 62–73", "☐  62 ☐  63 ☐  64 ☐  65 ☐  66 ☐  67 ☐  68 ☐  69 ☐  70 ☐  71 ☐  72 ☐  73"],
+  ["Circuit 74–85", "☐  74 ☐  75 ☐  76 ☐  77 ☐  78 ☐  79 ☐  80 ☐  81 ☐  82 ☐  83 ☐  84 ☐  85"],
+  ["Circuit 86–97", "☐  86 ☐  87 ☐  88 ☐  89 ☐  90 ☐  91 ☐  92 ☐  93 ☐  94 ☐  95 ☐  96 ☐  97"],
+  ["Circuit 98–109", "☐  98 ☐  99 ☐ 100 ☐ 101 ☐ 102 ☐ 103 ☐ 104 ☐ 105 ☐ 106 ☐ 107 ☐ 108 ☐ 109"],
+  ["Circuit 110–120, 1", "☐ 110 ☐ 111 ☐ 112 ☐ 113 ☐ 114 ☐ 115 ☐ 116 ☐ 117 ☐ 118 ☐ 119 ☐ 120 ☐   1"],
+  ["Circuit 2–13", "☐   2 ☐   3 ☐   4 ☐   5 ☐   6 ☐   7 ☐   8 ☐   9 ☐  10 ☐  11 ☐  12 ☐  13"],
+  ["Circuit 14–25", "☐  14 ☐  15 ☐  16 ☐  17 ☐  18 ☐  19 ☐  20 ☐  21 ☐  22 ☐  23 ☐  24 ☐  25"],
+  ["Circuit 26–37", "☐  26 ☐  27 ☐  28 ☐  29 ☐  30 ☐  31 ☐  32 ☐  33 ☐  34 ☐  35 ☐  36 ☐  37"],
+  ["Circuit 38–49", "☐  38 ☐  39 ☐  40 ☐  41 ☐  42 ☐  43 ☐  44 ☐  45 ☐  46 ☐  47 ☐  48 ☐  49"],
+  ["Circuit 50–61", "☐  50 ☐  51 ☐  52 ☐  53 ☐  54 ☐  55 ☐  56 ☐  57 ☐  58 ☐  59 ☐  60 ☐  61"],
+  ["Circuit, no chips", "☐ space 1 ☐ space 61"],
+] }
+
+[[setups.operations]]
+id = "index-card-load-2"
+cut_kind = "other"
+instruction = "Second load only, gears 10–19: its index card. The trial runs ({{op.cut-trial-spaces}} to {{op.deepen-trial-spaces}}) tick only the Trial rows; the circuit's 120 boxes stay empty until {{op.cut-teeth}}."
+table = { columns = ["Gears 10–19", "Tick each run as it ends"], rows = [
+  ["Tips", "blank 1 Ø____ blank 5 Ø____ blank 10 Ø____"],
+  ["Trial, first run", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Trial, deeper", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Trial, again", "☐ space 1 ☐ space 61 P1 ____ P10 ____"],
+  ["Circuit 62–73", "☐  62 ☐  63 ☐  64 ☐  65 ☐  66 ☐  67 ☐  68 ☐  69 ☐  70 ☐  71 ☐  72 ☐  73"],
+  ["Circuit 74–85", "☐  74 ☐  75 ☐  76 ☐  77 ☐  78 ☐  79 ☐  80 ☐  81 ☐  82 ☐  83 ☐  84 ☐  85"],
+  ["Circuit 86–97", "☐  86 ☐  87 ☐  88 ☐  89 ☐  90 ☐  91 ☐  92 ☐  93 ☐  94 ☐  95 ☐  96 ☐  97"],
+  ["Circuit 98–109", "☐  98 ☐  99 ☐ 100 ☐ 101 ☐ 102 ☐ 103 ☐ 104 ☐ 105 ☐ 106 ☐ 107 ☐ 108 ☐ 109"],
+  ["Circuit 110–120, 1", "☐ 110 ☐ 111 ☐ 112 ☐ 113 ☐ 114 ☐ 115 ☐ 116 ☐ 117 ☐ 118 ☐ 119 ☐ 120 ☐   1"],
+  ["Circuit 2–13", "☐   2 ☐   3 ☐   4 ☐   5 ☐   6 ☐   7 ☐   8 ☐   9 ☐  10 ☐  11 ☐  12 ☐  13"],
+  ["Circuit 14–25", "☐  14 ☐  15 ☐  16 ☐  17 ☐  18 ☐  19 ☐  20 ☐  21 ☐  22 ☐  23 ☐  24 ☐  25"],
+  ["Circuit 26–37", "☐  26 ☐  27 ☐  28 ☐  29 ☐  30 ☐  31 ☐  32 ☐  33 ☐  34 ☐  35 ☐  36 ☐  37"],
+  ["Circuit 38–49", "☐  38 ☐  39 ☐  40 ☐  41 ☐  42 ☐  43 ☐  44 ☐  45 ☐  46 ☐  47 ☐  48 ☐  49"],
+  ["Circuit 50–61", "☐  50 ☐  51 ☐  52 ☐  53 ☐  54 ☐  55 ☐  56 ☐  57 ☐  58 ☐  59 ☐  60 ☐  61"],
+  ["Circuit, no chips", "☐ space 1 ☐ space 61"],
+] }
+
 [[setups.operations]]
 id = "cut-trial-spaces"
 speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Unlock the head's spindle; seat the index pin clockwise into a hole (every crank turn clockwise, never back; tally spaces 1–120), lock: space 1. Run dt-cylinder-gear-01-teeth (set {{process.cutter_rpm:g}}) through the ten rims; it ends at Y{{process.y_index_in:.4dot}}. Unlock, {{process.opposite_turns:g}} whole crank turns (space 61), lock, and run it again."
+instruction = "Unlock the head's spindle; seat the index pin clockwise into a hole (every crank turn clockwise, never back), lock: space 1. Run dt-cylinder-gear-01-teeth (set {{process.cutter_rpm:g}}) through the ten rims; it ends at Y{{process.y_index_in:.4dot}}. Unlock, {{process.opposite_turns:g}} whole crank turns (space 61), lock, and run it again."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"
@@ -1014,7 +1115,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Space 61 at the cutter. Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on), lock, tick the space. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
+instruction = "Space 61 at the cutter. Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): tick each space on the load's card as its run ends; between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on), lock. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"
@@ -1023,7 +1124,7 @@ milling_cuts = [
   { name = "spaces rough", kind = "side", phase = "rough", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 10, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.rough_plunge_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
   { name = "spaces finish", kind = "side", phase = "finish", cutter_dia_mm = "{{process.cutter_dia_mm}}", flutes = 10, axial_doc_mm = "{{process.space_width_mm}}", radial_woc_mm = "{{process.plunge_mm}}", rpm = 323, feed_mm_min = "{{process.cutter_feed_mm_min}}", traverse_mm = [0.0, "{{process.rim_end_mm}}"] },
 ]
-inspection = "120 spaces ticked; the runs in spaces 1 and 61 cut no chips: the circle closed. Chips there, or a thin tooth where it closed: the index was miscounted; the load is scrap, ten more blanks from {{setup.saw-slices}}."
+inspection = "The card's 120 circuit boxes ticked; the runs in spaces 1 and 61 cut no chips: the circle closed. Chips there, or a thin tooth where it closed: the index was miscounted; the load is scrap, ten more blanks from {{setup.saw-slices}}."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -1097,7 +1198,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips. Leave the notched space's tooth-tip corners sharp (edge break .003 max: the TL-00 clock pin seats on those flanks just under the tips, and a larger break or burr shifts the cam phase)."
+instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips. Take .003 max off the notched space's tooth-tip corners until the cam is turned ({{setup.turn-cam-fixture-mha}}): the TL-00 clock pin seats just under them, and a larger break or a burr shifts the cam's phase."
 
 [[setups.operations]]
 id = "check-tooth-runout"
@@ -1105,7 +1206,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (confirm the tips clear the plate; if not, stand the 1-2-3 blocks on their 2.000 faces). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
+instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (its top {{process.mandrel_top_min_in:.2dot}} or more over the plate; if not, stand the 1-2-3 blocks on their 2.000 faces). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
 inspection = "Runout: largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under ({{cad.tips_runout_max_mm:.3f}} mm). Over: scrap the gear; its replacement comes from a further load of ten (Setups {{setup.saw-slices:d}}–{{setup.cnc-mill-dividing-head:d}}), faced to the set's shortfall ({{setup.chucking-2-face-back}})."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
@@ -1117,7 +1218,7 @@ uses = ["fixture", "torque-driver", "dti", "gauge-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 15–24. Each gear on it by steps 25–31: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit — supersedes TL-00 step 30's hand-snug hex-key wording; check the gear does not turn counter-clockwise by hand)."
+holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 15–24. Each gear on it by steps 25–31: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, step 30's screw to {{process.cam_clamp_torque_in_lb:g}} in-lb dry on the torque driver, not by hand key (5/32 hex bit; check the gear does not turn counter-clockwise by hand)."
 zero = { offset = "Carriage DRO", z = "each gear's own web face (re-touched per gear; matched-set thicknesses vary)" }
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; each gear's own web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
@@ -1153,12 +1254,12 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on the card. Then steps 33–34 of the sheet."
+instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on its envelope. Then MHA-DT-12-TL-00 steps 33–34."
 diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps (re-torqued to {{process.cam_clamp_torque_in_lb:g}} in-lb dry) and skim. Under: scrap the gear; its replacement as in {{op.check-tooth-runout}}. Gears 0 and 10 (the first of each load): through {{setup.bench-throw-phase-edges}} now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back on the fixture as Holding and skim. Under: scrap the gear; its replacement as in {{op.check-tooth-runout}}. Gears 0 and 10 (the first of each load): through {{setup.bench-throw-phase-edges}} now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -1181,7 +1282,7 @@ tool = "dial"
 drilling = "none"
 sizing = "other"
 instruction = "Throw: gears 0 and 10 as {{op.finish-cam}} finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
-inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 18–24 before the next."
+inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by MHA-DT-12-TL-00 steps 18–24 before the next."
 gauge_checks = [{ gauge = "dial-indicators", band_mm = [17.18056, 17.38376] }]
 
 [[setups.operations]]
@@ -1191,7 +1292,7 @@ tool = "phase-pin"
 drilling = "none"
 sizing = "other"
 instruction = "Phase: gears 0 and 10 as {{op.finish-cam}} finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
-inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 10–14) before the next."
+inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (MHA-DT-12-TL-00 steps 10–14) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
 [[setups.operations]]
@@ -1212,6 +1313,6 @@ instruction = "Polish the cosmetic faces (the back face, the web face and the ca
 
 [[setups.operations]]
 id = "check-final-thickness"
-instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on the tally card. Wipe each gear clean and dry, and back into its envelope."
+instruction = "Final check, each gear: mike it over the cam (cam face to back face) and across the rim; write the final thickness on its envelope. Wipe each gear clean and dry, and back into its envelope."
 inspection = "Thickness {{cad.cam_face_thickness_min_in:.4dot}}–{{cad.cam_face_thickness_max_in:.4dot}}; rim {{cad.web_face_width_min_in:.3dot}}–{{cad.web_face_width_max_in:.3dot}}. Out: scrap the gear; its replacement as in {{op.check-tooth-runout}}."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_face_thickness_band_mm}}" }, { gauge = "micrometers", band_mm = "{{cad.web_face_width_band_mm}}" }]

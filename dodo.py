@@ -4548,6 +4548,8 @@ def _check_recipe_spec(pytest_cmd: list[str]) -> dict[str, Any]:
                 for pattern in ("*/plan.toml", "*/diagrams/*.svg")
                 for path in sorted(_process_plans.PROCESS_ROOT.glob(pattern))
             ),
+            # test_rod_collet_session holds the staging list to the plans.
+            str(_resolved(_process_plans.PROCESS_ROOT / "rod-collet-session.md")),
             # module_deps_of only walks cad/scripts; comparison tests import
             # sibling tools (and load render_diff via importlib) outside it.
             *(

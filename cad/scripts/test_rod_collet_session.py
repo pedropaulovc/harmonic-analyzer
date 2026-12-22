@@ -31,6 +31,7 @@ import tomllib
 
 import pytest
 
+import _config
 import _process_plans
 import _shop_equipment
 import export_features
@@ -170,3 +171,64 @@ def test_a_member_without_the_session_tools_is_caught() -> None:
     stem, number, plan = _member()
     plan["setups"][number - 1]["uses"] = []
     assert any("uses lacks" in f for f in findings(stem, plan, number))
+
+
+# --- The staging list, cad/process/rod-collet-session.md (#4731) ---
+
+STAGING = (_process_plans.plan_path("dt_crankshaft").parents[1] / "rod-collet-session.md").read_text(encoding="utf-8")
+
+
+def _part_number(stem: str) -> str:
+    return _config.parts(stem.replace("_", "-"))["number"]
+
+
+def _staged() -> list[tuple[int, str, int, str]]:
+    """The list's ticked rows: collet, part number, setup, the setup's title."""
+    rows, collet = [], 0
+    for line in STAGING.splitlines():
+        if line.startswith("## "):
+            size = re.fullmatch(r"## (\d+) mm collet", line)
+            collet = int(size.group(1)) if size else 0
+        elif line.startswith("| ☐ |"):
+            _done, part, number, title = (cell.strip() for cell in line.strip("|").split("|"))
+            rows.append((collet, part, int(number), title))
+    return rows
+
+
+def test_the_staging_list_is_the_session() -> None:
+    """Every member once, under its own collet, and each traveler in setup order."""
+    wanted = []
+    for stem, number in MEMBERS:
+        setup = PLANS[stem]["setups"][number - 1]
+        size = PLANS[stem]["parameters"][COLLET.findall(setup["holding"])[0]]
+        wanted.append((size, _part_number(stem), number, setup["title"]))
+    staged = _staged()
+    assert sorted(staged) == sorted(wanted)
+    for part in {row[1] for row in staged}:
+        numbers = [row[2] for row in staged if row[1] == part]
+        assert numbers == sorted(numbers), part
+    travelers = {row[1] for row in staged}
+    count = {9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}[len(travelers)]
+    words = " ".join(STAGING.split())
+    per_collet = {size: sum(row[0] == size for row in staged) for size in SIZES}
+    assert f"{len(staged)} setups from {count} travelers" in words
+    assert f"{per_collet[7]} in the 7 mm collet, {per_collet[5]} in the 5 mm, {per_collet[12]} in the 12 mm" in words
+
+
+def test_the_staging_list_keeps_each_bars_own_trial() -> None:
+    """A part's staged blank, offcut and ball-turner reading are its plan's."""
+    for stem in {stem for stem, _number in MEMBERS}:
+        p, part = PLANS[stem]["parameters"], _part_number(stem)
+        row = next(line for line in STAGING.splitlines() if line.startswith(f"| {part} | ") and line.count("|") == 6)
+        offcut = f"{p['trial_offcut_in']:.2f}" if "trial_offcut_in" in p else "none"
+        assert row.split("|")[4].strip() == offcut, part
+        length = next(p[key] for key in ("rod_saw_length_in", "saw_length_in", "blank_length_in") if key in p)
+        # The slug's own length is what parting off left.
+        blank = "none" if "slug" in row.split("|")[2] else f"{length:.2f}"
+        assert row.split("|")[3].strip() == blank, part
+        if "ball_turner_rule_in" not in p:
+            continue
+        reading = f"{p['ball_turner_rule_in']:.4f}".lstrip("0")
+        own = f"| {part} | {reading} |" in STAGING
+        section = STAGING.split("### Ball turner near ")[1].split("###")[0]
+        assert own or (section.startswith(reading) and part in section.splitlines()[0]), part
