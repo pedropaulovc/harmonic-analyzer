@@ -17,8 +17,10 @@ import re
 import tomllib
 from pathlib import Path
 
+import numpy as np
 import pytest
 
+import _cam_fixtures
 import _cam_programs
 import _gcode
 import _process_plans
@@ -69,7 +71,8 @@ def _post(ctx: dict, out: Path) -> None:
             if previous != (number, job["rpm"]):
                 text.append(f"M3 S{job['rpm']:g}")
             previous = (number, job["rpm"])
-            text += [line.format(feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}") for line in job["lines"]]
+            feeds = {word: f"{job[word]:.3f}" for word in ("feed", "plunge", "descent") if word in job}
+            text += [line.format(**feeds) for line in job["lines"]]
         if not manual_only:
             text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
@@ -173,6 +176,166 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
+
+
+END_BAR = "fr-harmonic-base-06-end-bar"
+EQUIPMENT = Path(cam_nc.__file__).parents[1] / "config" / "shop-equipment"
+CNC = tomllib.loads((EQUIPMENT / "cnc.toml").read_text(encoding="utf-8"))["cnc"]
+
+
+def _is_fast(m: _gcode.Move) -> bool:
+    return m.motion is _gcode.Motion.LINEAR and m.feed > PLAN["parameters"]["em_feed_mm"] + 1.0
+
+
+def _joined_descents(program: _gcode.Program) -> list[tuple]:
+    """The program's moves as (motion, start, end, centre, feed), a fast part
+    of a descent joined to the slow part that continues it, at the latter's feed."""
+    joined: list[tuple] = []
+    start = None
+    for m in program.moves:
+        if _is_fast(m):
+            assert start is None and m.start[:2] == m.end[:2] and m.end[2] < m.start[2], m
+            start = m.start
+            continue
+        if start is not None:
+            assert m.motion is _gcode.Motion.LINEAR and m.start[:2] == m.end[:2] == start[:2] and m.end[2] < m.start[2], m
+        joined.append((m.motion, start or m.start, m.end, m.centre, m.feed))
+        start = None
+    assert start is None
+    return joined
+
+
+def _fast_descent_faults(program: _gcode.Program, solids: list[dict], *, faced: bool) -> list[str]:
+    """Each fast part of a descent that could meet the end bar or its holding.
+
+    The bar is a height field over the strip the share's columns enter from.
+    ``faced``: it stands as far toward the operator as the first facing pass
+    reaches, whatever its width, placement or zero error, and every pass is
+    credited with the smallest cutter, short by the repeatability and by the
+    whole finish stock (a cutter sprung off). Not ``faced``: the widest raw
+    bar, true to Y0, and no pass along the face credited at all. The tool
+    coming down is the largest shank or cutter, run out, off by the
+    repeatability."""
+    p = PLAN["parameters"]
+    ref = next(t["ref"] for t in PLAN["tools"] if t["id"] == "em-3-8")
+    shank = cam_nc.shank_clearance(PLAN, "em-3-8")
+    holders = tomllib.loads((EQUIPMENT / "holders.toml").read_text(encoding="utf-8"))["holders"]
+    stray = CNC["pm-30mv"]["repeatability_mm"]
+    runout = holders["r8-collets-south-bend-sb1280"]["runout_tir_in"] * 25.4 / 2
+    down = max(shank["shank_radius"], SHOP["tools"][ref]["diameter_mm"] / 2) + runout + stray
+    cut = shank["radius"] - stray - (p["finish_wall_mm"] if faced else 0.0)
+
+    level = [m for m in program.moves if m.motion is _gcode.Motion.LINEAR and m.start[2] == m.end[2] < 0.0]
+    along = next(m for m in level if m.start[1] == m.end[1])
+    front = along.end[1] - cut if faced else -p["bar_width_max_mm"]
+    cell = 0.1
+    xs = np.arange(-p["end_bar_share_half_mm"] - 5.0, p["end_bar_share_half_mm"] + 5.0, cell)
+    ys = np.arange(front - 1.0, -p["end_bar_width_mm"] + 14.0, cell)
+    height = np.where(ys >= front, 0.0, -np.inf)[None, :].repeat(len(xs), axis=0)
+
+    def near(m: _gcode.Move, radius: float) -> tuple[tuple[slice, slice], np.ndarray]:
+        (x0, x1), (y0, y1) = sorted((m.start[0], m.end[0])), sorted((m.start[1], m.end[1]))
+        window = (slice(*np.searchsorted(xs, (x0 - radius, x1 + radius))), slice(*np.searchsorted(ys, (y0 - radius, y1 + radius))))
+        dx = xs[window[0]][:, None] - np.clip(xs[window[0]], x0, x1)[:, None]
+        dy = ys[window[1]] - np.clip(ys[window[1]], y0, y1)
+        return window, np.hypot(dx, dy) <= radius
+
+    faults: list[str] = []
+    floors: dict[tuple[float, float], float] = {}
+    for m in program.moves:
+        if m.motion is _gcode.Motion.LINEAR and m.start[2] == m.end[2]:
+            if m.start[1] == m.end[1] and not faced:
+                continue
+            assert m.start[0] == m.end[0] or m.start[1] == m.end[1], m
+            window, disc = near(m, cut)
+            height[window][disc] = np.minimum(height[window][disc], m.end[2])
+            floors[m.start[:2]] = min(floors.get(m.start[:2], 0.0), m.end[2])
+        if not _is_fast(m):
+            continue
+        where = f"line {m.line}: X{m.end[0]:.3f} Y{m.end[1]:.3f} to Z{m.end[2]:.3f}"
+        if m.end[2] < floors.get(m.end[:2], 0.0) + p["descent_slow_mm"] - 0.01:
+            faults.append(f"{where}: under {p['descent_slow_mm']} above the floor cut there")
+        window, disc = near(m, down)
+        # Off the strip there is bar beside and behind it, open air in front.
+        if m.end[0] - down < xs[0] or m.end[0] + down > xs[-1] or m.end[1] + down > ys[-1]:
+            faults.append(f"{where}: outside the strip the bar is cut in here")
+        if (height[window][disc] > m.end[2]).any():
+            faults.append(f"{where}: meets the bar")
+        x, y = np.array([m.end[0]]), np.array([m.end[1]])
+        for solid in solids:
+            if solid["z"][1] > m.end[2] and _gcode._footprint_distance(solid, x, y)[0] <= _cam_fixtures.QUILL_COLLAR_RADIUS_MM:
+                faults.append(f"{where}: under the spindle, {solid['name']}")
+    return faults
+
+
+def _end_bar_solids(ctx: dict) -> list[dict]:
+    return next(kwargs["solids"] for name, check, kwargs in RECIPE.expectations(ctx) if (name, check) == (END_BAR, "fixtures"))
+
+
+def test_the_end_bars_fast_descents_change_only_the_way_down(ctx, tmp_path, monkeypatch) -> None:
+    """File 06 against the same recipe coming down at the cutting feed all the
+    way: every cut, rapid, feed and direction is the same, and only the share
+    columns' descents past a level already cut have a fast part."""
+    _post(ctx, tmp_path)
+    program = _gcode.read_program(tmp_path / f"{END_BAR}.nc")
+    texts = {path.name: path.read_text(encoding="utf-8") for path in tmp_path.glob("*.nc")}
+    monkeypatch.setattr(RECIPE.Path, "descend", lambda self, x, y, cut_to, z: self.plunge(x, y, z))
+    _post(_context(), tmp_path)
+    slow = _gcode.read_program(tmp_path / f"{END_BAR}.nc")
+
+    assert _joined_descents(program) == _joined_descents(slow)
+    assert not any(_is_fast(m) for m in slow.moves)
+    assert {path.name for path in tmp_path.glob("*.nc") if path.read_text(encoding="utf-8") != texts[path.name]} == {f"{END_BAR}.nc"}
+    fast = [m for m in program.moves if _is_fast(m)]
+    assert fast and max(m.feed for m in fast) <= CNC["pm-30mv-controller"]["max_rate_mm_per_min"]["z"] + 0.1
+
+
+@pytest.mark.parametrize("faced", [True, False], ids=["bar-anywhere-under-the-facing-pass", "widest-raw-bar-never-faced"])
+def test_no_fast_descent_can_touch_the_end_bar_or_its_holding(ctx, tmp_path, faced) -> None:
+    _post(ctx, tmp_path)
+    assert _fast_descent_faults(_gcode.read_program(tmp_path / f"{END_BAR}.nc"), _end_bar_solids(ctx), faced=faced) == []
+
+
+def _top_level_fast(lines: list[str]) -> list[str]:
+    """The first column of the top level dropped at the fast feed."""
+    first = next(i for i, line in enumerate(lines) if line.endswith("F{descent}"))
+    target = next(line for line in reversed(lines[:first]) if re.match(r"G1 Z-\S+ F\{feed\}$", line))
+    index = lines.index(target, lines.index("G0 Z3.0000"))
+    return [*lines[:index], target.replace("{feed}", "{descent}"), *lines[index + 1:]]
+
+
+def _down_inside_the_bar(lines: list[str]) -> list[str]:
+    """Every column entered 8 mm nearer the clamps: the end columns come down
+    along the share's end walls."""
+    out = f"Y{-(PLAN['parameters']['end_bar_width_mm'] + PLAN['parameters']['em_dia_mm'] / 2 + RECIPE.LEAD_MM):.4f}"
+    return [line.replace(out, f"Y{float(out[1:]) + 8.0:.4f}") for line in lines]
+
+
+def _slowed_late(lines: list[str]) -> list[str]:
+    """Every fast part run to 1 mm under the last floor."""
+    return [
+        re.sub(r"Z(-?[\d.]+)", lambda z: f"Z{float(z[1]) - 2.0:.4f}", line) if line.endswith("F{descent}") else line
+        for line in lines
+    ]
+
+
+@pytest.mark.parametrize(
+    ("fault", "caught"),
+    [
+        (_top_level_fast, "above the floor cut there"),
+        (_down_inside_the_bar, "meets the bar"),
+        (_slowed_late, "above the floor cut there"),
+    ],
+)
+def test_an_unsafe_fast_descent_is_caught(ctx, tmp_path, fault, caught) -> None:
+    seeded = copy.deepcopy(ctx)
+    job = next(job for job in seeded["jobs"] if job["key"] == "end_bar")
+    changed = fault(job["lines"])
+    assert changed != job["lines"]
+    job["lines"] = changed
+    _post(seeded, tmp_path)
+    faults = _fast_descent_faults(_gcode.read_program(tmp_path / f"{END_BAR}.nc"), _end_bar_solids(ctx), faced=True)
+    assert any(caught in fault for fault in faults)
 
 
 def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:

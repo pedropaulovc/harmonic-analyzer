@@ -941,7 +941,11 @@ cam" moved the task from Autodesk Fusion Personal, which posted rapids at
 feed, to FreeCAD, whose posts use real G0 above the stock. The PM-30MV
 conversion has ball screws, so faces zigzag (climb on alternate passes).
 Passes that plunge beside the stock plunge at their cutting feed; only
-plunges into metal take the plan's slow feed. The rapid rate is assumed at
+plunges into metal take the plan's slow feed. One exception, `fr_harmonic_base`
+file 06 (owner ruling 2026-12-21, #4727): its share columns come down faster
+past the levels already cut, and at the cutting feed from 1 mm above the last
+floor. A test on the posted motion proves the fast part clear of the largest
+bar. The rapid rate is assumed at
 100 in/min (`_gcode.RAPID_MM_MIN`, until the controller's `$110`/`$111` are
 read). Probing moves and tool changes are not timed.
 
