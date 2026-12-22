@@ -613,8 +613,8 @@ def _wall_path(hx: float, hy: float, corner: float, near: float, s: int, toward:
     run((-hx, near), (-hx, s * (hy - corner)), (-1.0, 0.0))
     for side in (-1, 1):
         if corner > 0:
-            for angle in _samples(0.0, math.pi / 2)[1:]:
-                angle = angle if side < 0 else math.pi / 2 - angle
+            for arc in _samples(0.0, corner * math.pi / 2)[1:]:
+                angle = arc / corner if side < 0 else math.pi / 2 - arc / corner
                 normal = (side * math.cos(angle), s * math.sin(angle))
                 points.append((side * (hx - corner) + corner * normal[0], s * (hy - corner) + corner * normal[1]))
                 inward.append((toward * normal[0], toward * normal[1]))
@@ -2114,10 +2114,18 @@ def context(
         "z": _r(web),
         "cell": 0.1,
     }
-    # The foot half starts on the web the top half's clamping finished.
+    # The foot half starts with the pocket as the top half's clamping left it:
+    # roughed as far as its last station's cutter reached, the web finished as
+    # far as its last floor pass's, the boss standing.
+    pocket_span = [a - g["pocket_x"], g["pocket_x"] - a]
+    last_floor = min(y for y in floor_ys if y >= joint)
     floor_tops = {
         "top": [],
-        "foot": [{"x": [-xs, xs], "y": [-ys, r - joint], "z_top": web}],
+        "foot": [
+            {"x": pocket_span, "y": [a - g["pocket_y"], r - rough_ys[split]], "z_top": floor_rough},
+            {"x": pocket_span, "y": [a - g["pocket_y"], r - last_floor], "z_top": web},
+            {"x": [-boss, boss], "y": [-boss, boss], "z_top": top},
+        ],
     }
     expect: list[list[Any]] = []
     program_names = [name for name, _ops in PROGRAMS]

@@ -380,7 +380,7 @@ def test_a_strip_left_at_the_foot_wall_is_caught(ctx, tmp_path, program, key) ->
     assert moved != lines
     lines[:] = moved
     _post(seeded, tmp_path)
-    found = [f for f in _findings(seeded, tmp_path, program) if f.check == "engagement"]
-    depths = [float(m.group(1)) for f in found if (m := re.search(r"meets ([\d.]+) deep", f.detail))]
+    found = _findings(seeded, tmp_path, program)
+    depths = [float(m.group(1)) for f in found if f.check == "engagement" and (m := re.search(r"meets ([\d.]+) deep", f.detail))]
     assert max(depths) > 20
-    assert "cleared" in {f.check for f in _findings(seeded, tmp_path, program)}
+    assert "cleared" in {f.check for f in found}
