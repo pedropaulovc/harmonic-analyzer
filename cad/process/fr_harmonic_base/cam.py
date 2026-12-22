@@ -139,9 +139,10 @@ LEAD_MM = 1.0
 # it clears the wall.
 SHANK_STANDOFF_MM = 0.1016
 # The end bar's share: how much each rough level leaves on both walls of an
-# inside corner for the finish pass, whose whole front meets it there: under
-# one tooth's advance (context refuses more), over the mill's repeatability.
-CORNER_LEAVE_MM = 0.05
+# inside corner for the finish pass, whose whole front meets it there: along
+# the travel, at most twice this (no corner is under 60°), under one tooth's
+# advance (context refuses more); over the mill's repeatability and runout.
+CORNER_LEAVE_MM = 0.03
 # cam_nc's shank check reads the shank's air on cells this fine, over each
 # end of the end bar and this much of the bar inside it.
 SHANK_CELL_MM = 0.02
@@ -714,7 +715,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
             nodes += [((bxl + dx, back_y), west, True), ((-bxl - dx, back_y), None, True)]
         return [*nodes, ((wall_x, y1), east, True), ((wall_x, share_out), None, False)]
 
-    if CORNER_LEAVE_MM > setting["chip_load_mm_per_tooth"]:
+    if 2 * CORNER_LEAVE_MM > setting["chip_load_mm_per_tooth"]:
         raise ValueError(f"a share corner left {CORNER_LEAVE_MM} for the finish takes more than one tooth's advance")
 
     def contour(deep_level: bool, off: float, reach: float | None = None) -> None:
@@ -772,21 +773,25 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     expect.append([name, "engagement", {"stock": bar_stock, "radius": r, "max_radial": None,
                                         "max_axial": shop_tool["em-3-8"]["flute_length_mm"], "cell": 0.1,
                                         "plunge_feed": em_plunge}])
-    # The share's finish meets only its declared stock, finish_wall_mm, and in
-    # an inside corner CORNER_LEAVE_MM across the cutter's front (at most
-    # twice that along the travel: no corner is under 60°), averaged like the
-    # rest over engagements' _RATE_MM. One check a move, its window the move's
-    # own ends: the last rough level runs at the same Z, its ends outside
-    # every one.
+    # The share's finish meets only its declared stock: finish_wall_mm, and
+    # where a move ends in an inside corner, twice CORNER_LEAVE_MM of travel
+    # across the cutter's front, averaged like the rest over engagements'
+    # _RATE_MM. The arcs round the lugs' corners get the same: they turn on
+    # the corner itself, where engagements divides by a turn near no radius.
+    # One check a move, its window the move's own ends (the last rough level
+    # runs at the same Z, its ends outside every one), its stock the bar
+    # within a cutter's width of it.
     import _gcode
 
     for deep_level, z in ((False, lug_z), (True, pocket_z)):
-        nodes = [node[0] for node in share_nodes(deep_level, r)]
-        for start, end in zip(nodes, nodes[1:]):
+        nodes = share_nodes(deep_level, r)
+        for (start, _c, _i), (end, centre, inside) in zip(nodes, nodes[1:]):
+            window = tuple((_r(min(pair)), _r(max(pair))) for pair in zip(start, end))
+            near = tuple((max(lo, a - d_em), min(hi, b + d_em)) for (lo, hi), (a, b) in zip(bar_stock, window))
+            corner = 2 * CORNER_LEAVE_MM * d_em / _gcode._RATE_MM if inside or centre else 0.0
             expect.append([name, "engagement", {
-                "stock": bar_stock, "radius": r, "z": _r(z), "cut": "conventional",
-                "window": tuple((_r(min(pair)), _r(max(pair))) for pair in zip(start, end)),
-                "max_radial": fw + 2 * CORNER_LEAVE_MM * d_em / _gcode._RATE_MM, "cell": 0.1,
+                "stock": (*near, bar_stock[2]), "radius": r, "z": _r(z), "cut": "conventional",
+                "window": window, "max_radial": fw + corner, "cell": 0.1,
             }])
     # The shank (its largest) passes clear of every wall the flutes (the
     # cutter's smallest) finished above it, at both ends and along the inner
