@@ -244,9 +244,9 @@ def _fast_descent_faults(program: _gcode.Program, solids: list[dict], *, faced: 
     floors: dict[tuple[float, float], float] = {}
     for m in program.moves:
         if m.motion is _gcode.Motion.LINEAR and m.start[2] == m.end[2]:
-            if m.start[1] == m.end[1] and not faced:
+            # A slanted pass (into a corner of the share) is credited nothing.
+            if (m.start[1] == m.end[1] and not faced) or (m.start[0] != m.end[0] and m.start[1] != m.end[1]):
                 continue
-            assert m.start[0] == m.end[0] or m.start[1] == m.end[1], m
             window, disc = near(m, cut)
             height[window][disc] = np.minimum(height[window][disc], m.end[2])
             floors[m.start[:2]] = min(floors.get(m.start[:2], 0.0), m.end[2])
@@ -294,6 +294,56 @@ def test_the_end_bars_fast_descents_change_only_the_way_down(ctx, tmp_path, monk
 def test_no_fast_descent_can_touch_the_end_bar_or_its_holding(ctx, tmp_path, faced) -> None:
     _post(ctx, tmp_path)
     assert _fast_descent_faults(_gcode.read_program(tmp_path / f"{END_BAR}.nc"), _end_bar_solids(ctx), faced=faced) == []
+
+
+def _share_rough_contours(lines: list[str]) -> list[tuple[int, int]]:
+    """Where each rough level's pass along the share's walls stands in the end
+    bar's lines, first cut to last: every pass from its column but the finishes."""
+    p = PLAN["parameters"]
+    x = f"X{-(p['end_bar_share_half_mm'] - p['em_dia_mm'] / 2 - p['finish_wall_mm']):.4f} "
+    starts = [
+        i + 1 for i, line in enumerate(lines)
+        if re.fullmatch(r"G1 Z-\S+ F\{feed\}", line) and any(x in back for back in lines[i - 3:i])
+    ]
+    return [(i, next(j for j in range(i, len(lines)) if lines[j].startswith("G0"))) for i in starts]
+
+
+def _columns_only(lines: list[str]) -> list[str]:
+    """Each rough level left as its columns cut it: its pass along the walls
+    stops where it first meets a boss."""
+    kept = list(lines)
+    for start, stop in reversed(_share_rough_contours(lines)):
+        del kept[start + 1:stop]
+    return kept
+
+
+def _corners_unreached(lines: list[str]) -> list[str]:
+    """Each rough level's pass along the walls without its reaches into the
+    corners: a move out to a point and straight back is dropped."""
+    kept = list(lines)
+
+    def end(line: str) -> list[str]:
+        return re.findall(r"[XY]-?[\d.]+", line)
+
+    for start, stop in reversed(_share_rough_contours(lines)):
+        for i in range(stop - 1, start + 1, -1):
+            if i < len(kept) and end(kept[i]) == end(kept[i - 2]):
+                del kept[i - 1:i + 1]
+    return kept
+
+
+@pytest.mark.parametrize("fault", [_columns_only, _corners_unreached])
+def test_stock_left_for_the_shares_finish_is_caught(ctx, tmp_path, fault) -> None:
+    """#4749: the columns alone leave a piece beside each boss that the finish
+    meets at nearly the cutter's width, 27.94 deep; at the allowance all
+    round, each corner still stands across the cutter's front."""
+    seeded = copy.deepcopy(ctx)
+    job = next(job for job in seeded["jobs"] if job["key"] == "end_bar")
+    assert len(_share_rough_contours(job["lines"])) == 13
+    job["lines"] = fault(job["lines"])
+    _post(seeded, tmp_path)
+    found = [finding for finding in _findings(seeded, tmp_path, END_BAR) if finding.check == "engagement"]
+    assert {z for z in ("Z-27.940", "Z-39.370") if any(z in f.detail and "radial" in f.detail for f in found)} == {"Z-27.940", "Z-39.370"}
 
 
 def _top_level_fast(lines: list[str]) -> list[str]:

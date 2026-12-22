@@ -254,6 +254,10 @@ cross_rib_saw_mm = 252.73
 # long and 2.484 wide, inside the 11.39-11.41 and 2.470-2.490 bands, and
 # the ends are cut again after welding. Before welding the files cut to
 # size; after welding every face is roughed leaving finish_stock_mm (Q54).
+# Each level of the share runs its columns, then along the walls, bosses and
+# lugs finish_wall_mm off them and on into the corners, so the finish takes
+# only that (#4749); the walls and bosses are finished to the lugs' faces
+# before the levels below them.
 em_dia_mm = 9.525
 em_feed_mm = 533.4
 em_plunge_feed_mm = 266.7
@@ -510,7 +514,7 @@ end_bar_lug_max_mm = 28.448
 # the set-in, its end face from its boss's centre (4.41 less 2.955).
 lug_rise_mm = 21.336
 lug_set_in_mm = 36.957
-end_bar_minutes = 115
+end_bar_minutes = 121
 bar_finish_level_mm = 25.781
 # The end bars lie on 1-2-3 blocks flat (1 in up), not standing.
 bar_block_height_mm = 25.4
