@@ -699,7 +699,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges make the three holes, on the zeros just set. Stone the plate top, blow the holes out, wipe."
-diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs at X 5.00 and 7.00, Y −1.11 and at X 11.24, Y −.67. Section: the 1/8 in end mill plunged .12 into the plate top." }
+diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .12 into the plate top." }
 rpm = 2800
 feed = "4.6 in/min plunge"
 milling_cuts = [

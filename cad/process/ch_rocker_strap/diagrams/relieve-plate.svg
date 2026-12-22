@@ -17,12 +17,12 @@
   <circle class="cutter" cx="636.39" cy="79.44" r="3.18"/>
   <text class="datum-label" x="74" y="64">X0 Y0</text>
   <line class="leader" x1="317" y1="99" x2="270" y2="80"/>
-  <text class="label" x="150" y="84">X 5.00, Y −1.11</text>
+  <text class="label" x="110" y="84">5.00 from X0, 1.11 from Y0</text>
   <line class="leader" x1="423" y1="99" x2="450" y2="84"/>
-  <text class="label" x="454" y="86">X 7.00, Y −1.11</text>
+  <text class="label" x="454" y="86">7.00 from X0, 1.11 from Y0</text>
   <line class="leader" x1="634" y1="77" x2="606" y2="66"/>
-  <text class="label" x="505" y="68">X 11.24, Y −.67</text>
-  <text class="label" x="336" y="66">hub counterbore</text>
+  <text class="label" x="446" y="66">11.24 from X0, .67 from Y0</text>
+  <text class="label" x="324" y="66">hub counterbore</text>
   <text class="label" x="20" y="200">Section at one relief, from the front: a straight plunge, no side cut</text>
   <path class="section" d="M250 300L364.1 300L364.1 330.5L395.9 330.5L395.9 300L510 300L510 370L250 370Z"/>
   <path class="cutter" d="M364.1 330.5L364.1 222L372 218L380 222L388 218L395.9 222L395.9 330.5Z"/>
