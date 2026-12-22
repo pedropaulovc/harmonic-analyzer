@@ -250,6 +250,25 @@ def test_file_11_cutting_past_the_parallels_drops_the_turned_crossbar(ctx, tmp_p
     assert "support" in _checks_of(seeded, tmp_path, "fr-top-frame-11-crossbar-side")
 
 
+def test_file_11_levels_deeper_than_the_plan_declares_are_caught(ctx, tmp_path) -> None:
+    """#4750: file 11 took the side waste in .0944 levels against the .085 its
+    cut declares. Those levels, put back, fail the engagement check."""
+    p = PLAN["parameters"]
+    top = p["crossbar_blank_width_mm"]
+    side_z = top / 2 + FEATURES["features"]["crossbar"]["width_nominal"] / 2
+    declared = next(cut["axial_doc_mm"] for setup in PLAN["setups"] for op in setup.get("operations", ())
+                    for cut in op.get("milling_cuts", ()) if cut["name"] == "crossbar side")
+    now, old = RECIPE._levels(top, side_z, declared), RECIPE._levels(top, side_z, 2.54)
+    assert len(old) < len(now) and top - old[0] > declared
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_side")
+    moved = {f"Z{a:.3f}": f"Z{b:.3f}" for a, b in zip(now, [*old, *[side_z] * (len(now) - len(old))])}
+    lines[:] = [re.sub(r"Z[\d.]+", lambda m: moved.get(m[0], m[0]), line) for line in lines]
+    _post(seeded, tmp_path)
+    found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-11-crossbar-side") if f.check == "engagement"]
+    assert any(f"deep > {declared:.3f}" in d for d in found), found[:3]
+
+
 def test_file_14_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -> None:
     """Codjiflo round 5: file 14 (12 then) crossed from one end to the other
     under Setup 13's clamp tops."""

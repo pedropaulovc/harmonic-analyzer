@@ -206,7 +206,6 @@ bore_level_max_mm = 2.54
 bore_finish_level_mm = 6.35
 plunge_feed_fraction = 0.5
 hub_level_max_mm = 2.54
-side_level_max_mm = 2.54
 end_stepover_mm = 3.81
 end_level_max_mm = 3.175
 spot_dia_mm = 4.0
