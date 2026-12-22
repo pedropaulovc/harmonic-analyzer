@@ -689,7 +689,7 @@ steps = [
 # file's. A plate that already has them passes the check and skips the rest.
 [[setups.operations]]
 id = "find-reliefs"
-instruction = "Plate top: three blind Ø.125 holes for the #47 drill to run into, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the counterbore at Y −{{cad.ref_hole_y_in:.3f}}, and at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. All there: {{op.load-fly-cutter}}. None (a plate made before them): next op."
+instruction = "Plate top: three blind Ø.125 holes for the #47 drill to run into, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the counterbore at Y −{{cad.ref_hole_y_in:.3f}}, and at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. All there: {{op.load-fly-cutter}}. Any missing (a plate made before them): next op."
 
 [[setups.operations]]
 id = "relieve-plate"
