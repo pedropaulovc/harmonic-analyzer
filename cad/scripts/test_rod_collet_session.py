@@ -208,9 +208,10 @@ def test_the_staging_list_is_the_session() -> None:
         numbers = [row[2] for row in staged if row[1] == part]
         assert numbers == sorted(numbers), part
     travelers = {row[1] for row in staged}
+    count = {9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}[len(travelers)]
     words = " ".join(STAGING.split())
     per_collet = {size: sum(row[0] == size for row in staged) for size in SIZES}
-    assert f"{len(staged)} setups from {('ten', 'eleven', 'twelve')[len(travelers) - 10]} travelers" in words
+    assert f"{len(staged)} setups from {count} travelers" in words
     assert f"{per_collet[7]} in the 7 mm collet, {per_collet[5]} in the 5 mm, {per_collet[12]} in the 12 mm" in words
 
 
@@ -221,6 +222,10 @@ def test_the_staging_list_keeps_each_bars_own_trial() -> None:
         row = next(line for line in STAGING.splitlines() if line.startswith(f"| {part} | ") and line.count("|") == 6)
         offcut = f"{p['trial_offcut_in']:.2f}" if "trial_offcut_in" in p else "none"
         assert row.split("|")[4].strip() == offcut, part
+        length = next(p[key] for key in ("rod_saw_length_in", "saw_length_in", "blank_length_in") if key in p)
+        # The slug's own length is what parting off left.
+        blank = "none" if "slug" in row.split("|")[2] else f"{length:.2f}"
+        assert row.split("|")[3].strip() == blank, part
         if "ball_turner_rule_in" not in p:
             continue
         reading = f"{p['ball_turner_rule_in']:.4f}".lstrip("0")

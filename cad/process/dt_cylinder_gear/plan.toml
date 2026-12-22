@@ -829,7 +829,7 @@ instruction = "The next gear's row on the card ({{op.face-back-to-thickness}}), 
 [[setups.operations]]
 id = "replacement-aim"
 cut_kind = "other"
-instruction = "Only for a gear scrapped after the All 20 sum is written: its replacement's aim, on this card, not the first. Sum of the others = the All 20 sum − each scrapped gear's (Mean − .3000) + each finished replacement's (Mean − .3000), signs kept. Aim = .3000 − that sum, held {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}. Face it to that aim by {{op.face-back-to-thickness}}, its readings here, in the scrapped gear's envelope."
+instruction = "Only for a gear scrapped after the All 20 sum is written: its replacement's aim, on this card, not the first. Sum of the others = the All 20 sum − each scrapped gear's (Mean − .3000) + each finished replacement's (Mean − .3000), signs kept. Aim = .3000 − that sum, held {{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}. Face it by {{op.face-back-to-thickness}}, readings here; then {{op.deburr-bore-back-face}}, into the scrapped gear's envelope."
 table = { columns = ["Gear", "Sum of the others", "Aim", "T1", "T2", "T3", "Mean", "Mean − .3000", "Rim 1", "Rim 2", "Rim 3"], rows = [
   ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
   ["____", "____", "____", "____", "____", "____", "____", "____", "____", "____", "____"],
@@ -1115,7 +1115,7 @@ speed_kind = "spindle"
 tool = "cutter"
 drilling = "none"
 sizing = "other"
-instruction = "Space 61 at the cutter. Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): between runs unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on), lock, tick the space on the load's card. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
+instruction = "Space 61 at the cutter. Run dt-cylinder-gear-01-teeth for each space in turn from space 62 round to space 60 (62 to 120, then 1, then 2 to 60): as each run ends tick its space on the load's card, then unlock, index one space (5 holes on the 15-hole circle, from the first arm to the second; swing the arms on), lock. The run in space 1 cuts no chips; then, after space 60, index once more and run space 61: no chips."
 fluid = "mill_hss"
 rpm = 323
 feed = "3.23 in/min; Y entry 1.0 in/min"

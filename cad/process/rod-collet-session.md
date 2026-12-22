@@ -20,7 +20,7 @@ whose stock or earlier setups are not ready is skipped and left unticked.
 | MHA-DT-16 | Ø.250 (item 2, the rod) | 3.43 | none | Setup 1 |
 | MHA-DT-17 | Ø.250 ground | 8.26 | 1.75 | Setup 1 |
 | MHA-DT-19 | Ø.250 ground | 7.88 | 1.75 | Setup 1 |
-| MHA-MG-03 | Ø.250 brass | 7.21 | 1.80 | Setup 1, with the MHA-MG-02 clamp made |
+| MHA-MG-03 | Ø.250 brass | 7.21 | 1.80 | Setup 1, with the MHA-MG-02 clamp and the MHA-MG-01 bracket made |
 | MHA-MG-04 | Ø.250 brass | 5.45 | 1.85 | Setup 1 |
 | MHA-MG-07 | Ø3/16 drill rod | 2.41 | none | Setup 1 |
 | MHA-DT-11 | the parted proof slug | none | none | Setups 1–5 |
