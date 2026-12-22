@@ -18,7 +18,7 @@ from ch_rocker_arm_notes import (
 )
 from ch_rocker_arm_spec import HUB_COAXIALITY_DIA
 from ch_rocker_hub_fit import BOND_CLEARANCE
-from ch_rocker_strap_spec import HUB_NUMBER, UNIT
+from ch_rocker_strap_spec import HUB_NUMBER, ROCKER_NUMBER, UNIT
 
 __all__ = [
     "DIMENSION_CALLOUTS",
@@ -29,6 +29,7 @@ __all__ = [
     "HOLE_CALLOUT",
     "ISOMETRIC_VIEW_NOTE",
     "REF_HOLE_BELOW_PREFIX",
+    "REF_HOLE_MATE_CALLOUT",
     "STRAP_FIT_CALLOUT",
     "TOP_EDGE_CHAMFER_CALLOUT",
     "TIP_LAND_ANGLE_PREFIX",
@@ -121,6 +122,9 @@ if REF_HOLE_ARM_SPARE < 0.0:
     raise AssertionError("the strap's reference holes can leave MHA-CH-06's band")
 # Both reference holes lie the same distance under the hub hole.
 REF_HOLE_BELOW_PREFIX = "2X "
+# Under their callout, the drawing the three places serve (rule
+# dwg.spec.decimal-places): the arm's sheet locates the same holes from its bore.
+REF_HOLE_MATE_CALLOUT = f"POSITION SETS {ROCKER_NUMBER} HOLES"
 
 # Both lands print as one 2X (the J land is the K land's mirror), and so does
 # their angle.

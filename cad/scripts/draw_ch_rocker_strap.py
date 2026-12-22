@@ -91,6 +91,7 @@ from ch_rocker_strap_notes import (
     DRAWING_PRECISION_BY_NAME,
     HOLE_CALLOUT,
     HOLE_EDGE_CALLOUT,
+    REF_HOLE_MATE_CALLOUT,
     STRAP_FIT_CALLOUT,
     TIP_LAND_ANGLE_PREFIX,
 )
@@ -694,6 +695,11 @@ def _add_reference_hole_callout(adapter: Any, front: Any) -> None:
         process=f"{drill_process(REF_HOLE_SPEC)}\n",
     )
     set_hole_callout_precision(callout, {"hw-diam": _DRILL_P}, label=label)
+    if str(callout.GetText(4) or ""):  # swDimensionTextCalloutBelow
+        raise RuntimeError(f"{label}: the native callout already has a row below")
+    callout.SetText(4, REF_HOLE_MATE_CALLOUT)
+    if str(callout.GetText(4) or "") != REF_HOLE_MATE_CALLOUT:
+        raise RuntimeError(f"{label}: the callout did not take its mate's row")
 
 
 @_telemetry.traced("drawing.strap_overall_length")

@@ -546,7 +546,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind #47 drill reliefs, Ø{{process.eighth_cutter_dia_mm:in.3dot}} × {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.00 either side of the hub at Y −1.11."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind #47 drill reliefs, Ø{{process.eighth_cutter_dia_mm:in.3dot}} × {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.00 either side of the hub, 1.11 in front of the fence."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },
