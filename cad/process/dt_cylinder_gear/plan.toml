@@ -906,7 +906,7 @@ gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.tips_dia_band_mm}}" }]
 [[setups.operations]]
 id = "file-rim-edges"
 cut_kind = "other"
-instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, clear of the turned Ø. Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
+instruction = "Tailstock back. Break each rim's two edges lightly with the smooth file, spindle stopped: a stroke at 45° on the corner, .003 max, clear of the turned Ø. Leave the gang on the arbor and the nut tight: the arbor goes to the mill as it is."
 
 [[setups]]
 id = "cnc-mill-dividing-head"
@@ -1198,7 +1198,7 @@ speed_kind = "other"
 tool = "stone"
 drilling = "none"
 sizing = "other"
-instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips. Leave the notched space's tooth-tip corners sharp (edge break .003 max: the TL-00 clock pin seats on those flanks just under the tips, and a larger break or burr shifts the cam phase)."
+instruction = "Each gear: the stone's fine (320) side flat on the back face's rim and on the web face's rim, a few light strokes toward the centre, until no burr catches a fingernail at the tooth ends and the notch's ends; never into a tooth space or across the tips. Take .003 max off the notched space's tooth-tip corners until the cam is turned ({{setup.turn-cam-fixture-mha}}): the TL-00 clock pin seats just under them, and a larger break or a burr shifts the cam's phase."
 
 [[setups.operations]]
 id = "check-tooth-runout"
@@ -1206,7 +1206,7 @@ speed_kind = "other"
 tool = "dti"
 drilling = "none"
 sizing = "other"
-instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (confirm the tips clear the plate; if not, stand the 1-2-3 blocks on their 2.000 faces). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
+instruction = "Tooth runout to the bore, each gear: hanging on the setting mandrel in the V-blocks (its top {{process.mandrel_top_min_in:.2dot}} or more over the plate; if not, stand the 1-2-3 blocks on their 2.000 faces). A .040 pin in the top space, the lever indicator on the pin. Turn the gear 10 spaces at a time; at each, the pin in the space now on top and the indicator on it: 12 readings."
 inspection = "Runout: largest less smallest {{cad.tips_runout_max_mm:in.3dot}} or under ({{cad.tips_runout_max_mm:.3f}} mm). Over: scrap the gear; its replacement comes from a further load of ten (Setups {{setup.saw-slices:d}}–{{setup.cnc-mill-dividing-head:d}}), faced to the set's shortfall ({{setup.chucking-2-face-back}})."
 gauge_checks = [{ gauge = "dti", band_mm = [0, "{{cad.tips_runout_max_mm}}"] }]
 
@@ -1218,7 +1218,7 @@ uses = ["fixture", "torque-driver", "dti", "gauge-block"]
 machine = "PM-1127VF-LB lathe"
 indexing = "none"
 machine_ref = "pm-1127vf-lb"
-holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 15–24. Each gear on it by steps 25–31: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, the washer and screw tightened to {{process.cam_clamp_torque_in_lb:g}} in-lb dry (torque driver, 5/32 hex bit — supersedes TL-00 step 30's hand-snug hex-key wording; check the gear does not turn counter-clockwise by hand)."
+holding = "The cam fixture kit in the 6 in 4-jaw, set once for all twenty by sheet MHA-DT-12-TL-00 steps 15–24. Each gear on it by steps 25–31: wipe the fixture face, stub, clock pin and the gear's back face and notched tooth space clean of brass chips (a chip tilts or mis-clocks the gear), bore on the stub, cam boss out, its notch over the clock pin, turned clockwise onto it, step 30's screw to {{process.cam_clamp_torque_in_lb:g}} in-lb dry on the torque driver, not by hand key (5/32 hex bit; check the gear does not turn counter-clockwise by hand)."
 zero = { offset = "Carriage DRO", z = "each gear's own web face (re-touched per gear; matched-set thicknesses vary)" }
 datum = "The fixture's stub (the bore) and clock pin (the notch) set the cam's throw and its phase; each gear's own web face is touched beyond the boss."
 diagram = { file = "diagrams/cam.svg", alt = "To scale: a gear on the cam fixture in the 4-jaw, its boss out, turning eccentric to the bore; the AR tool roughing the boss toward the cam." }
@@ -1254,12 +1254,12 @@ speed_kind = "spindle"
 tool = "sharp"
 drilling = "none"
 sizing = "other"
-instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on its envelope. Then steps 33–34 of the sheet."
+instruction = "Sharp-nose tool, tool in front, spindle forward only. Spindle stopped: touch each gear's own web face beyond the boss, DRO Z0. Finish toward Ø{{process.cam_aim_in:.3dot}} to Z0, then face out at Z0 across the boss's crescent, just marking the web face (root R.004 MAX). Spindle stopped: mike the cam, write Dc on its envelope. Then MHA-DT-12-TL-00 steps 33–34."
 diagram = { file = "diagrams/camfinish.svg", alt = "To scale, the operator's half sectioned through the spindle's axis and the bore's: the cam fixture's body and stub, the gear's rim on the fixture, the cam standing out of the web face; the sharp-nose tool at the root corner, feeding along to the web face, then out." }
 settings = "dt-lathe-sharp-nose-c360-slow"
 feed = "carriage handwheel along, cross-slide handwheel out of the corner, light"
 cut_diameter_mm = "{{cad.cam_dia_mm}}"
-inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back by the sheet's steps (re-torqued to {{process.cam_clamp_torque_in_lb:g}} in-lb dry) and skim. Under: scrap the gear; its replacement as in {{op.check-tooth-runout}}. Gears 0 and 10 (the first of each load): through {{setup.bench-throw-phase-edges}} now; the next gear only when they pass."
+inspection = "Cam Ø{{cad.cam_dia_min_in:.3dot}}–{{cad.cam_dia_max_in:.3dot}}, bright, no chatter. Over: put the gear back on the fixture as Holding and skim. Under: scrap the gear; its replacement as in {{op.check-tooth-runout}}. Gears 0 and 10 (the first of each load): through {{setup.bench-throw-phase-edges}} now; the next gear only when they pass."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.cam_dia_band_mm}}" }]
 
 [[setups]]
@@ -1282,7 +1282,7 @@ tool = "dial"
 drilling = "none"
 sizing = "other"
 instruction = "Throw: gears 0 and 10 as {{op.finish-cam}} finishes each, then gears 5 and 15. The dial indicator's plunger on the cam's outside at its top, square to it; turn the gear one full turn on the mandrel: write the swing."
-inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by the sheet's steps 18–24 before the next."
+inspection = "Swing {{process.throw_swing_min_in:.4dot}}–{{process.throw_swing_max_in:.4dot}}: twice the throw's {{cad.cam_throw_min_in:.4dot}}–{{cad.cam_throw_max_in:.4dot}}. Out: the gear is scrap, and every gear turned since the last that passed is read too (out: scrap); set the fixture again by MHA-DT-12-TL-00 steps 18–24 before the next."
 gauge_checks = [{ gauge = "dial-indicators", band_mm = [17.18056, 17.38376] }]
 
 [[setups.operations]]
@@ -1292,7 +1292,7 @@ tool = "phase-pin"
 drilling = "none"
 sizing = "other"
 instruction = "Phase: gears 0 and 10 as {{op.finish-cam}} finishes each. Height gauge on the surface plate, the scriber from above: read the mandrel's top. The .013 pin in the notch; turn the gear until the pin's top reads the mandrel's top less {{process.notch_pin_below_mandrel_in:.4dot}}, the notch out to the right; tape the rim to the V-block. Read the cam's top: the drop is `<mandrel top − {{process.axis_below_mandrel_in:.4dot}} − cam top + Dc/2>` (the axis less the cam's centre)."
-inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (the sheet's steps 10–14) before the next."
+inspection = "Drop {{process.phase_drop_min_in:.4dot}}–{{process.phase_drop_max_in:.4dot}}: the lobe 3° ±.7° clockwise of the notch. Out: the gear is scrap; check the fixture's clock pin (MHA-DT-12-TL-00 steps 10–14) before the next."
 gauge_checks = [{ gauge = "height-gauge", band_mm = ["{{process.phase_drop_min_mm}}", "{{process.phase_drop_max_mm}}"] }]
 
 [[setups.operations]]

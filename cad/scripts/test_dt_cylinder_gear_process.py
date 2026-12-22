@@ -314,12 +314,12 @@ def test_the_cam_fixture_steps_are_the_sheets() -> None:
     text = PLAN["setups"][6]["holding"]
     assert f"steps {cam_sheet.GRIP_STEP - 1}–{len(cam_sheet._KIT)}" in text
     assert f"steps {cam_sheet.FIRST_GEAR_STEP}–{len(cam_sheet.STEPS) - 3}" in text
-    assert f"TL-00 step {cam_sheet.ENGAGE_STEP + 1}'s hand-snug hex-key wording" in text
+    assert f"step {cam_sheet.ENGAGE_STEP + 1}'s screw to " in text and "not by hand key" in text
     assert "SNUG BY HAND" in cam_sheet.STEPS[cam_sheet.ENGAGE_STEP]
     assert cam_sheet.STEPS[len(cam_sheet.STEPS) - 3].startswith("TURN THE CAM")
     assert f"steps 1–{cam_sheet.GRIP_STEP - 2} at the bench" in PLAN["notes"][0]["rows"][0][1]
     finish = PLAN["setups"][6]["operations"][1]["instruction"]
-    assert f"steps {len(cam_sheet.STEPS) - 1}–{len(cam_sheet.STEPS)} of the sheet" in finish
+    assert f"steps {len(cam_sheet.STEPS) - 1}–{len(cam_sheet.STEPS)}." in finish
     reset = PLAN["setups"][7]["operations"][0]["inspection"]
     assert f"steps {cam_sheet.THROW_ZERO_STEP}–{len(cam_sheet._KIT)}" in reset
     phase = PLAN["setups"][7]["operations"][1]["inspection"]
