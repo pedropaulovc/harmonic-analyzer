@@ -417,9 +417,11 @@ def test_insert_vise_setups_declare_balanced_holds_clear_of_cutters(ctx) -> None
 
 def _undeclared_moves(ctx: dict, out: Path) -> list[str]:
     """Each feed move of the 3/8 in end mill's table programs that meets more
-    stock than every cut its operation declares, or runs faster than the cuts
-    that cover it. The stock is the longest and widest blank the gate passes,
-    whole on each side; Setup 10's floors cut what Setup 4's slots left."""
+    stock than every cut its operation declares, runs faster than the cuts
+    that cover it, or goes straight down into stock (every descent is in the
+    air). The stock is the longest and widest blank the gate passes, whole but
+    for P, which Setup 4 has cut by the time side B is up; Setup 10's floors
+    cut what Setup 4's slots left."""
     p, g = PLAN["parameters"], ctx["geometry"]
     middle = (g["z_minus"] + g["z_plus"]) / 2
     half = p["blank_length_max_mm"] / 2
@@ -455,12 +457,13 @@ def _undeclared_moves(ctx: dict, out: Path) -> list[str]:
             moves += program.moves
             cuts += [(name, declared)] * len(program.moves)
         joined = dataclasses.replace(program, moves=tuple(moves))
-        stock = ((middle - half, middle + half), y if side > 0 else (-y[1], -y[0]), z)
+        stock = ((middle - half, middle + half), y if side > 0 else (-g["plate_w"], -y[0]), z)
         for e in _gcode.engagements(joined, stock, SHOP["tools"]["endmill-carbide-3fl-3-8"]["diameter_mm"] / 2, cell):
             if e.axial == 0.0:
                 continue
             name, declared = cuts[e.index]
-            if not any(
+            plunge = math.dist(e.move.start[:2], e.move.end[:2]) < 1e-6
+            if plunge or not any(
                 e.axial <= axial + 0.05 and e.radial <= radial + cell and e.move.feed <= feed + 0.5
                 for _cut, axial, radial, feed in declared
             ):
@@ -475,8 +478,7 @@ def test_the_slot_mill_meets_no_more_than_its_cuts_declare(ctx, tmp_path) -> Non
     assert _undeclared_moves(ctx, tmp_path) == []
     # The way in to the X reference at the side feed: nearly the cutter's
     # whole diameter, a level deep, at the feed of a .11 in side cut.
-    posted = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "a_slots")
-    lines = [line.replace("{plunge}", "{feed}") for line in posted]
+    lines = [line.replace("{plunge}", "{feed}") for line in _lines(ctx, "a_slots")]
     _post(ctx, tmp_path, {"a_slots": lines})
     found = _undeclared_moves(ctx, tmp_path)
     assert len(found) == 4 and all(f.startswith("07-side-a-slots") for f in found), found
