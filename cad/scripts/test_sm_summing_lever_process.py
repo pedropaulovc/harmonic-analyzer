@@ -18,6 +18,7 @@ read back against the stub's drawing sizes.
 from __future__ import annotations
 
 import copy
+import dataclasses
 import math
 import re
 import tomllib
@@ -412,3 +413,70 @@ def test_insert_vise_setups_declare_balanced_holds_clear_of_cutters(ctx) -> None
     max_diff_tenths = round((F["knife_slots"]["width"][1] - F["knife_slots"]["width"][0]) / IN * 10000) + 10
     for step in range(15, max_diff_tenths + 1, 5):
         assert min(abs(step - leaf) for leaf in owned_leaves_tenths) <= 5, f"diff .{step:04d} in has no owned leaf within .0005"
+
+
+def _undeclared_moves(ctx: dict, out: Path) -> list[str]:
+    """Each feed move of the 3/8 in end mill's table programs that meets more
+    stock than every cut its operation declares, or runs faster than the cuts
+    that cover it. The stock is the longest and widest blank the gate passes,
+    whole on each side; Setup 10's floors cut what Setup 4's slots left."""
+    p, g = PLAN["parameters"], ctx["geometry"]
+    middle = (g["z_minus"] + g["z_plus"]) / 2
+    half = p["blank_length_max_mm"] / 2
+    # P where Setup 4 sets it from the blank's width.
+    edge = 1.75 * IN + (p["gate_width_max_mm"] - 5.125 * IN) / 2
+    y = (edge - p["gate_width_max_mm"], edge)
+    z = (-2 * g["crest_r"], 0.0)
+    runs = {
+        1: ["07-side-a-slots", "39-floor-e", "40-floor-f"],
+        -1: ["32-side-b-ends"],
+    }
+    operations = [o for s in PLAN["setups"] for o in s.get("operations", [])]
+    cell, found = 0.2, []
+    for side, names in runs.items():
+        moves, cuts = [], []
+        for name in names:
+            program = _gcode.read_program(out / f"sm-summing-lever-{name}.nc")
+            operation = next(
+                o for o in operations
+                if f"un sm-summing-lever-{name}" in o.get("instruction", "") and o.get("milling_cuts")
+            )
+            declared = [
+                (
+                    c["name"],
+                    RECIPE._cut(PLAN, c["name"], "axial_doc_mm"),
+                    RECIPE._cut(PLAN, c["name"], "radial_woc_mm"),
+                    RECIPE._setting(PLAN, SHOP, c["name"])[1]
+                    if c["name"] != "x reference entry"
+                    else PLAN["parameters"]["x_reference_entry_feed_per_min_mm"],
+                )
+                for c in operation["milling_cuts"]
+            ]
+            moves += program.moves
+            cuts += [(name, declared)] * len(program.moves)
+        joined = dataclasses.replace(program, moves=tuple(moves))
+        stock = ((middle - half, middle + half), y if side > 0 else (-y[1], -y[0]), z)
+        for e in _gcode.engagements(joined, stock, SHOP["tools"]["endmill-carbide-3fl-3-8"]["diameter_mm"] / 2, cell):
+            if e.axial == 0.0:
+                continue
+            name, declared = cuts[e.index]
+            if not any(
+                e.axial <= axial + 0.05 and e.radial <= radial + cell and e.move.feed <= feed + 0.5
+                for _cut, axial, radial, feed in declared
+            ):
+                found.append(
+                    f"{name} Z{e.move.end[2]:.2f}: {e.axial:.2f} x {e.radial:.2f} at F{e.move.feed:.0f}"
+                )
+    return found
+
+
+def test_the_slot_mill_meets_no_more_than_its_cuts_declare(ctx, tmp_path) -> None:
+    _post(ctx, tmp_path)
+    assert _undeclared_moves(ctx, tmp_path) == []
+    # The way in to the X reference at the side feed: nearly the cutter's
+    # whole diameter, a level deep, at the feed of a .11 in side cut.
+    posted = next(op[2] for job in ctx["jobs"] for op in job["ops"] if op[0] == "a_slots")
+    lines = [line.replace("{plunge}", "{feed}") for line in posted]
+    _post(ctx, tmp_path, {"a_slots": lines})
+    found = _undeclared_moves(ctx, tmp_path)
+    assert len(found) == 4 and all(f.startswith("07-side-a-slots") for f in found), found

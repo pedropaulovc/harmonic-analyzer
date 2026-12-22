@@ -34,7 +34,8 @@ Route (plan text in ``plan.toml``):
   -05-side-a-round (the 1/4 in ball: the cylinder, the rib tops, the R.13
   rings), -06-side-a-holes (spot, the twenty #35, the #24 through the boss),
   -07-side-a-slots (the 3/8 in end mill: the plate edge P full depth, the
-  X reference on E's end block full depth, each end face's slit from the top
+  X reference on E's end block full depth (each level's way in at its own
+  slower feed), each end face's slit from the top
   to just under the knife slot's floor, then each knife slot from its slit).
 - Side A up again after the inserts (Setup 10): -39/-40 each slot's floor
   made to its insert; -11 to -30 put the tap guide over each spring hole
@@ -1638,12 +1639,14 @@ def _xref(
     clear: float,
 ) -> list[str]:
     """The X reference face: at each level in from beyond the end to
-    ``x_cut``, along it from ``y[1]`` to ``y[0]``, out, back through the air."""
+    ``x_cut`` at the section's plunge feed (the cutter's front meets nearly
+    its whole diameter, a level deep), along it from ``y[1]`` to ``y[0]`` at the side
+    feed, out, back through the air."""
     lines = [f"G0 Z{_f(clear)}", f"G0 X{_f(x_out)} Y{_f(y[1])}", f"G0 Z{_f(SAFE_MM)}"]
     for z in levels:
         lines += [
             f"G1 Z{_f(z)} F{{feed}}",
-            f"G1 X{_f(x_cut)} F{{feed}}",
+            f"G1 X{_f(x_cut)} F{{plunge}}",
             f"G1 Y{_f(y[0])} F{{feed}}",
             f"G1 X{_f(x_out)} F{{feed}}",
             f"G1 Y{_f(y[1])} F{{feed}}",
@@ -2070,6 +2073,12 @@ def context(
     xref_cut = xref_face + slot_r
     xref_out = e_end[1] + slot_r + SAFE_MM
     xref_levels = _levels(0.0, under_blank, _cut(plan, "x reference", "axial_doc_mm"))
+    entry_feed = (
+        p["x_reference_entry_feed_per_tooth_mm"]
+        * _cut(plan, "x reference entry", "flutes")
+        * speeds["slots"][0]
+    )
+    _agree(plan, "x_reference_entry_feed_per_min_mm", entry_feed)
     slit_bottom = slot_floor - SLIT_UNDER_FLOOR_MM
     slit_step = _cut(plan, "slits", "axial_doc_mm")
     slit_levels = _levels(0.0, slit_bottom, slit_step)
@@ -2426,7 +2435,10 @@ def context(
             "a",
             "slots",
             [["a_slots", "P, X reference, slits, knife slots", slots_lines]],
-        ),
+        )
+        # Its descents are all in air at the side feed; the plunge feed is the
+        # X reference's way in.
+        | {"plunge": entry_feed},
         section(
             "em-3-8",
             speeds["slots"],

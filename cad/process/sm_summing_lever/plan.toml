@@ -267,6 +267,14 @@ quarter_mill_insert_projection_mm = 44.45
 quarter_mill_table_projection_mm = 38.1
 ball_insert_projection_mm = 31.75
 em_3_8_projection_mm = 57.15
+# -07-side-a-slots: each level of the X reference starts in through the end
+# block's end, .112 in from the longest blank's end to the face, the 3/8 in
+# end mill's front meeting up to .344 in across (2·sqrt(r² − (r − .1125)²)) at
+# .305 deep. At .001 in a tooth (8.4 in/min) a tooth takes about what it does
+# in the slits, .100 deep at .0025. The plan's bending check takes the cut
+# "x reference entry" at the setting's .0025 and the whole diameter: more than it is.
+x_reference_entry_feed_per_tooth_mm = 0.0254
+x_reference_entry_feed_per_min_mm = 213.36   # × 3 flutes × 2800 rpm (cam.py checks it).
 clamp_stud_past_toe_min_mm = 57.15
 stub_parallel_mm = 12.7
 insert_shank_min_mm = 10.9       # Lower bound of finished shank height over vise bed in Setup 7.
@@ -593,11 +601,12 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-3-8-gray-iron"
-instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill ({{process.em_3_8_projection_mm:in.2f}} out); set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_rough_floor_below_top_mm:in.3dot}} below Z0 (.010 high: {{setup.side-a-again-slot}} makes each floor to its insert); each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference)."
+instruction = "Run sm-summing-lever-07-side-a-slots: `M6 T7`, the 3/8 in end mill ({{process.em_3_8_projection_mm:in.2f}} out); set 2800. Each knife slot in two passes, out through its end face, floor {{process.slot_rough_floor_below_top_mm:in.3dot}} below Z0 (.010 high: {{setup.side-a-again-slot}} makes each floor to its insert); each end face to the axis's plane; P full depth to Y {{cad.plate_edge_width_in:.2dot}}; E's block end full depth (side B's X reference), each level's way in at {{process.x_reference_entry_feed_per_min_mm:in.1f}} in/min, the rest at 21."
 diagram = { file = "diagrams/side-a-slots.svg", alt = "To scale: plan of E's end, the slit across the end face, the knife slot from it, the 3/8 in end mill at the slot's inner end on its first pass, the X reference face on the end block." }
 milling_cuts = [
   { name = "plate edge", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 2.8575, traverse_mm = [-111.125, 104.775] },
   { name = "x reference", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 2.8575, stations_mm = [103.5050] },
+  { name = "x reference entry", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 7.7470, radial_woc_mm = 9.525, stations_mm = [103.5050] },
   { name = "slits", kind = "slot", phase = "rough", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = [-87.3125, 80.9625] },
   { name = "slots", kind = "slot", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 2.54, radial_woc_mm = 9.525, stations_mm = ["{{process.slot_f_middle_x_mm}}", "{{process.slot_e_middle_x_mm}}"] },
 ]
