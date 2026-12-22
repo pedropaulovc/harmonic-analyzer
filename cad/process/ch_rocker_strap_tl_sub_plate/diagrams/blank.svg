@@ -15,6 +15,14 @@
   <line class="dims" x1="710.4" y1="242" x2="710.4" y2="258"/>
   <text class="label" x="250" y="272">{{cad.length_min_in:.1f}}–{{cad.length_max_in:.1f}} in (tape measure)</text>
   <text class="label-halo" x="92" y="104">calipers: thickness and width at both ends</text>
+  <line class="leader" x1="90" y1="99" x2="76" y2="99"/>
+  <circle class="leader-dot" cx="76" cy="99" r="2"/>
+  <line class="leader" x1="365" y1="99" x2="684.4" y2="99"/>
+  <circle class="leader-dot" cx="684.4" cy="99" r="2"/>
   <text class="label-halo" x="250" y="160">supplier's cut ends: file the burrs off</text>
+  <line class="leader" x1="246" y1="155" x2="50" y2="155"/>
+  <circle class="leader-dot" cx="50" cy="155" r="2"/>
+  <line class="leader" x1="500" y1="155" x2="710.4" y2="155"/>
+  <circle class="leader-dot" cx="710.4" cy="155" r="2"/>
   <text class="label" x="14" y="306">{{process.blank_thickness_in:fraction}} × {{process.blank_width_in:fraction}} in bar, cut to {{process.order_length_in:.2f}} in +1/8 −0; thickness {{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}}, width {{process.blank_width_min_in:.3f}}–{{process.blank_width_max_in:.3f}}</text>
 </svg>

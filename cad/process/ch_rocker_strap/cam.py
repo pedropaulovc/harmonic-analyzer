@@ -109,7 +109,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         "ch-rocker-strap-06-outline",
         (
             ("length_check",),
-            ("fence_sliver", "front_sliver", "outline_rough", "outline_finish", "outline_through"),
+            ("fence_sliver", "front_sliver", "outline_first", "outline_rough", "outline_finish", "outline_through"),
         ),
     ),
 )
@@ -476,9 +476,20 @@ def context(
         raise ValueError(
             f"'outline plunge' at {plunge_rpm:g} rpm, the outline at {outline_rpm:g}"
         )
-    rough_step, rough_levels = _levels(
-        top4, skin, _cut(plan, "outline rough", "axial_doc_mm")
-    )
+    # The first lap alone meets the stock where it stands: the thickest stack
+    # and strap, the tool as low as the length check passes, take it no deeper
+    # than the later laps the bond is judged on.
+    rough_max = _cut(plan, "outline rough", "axial_doc_mm")
+    first_step = p["outline_first_step_mm"]
+    tool_low = p["length_check_gap_mm"] - p["length_check_go_mm"]
+    thick_over = f["broad_face_pos_z"]["thickness"][1] - thick
+    first_deepest = first_step + (top4_max - top4) + thick_over + tool_low
+    if first_deepest > rough_max:
+        raise ValueError(
+            f"outline_first_step_mm {first_step:.3f}: the first lap may cut {first_deepest:.3f} deep, over the laps' {rough_max:.3f}"
+        )
+    first_z = top4 - first_step
+    rough_step, rough_levels = _levels(first_z, skin, rough_max)
     # The finish takes the whole wall, top to skin, in one level (the plan's
     # cut binds that depth to its prechips adapter, cad.outline_wall_depth_mm).
     finish_step, finish_levels = top4 - skin, [skin]
@@ -1109,6 +1120,7 @@ def context(
             "skin": skin,
             "bottom": through,
             "clearance": clear4,
+            "first": {"step": first_step, "levels": [first_z]},
             "rough": {"step": rough_step, "levels": rough_levels},
             "finish": {"step": finish_step, "levels": finish_levels},
             "through": {"step": through_step, "levels": through_levels},
@@ -1266,7 +1278,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
                 "elements": ol["elements"],
                 "z_top": top4,
                 "passes": [
-                    {"offset": r + ol["stock"], "levels": ol["rough"]["levels"]},
+                    {"offset": r + ol["stock"], "levels": ol["first"]["levels"] + ol["rough"]["levels"]},
                     {"offset": r, "levels": ol["finish"]["levels"]},
                     {"offset": r, "levels": ol["through"]["levels"]},
                 ],
@@ -1457,7 +1469,8 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         "start_point": ol["start"],
     }
     for key, start, final, offset in (
-        ("rough", top4, ol["skin"], ol["stock"]),
+        ("first", top4, ol["first"]["levels"][0], ol["stock"]),
+        ("rough", ol["first"]["levels"][0], ol["skin"], ol["stock"]),
         ("finish", top4, ol["skin"], 0.0),
         ("through", ol["skin"], ol["bottom"], 0.0),
     ):
