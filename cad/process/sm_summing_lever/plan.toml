@@ -721,9 +721,9 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-instruction = "Each Z0 move: then Setter reference with current tool. E alone, flat 1 down, Z0 up wE − .4375: run sm-summing-lever-34-shank-flat-2; Z0 back; F the same with wF. Each alone, a quarter turn, gripped on flats 1 and 2, Z0 back: run sm-summing-lever-35-shank-flat-3; S on flat 3 (it seats on the slot's floor). Flat 3 down, Z0 up its slot's reading − .4375: run sm-summing-lever-36-shank-flat-4; Z0 back. Sheet: sW across W, s across S."
+instruction = "Z0 up for a slot's w: `G10 L20 P1 Z<the DRO Z − w + .4375>`, then Setter reference with current tool; back, the signs changed. E alone, flat 1 down, up for wE: run sm-summing-lever-34-shank-flat-2; back; F with wF; back. Each a quarter turn, on flats 1 and 2: run sm-summing-lever-35-shank-flat-3; S on flat 3. Flat 3 down, up for its slot: run sm-summing-lever-36-shank-flat-4; Z0 back. Sheet: sW across W, s across S."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
-inspection = "Each flat pair (micrometers): its slot's w (wE or wF) less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round. Over: that blank, W (for sW) or S down, on the other two flats, Z0 up `<2w − reading − .4390>`, Setter reference with current tool: -36 again, then Z0 back. Under: scrap; new bar."
+inspection = "Each flat pair (micrometers): its slot's w less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round. Over: W (for sW) or S down, on the other flats, `G10 L20 P1 Z<the DRO Z − 2w + reading + .4390>`, then Setter reference with current tool: -36 again; Z0 back. Under: scrap; new bar."
 gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 3 }
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
@@ -793,7 +793,7 @@ milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutte
 [[setups.operations]]
 id = "inspect-ridges"
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat, no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); flanks and sides Ra 63, no tear. A flat: re-hold; X and Y as in {{op.probe-stub}}; Z zero + setter reference on the jaw's top, -37 `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.2695 − shank .4360 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (jaw 1.2695 + skim .0020 − s), then Setter reference with current tool; that file, this Op again."
+inspection = "The ridge one line, no flat, no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); flanks and sides: no tear, no chatter. A flat: re-hold; X and Y as in {{op.probe-stub}}; Z zero + setter reference on the jaw's top, -37 `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.7695 − parallel .5000 − shank .4360 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (shank s for .4360), then Setter reference with current tool; that file, this Op again."
 gauge_checks = "other"
 
 [[setups.operations]]
@@ -827,7 +827,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 [[setups.operations]]
 id = "fit-shanks"
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); {{setup.insert-shanks-square}} again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<sW − .4365>`: -36 then takes .0005 off flat 2; deburr as {{op.deburr-inserts}}; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
+inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); in {{setup.insert-shanks-square}}, W down, gripped on flats 3 and 4, `G10 L20 P1 Z<the DRO Z − sW + .4365>`, then Setter reference with current tool: -36 takes .0005 off flat 2; Z0 back, deburr, this Op again. Still tight, or the leaf enters: scrap; new bar."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
