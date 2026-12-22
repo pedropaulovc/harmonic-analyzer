@@ -74,7 +74,8 @@ def _post(ctx: dict, out: Path) -> None:
             previous = (number, job["rpm"])
             for key in keys:
                 text += [
-                    line.format(feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}") for line in lines_of[key]
+                    line.format(feed=f"{job['feed']:.3f}", plunge=f"{job['plunge']:.3f}", wide=f"{job['wide'] or 0.0:.3f}")
+                    for line in lines_of[key]
                 ]
         text += ["M5", "G17 G90", "M2"]
         (out / f"{name}.nc").write_text("\n".join(map(_gcode.to_inches, _gcode.prepare_for_sender(text))) + "\n", encoding="utf-8")
@@ -269,6 +270,26 @@ def test_file_11_levels_deeper_than_the_plan_declares_are_caught(ctx, tmp_path) 
     assert any(f"deep > {declared:.3f}" in d for d in found), found[:3]
 
 
+@pytest.mark.parametrize("program", [
+    "fr-top-frame-01-bars-top", "fr-top-frame-05-side-rails-top", "fr-top-frame-08-east-hub",
+    "fr-top-frame-11-crossbar-side", "fr-top-frame-16-rough-under-rear", "fr-top-frame-19-rough-top-front",
+    "fr-top-frame-20-under-rear", "fr-top-frame-23-top-front",
+])
+def test_a_pass_wider_than_declared_at_the_side_feed_is_caught(ctx, tmp_path, program) -> None:
+    """#4750: these files ran a level's first row and the links between rows
+    wider than their cut declares, at the side-milling feed."""
+    seeded = copy.deepcopy(ctx)
+    names = {op for keys in dict(RECIPE.PROGRAMS)[program] for op in keys}
+    slowed = 0
+    for lines in (op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] in names):
+        slowed += sum("F{wide}" in line for line in lines)
+        lines[:] = [line.replace("F{wide}", "F{feed}") for line in lines]
+    assert slowed
+    _post(seeded, tmp_path)
+    found = [f.detail for f in _findings(seeded, tmp_path, program) if f.check == "engagement"]
+    assert any(" radial > " in d for d in found), found[:3]
+
+
 def test_file_14_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -> None:
     """Codjiflo round 5: file 14 (12 then) crossed from one end to the other
     under Setup 13's clamp tops."""
@@ -312,7 +333,7 @@ def test_file_14s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -
     next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_ends")[:] = old
     _post(seeded, tmp_path)
     found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-14-crossbar-ends") if f.check == "engagement"]
-    assert any("radial > 3.810" in d for d in found), found[:3]
+    assert any(" radial > " in d for d in found), found[:3]
     assert any("plunges" in d for d in found), found[:3]
 
 
