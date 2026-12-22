@@ -50,7 +50,7 @@
   <line class="datum" x1="380" y1="118" x2="380" y2="142"/>
   <text class="datum-label" x="380" y="182" text-anchor="middle">X0 Y0 (the hub's axis)</text>
   <line class="leader" x1="380" y1="170" x2="380" y2="143"/>
-  <text class="label" x="20" y="200">X0 Y0: 3D probe on the hub's top end, both sides each way. The arm may lie either end to the right.</text>
+  <text class="label" x="20" y="200">X0 Y0: 3D probe on the hub's top end, both sides each way.</text>
   <text class="label" x="20" y="232">Section through the hub</text>
   <!-- Gap blocks (broken: 2 in tall) under the strap. -->
   <rect class="fixture-support" x="150" y="349.6" width="180" height="70"/>

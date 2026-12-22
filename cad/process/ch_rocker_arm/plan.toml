@@ -492,8 +492,8 @@ steps = [
 
 # Setup 3: the first hub end. Strap face 1 (the face toward datum G's end,
 # the hub's -Z end) up. Model to work: X = -x, Y = y - pivot, Z = -z - t/2
-# (turned over about the model's Y axis); the facing is symmetric, so the
-# arm may lie either end to the right. The blocks only push up; the clamps
+# (turned over about the model's Y axis); the strap's rod-pin hole lies to the
+# left, so that turned over in Setup 4 it lies to the right. The blocks only push up; the clamps
 # over them hold the strap down: the strap is pinned at the blocks' inner
 # edges either side of the hub for the cuts at the hub.
 [[setups]]
@@ -579,7 +579,7 @@ instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the s
 
 [[setups.operations]]
 id = "reprobe-hub-top"
-instruction = "3D probe in (console `M6 T99`, Measure tool): X0 Y0 on the hub's top end as in {{setup.first-hub-end-height}} (places the F bore); Z0 on the strap over the left block, .60 in left of X0 (Z zero + setter reference)."
+instruction = "3D probe in (console `M6 T99`, no Measure tool): X0 Y0 on the hub's top end as in {{setup.first-hub-end-height}} (places the F bore); Z0 on the strap over the left block, .60 in left of X0 (Z zero + setter reference)."
 
 [[setups.operations]]
 id = "face-second-end"
@@ -615,15 +615,15 @@ milling_cuts = [
 id = "probe-f-bore"
 steps = [
   { kind = "action", text = "First arm only, still clamped: probe in (console `M6 T99`, Measure tool), .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
-  { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
+  { kind = "check", text = "√(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
-  { kind = "action", text = "Pass: {{op.read-arc}}, still clamped. Arms 2–20: unclamp after the bore." },
+  { kind = "action", text = "Pass: {{op.read-arc}}, still clamped. Arms 2–20: unclamp (first {{op.read-arc}} if {{op.check-arc}} asked)." },
 ]
 
 [[setups.operations]]
 id = "read-arc"
 steps = [
-  { kind = "action", text = "First arm only, still clamped, 3D probe, zeros kept: four places on Y (Reading a size). B: the F bore's middle, just read." },
+  { kind = "action", text = "First arm (or every arm, by {{op.check-arc}}), still clamped, 3D probe, zeros kept: four places on Y (Reading a size). B: the F bore's middle, just read." },
   { kind = "action", text = "P: in the #47 rod-pin hole the largest minus pin that enters (.078 up), standing on painter's tape across the hole's underside. X 5.2390, ball's centre .15 over the strap: the mean of the pin's front and back." },
   { kind = "action", text = "L, R: the strap's concave edge at X −4.5000 and +4.5000, the ball's centre .05 under the strap's top there (its place on Z first)." },
 ]
@@ -631,9 +631,9 @@ steps = [
 [[setups.operations]]
 id = "check-arc"
 steps = [
-  { kind = "action", text = "First arm: T = P − B − .333 (the rod-pin hole's error in height)." },
+  { kind = "action", text = "T = P − B − .333 (the rod-pin hole's error in height)." },
   { kind = "check", text = "L − B + {{process.arc_tilt_share:.3dot}} T and R − B − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}} (top edge over the bore)." },
-  { kind = "stop", text = "Either out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: good; read every arm this way. Beyond that, read again; still out: scrap; find the cause in the strap's outline or holes before the second arm." },
+  { kind = "stop", text = "Either out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: this arm is good; read arms 2–20 the same way, each good within that band. Beyond it: read again; still out, scrap: find the cause in the strap's outline or holes before the second arm." },
   { kind = "action", text = "Unclamp, pin and tape off, then {{op.check-pin-radius}}." },
 ]
 
