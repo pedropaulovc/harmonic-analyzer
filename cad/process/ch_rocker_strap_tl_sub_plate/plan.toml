@@ -442,11 +442,10 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaw
 # The cantilever from the jaws leaves the jacks out (they only push up, and
 # prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.plate_overhang_mm}}", "{{process.jaw_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.plate_top_height_mm}}" }, vise_left = "start" }
-inspection = ["After the file, before unclamping (ops {{op.probe-xy-walls:d}}–{{op.check-counterbore-centre:d}}), X0 and Y0 picked up again on the cut stop and fence faces ({{op.probe-xy-walls}}): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap."]
+inspection = ["After the file, before unclamping (ops {{op.probe-xy-walls:d}}–{{op.probe-pocket-walls:d}}), X0 and Y0 picked up again on the cut stop and fence faces ({{op.probe-xy-walls}}): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); each pocket's floor {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} below the plate top (calipers' depth rod). Out of band: stop, the plate is scrap."]
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_back_wall_band_mm}}" },
-  { gauge = "mill-x-dro", band_mm = "{{cad.hub_x_band_mm}}" },
-  { gauge = "mill-y-dro", band_mm = "{{cad.hub_y_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" },
 ]
 
 [[setups.operations]]
@@ -510,7 +509,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the stop face over the left notch, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max)."
+instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the corner where stop and fence meet, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max)."
 diagram = { file = "diagrams/top-notch.svg", alt = "The left end from above and from the front: the 1/8 in end mill, to scale, at its first level in the left fence notch, against the stop face, fed +X." }
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
@@ -546,7 +545,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind #47 drill reliefs, Ø{{process.eighth_cutter_dia_mm:in.3dot}} × {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.00 either side of the hub, 1.11 in front of the fence."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.00 either side of the hub, 1.11 in front of the fence."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },
@@ -610,7 +609,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 through -06-tap-clamp-4 in turn, each with the tap step below. Each loads T6 (tap guide in 1/2 in collet, pointed end out, spindle off) and parks at Z top over its hole."
+instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 through -06-tap-clamp-4 in turn, each with the tap step below. Each loads T6 (tap guide in 1/2 in collet, pointed end out) and parks at Z top over its hole."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -619,7 +618,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Set the 4-40 tap in the T-handle wrench in the hole, jog Z down until the tap guide's point is pushed fully home in the wrench's centre hole, and tap through by hand (spindle off, backing off to clear chips; jog Z down if the spring runs out). Back tap out and jog Z clear before the next file."
+instruction = "Set the 4-40 tap in the T-handle wrench in the hole, jog Z down until the tap guide's point is pushed fully home in the wrench's centre hole, and tap through by hand (backing off to clear chips; jog Z down if the spring runs out). Back tap out and jog Z clear before the next file."
 diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -658,17 +657,12 @@ fluid = "tap"
 [[setups.operations]]
 id = "probe-xy-walls"
 instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
+instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.2500 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.2500` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
 
 [[setups.operations]]
 id = "probe-pocket-walls"
-instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
-instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
-
-[[setups.operations]]
-id = "check-counterbore-centre"
-instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."
-instruction_detailed = "Probe out, DTI in. Sweep it round the counterbore, turning the spindle by hand, and jog until it reads even: DRO X and Y are its centre. Band: this setup's Inspection."
+instruction = "The pockets' far walls (3D probe) and depths (calipers), against this setup's Inspection."
+instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Then each pocket's depth, calipers' depth rod. Bands: this setup's Inspection."
 
 # Datum-corner pad check (#3937): T2's (1/8 in) left-notch passes end at
 # nominal Z0; if T2's setter length sits high of T1's floor, the X 0-.25,
@@ -676,9 +670,9 @@ instruction_detailed = "Probe out, DTI in. Sweep it round the counterbore, turni
 # corner.
 [[setups.operations]]
 id = "check-datum-corner"
-instruction = "Before unclamping (DTI still in): zero DTI on T1's plate top near X .4000, Y −.4000, then sweep T2's datum corner (X 0–.2500, Y −.2500–0) up to the X0 stop root and Y0 left-notch opening."
-instruction_detailed = "Before unclamping, DTI still in the spindle. Zero the DTI on T1's milled plate top beside the corner (near X .4000, Y −.4000), then jog across T2's datum corner (X 0–.2500, Y −.2500–0) up to the X0 stop root and the Y0 left-notch opening."
-inspection = "Datum corner flush with or below plate top (never proud). Proud: stone or scrape flush with the surrounding plate top using the 320 stone, wipe clean, and re-sweep with the DTI."
+instruction = "Before unclamping, DTI in: zero it on the plate top near X .4000, Y −.4000, then sweep the corner where stop and fence meet, cut by T2 (X 0–.2500, Y −.2500–0) up to the X0 stop root and Y0 left-notch opening."
+instruction_detailed = "Before unclamping, probe out, DTI in. Zero it on the plate top near X .4000, Y −.4000, then jog it across the corner where stop and fence meet, which T2 cut (X 0–.2500, Y −.2500–0) up to the X0 stop root and the Y0 left-notch opening."
+inspection = "That corner flush with or below plate top (never proud). Proud: stone or scrape flush with the surrounding plate top using the 320 stone, wipe clean, and re-sweep with the DTI."
 gauge_checks = "other"
 
 [[setups]]
@@ -692,7 +686,7 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished plate: fence alon
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The two #47 drill reliefs: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
+inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.relief_depth_band_mm}}" },

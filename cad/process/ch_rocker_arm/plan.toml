@@ -555,7 +555,7 @@ beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports
 
 [[setups.operations]]
 id = "flip-arm"
-instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. 3D probe on the hub's top end, X0 Y0 as in {{setup.first-hub-end-height}} (for the tram's stations)."
+instruction = "Turn the arm over (strap face 2 up, end G down in the gap), the strap's concave edge to the back and the same blocks under it; clamp over each block, light. 3D probe in (console `M6 T99`, Measure tool) on the hub's top end, X0 Y0 as in {{setup.first-hub-end-height}} (for the tram's stations)."
 
 [[setups.operations]]
 id = "tram-arm"
@@ -652,7 +652,7 @@ steps = [
 [[setups.operations]]
 id = "check-ref-holes"
 steps = [
-  { kind = "check", text = "The #47 shank in each of the strap's two low reference holes in turn, read as {{op.check-pin-radius}}: the mean less .164 is {{process.ref_hole_centres_min_in:.3f}}–{{process.ref_hole_centres_max_in:.3f}}." },
+  { kind = "check", text = "First arm only: the #47 shank in each of the strap's two low reference holes in turn, read as {{op.check-pin-radius}}: the mean less .164 is {{process.ref_hole_centres_min_in:.3f}}–{{process.ref_hole_centres_max_in:.3f}}." },
   { kind = "stop", text = "Out: that arm is scrap; read the lot's unbonded straps from their hub holes, and the other bonded arms from their hubs, before the second arm is cut." },
 ]
 

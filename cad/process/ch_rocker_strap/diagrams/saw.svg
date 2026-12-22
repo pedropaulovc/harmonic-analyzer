@@ -4,6 +4,7 @@
   <text class="title" x="20" y="24">{{setup.saw-blanks}}, the miter saw: one {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in blank cut off the end of the flat (the saw schematic)</text>
   <rect class="fixture-table" x="10" y="40" width="740" height="120"/>
   <rect class="part-kept" x="40" y="72" width="448" height="56"/>
+  <rect class="fixture-vise" x="28" y="72" width="12" height="70"/>
   <rect class="cutter" x="488" y="56" width="4.67" height="88"/>
   <rect class="part-rest" x="492.67" y="72" width="187.33" height="56"/>
   <text class="label" x="264" y="105" text-anchor="middle">blank</text>
@@ -12,10 +13,12 @@
   <line class="dims" x1="40" y1="54" x2="40" y2="70"/>
   <line class="dims" x1="488" y1="54" x2="488" y2="70"/>
   <text class="label" x="264" y="56" text-anchor="middle">{{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}}</text>
+  <text class="label" x="46" y="152">the stop, at the blank's end</text>
   <text class="label" x="500" y="152">saw blade, across the flat</text>
   <text class="label" x="20" y="182">From the front:</text>
   <rect class="fixture-table" x="10" y="270" width="740" height="30"/>
   <rect class="part-kept" x="40" y="265.33" width="448" height="4.67"/>
+  <rect class="fixture-vise" x="28" y="250" width="12" height="20"/>
   <rect class="part-rest" x="492.67" y="265.33" width="187.33" height="4.67"/>
   <rect class="cutter" x="488" y="196" width="4.67" height="66"/>
   <line class="arrow" x1="510" y1="200" x2="510" y2="240"/>

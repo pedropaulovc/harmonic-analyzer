@@ -1,3 +1,0 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 2: face both sides, then the hub hole, in the edge clamps (ch-rocker-strap-01 to -04 face files on every blank of the batch, then each blank clamped again for ch-rocker-strap-05-hub). Shell: prechips.strap_diagrams; styles: prechips.palette. -->
-<svg xmlns="http://www.w3.org/2000/svg" data-cad-template="plate-strap" data-step="hub"/>
