@@ -285,6 +285,17 @@ def test_a_finish_facing_row_as_deep_as_the_sockets_is_caught(ctx, tmp_path) -> 
     assert any(4.0 < w < 6.0 for w in widths), widths
 
 
+def test_only_a_named_lead_in_may_step_wide_into_a_deep_wall(ctx, tmp_path) -> None:
+    """File 22's step into the recess wall is .508 long, 5.48 deep and wider
+    than any cut that deep: allowed where the recipe names it, nowhere else."""
+    _post(ctx, tmp_path)
+    program = "fr-top-frame-22-top-rear"
+    unnamed = [[name, check, {k: v for k, v in kwargs.items() if k != "lead_ins"}]
+               for name, check, kwargs in RECIPE.expectations(ctx) if name.startswith(program) and check == "engagement"]
+    found = [f.detail for f in cam_nc.verify(unnamed, tmp_path)]
+    assert found and all("over every declared cut" in d for d in found), found[:3]
+
+
 @pytest.mark.parametrize("program", [
     "fr-top-frame-01-bars-top", "fr-top-frame-05-side-rails-top", "fr-top-frame-08-east-hub",
     "fr-top-frame-11-crossbar-side", "fr-top-frame-16-rough-under-rear", "fr-top-frame-19-rough-top-front",
