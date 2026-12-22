@@ -44,9 +44,9 @@ dt-arbor-pedestal-08-outline faces the far face to the depth and profiles
 the flanks and the crown through the strap, round the pad.
 
 Work frames (G54), each set in its setup:
-- dt-arbor-pedestal-01-depth: X0 the blank's RIGHT end, Y0 the fixed jaw (W), Z0 the parallels'
+- dt-arbor-pedestal-01-depth: X0 the blank's LEFT end, Y0 the fixed jaw (W), Z0 the parallels'
   top (the far face's bar face).
-- dt-arbor-pedestal-02-width: X0 the blank's RIGHT end, Y0 the fixed jaw (machined N), Z0 the
+- dt-arbor-pedestal-02-width: X0 the blank's LEFT end, Y0 the fixed jaw (machined N), Z0 the
   parallels' top (W).
 - dt-arbor-pedestal-03-seat: X0 the near end (the LEFT side), Y0 the fixed jaw (W), Z0 the faced
   seat.
@@ -62,7 +62,7 @@ Work frames (G54), each set in its setup:
 
 Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
 use the work stop for X0"): in Setups 2-5 the owned work stop's rod lies
-between the jaws against the face X0 names (the blank's right end in
+between the jaws against the face X0 names (the blank's left end in
 Setups 2-3, N on the left in Setup 4, the seat on the right in Setup 5), so
 the second blank takes no X0 touch-off. The rod is a keep-out of those
 setups' programs, with the plan's clearance above its highest top
@@ -961,13 +961,14 @@ def context(
     depth_top_max = p["depth_top_max_mm"]
     near_depth_max = features["features"]["near_end"]["depth"][1]
     frames = {
-        # The far face's bar face down, W at the fixed jaw, the seat end right.
-        "depth": _frame([-half, -seat_skim, far_raw], [-1, 0, 0], [0, 0, -1]),
-        # W down, machined N at the fixed jaw, the seat end right.
-        "width": _frame([-half, -seat_skim, g["near"]], [0, 0, -1], [1, 0, 0]),
+        # The far face's bar face down, W at the fixed jaw, the seat end
+        # right, X0 the longest blank's other end.
+        "depth": _frame([-half, upright_top, far_raw], [-1, 0, 0], [0, 0, -1]),
+        # W down, machined N at the fixed jaw, the ends as "depth".
+        "width": _frame([-half, upright_top, g["near"]], [0, 0, -1], [1, 0, 0]),
         # Upright, the seat up, W at the fixed jaw, the near end left.
         "seat": _frame([-half, 0.0, g["near"]], [-1, 0, 0], [0, -1, 0]),
-        # As "depth", X0 the faced seat.
+        # Lying as "depth", X0 the faced seat.
         "step": _frame([-half, 0.0, far_raw], [-1, 0, 0], [0, 0, -1]),
         # Upright on the seat, W at the fixed jaw, the near end right.
         "top": _frame([-half, 0.0, g["near"]], [-1, 0, 0], [0, 1, 0]),
@@ -975,8 +976,8 @@ def context(
         "outline": _frame([0.0, 0.0, g["near"]], [0, -1, 0], [0, 0, 1]),
     }
     stocks = {
-        "depth": ((-blank_max, 0.0), (-bar_x_max, 0.0), (0.0, blank_z)),
-        "width": ((-blank_max, 0.0), (-depth_top_max, 0.0), (0.0, blank_x)),
+        "depth": ((0.0, blank_max), (-bar_x_max, 0.0), (0.0, blank_z)),
+        "width": ((0.0, blank_max), (-depth_top_max, 0.0), (0.0, blank_x)),
         "seat": ((0.0, height), (-width, 0.0), (-upright_top, seat_skim)),
         "step": ((-upright_top, 0.0), (-width, 0.0), (0.0, height)),
         "top": ((-height, 0.0), (-width, 0.0), (0.0, upright_top)),
@@ -1060,7 +1061,7 @@ def context(
             "depth",
             depth_levels,
             blank_z,
-            run((-blank_max, 0.0)),
+            run((0.0, blank_max)),
             depth_ys,
             (-bar_x_max, 0.0),
             blank_max,
@@ -1069,7 +1070,7 @@ def context(
             "width",
             width_levels,
             blank_x,
-            run((-blank_max, 0.0)),
+            run((0.0, blank_max)),
             width_ys,
             (-depth_top_max, 0.0),
             blank_max,
@@ -1394,13 +1395,13 @@ def context(
     keep = {
         "depth": jaws(
             depth_grip,
-            (-blank_max, 0.0),
+            (0.0, blank_max),
             (-bar_x_max, 0.0),
             rod_near_y=-bar_x_min,
         ),
         "width": jaws(
             width_grip,
-            (-blank_max, 0.0),
+            (0.0, blank_max),
             (-depth_top_max, 0.0),
             rod_near_y=-near_depth_max,
         ),
@@ -1421,11 +1422,11 @@ def context(
         ],
         "pad": jaws(pad_grip - pad_min, (0.0, pad_w), (-pad_blank_min, 0.0)),
     }
-    # The work stop's rod: on the right (the blank's right end, the seat) in
-    # Setups 2, 3 and 5, on the left (N) in Setup 4. Setup 3 keeps Setup 2's
-    # rod, set over the lower parallels.
-    keep["depth"].append(_stop_rod(p, 1, (-bar_x_max, 0.0)))
-    keep["width"].append(_stop_rod(p, 1, (-depth_top_max, 0.0), -width_step))
+    # The work stop's rod: on the left (the blank's left end, N) in Setups
+    # 2-4, on the right (the seat) in Setup 5. Setup 3 keeps Setup 2's rod,
+    # set over the lower parallels.
+    keep["depth"].append(_stop_rod(p, -1, (-bar_x_max, 0.0)))
+    keep["width"].append(_stop_rod(p, -1, (-depth_top_max, 0.0), -width_step))
     keep["seat"].append(_stop_rod(p, -1, (-width, 0.0), -(blank_min - seat_skim)))
     keep["step"].append(_stop_rod(p, 1, (-width, 0.0)))
     bore_keep = keep["step"] + parallels((-upright_top, 0.0), (-width, 0.0))

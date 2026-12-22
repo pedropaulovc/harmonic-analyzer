@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" width="760" height="400" font-family="sans-serif" font-size="13">
-  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end, X0): +Y (the fixed jaw, W) right, +X out of the page. Three 3/4 in parallels (depth_riser_height_mm 19.05, rule T-grip: jaw tops 1.0195 above them, .1405 under N at 1.160): two under F (x=203.40..216.10, x=292.30..305.00), third against moving jaw (x=190.70..203.40) carrying the 1/8 in vise rod (r=6.35, cx=197.05, cy=292.45) against raw E. Parallels' top y=298.80, jaw tops y=195.22, N y=180.94. Blank across jaws 25.4 (101.6 px, x=203.40..305.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-01-depth's first level Z 30.607 (Z 1.2050), pass Y -12.700 (Y -.5000, cx=254.20), running +X toward you; drawn short to a break. -->
+  <!-- 4 px/mm. Across the jaws seen from the RIGHT end (the seat end; X0, the LEFT end, away): +Y (the fixed jaw, W) right, +X out of the page. Three 3/4 in parallels (depth_riser_height_mm 19.05, rule T-grip: jaw tops 1.0195 above them, .1405 under N at 1.160): two under F (x=203.40..216.10, x=292.30..305.00), third against moving jaw (x=190.70..203.40) carrying the 1/8 in vise rod (r=6.35, cx=197.05, cy=292.45) against raw E. Parallels' top y=298.80, jaw tops y=195.22, N y=180.94. Blank across jaws 25.4 (101.6 px, x=203.40..305.00). The 1/2 in end mill (50.8 px, 12 % end arc) on dt-arbor-pedestal-01-depth's first level Z 30.607 (Z 1.2050), pass Y -12.700 (Y -.5000, cx=254.20), running +X toward you; drawn short to a break. Plan from above at 2 px/mm: the blank blank_length_max_mm 57.912 (115.82 px, X0 at x=600) by 25.4 (50.8 px, W at the top), the end mill on the same pass at mid-length. -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="22">{{setup.near-end-depth}} (dt-arbor-pedestal-01-depth), 4 px/mm: face near end N, W fixed + 1/8 in vise rod</text>
   <rect class="fixture-vise" x="115.7" y="375" width="264.3" height="14"/>
@@ -40,10 +40,19 @@
   <circle class="leader-dot" cx="298" cy="330" r="2"/>
   <text class="label" x="440" y="320">three 3/4 in parallels (two under F, one for rod)</text>
   <text class="label" x="440" y="350">Looking along the jaws from the right end:</text>
-  <text class="datum-label" x="440" y="366">X0 (the blank's right end: this face)</text>
-  <line class="leader" x1="436" y1="362" x2="270" y2="240"/>
-  <circle class="leader-dot" cx="270" cy="240" r="2"/>
-  <text class="label" x="440" y="236">Work stop rod not shown: on this RIGHT end</text>
-  <text class="label" x="440" y="252">(toward you); locked there after blank 1's</text>
-  <text class="label" x="440" y="268">touch-offs, blank 2 pushed against it</text>
+  <text class="label" x="440" y="366">work stop rod behind the blank (see from above)</text>
+  <text class="label" x="560" y="140">From above, 2 px/mm:</text>
+  <text class="label" x="658" y="168" text-anchor="middle">W (fixed jaw)</text>
+  <rect class="part-kept" x="600" y="176" width="115.82" height="50.8"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 19.05 px at 2 px/mm) from the left, centred on the blank's width, its end on the LEFT end at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M566 191.88L597.7 191.88A2.3 9.53 0 0 1 597.7 210.93L566 210.93L563 207.1L569 203.3L563 199.5L569 195.7Z"/>
+  <line class="datum" x1="600" y1="170" x2="600" y2="234"/>
+  <text class="datum-label" x="600" y="248" text-anchor="middle">X0 (LEFT end)</text>
+  <circle class="cutter" cx="657.91" cy="201.4" r="12.7"/>
+  <line class="arrow" x1="674" y1="201.4" x2="700" y2="201.4"/>
+  <text class="label" x="722" y="205.4">+X</text>
+  <line class="leader" x1="520" y1="256" x2="575" y2="206"/>
+  <circle class="leader-dot" cx="575" cy="206" r="2"/>
+  <text class="label" x="420" y="268">work stop rod: locked there after blank 1's</text>
+  <text class="label" x="420" y="284">touch-offs, blank 2 pushed against it</text>
 </svg>

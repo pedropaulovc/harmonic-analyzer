@@ -452,6 +452,12 @@ Good practice: a block and clamp mid-span, tabs that hold the part until the
 last pass, a jack or parallel under the overhang, a short overhang, a re-clamp.
 A cut inside the jaws on work seated on its parallels is no finding.
 
+Roughing passes do not step over along a wall: the cutter turns in the corner
+with stock on two sides and chatters (owner 2026-12-21, on
+ch-pivot-bracket-06-step). Run the passes parallel to the wall and turn in air
+beside the part (`_cam_face.wall_lanes`); in a closed pocket, arc the link or
+lift.
+
 ### Sequence and handling traps that code gates do not model [trv.setup.traps]
 
 Parametric depth, clamp clearance, the static deflection screen and holding
@@ -537,6 +543,13 @@ numbers:
   followed by further machining of the part before the finish it prepares for.
 - **Repeated inspection:** a measurement repeated with nothing changed between
   (`[trv.inspect.checks]`).
+- **Work stop moved back and forth:** the stop's base goes to the vise's other
+  end and later returns (owner 2026-12-21). Putting the opposite parallel face
+  on the fixed jaw turns the part 180° on the same parallels and keeps the stop
+  face on its side; when nothing else moves, X0 and the rod stand too. Not where
+  the setup cuts a feature the drawing locates from the face that would leave
+  the fixed jaw: the tolerance on the width between the two faces then adds to
+  its position.
 - **Redundant check:** an op that re-checks what the traveler already
   specifies or an earlier op already guaranteed (`[trv.spec.stock-gates]`):
   checking the bar's tag or order against the Stock/Material line, re-reading

@@ -223,7 +223,6 @@ def test_build_matches_freecad_cam_runtime_signatures(ctx) -> None:
         ("arch_rough_woc_mm", 4.5, "arch_rough_woc_mm"),
         ("arch_past_mm", 0.5, "arch_depth_mm"),
         ("step_level_mm", 1.27, "step_level_mm"),
-        ("wall_finish_woc_mm", 0.2, "wall_finish_woc_mm"),
         ("lying_stepover_mm", 3.4, "lying_stepover_mm"),
         ("inner_stepover_mm", 3.4, "inner_stepover_mm"),
         ("width_stepover_mm", 3.4, "width_stepover_mm"),
@@ -290,12 +289,12 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             "step",
             lambda line: line == "G1 Z8.128 F{feed}",
             lambda line: "G1 Z8.382 F{feed}",
-            "face",
+            "cleared",
         ),
         (
             "step",
-            lambda line: line.startswith("G1 Y-22.860"),
-            lambda line: "G1 Y8.890 F{feed}",
+            lambda line: line == "G0 X-12.116 Y-22.860",
+            lambda line: "G0 X-12.624 Y-22.860",
             "passes",
         ),
         (
@@ -335,23 +334,35 @@ def test_a_seeded_fault_in_a_program_is_caught(
 def _step_with(ctx: dict, change) -> dict:
     seeded = copy.deepcopy(ctx)
     lines = _lines(seeded, "step")
-    lines[:] = [change(line) for line in lines]
+    lines[:] = change(lines)
     return seeded
+
+
+def _wall_pass_reversed(lines: list[str]) -> list[str]:
+    start = lines.index("G0 X-12.116 Y-22.860")
+    body = [
+        line.replace("Y-22.860", "Y0").replace("Y8.890", "Y-22.860").replace("Y0", "Y8.890")
+        for line in lines[start:]
+    ]
+    return [*lines[:start], *body]
 
 
 @pytest.mark.parametrize(
     ("change", "detail"),
     [
-        (lambda line: line.replace("Y-13.970", "Y-5.080"), "radial > 0.292"),
         (
-            lambda line: {"G0 X12.116 Y8.890": "G0 X12.116 Y-22.860"}.get(
-                line, "G1 Y8.890 F{feed}" if line.startswith("G1 Y-22.860") else line
-            ),
-            "cuts conventional under M3, declared climb",
+            lambda lines: [line.replace("X-12.624", "X-13.624") for line in lines],
+            "radial > 0.508",
+        ),
+        (_wall_pass_reversed, "cuts conventional under M3, declared climb"),
+        # A pass that ends over the part: the cutter turns in the cut.
+        (
+            lambda lines: [line.replace("G1 Y-22.860", "G1 Y-12.000") for line in lines],
+            "radial > 3.810",
         ),
     ],
 )
-def test_the_wall_pass_meets_only_its_declared_scallops_climb(
+def test_the_step_turns_in_air_and_its_wall_pass_climbs_through_the_stock_left(
     ctx, tmp_path, change, detail
 ) -> None:
     seeded = _step_with(ctx, change)
@@ -401,7 +412,7 @@ def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> Non
     # Each setup that moves the stop takes its zeros on blank 1 before it
     # sets the rod; a setup whose stop stands takes no touch-off at all.
     mill = [s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"]
-    stop_stands = {"inner-face-i", "near-side-n-width"}
+    stop_stands = {"inner-face-i", "near-side-n-width", "foot-tip-l-step"}
     touch = re.compile(r"3D probe|Zero tab|Z zero|`G54` [XZ]0")
     for setup in mill:
         operations = setup["operations"]
@@ -430,7 +441,11 @@ def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> Non
             )
     assert set(rods) == {name for name, _ops in RECIPE.PROGRAMS} - {"ch-fulcrum-keeper-08-crown-tap"}
     assert all(rods.values())
-    right = {"ch-fulcrum-keeper-05-crown-bore", "ch-fulcrum-keeper-07-crown"}
+    right = {
+        "ch-fulcrum-keeper-05-crown-bore",
+        "ch-fulcrum-keeper-06-step",
+        "ch-fulcrum-keeper-07-crown",
+    }
     for name, boxes in rods.items():
         assert all((box["x"][0] == 0.0) == (name in right) for box in boxes), name
 

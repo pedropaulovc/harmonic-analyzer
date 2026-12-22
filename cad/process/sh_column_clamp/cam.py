@@ -36,8 +36,8 @@ and the pair's.
 
 Work stop (owner ruling 2026-11-24: "Yes, use the work stop for X0"): in
 every non-pair-bore setup the owned work stop's rod lies between the jaws
-against the blank's X0 end (left end in Setups 2-8 and 11; right end, the
-front's N, in Setup 9), so later blanks/pairs take no X0 touch-off. The rod
+against the blank's X0 end (left end in Setups 2-8; right end, N, in
+Setups 9 and 11), so later blanks/pairs take no X0 touch-off. The rod
 is a keep-out of every such program, with the plan's clearance above its
 highest top (``_stop_rod``). Setup 10 (bolted pair) has none.
 
@@ -104,7 +104,7 @@ Work frames (G54), each set in its setup:
 - sh-column-clamp-13-pair-bore to sh-column-clamp-14-bore-open: X0 the two
   N ends (flush), Y0 the split line (+Y toward the fixed jaw and the back),
   Z0 the parallels' top (both B faces).
-- sh-column-clamp-back-15-face-off: X0 the LEFT end (far end), Y0 the fixed
+- sh-column-clamp-back-15-face-off: X0 the RIGHT end (N), Y0 the fixed
   jaw (B), Z0 the mating face as it stands after the bore.
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -1335,9 +1335,9 @@ def _back_context(
         "outside": _frame([0.0, g["bottom"], near], [0, -1, 0], [-1, 0, 0]),
         # The bolted pair: the back toward the fixed jaw, the N ends at X0.
         "pair": _frame([0.0, g["bottom"], near], [-1, 0, 0], [0, 1, 0]),
-        # The back alone, mating face up, B against fixed jaw: far end at X0 (LEFT,
-        # against the work stop moved back there from Setup 9), N at +width, Z0 mating face.
-        "face_off": _frame([0.0, g["bottom"], far], [0, -1, 0], [1, 0, 0]),
+        # The back alone, mating face up, B against fixed jaw: N at X0 (RIGHT, against
+        # the work stop, its base there from Setup 9), far end at -width, Z0 mating face.
+        "face_off": _frame([0.0, g["bottom"], near], [0, -1, 0], [1, 0, 0]),
     }
 
     def x_range(key: str) -> tuple[float, float]:
@@ -1360,8 +1360,8 @@ def _back_context(
         raise ValueError(
             "sh-column-clamp-back-07-spot to -10-tap-2 and the pair: N is not the left end"
         )
-    if xr["face_off"] != (0.0, width):
-        raise ValueError("sh-column-clamp-back-15-face-off: far end is not the left end")
+    if xr["face_off"] != (-width, 0.0):
+        raise ValueError("sh-column-clamp-back-15-face-off: N is not the right end")
     # The front's depth (its band, as the pair is assembled from any front)
     # and this back's pre-face depth band (the depth band plus the grip
     # offset nominal, as the plan sizes it): the stock takes the nominals,
@@ -1783,7 +1783,7 @@ def _back_context(
         "outside_face": jaws(lying_grip, xr["outside"], (-height, 0.0)),
         "face_off": jaws(lying_grip - pre_depth, xr["face_off"], (-height, 0.0)),
     }
-    # Work stop rod: left end in Setups 2-8 and 11 (in face-off the
+    # Work stop rod: left end in Setups 2-8, right end (N) in 11 (in face-off the
     # parallels' top is pre-face depth below Z0; the shallowest back brings
     # the rod nearest the cut); none in Setup 10.
     keep["bottom_face"].append(_stop_rod(p, 0.0, -1, (-section, 0.0)))
@@ -1792,7 +1792,7 @@ def _back_context(
     keep["first_end"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), upright_base))
     keep["length"].append(_stop_rod(p, 0.0, -1, (-pair_max, 0.0)))
     keep["outside_face"].append(_stop_rod(p, 0.0, -1, (-height, 0.0)))
-    keep["face_off"].append(_stop_rod(p, 0.0, -1, (-height, 0.0), -pre_min))
+    keep["face_off"].append(_stop_rod(p, 0.0, 1, (-height, 0.0), -pre_min))
     drill_keep = keep["outside_face"] + parallels(xr["outside"], (-height, 0.0))
     # The bolted pair's N ends stand pair_jaw_inset_mm in from the jaws' left
     # end, the pair right of the jaws' centre: the back's parallel, stopped

@@ -351,7 +351,7 @@ def test_a_tap_file_that_lowers_the_guide_is_caught(context, tmp_path) -> None:
 def test_the_first_piece_takes_the_zeros_and_the_rest_go_against_the_work_stop() -> None:
     # Owner 2026-12-12 (on the sh_column_clamp sheet): a zero is taken again
     # only where its face moved; owner 2026-11-24: the work stop holds X0. A
-    # setup that moves the stop sets it after its first piece's touch-offs;
+    # setup that sets the rod again does so after its first piece's touch-offs;
     # Setups 3 and 4 keep Setup 2's rod and take no X0 touch; Setup 8 has no
     # stop and keeps the X0 probe on A (the bore is .824 BASIC from it).
     setups = {setup["id"]: setup for setup in PLAN["setups"]}
@@ -382,7 +382,7 @@ def test_the_first_piece_takes_the_zeros_and_the_rest_go_against_the_work_stop()
     assert ops_where("knife-bore-drill-31", x_touch)
 
     # Every program but the bore's and the tap file keeps out of the rod, on
-    # the side its X0 face names, with the plan's clearance over its top.
+    # the left in every setup, with the plan's clearance over its top.
     ctx = _context()
     rods: dict[str, list[dict]] = {}
     for program, check, kwargs in ctx["expect"]:
@@ -394,7 +394,7 @@ def test_the_first_piece_takes_the_zeros_and_the_rest_go_against_the_work_stop()
         name for name, _ops in RECIPE.PROGRAMS
     } - {"sm-knife-mount-07-stud-tap", "sm-knife-mount-08-bore"}
     for name, boxes in rods.items():
-        assert all((box["x"][0] == 0.0) == (name == "sm-knife-mount-05-width") for box in boxes), name
+        assert all(box["x"][1] == 0.0 for box in boxes), name
 
 
 def test_a_parallel_change_moves_z0_by_its_nominal_step() -> None:

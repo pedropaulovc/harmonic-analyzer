@@ -463,7 +463,7 @@ def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> Non
         "dt-arbor-pedestal-04-step-bore",
     }
     for name, boxes in held.items():
-        left = name == "dt-arbor-pedestal-03-seat"
+        left = name != "dt-arbor-pedestal-04-step-bore"
         assert all((box["x"][1] == 0.0) == left for box in boxes), name
 
 

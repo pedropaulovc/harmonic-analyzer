@@ -164,7 +164,6 @@ def test_rule_t_grip_holds_every_vise_setup_but_the_argued_three(ctx, tmp_path) 
         ("arch_rough_woc_mm", 4.5, "arch_rough_woc_mm"),
         ("arch_past_mm", 0.5, "arch_depth_mm"),
         ("step_level_mm", 1.27, "step_level_mm"),
-        ("wall_finish_woc_mm", 0.2, "wall_finish_woc_mm"),
         # The faces' declared stepovers and E's levels are the true ones.
         ("lying_stepover_mm", 3.4, "lying_stepover_mm"),
         ("inboard_stepover_mm", 3.4, "inboard_stepover_mm"),
@@ -238,13 +237,13 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             "step",
             lambda line: line == "G1 Z8.128 F{feed}",
             lambda line: "G1 Z8.382 F{feed}",
-            "face",
+            "cleared",
         ),
-        # The wall pass dropped: the foot top keeps its scallops.
+        # The wall pass run on the last step lane: the foot top stays thick.
         (
             "step",
-            lambda line: line.startswith("G1 Y-25.146"),
-            lambda line: "G1 Y10.795 F{feed}",
+            lambda line: line == "G0 X-12.446 Y-25.146",
+            lambda line: "G0 X-12.954 Y-25.146",
             "passes",
         ),
         # The F drill stopped short of the bore's far side.
@@ -288,26 +287,37 @@ def test_a_seeded_fault_in_a_program_is_caught(
 def _step_with(ctx: dict, change) -> dict:
     seeded = copy.deepcopy(ctx)
     lines = _lines(seeded, "step")
-    lines[:] = [change(line) for line in lines]
+    lines[:] = change(lines)
     return seeded
+
+
+def _wall_pass_reversed(lines: list[str]) -> list[str]:
+    start = lines.index("G0 X-12.446 Y-25.146")
+    body = [
+        line.replace("Y-25.146", "Y0").replace("Y8.890", "Y-25.146").replace("Y0", "Y8.890")
+        for line in lines[start:]
+    ]
+    return [*lines[:start], *body]
 
 
 @pytest.mark.parametrize(
     ("change", "detail"),
     [
-        # #3269's program: the last station back at the one before it, so no
-        # stepover sweeps the wall's E end and the wall pass meets far more there.
-        (lambda line: line.replace("Y-16.256", "Y-6.223"), "radial > 0.356"),
-        # The wall pass run +Y, the wall on the cutter's left: conventional.
+        # The last lane stops short of the wall: the wall pass meets the rest.
         (
-            lambda line: {"G0 X12.446 Y8.890": "G0 X12.446 Y-25.146"}.get(
-                line, "G1 Y8.890 F{feed}" if line.startswith("G1 Y-25.146") else line
-            ),
-            "cuts conventional under M3, declared climb",
+            lambda lines: [line.replace("X-12.954", "X-13.954") for line in lines],
+            "radial > 0.508",
+        ),
+        # The wall pass run -Y, the wall on the cutter's left: conventional.
+        (_wall_pass_reversed, "cuts conventional under M3, declared climb"),
+        # A pass that ends over the part: the cutter turns in the cut.
+        (
+            lambda lines: [line.replace("G1 Y-25.146", "G1 Y-14.000") for line in lines],
+            "radial > 4.191",
         ),
     ],
 )
-def test_the_wall_pass_meets_only_its_declared_scallops_climb(
+def test_the_step_turns_in_air_and_its_wall_pass_climbs_through_the_stock_left(
     ctx, tmp_path, change, detail
 ) -> None:
     seeded = _step_with(ctx, change)
@@ -357,7 +367,7 @@ def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> Non
     # Each setup that moves the stop takes its zeros on blank 1 before it
     # sets the rod; a setup whose stop stands takes no touch-off at all.
     mill = [s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"]
-    stop_stands = {"inboard-face-i", "east-side-width"}
+    stop_stands = {"inboard-face-i", "east-side-width", "foot-end-l-step"}
     touch = re.compile(r"3D probe|Zero tab|Z zero|`G54` [XZ]0")
     for setup in mill:
         operations = setup["operations"]
@@ -386,7 +396,11 @@ def test_blank_1_takes_the_zeros_and_blank_2_goes_against_the_work_stop() -> Non
             )
     assert set(rods) == {name for name, _ops in RECIPE.PROGRAMS} - {"ch-pivot-bracket-08-apex-tap"}
     assert all(rods.values())
-    right = {"ch-pivot-bracket-05-arch-bore", "ch-pivot-bracket-07-apex"}
+    right = {
+        "ch-pivot-bracket-05-arch-bore",
+        "ch-pivot-bracket-06-step",
+        "ch-pivot-bracket-07-apex",
+    }
     for name, boxes in rods.items():
         assert all((box["x"][0] == 0.0) == (name in right) for box in boxes), name
 
