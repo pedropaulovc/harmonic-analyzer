@@ -694,11 +694,13 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Plate top: three blind Ø.125 holes, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the counterbore at Y −{{cad.ref_hole_y_in:.3f}}, and at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. All there: next op. None: run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`, 1/8 end mill; set 2800): three plunges {{process.relief_plunge_depth_mm:in.2dot}} deep. Stone the burrs flush, blow the holes out, wipe."
+steps = [
+  { kind = "action", text = "Plate top: three blind Ø.125 holes, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the counterbore at Y −{{cad.ref_hole_y_in:.3f}}, and at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. None there: run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges. Stone the plate top, blow the holes out, wipe." },
+  { kind = "check", text = "Each hole: a .120 minus pin stood in it; its length less its height over the plate top is .11–.13. The stone catches on no burr." },
+  { kind = "stop", text = "Shallow: Z0 again ({{op.probe-z-plate}}), run the file again. Burr: stone again. Check again. Deep: go on, the plate is .42 thick." },
+]
 rpm = 2800
 feed = "4.6 in/min plunge"
-inspection = "Each Ø.125 hole: a .120 minus pin stood in it; its length less its height over the plate top (calipers' depth rod) is .11–.13. A stone passed over the plate top catches on nothing."
-gauge_checks = [{ gauge = "calipers", band_mm = [2.794, 3.302] }]
 milling_cuts = [
   { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.ref_hole_x_mm}}" },
   { name = "rod relief plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.rod_hole_x_mm}}" },
@@ -954,12 +956,12 @@ steps = [
 # take the pins' slack out of the centre distance.
 [[setups.operations]]
 id = "check-rod-pin"
-instruction = "First blank only, the rod-pin hole (near the right end): the .400 pin through the hub hole and the largest minus pin that enters the rod-pin hole (.078 up), each out of both faces. Its height from the hub hole by the height gauge on the surface plate; their centre distance by the calipers."
-instruction_detailed = "First blank only, before the second is clamped, the rod-pin hole (near the right end): the .400 minus pin through the hub hole and the largest minus pin that enters the rod-pin hole (.078 up), each out of both faces. Height: the blank on the surface plate on its FENCE edge, C-clamped to a 1-2-3 block; the height gauge over each pin's top beside the face, less half its Ø. Centre distance: calipers over both pins, jaws flat on the blank's face, pressed apart, then together; the mean less half of each pin."
-inspection = "Hub hole's height less the rod-pin hole's {{cad.rod_hole_from_hub_y_min_in:.3dot}}–{{cad.rod_hole_from_hub_y_max_in:.3dot}}; centre distance {{process.rod_centres_min_in:.4f}}–{{process.rod_centres_max_in:.4f}}. Out: the blank is scrap; set X and Y again ({{op.probe-z-plate}}), change the #47 and read the next blank too."
-gauge_checks = [
-  { gauge = "height-gauge", band_mm = "{{cad.rod_hole_from_hub_y_band_mm}}" },
-  { gauge = "calipers", band_mm = "{{cad.rod_hole_from_hub_x_band_mm}}" },
+steps = [
+  { kind = "action", text = "First blank only, before the second is clamped, the rod-pin hole (near the right end): the .400 minus pin through the hub hole, the largest minus pin that enters the rod-pin hole (.078 up), each out of both faces." },
+  { kind = "action", text = "Height: the blank on the surface plate on its FENCE edge, C-clamped to a 1-2-3 block; height gauge over each pin beside the face, less half its Ø." },
+  { kind = "action", text = "Centre distance: calipers over both pins, pressed apart, then together; the mean less half of each pin." },
+  { kind = "check", text = "Hub hole's height less the rod-pin hole's {{cad.rod_hole_from_hub_y_min_in:.3dot}}–{{cad.rod_hole_from_hub_y_max_in:.3dot}}; centre distance {{process.rod_centres_min_in:.4f}}–{{process.rod_centres_max_in:.4f}}." },
+  { kind = "stop", text = "Out: the blank is scrap; set X and Y again ({{op.probe-z-plate}}), change the #47 and read the next blank too." },
 ]
 
 [[setups.operations]]

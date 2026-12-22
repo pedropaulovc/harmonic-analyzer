@@ -52,7 +52,7 @@
 # to A and C, .010 each way: at the end away from the rod-pin hole the
 # holes take .0095 at worst, .0057 RSS, before the outline's own error. So
 # the first arm's top edge is read from the bore and the rod-pin hole while
-# it is still clamped (check-arc), X ±4.50: 2.0 off the step clamps' lines
+# it is still clamped (read-arc, check-arc), X ±4.50: 2.0 off the step clamps' lines
 # at X ±2.50, whose tops may stand 1.50 over the strap (Setup 3's check),
 # so the probe's body (R .83; its .80 reach, #4213) passes them.
 #
@@ -617,16 +617,23 @@ steps = [
   { kind = "action", text = "First arm only, still clamped: probe in (console `M6 T99`, Measure tool), .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
-  { kind = "action", text = "Pass: {{op.check-arc}}, still clamped. Arms 2–20: unclamp after the bore." },
+  { kind = "action", text = "Pass: {{op.read-arc}}, still clamped. Arms 2–20: unclamp after the bore." },
+]
+
+[[setups.operations]]
+id = "read-arc"
+steps = [
+  { kind = "action", text = "First arm only, still clamped, 3D probe, zeros kept: four places on Y (Reading a size). B: the F bore's middle, just read." },
+  { kind = "action", text = "P: in the #47 rod-pin hole the largest minus pin that enters (.078 up), standing on painter's tape across the hole's underside. X 5.2390, ball's centre .15 over the strap: the mean of the pin's front and back." },
+  { kind = "action", text = "L, R: the strap's concave edge at X −4.5000 and +4.5000, the ball's centre .05 under the strap's top there (its place on Z first)." },
 ]
 
 [[setups.operations]]
 id = "check-arc"
-instruction_detailed = "Everything is read on Y with Y0 kept (Reading a size, a face's place). P: the largest minus pin that enters the rod-pin hole (.078 up) stands in it on painter's tape stuck across the hole's underside; X to 5.2390 (the pin's middle), the ball's centre .15 over the strap; the pin's front and back places, P their mean. L and R: the ball .20 behind the strap's back (concave) edge, its centre .05 under the strap's top there (read that top's place on Z first; Z0 kept), at X −4.5000 and +4.5000; the edge's place, toward −Y. B: the F bore's middle on Y, from the walls just read."
 steps = [
-  { kind = "action", text = "First arm only, still clamped, 3D probe: the rod-pin hole's place on Y (P) by a pin stood in it, and the strap's back edge's at X −4.5000 (L) and +4.5000 (R). With B the F bore's middle on Y, T = P − B − .333." },
-  { kind = "check", text = "L − B + {{process.arc_tilt_share:.3dot}} T and R − B − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}}: the top edge over the bore, squared by the rod-pin hole." },
-  { kind = "stop", text = "Out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: the arm is good; read every arm this way. Beyond that the arm is scrap: read again, then find the cause (the strap's outline or its holes) before the second arm is clamped." },
+  { kind = "action", text = "First arm: T = P − B − .333 (the rod-pin hole's error in height)." },
+  { kind = "check", text = "L − B + {{process.arc_tilt_share:.3dot}} T and R − B − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}} (top edge over the bore)." },
+  { kind = "stop", text = "Either out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: good; read every arm this way. Beyond that, read again; still out: scrap; find the cause in the strap's outline or holes before the second arm." },
   { kind = "action", text = "Unclamp, pin and tape off, then {{op.check-pin-radius}}." },
 ]
 

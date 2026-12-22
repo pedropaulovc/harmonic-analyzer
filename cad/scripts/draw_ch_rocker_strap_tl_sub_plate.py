@@ -312,6 +312,7 @@ HOLE_TABLE_ORIGIN_X_ARROW = (0.01605, 0.007)
 HOLE_TABLE_ORIGIN_Y_ARROW = (0.01605, 0.0135)
 if HOLE_TABLE_ANCHOR[0] + sum(HOLE_TABLE_COLUMN_WIDTHS.values()) > 0.4191 - 0.005:
     raise AssertionError("the sub-plate hole table would reach the right border")
+_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
 _SIZE_COLUMN = 3
 _MATE_COLUMN = 4
 _INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
@@ -1461,6 +1462,18 @@ def _hole_table(adapter: Any, top: Any) -> Any:
     return table
 
 
+def _arrows_inside(raw: Any, label: str) -> None:
+    """Put a dimension's arrows inside its extension lines and read it back.
+    Outside, the hub's Y drew its upper arrow's tail up to the back edge's
+    extension line, and three of three reviewers read the 1.000 from the back
+    edge, not the fence face (farm run 20261222T061451396Z)."""
+    annotation = _early_bound(raw, "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    display.ArrowSide = _ARROWS_INSIDE
+    if int(display.ArrowSide) != _ARROWS_INSIDE:
+        raise RuntimeError(f"{label} refused its arrows inside")
+
+
 def _hub_hole_callout(adapter: Any, top: Any) -> str:
     """The hub hole's callout on its counterbore's rim: drill, thread,
     counterbore and depth, the shortfall (hub_hole_definitions), each size a
@@ -1632,6 +1645,8 @@ def build(adapter: Any) -> dict[str, str]:
         )
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, spec.DIMENSION_CALLOUTS)
+    (hub_y,) = (a for a in annotations if dimension_name(adapter, a) == "HubY")
+    _arrows_inside(hub_y, "HubY")
 
     adapter.currentModel.GraphicsRedraw2()
     _hub_hole_callout(adapter, top)

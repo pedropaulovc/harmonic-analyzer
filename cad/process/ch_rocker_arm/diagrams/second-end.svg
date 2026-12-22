@@ -33,7 +33,7 @@
   <circle class="leader-dot" cx="627.5" cy="94.3" r="1.5"/>
   <text class="label" x="540" y="36">first arm: R, X +4.5000</text>
   <line class="leader" x1="672" y1="150" x2="668.6" y2="114.5"/>
-  <text class="label" x="545" y="164">first arm: P, a pin in the #47 hole</text>
+  <text class="label" x="566" y="164">first arm: P, a pin in the #47 hole</text>
   <line class="leader" x1="380" y1="137" x2="340" y2="180"/>
   <text class="label" x="200" y="194">the hub's Ø{{process.hub_pilot_bore_in:.3dot}} pilot bore (hidden); the F drill opens it later</text>
   <line class="datum" x1="368" y1="130" x2="392" y2="130"/>
