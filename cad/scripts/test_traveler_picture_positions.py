@@ -158,6 +158,10 @@ def _load(svg: str) -> ET.Element:
 
 # --- The views -----------------------------------------------------------------
 
+_SUB_PLATE_REF_RELIEFS = tuple(
+    Feature(f"#47 relief {i}", "circle", "holes", x, sub_plate.REF_RELIEF_Y)
+    for i, x in enumerate(sub_plate.REF_RELIEF_X, 1)
+)
 _ROCKER_PLAN = Frame(55 / MM_PER_IN, (380, 130))  # "1 in = 55 px, X0 Y0 the hub's axis at (380, 130)"
 _ROD_HOLE = (
     _rocker_interface.ROD_HOLE_X,
@@ -167,12 +171,6 @@ _REF_HOLE_LEFT = (-ch_rocker_arm_spec.REF_HOLE_X, -ch_rocker_arm_spec.REF_HOLE_B
 _REF_HOLE_RIGHT = (ch_rocker_arm_spec.REF_HOLE_X, -ch_rocker_arm_spec.REF_HOLE_BELOW_PIVOT)
 # The Setup 5 plan: "1 in = 55 px, the bore's axis (X0 Y0, the pivot) at (140, 130)".
 _ROCKER_INSPECT = Frame(55 / MM_PER_IN, (140, 130))
-# Setup 5 ref-holes front section: "1 in = 70 px, hub axis at x = 380, strap top Z0 at y = 170".
-_RA_PLAN = tomllib.loads(
-    (PROCESS / "ch_rocker_arm" / "plan.toml").read_text(encoding="utf-8")
-)["parameters"]
-_ROCKER_REF_SECTION = Frame(70 / MM_PER_IN, (380, 170))
-_RA_REF_BLOCK_MID = (_RA_PLAN["ref_block_inner_x_mm"] + _RA_PLAN["ref_block_outer_x_mm"]) / 2
 
 _BRACKET_SIDE = (
     Feature("bore", "rect", "holes", ch_pivot_bracket_spec.EAR_T / 2, ch_pivot_bracket_spec.BORE_H),
@@ -275,13 +273,21 @@ VIEWS: dict[str, View] = {
     "ch_rocker_arm first-end plan": View(
         "ch_rocker_arm/diagrams/first-end.svg",
         _ROCKER_PLAN,
-        (Feature("hub", "circle", "part-kept", 0.0, 0.0),),
+        (
+            Feature("hub", "circle", "part-kept", 0.0, 0.0),
+            Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
+            Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
+        ),
         region=(0, 0, 760, 230),
     ),
     "ch_rocker_arm second-end plan": View(
         "ch_rocker_arm/diagrams/second-end.svg",
         _ROCKER_PLAN,
-        (Feature("hub", "circle", "part-kept", 0.0, 0.0),),
+        (
+            Feature("hub", "circle", "part-kept", 0.0, 0.0),
+            Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
+            Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
+        ),
         region=(0, 0, 760, 230),
     ),
     "ch_rocker_arm inspect plan": View(
@@ -295,19 +301,6 @@ VIEWS: dict[str, View] = {
             Feature("hub", "circle", "part-kept", 0.0, 0.0),
         ),
         region=(0, 0, 458, 240),
-    ),
-    "ch_rocker_arm ref-holes": View(
-        "ch_rocker_arm/diagrams/ref-holes.svg",
-        _ROCKER_REF_SECTION,
-        (
-            Feature("pivot bore", "rect", "holes", 0.0, None),
-            Feature("#47 left ref hole", "rect", "holes", -ch_rocker_arm_spec.REF_HOLE_X, None),
-            Feature("#47 right ref hole", "rect", "holes", ch_rocker_arm_spec.REF_HOLE_X, None),
-            Feature("left step clamp", "rect", "clamp", -_RA_PLAN["ref_clamp_x_mm"], None),
-            Feature("right step clamp", "rect", "clamp", _RA_PLAN["ref_clamp_x_mm"], None),
-            Feature("left 1-2-3 block", "rect", "fixture-support", -_RA_REF_BLOCK_MID, None),
-            Feature("right 1-2-3 block", "rect", "fixture-support", _RA_REF_BLOCK_MID, None),
-        ),
     ),
     # Comment: 7 px/mm; I at x 470, the seat at y 360 (side); bore at x 150 (front).
     "ch_pivot_bracket inspect side": View(
@@ -485,6 +478,7 @@ VIEWS: dict[str, View] = {
                 )
                 for i, x in enumerate(sub_plate.CLAMP_STATIONS)
             ),
+            *_SUB_PLATE_REF_RELIEFS,
         ),
         region=(0, 0, 760, 230),
     ),

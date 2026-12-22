@@ -30,7 +30,7 @@
 #
 # Setups 3-4 run on the PM-30MV with the vise off (the arm is 11.5 in long
 # and .098 thick: no vise grip holds it; the strap sub-plate MHA-CH-13-TL-01
-# cannot locate a finished strap and has no relief under the #47 hole). The
+# cannot locate a finished strap and has no relief under the rod-pin hole). The
 # arm lies on the two owned Taytools 1-2-3 blocks, 2 in up, .500 apart, the
 # hub's lower end in the gap between them, under two LMS 1268 step clamps
 # over the blocks. Each hub end is faced from its own strap face: Z0 is the
@@ -56,19 +56,20 @@
 # fixturing on the strap sub-plate, needs a second fixture plate and adds a
 # tape-and-CA bond per load.
 #
-# Bench (Setup 6): deburr; the hub length by micrometer and the bore by trial
+# Bench (Setup 5): deburr; the hub length by micrometer and the bore by trial
 # on the 1/4 in ground bar offcut every arm. First article, each a gate on
 # the first arm before the second is clamped in its setup (#4020): end G's
 # height over its strap face (Setup 3, 3D probe) and the #47's distance from
-# the bore (Setup 4, calipers at the bench). Setup 5
-# widens the two gap blocks to 2.500 in once for the lot and drills the two
-# photo-matched low #47 reference holes (owner ruling 2026-12-13, #4540 /
-# PR #4549 Option A) while keeping the .500 in gap stiffness for Setups 3-4.
-# Setup 7 brightens both strap faces lengthwise and oil-seals the arm
+# the bore (Setup 4, calipers at the bench). The two photo-matched low #47
+# reference holes (owner ruling 2026-12-13, #4540 / PR #4549 Option A) are in
+# the strap when it arrives: the strap traveler drills them in the hub hole's
+# clamping (owner ruling 2026-12-21, #4725), .110 below it and 1.000 either
+# side; the first arm's bench check reads both from the bore.
+# Setup 6 brightens both strap faces lengthwise and oil-seals the arm
 # (superseding the 2026-11-28 Oxpho-Blue blackening ruling).
 #
 # NC (cam:ch_rocker_arm, cad/process/ch_rocker_arm/cam.py): ch-rocker-arm-01-first-end,
-# ch-rocker-arm-02-second-end-holes, and ch-rocker-arm-03-ref-holes. G54 per
+# and ch-rocker-arm-02-second-end-holes. G54 per
 # load: X0 Y0 the hub's axis (3D probe), Z0 the strap's top face (3D probe).
 # Program names, the [parameters] and the milling_cuts names are a contract
 # with that recipe.
@@ -182,17 +183,14 @@ strap_mid_max_in = 0.141
 block_height_mm = 50.8
 block_inner_x_mm = 6.35
 block_outer_x_mm = 82.55
-# Setup 5 (two #47 low reference holes at X ±1.000): slide the two gap blocks
-# apart once for the lot to 2.500 (±1.250 in), leaving .211 in clearance per
-# side around each #47 drill, and set the step clamps at ±3.50 in over the
-# blocks so the drill chuck and quill clear the clamps by 2 in.
-ref_block_inner_x_mm = 31.75
-ref_block_outer_x_mm = 107.95
-ref_clamp_x_mm = 88.9
 # A step clamp's toe on the strap over each block, 2.50 in either side of
 # the hub; clamp tops at most 1.50 in above the strap (a prove-out check):
 # every move between the hub and the #47 runs at traverse_z_mm, above them.
 clamp_x_mm = 63.5
+# The strap's low reference holes from the bore, centre to centre: √(1.000² +
+# .110²) = 1.0060 ± .010, the drawing's (first arm; cam.py recomputes).
+ref_hole_centres_min_in = 0.996
+ref_hole_centres_max_in = 1.016
 clamp_toe_mm = 12.7
 clamp_top_max_mm = 38.1
 traverse_z_mm = 45.0
@@ -411,7 +409,7 @@ instruction = "If the depth is short: reclamp and set X0 Y0 (Ops {{op.clamp-sadd
 # (ch_rocker_arm_spec STRAP_HUB_SYMMETRY): Setups 3-4 face both hub ends from
 # the strap (Z0 the strap's top face at each load, the strap flat on the
 # 1-2-3 blocks), so end G is faced parallel to the strap and at its height
-# from it whatever the hub's tilt in the hole, and Setup 5's first-arm
+# from it whatever the hub's tilt in the hole, and Setup 3's first-arm
 # reading (strap_mid_*) holds the zone. The tilt reaches only the hub's Ø.004
 # OD position to the bore (the F is drilled square to the strap at the hub's
 # top end): the shoulders .001 apart, their middles about 2.4 in apart, tilt
@@ -464,7 +462,7 @@ instruction = "If the dry fit is tight or shakes: try the hub in the next hubles
 
 [[setups.operations]]
 id = "bond-hub"
-instruction = "Lift the strap and hub off, degrease land and hub hole and let dry (touch neither). Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore), slide in with a quarter turn, reseat on the saddle, and immediately wipe all squeeze-out off both faces with a dry rag (none onto the paper)."
+instruction = "Lift the strap and hub off, degrease land and hub hole and let dry (touch neither). Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore, none in the strap's two #47 holes), slide in with a quarter turn, reseat on the saddle, and immediately wipe all squeeze-out off both faces with a dry rag (none onto the paper)."
 
 [[setups.operations]]
 id = "cure-bond"
@@ -508,7 +506,7 @@ steps = [
 
 [[setups.operations]]
 id = "probe-hub-end-g"
-instruction = "3D probe: ball .08 above strap on hub top end: X0 midway between left/right sides (Reading a size, left first), Y0 midway front/back; then ball over strap over left block (~1 in left of X0): Z zero + setter reference."
+instruction = "3D probe: ball .08 above strap on hub top end: X0 midway between left/right sides (Reading a size, left first), Y0 midway front/back; then ball over strap over left block, .60 in left of X0 (short of the #47 hole at 1.00): Z zero + setter reference."
 
 [[setups.operations]]
 id = "face-end-g"
@@ -547,7 +545,7 @@ uses = ["probe", "step-clamps"]
 machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "As {{setup.first-hub-end-height}}, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the #47 the strap's two ends are alike)."
+holding = "As {{setup.first-hub-end-height}}, the arm turned over: strap face 2 up, the faced end G down in the gap, the strap's top edge (the concave one) to the back; one tip on the tip block (before the rod-pin hole the strap's two ends are alike)."
 zero = { offset = "`G54` per arm", x = "the hub's axis; +X toward the tip block", y = "the hub's axis", z = "the strap's top face" }
 datum = "Program ch-rocker-arm-02-second-end-holes. The top edge trammed along X; Z0 by 3D probe."
 diagram = { file = "diagrams/second-end.svg", alt = "Section from the front: the arm turned over on the blocks, end G down in the gap; the 1/2 in end mill, to scale, on its first pass, facing the hub's top end {{cad.hub_end_height_in:.3dot}} above the strap. Plan: the arm, its right tip on the tip block, the end mill over the hub fed along −X; the tram's stations on the top edge at X −4.5000 and +4.5000." }
@@ -569,7 +567,7 @@ steps = [
 
 [[setups.operations]]
 id = "reprobe-hub-top"
-instruction = "Clamp both clamps snug (right tip flat on tip block, no light under it). Re-probe X0 Y0 on the hub's top end (places the F bore) and Z0 on the strap over the left block (Z zero + setter reference)."
+instruction = "Clamp both clamps snug (right tip flat on tip block, no light under it). Re-probe X0 Y0 on the hub's top end (places the F bore) and Z0 on the strap over the left block, .60 in left of X0 (Z zero + setter reference)."
 
 [[setups.operations]]
 id = "face-second-end"
@@ -640,7 +638,7 @@ steps = [
   { kind = "action", text = "First arm only, still clamped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
-  { kind = "action", text = "Pass: unclamp, then {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47 for {{setup.drill-ref-holes}}." },
+  { kind = "action", text = "Pass: unclamp, then {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47." },
 ]
 
 [[setups.operations]]
@@ -651,81 +649,11 @@ steps = [
   { kind = "stop", text = "Out: that arm is scrap; find and fix X0, Y0 (the #47) before the second arm." },
 ]
 
-# Setup 5: the two photo-matched low #47 reference holes (owner ruling
-# 2026-12-13, #4540 / PR #4549 Option A) at X ±1.00, Y -.11 from the hub axis.
-# Sliding the two gap blocks out to 2.500 apart once for the lot clears both
-# #47 holes by .211 in while preserving the tight .500 gap stiffness for
-# Setups 3-4 hub facing and F-bore drilling. Z0 is touched on the first
-# arm only (owner 2026-12-12, on the column clamp's sheet: "the offsets are
-# still valid no need to redo probe"): the blocks and clamps stand for the
-# lot, so a later arm's strap top differs from the first's by the strap's
-# thickness band alone (.097-.099), and Setup 5 only spots and drills
-# through: .002 moves the Ø.063 spot's diameter by .0023 (60° point) and the
-# #47's exit past the underside by .002 of its .020. The first arm's probe
-# goes in unmeasured and sets Z0 before anything reads Z; each later arm's
-# goes in with Measure tool (Z0 carries to it from T4), and every arm trams
-# the concave edge at that Z0 with no Z touch, so no setter reference is
-# ever taken with a probe whose length `G54` Z does not hold.
-[[setups]]
-id = "drill-ref-holes"
-machine_kind = "other"
-title = "Two #47 low reference holes"
-uses = ["probe", "step-clamps"]
-machine = "PM-30MV CNC, vise off"
-indexing = "none"
-machine_ref = "pm-30mv"
-holding = "Vise off. The two Taytools 1-2-3 gap blocks of {{setup.first-hub-end-height}} (2 in up, 3 in along X) slid apart to 2.500 (inner ends {{process.ref_block_inner_x_mm:in.3f}} from the gap's middle); tip block not needed. Arm flat across both blocks, strap face 2 up, concave edge to the back, hub and both #47 reference holes in the gap; step clamps over the blocks at X ±{{process.ref_clamp_x_mm:in.2f}}."
-zero = { offset = "`G54` per arm", x = "the hub's axis; +X toward the rod-pin end", y = "the hub's axis", z = "the strap's top face" }
-datum = "Program ch-rocker-arm-03-ref-holes. The top edge trammed along X; X0 Y0 on hub top end every arm; Z0 by 3D probe on strap over left block, first arm only (later arms: it stands, the probe measured onto it)."
-diagram = { file = "diagrams/ref-holes.svg", alt = "Section from the front: the strap across the two 1-2-3 gap blocks slid 2.500 apart, hub centred in the gap, the #47 drill through the two low reference holes at X ±1.00 into the gap clear of both blocks." }
-envelope = { x_span_mm = ["{{process.strap_tip_x_mm}}", "{{process.strap_tip_x_mm}}"], y_span_mm = ["{{process.strap_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{cad.hub_end_height_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", "{{cad.strap_thickness_mm}}", "{{process.rod_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"], shortest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.drill_oal_mm}}"] }
-vise_hold = "other"
-beam = { axis = "x", hold = "between", extent_mm = [-145.978, 145.978], supports_mm = [-31.75, 31.75], section_mm = { y = "{{process.strap_depth_mm}}", z = "{{cad.strap_thickness_mm}}" } }
-
 [[setups.operations]]
-id = "widen-gap-blocks"
-instruction = "Once for the lot: slide the two gap blocks to 2.500 apart (steel rule or calipers) so both #47 reference holes clear each block by .21; move the step clamps out to ±{{process.ref_clamp_x_mm:in.2f}} over the blocks so the drill chuck clears both clamps."
-
-[[setups.operations]]
-id = "clamp-tram-ref"
-instruction = "Per arm: lay strap face 2 up across both gap blocks, concave edge to the back, hub centred in gap; clamp light. First arm: 3D probe in (console `M6 T99`, no Measure tool), Z0 on strap over left block, ~1.5 in left of the hub. Later arms: 3D probe in (console `M6 T99`, Measure tool: Z0 stands)."
-
-[[setups.operations]]
-id = "tram-ref-edge"
+id = "check-ref-holes"
 steps = [
-  { kind = "action", text = "X0 Y0 on hub top end; tram the concave edge at X −5.2500 and +5.2500: at each, .20 off it, Z −.1100 (no Z touch), its place on Y toward −Y (Y0 kept)." },
-  { kind = "check", text = "The two Y places within .005; snug clamps, re-probe X0 Y0 on hub top end." },
-  { kind = "stop", text = "Out of .005: tap the high end round about the hub, re-probe X0 Y0 and recheck." },
-]
-
-[[setups.operations]]
-id = "spot-ref-holes"
-fluid = "drill"
-speed_kind = "spindle"
-tool = "spot"
-drilling = "none"
-sizing = "other"
-instruction = "Run ch-rocker-arm-03-ref-holes (`M6 T3`, #2 centre drill; set 1831): spots Ø{{process.spot_dia_mm:in.3dot}} centres at X {{cad.ref_hole_neg_x_from_bore_x_in:.2f}} and {{cad.ref_hole_pos_x_from_bore_x_in:.2f}}, Y {{cad.ref_hole_pos_x_from_bore_y_in:.2dot}}."
-rpm = 1831
-feed = "{{process.spot_feed_per_min_mm:in.2f}} in/min"
-milling_cuts = [
-  { name = "ref spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.spot_dia_mm}}", flutes = 2, rpm = 1831, feed_mm_min = "{{process.spot_feed_per_min_mm}}", stations_mm = ["{{cad.ref_hole_neg_x_from_bore_x_mm}}", "{{cad.ref_hole_pos_x_from_bore_x_mm}}"] },
-]
-
-[[setups.operations]]
-id = "drill-ref-holes"
-speed_kind = "spindle"
-tool = "drill-47"
-drilling = "twist_drill"
-sizing = "other"
-instruction = "Same file, `M6 T4`: the #47 drill through both low reference holes, one plunge each, full diameter {{process.rod_drill_past_mm:in.3dot}} past underside into the gap; set 2800. Unclamp to the bench."
-rpm = 2800
-feed = "{{process.rod_feed_per_min_mm:in.1f}} in/min"
-fluid = "drill"
-hole_depth_mm = "{{cad.strap_thickness_mm}}"
-peck = "none"
-milling_cuts = [
-  { name = "ref drill", kind = "drill", phase = "rough", cutter_dia_mm = 1.9939, flutes = 2, rpm = 2800, feed_mm_min = "{{process.rod_feed_per_min_mm}}", stations_mm = ["{{cad.ref_hole_neg_x_from_bore_x_mm}}", "{{cad.ref_hole_pos_x_from_bore_x_mm}}"] },
+  { kind = "check", text = "The #47 shank in each of the strap's two low reference holes in turn, read as {{op.check-pin-radius}}: the mean less .164 is {{process.ref_hole_centres_min_in:.3f}}–{{process.ref_hole_centres_max_in:.3f}}." },
+  { kind = "stop", text = "Out: that arm is scrap; read the lot's unbonded straps from their hub holes, and the other bonded arms from their hubs, before the second arm is cut." },
 ]
 
 [[setups]]
@@ -746,7 +674,7 @@ speed_kind = "other"
 tool = "deburr"
 drilling = "none"
 sizing = "other"
-instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of all three #47 holes with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers came finished: leave them."
+instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max: both mouths of the F bore and of the #47 rod-pin hole with the deburring set's countersink, by hand, a light turn; the hub's two faced rims with the smooth file. No burr may stand on a hub end. The strap's top-arc chamfers and low #47 holes came finished: leave them."
 
 [[setups.operations]]
 id = "check-hub-length"

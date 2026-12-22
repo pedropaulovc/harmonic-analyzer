@@ -27,9 +27,9 @@ them, a step clamp over each block, the strap's right tip on a third block.
   the other end the same way; the F drill through the hub down its letter-D
   pilot bore; spot and drill #47 through the strap at the rod-pin hole's
   BASIC place.
-- ch-rocker-arm-03-ref-holes (gap blocks widened to 2.500 in): spot and drill
-  the two photo-matched low #47 reference holes at X ±1.00, Y -.11 from the hub
-  axis.
+
+The strap arrives with its two #47 reference holes: ch-rocker-strap-05-hub drills
+them in the hub hole's clamping (#4725).
 
 Work frame (G54, both programs): X0 Y0 the hub's axis, Z0 the strap's top
 face. ch-rocker-arm-02-second-end-holes is the model frame moved to the hub's axis and the strap's +Z
@@ -43,7 +43,6 @@ from __future__ import annotations
 
 import math
 import re
-from collections.abc import Sequence
 from typing import Any
 
 STEM = "ch_rocker_arm"
@@ -58,10 +57,6 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     (
         "ch-rocker-arm-02-second-end-holes",
         (("face_second",), ("bore",), ("rod_spot",), ("rod_drill",)),
-    ),
-    (
-        "ch-rocker-arm-03-ref-holes",
-        (("ref_spot",), ("ref_drill",)),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter).
@@ -375,14 +370,6 @@ def context(
         p["block_outer_x_mm"] - gap, BLOCK_LENGTH_MM, abs_tol=PLAN_TOL_MM
     ):
         raise ValueError("the gap blocks are not 3 in long")
-    ref_gap = p["ref_block_inner_x_mm"]
-    if not math.isclose(
-        p["ref_block_outer_x_mm"] - ref_gap, BLOCK_LENGTH_MM, abs_tol=PLAN_TOL_MM
-    ):
-        raise ValueError("the widened ref-hole gap blocks are not 3 in long")
-    ref_cx = p["ref_clamp_x_mm"]
-    if not (ref_gap < ref_cx < p["ref_block_outer_x_mm"]):
-        raise ValueError("ref-hole clamps do not sit over the widened gap blocks")
     if p["traverse_z_mm"] <= p["clamp_top_max_mm"]:
         raise ValueError("process.traverse_z_mm is not above the clamps")
     _agree(plan, "strap_tip_x_mm", g["tip"])
@@ -399,8 +386,6 @@ def context(
         "bore",
         "rod spot",
         "rod drill",
-        "ref spot",
-        "ref drill",
     }
     beams = [
         (op.get("beam") or setup.get("beam"), op)
@@ -418,8 +403,6 @@ def context(
         cut_name = op["milling_cuts"][0]["name"]
         if cut_name.startswith("rod"):
             want = [p["block_outer_x_mm"], tip_block]
-        elif cut_name.startswith("ref"):
-            want = [-ref_gap, ref_gap]
         else:
             want = [-gap, gap]
         if supports != want:
@@ -439,7 +422,7 @@ def context(
     low, high = g["rod_band"]
     if not low - DRILL_TABLE_ROUNDING_MM <= d47 <= high:
         raise ValueError(f"#47 Ø{d47} outside the hole band {g['rod_band']}")
-    for name, tool in (("bore", dF), ("rod drill", d47), ("ref drill", d47)):
+    for name, tool in (("bore", dF), ("rod drill", d47)):
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), tool, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{tool}")
     bore_tip = -(thick + height + p["bore_drill_past_mm"] + _point(dF))
@@ -448,27 +431,28 @@ def context(
     _agree(plan, "rod_tip_z_mm", rod_tip)
     if rod[0] + d47 / 2 >= tip_block:
         raise ValueError("the #47 reaches the tip block")
-    for rx, _ry in refs:
-        if abs(rx) + d47 / 2 >= ref_gap:
-            raise ValueError("a #47 reference hole reaches the widened gap blocks")
-    for name in ("rod spot", "ref spot"):
-        if not math.isclose(
-            _cut(plan, name, "cutter_dia_mm"), p["spot_dia_mm"], abs_tol=1e-6
-        ):
-            raise ValueError(f"'{name}' cutter_dia_mm is not process.spot_dia_mm")
+    # The strap's two reference holes, made before the hub is bonded: the first
+    # arm reads each from the bore, against the drawing's .010.
+    for ref in refs:
+        for key, limit in (("min", -0.010), ("max", 0.010)):
+            value = math.dist(ref, (0.0, 0.0)) / 25.4 + limit
+            if not math.isclose(p[f"ref_hole_centres_{key}_in"], value, abs_tol=5e-4):
+                raise ValueError(
+                    f"process.ref_hole_centres_{key}_in {p[f'ref_hole_centres_{key}_in']:.3f}, the recipe computes {value:.4f}"
+                )
+    if not math.isclose(_cut(plan, "rod spot", "cutter_dia_mm"), p["spot_dia_mm"], abs_tol=1e-6):
+        raise ValueError("'rod spot' cutter_dia_mm is not process.spot_dia_mm")
     if p["spot_dia_mm"] >= d47:
         raise ValueError("the spot is not under the #47")
     spot = _spot_depth(p["spot_dia_mm"])
     speeds = {
         name: _speed(plan, name)
-        for name in ("bore", "rod spot", "rod drill", "ref spot", "ref drill")
+        for name in ("bore", "rod spot", "rod drill")
     }
     for name, key in (
         ("bore", "bore_feed_per_min_mm"),
         ("rod spot", "spot_feed_per_min_mm"),
         ("rod drill", "rod_feed_per_min_mm"),
-        ("ref spot", "spot_feed_per_min_mm"),
-        ("ref drill", "rod_feed_per_min_mm"),
     ):
         if not math.isclose(speeds[name][1], p[key], abs_tol=1e-6):
             raise ValueError(f"'{name}' feed_mm_min is not process.{key}")
@@ -521,7 +505,6 @@ def context(
     clear = p["traverse_z_mm"]
     origin = (0.0, 0.0)
     rod_xy = (_r(rod[0]), _r(rod[1]))
-    ref_xys = [(_r(rx), _r(ry)) for rx, ry in refs]
     face_section = section("em-half", dia, face_rpm, face_feed, "endmill")
     jobs = [
         {
@@ -579,40 +562,6 @@ def context(
                 ]
             ],
         },
-        {
-            **section("spot", CENTRE_DRILL["body_mm"], *speeds["ref spot"], "drill"),
-            "frame": "second",
-            "label": "ref spot",
-            "stock": stock,
-            "ops": [
-                [
-                    "ref_spot",
-                    "spot the two low #47 reference holes",
-                    [
-                        line
-                        for xy in ref_xys
-                        for line in _plunge(xy, 0.0, -spot, clear)
-                    ],
-                ]
-            ],
-        },
-        {
-            **section("drill-47", d47, *speeds["ref drill"], "drill"),
-            "frame": "second",
-            "label": "ref drill",
-            "stock": stock,
-            "ops": [
-                [
-                    "ref_drill",
-                    "#47 through both low reference holes",
-                    [
-                        line
-                        for xy in ref_xys
-                        for line in _plunge(xy, 0.0, rod_tip, clear)
-                    ],
-                ]
-            ],
-        },
     ]
 
     # Keep-outs: the blocks' tops at the strap's underside; the clamps up to
@@ -641,25 +590,6 @@ def context(
         _box("right gap block", (gap, p["block_outer_x_mm"]), block_y, under),
         _box("tip block", (tip_block, tip_block + BLOCK_LENGTH_MM), tip_y, under),
         *clamp_boxes,
-    ]
-    ref_clamp_boxes = [
-        _box(
-            "left ref clamp",
-            (-ref_cx - toe, -ref_cx + toe),
-            (-CLAMP_REACH_Y_MM, CLAMP_REACH_Y_MM),
-            p["clamp_top_max_mm"],
-        ),
-        _box(
-            "right ref clamp",
-            (ref_cx - toe, ref_cx + toe),
-            (-CLAMP_REACH_Y_MM, CLAMP_REACH_Y_MM),
-            p["clamp_top_max_mm"],
-        ),
-    ]
-    ref_boxes = [
-        _box("left widened block", (-p["ref_block_outer_x_mm"], -ref_gap), block_y, under),
-        _box("right widened block", (ref_gap, p["ref_block_outer_x_mm"]), block_y, under),
-        *ref_clamp_boxes,
     ]
 
     t = numbers
@@ -701,21 +631,16 @@ def context(
         top: float,
         bottom: float,
         radius_: float,
-        keep_out_boxes: list[dict[str, Any]] = boxes,
-        keep_out_circles: Sequence[dict[str, Any]] = (),
     ) -> list[list[Any]]:
-        keep_out_kwargs: dict[str, Any] = {"radius": radius_, "boxes": keep_out_boxes}
-        if keep_out_circles:
-            keep_out_kwargs["circles"] = list(keep_out_circles)
         return [
             ["holes", {"centres": centres, "z_bottom": _r(bottom)}],
             ["rapids_clear", {"z_top": top, "open_holes": centres}],
             ["vertical_below_top", {"z_top": top}],
             ["air_feed", {"z_top": top}],
-            ["keep_out", keep_out_kwargs],
+            ["keep_out", {"radius": radius_, "boxes": boxes}],
         ]
 
-    first, second, third = (name for name, _ops in PROGRAMS)
+    first, second = (name for name, _ops in PROGRAMS)
     expect: list[list[Any]] = [
         [
             first,
@@ -748,27 +673,6 @@ def context(
         ],
         [second, "pauses", {"z_top": supply_top, "count": 0}],
         [second, "depth", {"z_min": _r(bore_tip)}],
-        [
-            third,
-            "tool_changes",
-            {
-                "z_top": height,
-                "tools": [t["spot"], t["drill-47"]],
-                "loads_first": True,
-            },
-        ],
-        [
-            third,
-            "spindle",
-            {
-                "rpm": [
-                    [speeds["ref spot"][0]],
-                    [speeds["ref drill"][0]],
-                ]
-            },
-        ],
-        [third, "pauses", {"z_top": height, "count": 0}],
-        [third, "depth", {"z_min": _r(rod_tip)}],
     ]
     expect += [[f"{first}@0", check, kwargs] for check, kwargs in face_checks()]
     expect += [[f"{second}@0", check, kwargs] for check, kwargs in face_checks()]
@@ -781,17 +685,6 @@ def context(
         1,
     ):
         expect += [[f"{second}@{k}", check, kwargs] for check, kwargs in checks]
-    hub_keep_out = [
-        {"name": "hub", "centre": [0.0, 0.0], "radius": g["hub_band"][1] / 2, "z_top": height},
-    ]
-    for k, checks in enumerate(
-        (
-            hole_checks(ref_xys, 0.0, -spot, p["spot_dia_mm"] / 2, ref_boxes, hub_keep_out),
-            hole_checks(ref_xys, 0.0, rod_tip, d47 / 2, ref_boxes, hub_keep_out),
-        ),
-        0,
-    ):
-        expect += [[f"{third}@{k}", check, kwargs] for check, kwargs in checks]
 
     import _cam_fixtures
 

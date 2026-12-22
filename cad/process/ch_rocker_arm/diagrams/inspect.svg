@@ -34,5 +34,5 @@
   <line class="leader" x1="440" y1="246" x2="468" y2="190"/>
   <text class="label" x="300" y="258">hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}},</text>
   <text class="label" x="300" y="274">micrometer, every arm</text>
-  <text class="label" x="20" y="315">Edges the cuts left: R{{cad.edge_break_in:.3dot}} or {{cad.chamfer_max_in:.3dot}} chamfer max; both bore mouths, all three #47 mouths, the hub rims.</text>
+  <text class="label" x="20" y="315">Edges the cuts left: R{{cad.edge_break_in:.3dot}} or {{cad.chamfer_max_in:.3dot}} chamfer max; both bore mouths, the rod-pin #47's mouths, the hub rims.</text>
 </svg>
