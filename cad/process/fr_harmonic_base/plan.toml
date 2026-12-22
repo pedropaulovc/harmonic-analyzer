@@ -1123,7 +1123,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One bar at a time, its TOP face down, one long 2 in face toward you (it becomes the inner face; the two are alike), lengthwise along X over the middle T-slot. Three 1-2-3 blocks lying flat (1 in up), 3 in along X and 2 in across the bar, flush with its far (outer) face, so their front faces are {{process.bar_block_back_mm:in.2f}} behind the inner face: one under the bar's middle and one centred {{process.bar_block_x_mm:in.2f}} each side. No cut more than 1 in past a block. Three step clamps from studs in the back T-slot, each toe on the bar's far {{process.bar_toe_mm:in.2f}} over a block, each heel on step blocks level with it. Keep hands, chip brush and everything else out from in front of the bar while it runs: cutting the share, the cutter drops fast there, just off the inner face, slowing {{process.descent_slow_mm:in.2dot}} above the last cut."
+holding = "One bar at a time, its TOP face down, one long 2 in face toward you (it becomes the inner face; the two are alike), lengthwise along X over the middle T-slot. Three 1-2-3 blocks lying flat (1 in up), 3 in along X and 2 in across the bar, flush with its far (outer) face, so their front faces are {{process.bar_block_back_mm:in.2f}} behind the inner face: one under the bar's middle and one centred {{process.bar_block_x_mm:in.2f}} each side. No cut more than 1 in past a block. Three step clamps from studs in the back T-slot, each toe on the bar's far {{process.bar_toe_mm:in.2f}} over a block, each heel on step blocks level with it. As it cuts the share, the cutter drops fast just in front of the inner face, slowing {{process.descent_slow_mm:in.2dot}} above the last cut: that is meant."
 zero = { offset = "`G54`", x = "midway between the sawn ends", y = "the far (outer) face; +Y away from you", z = "the bar's top as it lies (its underside)" }
 datum = "Program fr-harmonic-base-06-end-bar. Z0 by 3D probe."
 diagram = { file = "diagrams/end-bar.svg", alt = "To scale, plan and section A-A across the bar: the end bar on three 1-2-3 blocks lying flat (1 in up) under its far 2 in, three step clamps over the blocks; the pocket share open on the near (inner) face, 1.55 deep from the top, the two bosses at X ±4.41 left full height, the two lugs from X ±2.955 to the bosses left 1.10 below the top; the 3/8 end mill at the pocket floor." }
@@ -1522,7 +1522,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-harmonic-base-15-c-tap: `M6 T9`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over C1 (R1 and R2 stay drilled as picks)."
+instruction = "Run fr-harmonic-base-15-c-tap: `M6 T9`, the tap guide; the file ends Idle at the machine top over C1 (R1 and R2 stay drilled as picks)."
 diagram = { file = "diagrams/tap-guide.svg", alt = "To scale, section: the tap guide in the 1/2 in collet, spindle off, its point in the centre hole of the T-handle tap wrench; the 1/4-20 tap in the wrench, its point in the hole through the deck (B1's #4-40 the same way)." }
 
 [[setups.operations]]
@@ -1532,7 +1532,7 @@ tool = "tap-1-4-20"
 drilling = "none"
 sizing = "other"
 instruction = "C1: the 1/4-20 tap by hand under the guide, through the deck into the pocket. Then MDI `G0 X{{process.c3_x_mm:in.4dot}} Y{{process.c3_y_mm:in.4dot}}` over C3 and tap it; `G0 X{{process.c5_x_mm:in.4dot}} Y{{process.c5_y_mm:in.4dot}}` over C5 and tap it."
-instruction_detailed = "C1 (the file ends over it), then MDI `G0 X{{process.c3_x_mm:in.4dot}} Y{{process.c3_y_mm:in.4dot}}` over C3 and `G0 X{{process.c5_x_mm:in.4dot}} Y{{process.c5_y_mm:in.4dot}}` over C5. Each: tap's point in the hole; jog Z down until the guide's point is pushed fully home in the wrench: the spring then holds the tap square and follows it. Tap through the deck into the pocket (it turns free there), a half turn back each turn; no force. Jog Z up clear, back the tap out; blow the hole out."
+instruction_detailed = "C1 (the file ends over it), then MDI `G0 X{{process.c3_x_mm:in.4dot}} Y{{process.c3_y_mm:in.4dot}}` over C3 and `G0 X{{process.c5_x_mm:in.4dot}} Y{{process.c5_y_mm:in.4dot}}` over C5. Each: tap's point in the hole, the guide in the wrench. Tap through the deck into the pocket (it turns free there), a half turn back each turn; no force. Jog Z up clear, back the tap out; blow the hole out."
 inspection = "A clean 1/4-20 screw runs in by hand through the deck in each."
 gauge_checks = "other"
 feed = "by hand, T-handle tap wrench"
@@ -1630,7 +1630,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-harmonic-base-17-b1-tap: `M6 T9`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file ends Idle at the machine top over B1."
+instruction = "Run fr-harmonic-base-17-b1-tap: `M6 T9`, the tap guide; the file ends Idle at the machine top over B1."
 
 [[setups.operations]]
 id = "tap-b1"
@@ -1639,7 +1639,7 @@ tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
 instruction = "B1: the #4-40 tap by hand under the guide, through the deck into the pocket (it turns free there). Jog Z up clear, back the tap out; blow the hole out."
-instruction_detailed = "B1: tap's point in the hole; jog Z down until the guide's point is pushed fully home in the wrench: the spring then holds the tap square and follows it. Tap through the deck into the pocket (it turns free there), a half turn back each turn; a #4-40 tap breaks easily: no force. Jog Z up clear, back the tap out; blow the hole out."
+instruction_detailed = "B1: tap's point in the hole, the guide in the wrench. Tap through the deck into the pocket (it turns free there), a half turn back each turn; a #4-40 tap breaks easily: no force. Jog Z up clear, back the tap out; blow the hole out."
 inspection = "A clean #4-40 screw runs in by hand through the deck."
 gauge_checks = "other"
 feed = "by hand, T-handle tap wrench"
@@ -1887,7 +1887,7 @@ instruction = "A2: `G0 X<A2's transferred X> Y<A2's transferred Y>`, then `G0 Z2
 
 [[setups.operations]]
 id = "set-socket-z"
-instruction = "Probe out; console `M6 T1` (the 3/8 end mill). `G56` and `G58` take their Z with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it; later tool changes keep them."
+instruction = "Probe out; console `M6 T1` (the 3/8 end mill). `G56` and `G58` take their Z with T1 in: `G10 L20 P3 Z<the DRO Z − A2's h + {{process.land_height_mm:in.4dot}}>`, `G10 L20 P5 Z<the DRO Z − A4's h + {{process.land_height_mm:in.4dot}}>`, then Setter reference with current tool: each land at {{process.land_height_mm:in.4dot}}, the floor {{cad.socket_a1_depth_in:.3dot}} under it; later tool changes keep them."
 
 [[setups.operations]]
 id = "mill-sockets-a2-a4"

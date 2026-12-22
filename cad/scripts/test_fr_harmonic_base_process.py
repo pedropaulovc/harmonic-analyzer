@@ -230,7 +230,7 @@ def _fast_descent_faults(program: _gcode.Program, solids: list[dict], *, faced: 
     front = along.end[1] - cut if faced else -p["bar_width_max_mm"]
     cell = 0.1
     xs = np.arange(-p["end_bar_share_half_mm"] - 5.0, p["end_bar_share_half_mm"] + 5.0, cell)
-    ys = np.arange(front - 1.0, -p["end_bar_width_mm"] + 4.0, cell)
+    ys = np.arange(front - 1.0, -p["end_bar_width_mm"] + 14.0, cell)
     height = np.where(ys >= front, 0.0, -np.inf)[None, :].repeat(len(xs), axis=0)
 
     def near(m: _gcode.Move, radius: float) -> tuple[tuple[slice, slice], np.ndarray]:
@@ -256,6 +256,9 @@ def _fast_descent_faults(program: _gcode.Program, solids: list[dict], *, faced: 
         if m.end[2] < floors.get(m.end[:2], 0.0) + p["descent_slow_mm"] - 0.01:
             faults.append(f"{where}: under {p['descent_slow_mm']} above the floor cut there")
         window, disc = near(m, down)
+        # Off the strip there is bar beside and behind it, open air in front.
+        if m.end[0] - down < xs[0] or m.end[0] + down > xs[-1] or m.end[1] + down > ys[-1]:
+            faults.append(f"{where}: outside the strip the bar is cut in here")
         if (height[window][disc] > m.end[2]).any():
             faults.append(f"{where}: meets the bar")
         x, y = np.array([m.end[0]]), np.array([m.end[1]])
@@ -316,15 +319,23 @@ def _slowed_late(lines: list[str]) -> list[str]:
     ]
 
 
-@pytest.mark.parametrize("fault", [_top_level_fast, _down_inside_the_bar, _slowed_late])
-def test_an_unsafe_fast_descent_is_caught(ctx, tmp_path, fault) -> None:
+@pytest.mark.parametrize(
+    ("fault", "caught"),
+    [
+        (_top_level_fast, "above the floor cut there"),
+        (_down_inside_the_bar, "meets the bar"),
+        (_slowed_late, "above the floor cut there"),
+    ],
+)
+def test_an_unsafe_fast_descent_is_caught(ctx, tmp_path, fault, caught) -> None:
     seeded = copy.deepcopy(ctx)
     job = next(job for job in seeded["jobs"] if job["key"] == "end_bar")
     changed = fault(job["lines"])
     assert changed != job["lines"]
     job["lines"] = changed
     _post(seeded, tmp_path)
-    assert _fast_descent_faults(_gcode.read_program(tmp_path / f"{END_BAR}.nc"), _end_bar_solids(ctx), faced=True)
+    faults = _fast_descent_faults(_gcode.read_program(tmp_path / f"{END_BAR}.nc"), _end_bar_solids(ctx), faced=True)
+    assert any(caught in fault for fault in faults)
 
 
 def test_every_clamping_stays_inside_the_mills_reach(ctx, tmp_path) -> None:
