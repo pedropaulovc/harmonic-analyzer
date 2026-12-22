@@ -125,7 +125,7 @@ bond_clearance_max_in = 0.003
 saddle_depth_1_mm = 2.8956
 saddle_depth_2_mm = 3.0226
 saddle_depth_3_mm = 3.1496
-saddle_depth_tol_in = 0.001
+saddle_depth_tol_in = 0.002
 saddle_pick_in = 0.005
 # A blank: 3-1/4 in of the 1/2 x 1 in bar, a 1 in face down. The slot,
 # 1-1/2 in wide, is three full-width passes of the 1/2 in HSS end mill
