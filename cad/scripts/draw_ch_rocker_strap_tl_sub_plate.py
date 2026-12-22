@@ -204,10 +204,10 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
     "HubX": (top_xy(spec.HUB_X / 2.0, 0.0)[0], _FRONT_Y - 0.029),
     "ClampTapX3": (top_xy(_STATIONS[2] / 2.0, 0.0)[0], _FRONT_Y - 0.037),
     "ClampTapX4": (top_xy(_STATIONS[3] / 2.0, 0.0)[0], _FRONT_Y - 0.045),
-    "HubY": (_LEFT_X - 0.0275, top_xy(0.0, spec.HUB_Y / 2.0)[1]),
+    "HubY": (_LEFT_X - 0.0263, top_xy(0.0, spec.HUB_Y / 2.0)[1]),
     "FenceWidth": (_LEFT_X - 0.013, top_xy(0.0, spec.BACK_EDGE_Y / 2.0)[1]),
-    "RefReliefY": (_LEFT_X - 0.0451, top_xy(0.0, spec.REF_RELIEF_Y / 2.0)[1]),
-    "ClampTapY": (_LEFT_X - 0.0553, top_xy(0.0, spec.HUB_Y)[1] - 0.0016),
+    "RefReliefY": (_LEFT_X - 0.0452, top_xy(0.0, spec.REF_RELIEF_Y / 2.0)[1]),
+    "ClampTapY": (_LEFT_X - 0.0566, top_xy(0.0, spec.HUB_Y)[1] - 0.0016),
     # Farm run r27: the fence width's outside line rises 6.3 mm over the
     # back edge, through the text 2.9 mm lower.
     "NotchDepth": (_LEFT_X - 0.002, _BACK_Y + 0.0105),
@@ -215,8 +215,8 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
     # its text past the hub's extension line, short of clamp 3's (left of the
     # relief it would strike clamp 2's; off the right relief its extension
     # line runs into B-B's letter).
-    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] + 0.0110, _FRONT_Y - 0.013),
-    "PlateWidth": (_LEFT_X - 0.0625, _FRONT_Y + 0.00675),
+    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] + 0.0107, _FRONT_Y - 0.013),
+    "PlateWidth": (_LEFT_X - 0.0632, _FRONT_Y + 0.00675),
     "PocketLength": (
         top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
         _BACK_Y + 0.0055,

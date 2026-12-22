@@ -462,7 +462,7 @@ instruction = "If the dry fit is tight or shakes: try the hub in the next hubles
 
 [[setups.operations]]
 id = "bond-hub"
-instruction = "Lift the strap and hub off, degrease land and hub hole and let dry (touch neither). Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore, none in the strap's two #47 holes), slide in with a quarter turn, reseat on the saddle, and immediately wipe all squeeze-out off both faces with a dry rag (none onto the paper)."
+instruction = "Lift the strap and hub off. Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore, none in the strap's two #47 holes), slide in with a quarter turn, and reseat on the saddle, none onto the paper."
 
 [[setups.operations]]
 id = "cure-bond"

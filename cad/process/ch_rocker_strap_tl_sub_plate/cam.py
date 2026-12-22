@@ -724,7 +724,7 @@ def context(
     # evenly at no more than the cutter's diameter apart (the 1.877 wall,
     # .377 wide, needs two; a pocket of exactly C, one).
     pocket_lines = [f"G0 Z{clear_b:.3f}"]
-    pocket_rects, pocket_points = [], []
+    pocket_rects, pocket_points, pocket_entries = [], [], []
     pocket_floor = _r(pockets[0]["floor_z"])
     pocket_levels = [
         _r(z)
@@ -742,6 +742,7 @@ def context(
                 f"pocket at X {s}: no lane fits between its wall passes"
             )
         lanes = [_r(yb_p + (yn_p - yb_p) * k / gaps) for k in range(1, gaps)]
+        pocket_entries.append([_r(s), lanes[0], pocket_floor])
         pocket_lines += [f"G0 X{_r(s):.3f} Y{lanes[0]:.3f}", f"G0 Z{safe_b:.3f}"]
         for z in pocket_levels:
             pocket_lines.append(f"G1 Z{z:.3f} F{{plunge}}")
@@ -1102,6 +1103,20 @@ def context(
             ["air_feed", {"z_top": bar_top}],
             ["cleared", {"points": notch_points, "radius": d8 / 2, "z": z0}],
             ["cleared", {"points": pocket_points, "radius": d8 / 2, "z": pocket_floor}],
+            [
+                "holes",
+                {
+                    "centres": [
+                        hub,
+                        [xw, y_start, z0],
+                        [xw, yi, z0],
+                        [xs, yi, z0],
+                        *pocket_entries,
+                        *([*xy, _r(q["floor_z"])] for q, xy in zip(reliefs, relief_xy, strict=True)),
+                    ],
+                    "z_bottom": hub_spot_z,
+                },
+            ],
             ["keep_out", {"radius": d8 / 2, "boxes": t2_boxes}],
         ],
         hole_checks(tap_xy, spot_z, body / 2),

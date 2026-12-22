@@ -414,6 +414,14 @@ REF_RELIEF_WALL_CLEARANCE_MIN = (
 ) / 2.0
 if REF_RELIEF_WALL_CLEARANCE_MIN < PLAN_X_STOP_TOLERANCE:
     raise AssertionError("a blank off its stop puts the #47 drill into the plate")
+# The same walls by the printed locations: across, the hub's .XXX from X0 and
+# the relief's from the hub; from the fence, the relief's own; and the strap
+# hole's .XXX each way on MHA-CH-13.
+REF_RELIEF_LOCATION_SPARE = REF_RELIEF_WALL_CLEARANCE_MIN - math.hypot(
+    3.0 * XXX, 2.0 * XXX
+)
+if REF_RELIEF_LOCATION_SPARE < 0.0:
+    raise AssertionError("the printed locations put the #47 drill into the plate")
 # The plate left between a relief and the nearest cut beside it: the hub
 # counterbore or a clamp pocket, all at their printed limits.
 REF_RELIEF_WALL_MIN = (
@@ -454,8 +462,8 @@ PRINTED_PLACES: tuple[tuple[float, int], ...] = (
     (-CLAMP_SCREW_Y, 2),
     (HUB_X, 3),
     (-HUB_Y, 3),
-    (REF_RELIEF_OFFSET_X, 2),
-    (-REF_RELIEF_Y, 2),
+    (REF_RELIEF_OFFSET_X, 3),
+    (-REF_RELIEF_Y, 3),
     (REF_RELIEF_DIA, REF_RELIEF_DIA_PLACES),
     (REF_RELIEF_DEPTH, REF_RELIEF_DEPTH_PLACES),
     (HUB_CBORE_DIA, 3),
@@ -578,7 +586,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PocketProfile": {"PocketLength": 2},
     "PocketCorners": {"PocketCornerR": 2},
     "HubHole": {"HubX": 3, "HubY": 3},
-    REF_RELIEF_REFERENCE: {"RefReliefX": 2, "RefReliefY": 2},
+    REF_RELIEF_REFERENCE: {"RefReliefX": 3, "RefReliefY": 3},
     # Routine tap locations at two places (rule 3; machinist review r24:
     # three places with no band or function were over-specification).
     "ClampTaps": {**{name: 2 for name in CLAMP_TAP_X_NAMES}, "ClampTapY": 2},

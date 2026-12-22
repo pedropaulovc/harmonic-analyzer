@@ -227,7 +227,8 @@ ream_tip_z_mm = -4.0
 # Here the relief is the drawing's largest Ø (.125 +.004), which takes the most
 # tape from under the strap, and its shallowest depth (.12 -.01);
 # ch_rocker_strap_tl_sub_plate_spec holds its smallest Ø to
-# x_stop_tolerance_mm round the drill. The tip: the #47's full diameter .5 mm
+# x_stop_tolerance_mm round the drill, and to both sheets' .XXX locations.
+# The tip: the #47's full diameter .5 mm
 # past the underside and its 118° point, .6.
 ref_relief_dia_mm = 3.2766
 ref_relief_depth_mm = 2.794
@@ -567,10 +568,10 @@ steps = [
   { kind = "check", text = "Each bar before sawing: mic ends ({{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}})." },
   { kind = "stop", text = "Out of band: set bar aside." },
   { kind = "action", text = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end (end mark). Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge." },
+  { kind = "check", text = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). The strap's tip is 11.75 from the stop; the .125 slot and .10 of waste left on the tape need 11.98." },
+  { kind = "stop", text = "Shorter: scrap it. Longer: trim on the saw." },
 ]
-inspection = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). The strap's tip is 11.75 from the stop; the .125 slot and .10 of waste left on the tape need 11.98. Shorter: scrap it. Longer: trim on the saw."
 feed = "saw arm lowered by hand"
-gauge_checks = [{ gauge = "steel-rule-48", band_mm = ["{{process.blank_length_min_mm}}", "{{process.blank_length_max_mm}}"] }]
 
 # Setup 2: all clamped work on the sub-plate, in two passes over the batch:
 # the four face files on every blank, then ch-rocker-strap-05-hub on every
@@ -588,7 +589,7 @@ machine_ref = "pm-30mv"
 holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub and both #47 reliefs beside it empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
 datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set once a batch on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and once by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, #47 reference holes {{cad.ref_hole_from_hub_x_in:.3f}} either side of it at Y −{{cad.ref_hole_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate; blanks still to face: {{op.load-fly-cutter}} again before the next face file."
-diagram = { file = "diagrams/face.svg", alt = "Plan of the sub-plate: the blank, face 1 up, its end mark at the right, against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly at the start of its one pass along +X." }
+diagram = { file = "diagrams/face.svg", alt = "Plan of the sub-plate: the blank, face 1 up, its end mark at the right, against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly partway through its one pass along −X." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = "{{process.plate_width_mm}}", along_jaws_mm = "{{process.plate_length_mm}}", part_height_mm = "{{process.plate_top_height_mm}}", parallel_height_mm = "{{process.parallel_height_mm}}", overhang_mm = ["{{process.plate_overhang_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -698,14 +699,19 @@ steps = [
 # and was faced thin there; a blank faced at a fixed Z leaves the thickness
 # band wherever it stands up, so each pass starts only with its top level.
 [[setups.operations]]
+id = "sweep-blank-top"
+steps = [
+  { kind = "check", text = "Before each file, clamped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}." },
+  { kind = "stop", text = "Over: unclamp, clear the chip or burr, reseat and sweep again. Still over: set the blank aside." },
+]
+
+[[setups.operations]]
 id = "face-both-sides"
 speed_kind = "spindle"
 tool = "face-mill"
 drilling = "none"
 sizing = "other"
-instruction = "Run the four face files in turn (no `M6`: Tri Fly from {{op.load-fly-cutter}}; set 2300). Between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
-inspection = "Before each file, clamped: lever indicator (base on the head) jogged along X over the blank's top near the fence edge, then near the front edge: within {{process.blank_top_sweep_max_in:.3dot}}. Over: unclamp, clear the chip or burr, reseat and sweep again. Still over: set the blank aside."
-gauge_checks = [{ gauge = "dti", band_width_mm = 0.0508 }]
+instruction = "Run the four face files in turn, {{op.sweep-blank-top}} before each (no `M6`: Tri Fly from {{op.load-fly-cutter}}; set 2300). Between files jog the Tri Fly clear, unclamp, flip end for end, wipe the plate, FENCE on fence, {{process.clamp_torque_in_lb:g}} in-lb; brush {{fluid.face_mill}} on. -01 face 1 (Z {{cad.rough_face_1_z_in:.4dot}}) → -02 face 2 up, mark on stop (Z {{cad.rough_face_2_z_in:.4dot}}) → -03 face 1 up, mark right (Z {{cad.finish_face_1_z_in:.4dot}}) → -04 face 2 up, mark on stop (Z {{cad.thickness_in:.4dot}})."
 settings = "basebar-trifly-1018-cf"
 milling_cuts = [
   { name = "face rough", kind = "face", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_rough_doc_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [0, "{{cad.blank_length_mm}}"] },
@@ -717,9 +723,11 @@ milling_cuts = [
 # blanks wait face 2 up for their hub holes.
 [[setups.operations]]
 id = "mike-thickness"
-instruction = "Unclamp, lift the blank out and wipe it dry."
-inspection = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length. In band: set it aside face 2 up; next blank from {{op.load-blank}} until all {{process.quantity:d}} are faced. Thick: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.thickness_band_mm}}" }]
+steps = [
+  { kind = "action", text = "Unclamp, lift the blank out and wipe it dry." },
+  { kind = "check", text = "Mic thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}}, ends & mid-length. In band: set it aside face 2 up; next blank from {{op.load-blank}} until all {{process.quantity:d}} are faced." },
+  { kind = "stop", text = "Thick: reseat face 2 up (FENCE on fence, end mark on stop), {{process.clamp_torque_in_lb:g}} in-lb, middle two first, film on, re-run ch-rocker-strap-04-face-2-finish (skims Z {{cad.thickness_in:.4dot}}), mic again. Thin: scrap." },
+]
 
 # Z0 and its setter reference back from the probe once, every blank faced,
 # before the hub file's `M6` measures its tools (the Tri Fly's hand Z0 left

@@ -54,6 +54,17 @@ def test_counterbore_is_the_plans_hub_relief() -> None:
     assert spec.PLAN_RELIEF_FLOOR_CLEARANCE == PLAN["relief_floor_clearance_mm"]
 
 
+def test_reference_reliefs_are_the_strap_plans() -> None:
+    assert spec.PLAN_REF_DRILL_TIP_Z == PLAN["ref_drill_tip_z_mm"]
+    assert spec.PLAN_X_STOP_TOLERANCE == PLAN["x_stop_tolerance_mm"]
+    # The plan charges the bond check with the relief at its largest and
+    # shallowest: the most tape lost, the least depth under the drill.
+    assert PLAN["ref_relief_dia_mm"] == pytest.approx(
+        spec.REF_RELIEF_DIA + spec.REF_RELIEF_DIA_BAND[0]
+    )
+    assert PLAN["ref_relief_depth_mm"] == pytest.approx(spec.REF_RELIEF_DEPTH - spec.XX)
+
+
 def test_blank_chamfer_mirrors_are_the_plans() -> None:
     """Owner audit 2026-11-29 (inside-corner seats): the blank's chamfer and
     the deepest face cut that shortens it are the strap plan's."""

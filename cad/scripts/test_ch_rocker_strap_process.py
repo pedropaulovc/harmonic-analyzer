@@ -108,13 +108,3 @@ def test_setup_1_specifies_blank_length_band_above_sliver_floor() -> None:
     p = PLAN["parameters"]
     assert p["blank_length_min_in"] == 11.99
     assert p["blank_length_max_in"] == 12.06
-    saw_op = PLAN["setups"][0]["operations"][0]
-    assert saw_op["gauge_checks"] == [
-        {
-            "gauge": "steel-rule-48",
-            "band_mm": [
-                "{{process.blank_length_min_mm}}",
-                "{{process.blank_length_max_mm}}",
-            ],
-        }
-    ]

@@ -114,7 +114,10 @@ if {name for names in DRAWING_DIMENSIONS.values() for name in names} != set(
 # hub O.D.'s position zone about the bore.
 REF_HOLE_ARM_SPARE = (
     printed_band_mm(DEFAULT_DRAWING_PRECISION, unit=UNIT)
-    - printed_band_mm(DRAWING_PRECISION_BY_NAME["RefHoleBelowHub"], unit=UNIT)
+    - max(
+        printed_band_mm(DRAWING_PRECISION_BY_NAME[name], unit=UNIT)
+        for name in ("RefHoleBelowHub", "RefHoleLeftX", "RefHoleRightX")
+    )
     - BOND_CLEARANCE[1] / 2.0
     - HUB_COAXIALITY_DIA / 2.0
 )

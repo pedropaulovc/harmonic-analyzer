@@ -273,7 +273,7 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     explained = (
         set(spec.DIMENSION_CALLOUTS)
         | {name for _f, name in spec.SYMMETRIC_BANDS}
-        | {"HubX", "HubY"}
+        | {"HubX", "HubY", "RefReliefX", "RefReliefY"}
     )
     assert three_place <= explained
     for name in ("ClampTapY", *spec.CLAMP_TAP_X_NAMES):
@@ -1252,7 +1252,7 @@ def test_the_pocket_s_tight_sizes_flag_one_note_naming_the_clamp() -> None:
     assert "add_note(adapter, spec.POCKET_SEAT_NOTE, *POCKET_SEAT_NOTE_XY)" in source
 
 
-def test_top_view_keeps_five_y_lanes_and_the_sections_carry_the_rest() -> None:
+def test_top_view_keeps_six_y_lanes_and_the_sections_carry_the_rest() -> None:
     """r7 stacked seven Y lanes from Y0 left of the top view; the pocket
     walls print over A-A. The widths stay on the top view (r13/r14: B-B
     never imported them), in five lanes, no extension line crossing a lane's
@@ -1275,6 +1275,7 @@ def test_top_view_keeps_five_y_lanes_and_the_sections_carry_the_rest() -> None:
         top["NotchDepth"][0]
         > top["FenceWidth"][0]
         > top["HubY"][0]
+        > top["RefReliefY"][0]
         > top["ClampTapY"][0]
         > top["PlateWidth"][0]
     )

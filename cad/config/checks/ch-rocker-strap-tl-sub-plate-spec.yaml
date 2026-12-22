@@ -44,9 +44,15 @@ checks:
     reason: "an off-stop blank puts the #47 drill into the plate"
     source: "the smallest .125 relief and the largest #47 hole at the title block's DRILLED HOLES row; held over the strap plan's x_stop_tolerance_mm .5"
     basis: worst_case
+  - id: C-09
+    check: "REF_RELIEF_LOCATION_SPARE"
+    kind: gap
+    reason: "relief and #47 hole at their printed limits"
+    source: "the smallest .125 relief and the largest #47 hole; X: hub, relief offset and strap hole at .XXX, Y: relief and strap hole at .XXX, taken together on the diagonal"
+    basis: worst_case
   - id: C-08
     check: "REF_RELIEF_WALL_MIN"
     kind: wall
     reason: "a relief thins the plate beside another cut"
-    source: "drawing-guidelines.md rule 17 (walls and webs), .080 in target; the module computes it at every printed limit"
+    source: "[dwg.dfm.walls], .080 in target; the module computes it at every printed limit"
     basis: worst_case

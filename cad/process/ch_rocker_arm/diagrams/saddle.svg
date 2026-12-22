@@ -16,8 +16,8 @@
   <text class="title" x="20" y="20">{{setup.bond-saddles-once-six}}: a saddle's slot by MDI, 1/2 in HSS end mill (plan 1 in = 80 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="40">Plan: the blank centred on the jaws; the slot, 1-1/2 in wide, hatched</text>
   <!-- Vise jaws. -->
-  <rect class="fixture-vise" x="130" y="52" width="500" height="38"/>
-  <rect class="fixture-vise" x="130" y="170" width="500" height="38"/>
+  <rect class="clamp" x="130" y="52" width="500" height="38"/>
+  <rect class="clamp" x="130" y="170" width="500" height="38"/>
   <text class="label" x="640" y="75">fixed jaw</text>
   <text class="label" x="640" y="193">moving jaw</text>
   <!-- The blank, a 1 in face down, and its slot. -->
@@ -34,8 +34,8 @@
   <text class="label" x="20" y="248">over both jaw tops. X0 the blank's middle, Y0 its front face, Z0 its top.</text>
   <text class="label" x="20" y="276">Section across the jaws at the slot (from the right end; the front at the left)</text>
   <!-- Jaws (broken). -->
-  <path class="fixture-vise" d="M180 376.1L280 376.1L280 500L270 503L260 500L250 503L240 500L230 503L220 500L210 503L200 500L190 503L180 500Z"/>
-  <path class="fixture-vise" d="M480 376.1L580 376.1L580 500L570 503L560 500L550 503L540 500L530 503L520 500L510 503L500 500L490 503L480 500Z"/>
+  <path class="clamp" d="M180 376.1L280 376.1L280 500L270 503L260 500L250 503L240 500L230 503L220 500L210 503L200 500L190 503L180 500Z"/>
+  <path class="clamp" d="M480 376.1L580 376.1L580 500L570 503L560 500L550 503L540 500L530 503L520 500L510 503L500 500L490 503L480 500Z"/>
   <text class="label" x="108" y="400">moving jaw</text>
   <text class="label" x="590" y="440">fixed jaw</text>
   <!-- Parallels, the 1-1/2 in pair (broken). -->

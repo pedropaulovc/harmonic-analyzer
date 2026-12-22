@@ -1211,7 +1211,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
     def hole(key, centres=hub, feed_out=False):
         return [
             ("holes", {"centres": centres, "z_bottom": ctx[key]["z"]}),
-            ("rapids_clear", {"z_top": T, "open_holes": centres}),
+            ("rapids_clear", {"z_top": T, "open_holes": [c[:2] for c in centres]}),
             ("vertical_below_top", {"z_top": T}),
             ("air_feed", {"z_top": T}),
             *([("feed_out", {"z_top": T})] if feed_out else []),
