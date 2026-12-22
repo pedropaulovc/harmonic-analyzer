@@ -20,19 +20,7 @@
   <text class="label" x="185" y="232">Z0, the plate top</text>
   <line class="leader" x1="225" y1="236" x2="240" y2="250"/>
   <circle class="leader-dot" cx="240" cy="250" r="2"/>
-  <text class="label" x="610" y="225.97">fence</text>
-  <line class="leader" x1="606" y1="222" x2="528" y2="246"/>
-  <circle class="leader-dot" cx="528" cy="246" r="2"/>
   <text class="label" x="215" y="345">blind relief Ø.125 × .12</text>
   <line class="leader" x1="290" y1="333" x2="350.6" y2="262"/>
   <circle class="leader-dot" cx="350.6" cy="262" r="2"/>
-  <text class="label" x="185" y="190">blank against the fence</text>
-  <line class="leader" x1="260" y1="194" x2="326" y2="243.78"/>
-  <circle class="leader-dot" cx="326" cy="243.78" r="2"/>
-  <text class="label" x="608" y="330">1 in parallels</text>
-  <text class="label" x="608" y="346">(broken)</text>
-  <line class="leader" x1="606" y1="326" x2="552.06" y2="332.83"/>
-  <circle class="leader-dot" cx="552.06" cy="332.83" r="2"/>
-  <text class="label" x="135" y="394.83">moving jaw</text>
-  <text class="label" x="560" y="394.83">fixed jaw</text>
 </svg>
