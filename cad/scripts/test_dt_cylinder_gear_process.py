@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import copy
 import math
+import re
 import tomllib
 from pathlib import Path
 
@@ -473,3 +474,105 @@ def test_running_sum_aim_clamp_stays_inside_thickness_band() -> None:
     assert lo < aim_lo < nom < aim_hi < hi
     note = dict(PLAN["notes"][0]["rows"])["Gear numbers"]
     assert "{{process.thickness_aim_min_in:.4dot}}–{{process.thickness_aim_max_in:.4dot}}" in note
+
+
+def _operation(op_id: str) -> dict:
+    return next(op for setup in PLAN["setups"] for op in setup["operations"] if op["id"] == op_id)
+
+
+THICKNESS_READINGS = ["T1", "T2", "T3", "Rim 1", "Rim 2", "Rim 3"]
+
+
+def _tenths(cell: str) -> int:
+    return round(float(cell) * 10_000)
+
+
+def _write_in(row: dict[str, str], values: dict[str, str]) -> None:
+    for column, value in values.items():
+        assert row[column] == "____", f"{column} is no blank: {row[column]!r}"
+        row[column] = value
+
+
+def _aim(sum_tenths: int) -> int:
+    """The printed rule: .3000 less the sum, held inside the plan's limits."""
+    low, high = round(P["thickness_aim_min_in"] * 10_000), round(P["thickness_aim_max_in"] * 10_000)
+    return min(high, max(low, 3000 - sum_tenths))
+
+
+def test_thickness_card_filled_from_a_worked_example() -> None:
+    """The thickness card takes gears 0-19 in order and its All 20 sum starts
+    the replacement card, which is a table of its own (#4731 DT-12)."""
+    table = _operation("face-back-to-thickness")["table"]
+    card = [dict(zip(table["columns"], row, strict=True)) for row in table["rows"]]
+    assert [row["Gear"] for row in card] == [*map(str, range(20)), "All 20"]
+    assert all(card[0][column] == "____" for column in THICKNESS_READINGS)
+
+    # Each gear's three readings, tenths over or under its own aim.
+    misses = [(4, 3, 5), (2, 2, 2), (12, 12, 12), (0, 0, 0), (-1, 0, 1), (-3, -3, -3)] + [(0, 0, 0)] * 14
+    total = 0
+    for row, miss in zip(card, misses):
+        aim = _aim(total)
+        if row["Gear"] == "0":
+            assert (_tenths(row["Sum before"]), _tenths(row["Aim"])) == (total, aim)
+        else:
+            _write_in(row, {"Sum before": f"{total / 10_000:+.4f}", "Aim": f"{aim / 10_000:.4f}"})
+        readings = [aim + m for m in miss]
+        mean = sum(readings) // 3
+        _write_in(row, {f"T{n}": f"{r / 10_000:.4f}" for n, r in enumerate(readings, 1)})
+        _write_in(row, {"Rim 1": ".118", "Rim 2": ".118", "Rim 3": ".119"})
+        _write_in(row, {"Mean": f"{mean / 10_000:.4f}", "Mean − .3000": f"{(mean - 3000) / 10_000:+.4f}"})
+        total += mean - 3000
+    _write_in(card[20], {"Sum before": f"{total / 10_000:+.4f}"})
+
+    # Worked by hand: gear 0 runs +.0004, so gear 1 aims .2996 and runs .0002
+    # over it; gear 2 aims .2998 and runs .0012 over (.3010, the band's top), so
+    # .0012 is owed and gears 3 and 4 take back .0005 each.
+    by_hand = {1: (4, 2996), 2: (2, 2998), 3: (12, 2995), 4: (7, 2995), 5: (2, 2998), 6: (-3, 3003)}
+    for gear, (before, aim) in by_hand.items():
+        assert (_tenths(card[gear]["Sum before"]), _tenths(card[gear]["Aim"])) == (before, aim), gear
+    assert not any("____" in row.values() for row in card)
+    assert _tenths(card[20]["Sum before"]) == 0  # the stack is 6.0000
+
+    # Gears 3 (.2995) and 14 scrapped later: their replacements bring the sum back.
+    table = _operation("replacement-aim")["table"]
+    spare = [dict(zip(table["columns"], row, strict=True)) for row in table["rows"]]
+    assert len(spare) >= P["gang"]  # a scrapped load is ten replacements
+    others = total - sum(_tenths(card[gear]["Mean − .3000"]) for gear in (3, 14))
+    assert others == 5
+    for row, gear, miss in ((spare[0], 3, 1), (spare[1], 14, 0)):
+        aim = _aim(others)
+        mean = aim + miss
+        _write_in(row, {"Gear": str(gear), "Sum of the others": f"{others / 10_000:+.4f}", "Aim": f"{aim / 10_000:.4f}"})
+        _write_in(row, {f"T{n}": f"{mean / 10_000:.4f}" for n in (1, 2, 3)} | {f"Rim {n}": ".118" for n in (1, 2, 3)})
+        _write_in(row, {"Mean": f"{mean / 10_000:.4f}", "Mean − .3000": f"{(mean - 3000) / 10_000:+.4f}"})
+        others += mean - 3000
+    assert (_tenths(spare[0]["Aim"]), _tenths(spare[1]["Aim"])) == (2995, 2999)
+    assert others == 0
+
+
+def test_index_cards_follow_the_head_round_the_gang() -> None:
+    """Each load's card walked with the dividing head: the trial spaces are
+    apart from the circuit, whose boxes run in the order the head brings the
+    spaces round, one index each, and only spaces 1 and 61 are run twice."""
+    box = re.compile(r"☐\s*(?:space\s)?(\d+)")
+    cards = []
+    for load, gears in ((1, "Gears 0–9"), (2, "Gears 10–19")):
+        table = _operation(f"index-card-load-{load}")["table"]
+        assert table["columns"][0] == gears
+        rows = [(label, [int(n) for n in box.findall(cell)]) for label, cell in table["rows"]]
+        trial = [spaces for label, spaces in rows if label.startswith("Trial")]
+        assert trial and all(spaces == [1, 1 + spec.TEETH // 2] for spaces in trial)
+        labels = [label for label, _spaces in rows]
+        assert max(i for i, label in enumerate(labels) if label.startswith("Trial")) < labels.index("Circuit 62–73")
+        assert rows[-1] == ("Circuit, no chips", [1, 61])
+
+        space, cut = 61, {1, 61}
+        no_chips = []
+        for ticked in (n for label, spaces in rows[:-1] if label.startswith("Circuit") for n in spaces):
+            space = space % spec.TEETH + 1
+            assert ticked == space
+            (no_chips.append if space in cut else cut.add)(space)
+        assert cut == set(range(1, spec.TEETH + 1))
+        assert no_chips == [1, 61]
+        cards.append(table["rows"])
+    assert cards[0] == cards[1]
