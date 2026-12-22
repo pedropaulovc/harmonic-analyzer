@@ -761,10 +761,15 @@ milling_cuts = [
   { name = "spring hole drill", kind = "drill", phase = "rough", cutter_dia_mm = 4.0386, flutes = 2, rpm = 1900, feed_mm_min = "{{process.drill_21_feed_per_min_mm}}", stations_mm = 186.861 },
 ]
 
+# The #47 shank stands: the pin hole is .53 in inside the plate's end and
+# drilled .020 full diameter into it, .229 of guide in all. The spring hole is
+# 1.36 in past the plate's end and .36 past the jaws, open below: a #21 shank
+# drops through. The probe's own ball (.1184) goes into that .159 hole with
+# .020 a side, so it reads the walls.
 [[setups.operations]]
 id = "check-hole-places"
-instruction = "First load only, still clamped: each hole's place, a shank standing in it. Drill chuck out; the 3D probe in (console `M6 T99`)."
-inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
+instruction = "First load only, still clamped, on the blank against the fixed jaw: stand the F drill's shank in the bore and the #47 drill's shank in the pin hole. Drill chuck out; the 3D probe in (console `M6 T99`): in X, touch each shank's left and right sides, then the spring hole's own left and right walls, the ball lowered into it until its middle is about .10 below the web's face. Each centre is the mean of its two X readings."
+inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
 gauge_checks = [
   { gauge = "mill-x-dro", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
   { gauge = "mill-x-dro", band_mm = "{{cad.spring_hole_location_band_mm}}" },
