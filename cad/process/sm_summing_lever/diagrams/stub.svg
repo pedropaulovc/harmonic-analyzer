@@ -22,6 +22,7 @@
   <circle class="leader-dot" cx="315.0" cy="150.0" r="2.2"/>
   <line class="leader" x1="315.0" y1="150.0" x2="560" y2="50"/>
   <text class="datum-label" x="566" y="54" text-anchor="start">Y0 (W, fixed jaw, insert F)</text>
+  <text class="datum-label" x="566" y="71" text-anchor="start">(insert E: .4375 from W)</text>
   <circle class="leader-dot" cx="590.0" cy="150.0" r="2.2"/>
   <line class="leader" x1="590.0" y1="150.0" x2="600" y2="118"/>
   <text class="label-halo" x="606" y="122" text-anchor="start">other insert (balance)</text>
