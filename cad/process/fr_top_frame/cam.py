@@ -681,12 +681,16 @@ def _bores(
     top: float,
     clear: float,
     plunge: bool = False,
+    lead: float | None = None,
 ) -> list[str]:
     """Interpolated bores: at each centre, each level, each path radius in
     turn, a counterclockwise full circle (climb inside the bore), out from
     and back to the centre. ``plunge``: the centre is solid (or a pre-bore
     the welding may have moved off it), each level is plunged a level deep
-    at the plunge feed; otherwise the cutter feeds down in a hole."""
+    at the plunge feed; otherwise the cutter feeds down in a hole. ``lead``:
+    a point posted on the way out at this path radius, where the floor a
+    rougher bore left ends and its wall begins, so the engagement check
+    reads the two apart."""
     lines = [f"G0 Z{_f(clear)}"]
     for cx, cy in centres:
         lines += [f"G0 X{_f(cx)} Y{_f(cy)}", f"G0 Z{_f(top + SAFE_MM)}"]
@@ -698,6 +702,7 @@ def _bores(
                 lines.append(f"G1 Z{_f(z)} F{{feed}}")
             for rho in radii:
                 lines += [
+                    *([f"G1 X{_f(cx + lead)} Y{_f(cy)} F{{feed}}"] if lead is not None else []),
                     f"G1 X{_f(cx + rho)} Y{_f(cy)} F{{feed}}",
                     f"G3 X{_f(cx + rho)} Y{_f(cy)} I{_f(-rho)} J0.000",
                     f"G1 X{_f(cx)} Y{_f(cy)}",
@@ -1754,7 +1759,7 @@ def context(
                 recess_floor = z_of(recess_floor_y + (fa if rough else 0.0))
                 lines += _bores(socket_centres, [recess_path_rough if rough else recess_path],
                                 _levels(boss_z, recess_floor, bore_level if rough else p["bore_finish_level_mm"]),
-                                top, top + TABLE_CLEAR_MM, plunge=rough)
+                                top, top + TABLE_CLEAR_MM, plunge=rough, lead=None if rough else recess_path_rough)
                 lines += _bores(socket_centres, [socket_path_rough if rough else socket_path],
                                 _levels(recess_floor, z_of(top_half_end_y), bore_level if rough else p["bore_finish_level_mm"]),
                                 top, top + TABLE_CLEAR_MM, plunge=rough)
@@ -1784,7 +1789,11 @@ def context(
                 rings.append({"name": "the hub barrel", "centre": list(xy(goose_x, goose_z)), "radius": hub_r,
                               "z_top": _r(z_of(hub_bottom_y))})
             section(name, "em-half", f"{label} {where}", top, [[key, f"{label}, {where} pair", lines]], stock,
-                    keep={"circles": rings}, engage={"cell": ENGAGEMENT_CELL_MM, "tops": frame_tops(kind, z_of, xy, current)})
+                    keep={"circles": rings}, engage={
+                        "cell": ENGAGEMENT_CELL_MM, "tops": frame_tops(kind, z_of, xy, current),
+                        # The finished recess's lead-ins, from its floor's edge
+                        # into its wall by the roughing allowance.
+                        "lead_ins": [(x + recess_path, y, fa) for x, y in socket_centres] if kind == "top" else []})
             a_face = level if under else None
             # Each half's E hole, and its ream and knockout, in its own
             # clamping: the other half's lies past the table's front edge,
@@ -2290,7 +2299,8 @@ def context(
                 s["keep"] = {"circles": [_turned_shape(c) for c in s["keep"]["circles"]]}
             if s["engage"] is not None:
                 s["engage"] = {**s["engage"], "tops": [
-                    {**t, **{k: (-t[k][1], -t[k][0]) for k in ("x", "y")}} for t in s["engage"]["tops"]]}
+                    {**t, **{k: (-t[k][1], -t[k][0]) for k in ("x", "y")}} for t in s["engage"]["tops"]],
+                    "lead_ins": [(-x, -y, most) for x, y, most in s["engage"]["lead_ins"]]}
         fixtures[program] = {**fixtures[program], "solids": [_turned_shape(solid) for solid in fixtures[program]["solids"]]}
         if program in support_of:
             support_of[program] = [_turned_shape(support) for support in support_of[program]]

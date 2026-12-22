@@ -2528,6 +2528,7 @@ def check_engagement(
     max_plunge: float | None = None,
     wide_feed: float | None = None,
     cuts: Sequence[Sequence[float]] = (),
+    lead_ins: Sequence[Sequence[float]] = (),
 ) -> list[Finding]:
     """The passes a plan declares a radial width for meet no more stock than
     that: the program cuts the box ``stock`` (:func:`engagements`, with its
@@ -2550,8 +2551,9 @@ def check_engagement(
     level is open met stock an earlier row left; with ``wide_feed``, a move
     may meet more than its width limit when it runs at most that feed (the
     cutter's full-width setting); with ``cuts``, each (depth, width) the
-    plan declares, every pass fits one of them in both (a plunge: in
-    depth); with ``max_plunge``, no
+    plan declares, every pass fits one of them in both (a plunge, or the
+    level step into a bore's wall ending at one of ``lead_ins``, each its
+    (x, y) and the most it steps: in depth); with ``max_plunge``, no
     selected plunge meets more than that depth of stock (0: every descent
     into stock is a ramp or a helix, or enters from the air beside it);
     with ``cut`` (``"conventional"``/``"climb"``, declared as on
@@ -2594,9 +2596,13 @@ def check_engagement(
         slowed = wide_feed is not None and m.feed is not None and m.feed <= wide_feed + _TOL_MM
         if limit is not None and e.radial > limit + cell and not slowed:
             findings.append(Finding(program.name, "engagement", f"{where} meets {e.radial:.3f} radial > {limit:.3f}"))
-        straight_down = m.motion is Motion.LINEAR and math.dist(m.start[:2], m.end[:2]) < _TOL_MM
+        travel = math.dist(m.start[:2], m.end[:2])
+        depth_only = m.motion is Motion.LINEAR and (travel < _TOL_MM or (
+            abs(m.end[2] - m.start[2]) < _TOL_MM
+            and any(math.dist(m.end[:2], (x, y)) < _TOL_MM and travel <= most + _TOL_MM for x, y, most in lead_ins)
+        ))
         # A short ramp's stock over its travel can average wider than the cutter.
-        width = 0.0 if straight_down else min(e.radial, 2 * radius)
+        width = 0.0 if depth_only else min(e.radial, 2 * radius)
         if cuts and not any(e.axial <= a + cell and width <= w + cell for a, w in cuts):
             findings.append(Finding(
                 program.name, "engagement", f"{where} meets {e.axial:.3f} deep x {e.radial:.3f} wide, over every declared cut"

@@ -2071,7 +2071,6 @@ milling_cuts = [
   { name = "top rear", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
   { name = "top rear full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
   { name = "top rear sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
-  { name = "top rear socket entries", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 5.486, radial_woc_mm = 6.604, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
@@ -2173,7 +2172,6 @@ milling_cuts = [
   { name = "top front", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 5.08, traverse_mm = [-222.5, 222.5] },
   { name = "top front full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 0.508, radial_woc_mm = 12.7, traverse_mm = [-222.5, 222.5] },
   { name = "top front sockets", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 6.35, radial_woc_mm = 1.6, traverse_mm = [-222.5, 222.5] },
-  { name = "top front socket entries", kind = "side", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 5.486, radial_woc_mm = 6.604, traverse_mm = [-222.5, 222.5] },
 ]
 
 [[setups.operations]]
