@@ -39,6 +39,17 @@ back face (inside the stock faced off later), its rim then clear of the
 neck, the bar's step and the jaws; on the arbors .05 behind the first face,
 where the jaws (round) or the keyed arbor's grip under T030's shallow root
 leave no more room. A rough pass, then the finish.
+
+The keyed gears' finish entry (#4732): the rough pass has just run the same
+cutter, in the same plane, along the same X through the whole face, the head
+locked, so at any Y short of the rough's the finish cutter stands inside the
+slot it has cut, whatever the blank's outside or the G55 depth correction
+(both passes of a run share them). Its entry therefore runs at the cutting
+feed as far as the plan's ``y_finish_fast_in``, short of the rough's floor,
+and at the entry feed from there. test_dt_cone_gear_process.py sweeps it on
+every keyed gear. The slot narrows inward, so its sides are nearer than its
+floor: the move is a feed, not a rapid, and a side that rubs meets the feed
+that cut it.
 """
 
 from __future__ import annotations
@@ -114,14 +125,19 @@ def rim_r(tip_r_in: float, behind_in: float) -> float:
     return tip_r_in + CUTTER_R_IN - math.sqrt(CUTTER_R_IN**2 - behind_in**2)
 
 
-def _space(x_start: float, x_end: float, plunges: list[float], y_near: float, y_clear: float) -> list[str]:
+def _space(
+    x_start: float, x_end: float, plunges: list[float], y_near: float, y_clear: float, finish_fast_to: float | None
+) -> list[str]:
     """One tooth space (mm): for each plunge a rapid to ``y_near``, in by Y at
     the entry feed with the cutter's centre at ``x_start``, along X at the
-    feed to ``x_end``, back out to ``y_clear`` in a rapid."""
+    feed to ``x_end``, back out to ``y_clear`` in a rapid. The last plunge
+    enters at the cutting feed as far as ``finish_fast_to``, if given."""
     lines = [f"G0 Y{y_clear:.4f}", f"G0 X{x_start:.4f} Z0.0000"]
-    for y in plunges:
+    for i, y in enumerate(plunges):
+        fast = finish_fast_to is not None and i == len(plunges) - 1
         lines += [
             f"G0 Y{y_near:.4f}",
+            *([f"G1 Y{finish_fast_to:.4f} F{{feed}}"] if fast else []),
             f"G1 Y{y:.4f} F{{plunge}}",
             f"G1 X{x_end:.4f} F{{feed}}",
             f"G0 Y{y_clear:.4f}",
@@ -144,6 +160,8 @@ def _check_group(name: str, p: dict[str, Any], width_in: float) -> None:
     rim_at_face = x_start + math.sqrt(CUTTER_R_IN**2 - (CUTTER_R_IN - plunge) ** 2)
     if not (x_start < -width_in < rim_at_face):
         raise ValueError(f"{name}: the entry must stand behind the face, its rim in the blank's corner")
+    if name == "keyed" and float(p["y_finish_fast_in"]) >= plunge - ROUGH_SHORT_IN:
+        raise ValueError("keyed: the finish's fast entry reaches the rough pass's floor")
     if name == "bar":
         # The neck from the gear's turned end, the bar's Ø.625 step at the
         # neck's end, the BS-0's jaw faces. The cutter's lowest point stands
@@ -226,7 +244,9 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         plunge = float(p[g["plunge"]])
         plunges = [_mm(plunge - ROUGH_SHORT_IN), _mm(plunge)]
         x_start = _mm(p[g["x_start"]])
-        lines = _space(x_start, x_end, plunges, y_near, y_clear)
+        lines = _space(
+            x_start, x_end, plunges, y_near, y_clear, _mm(p["y_finish_fast_in"]) if key == "keyed" else None
+        )
         programs.append(
             {
                 "key": key,
