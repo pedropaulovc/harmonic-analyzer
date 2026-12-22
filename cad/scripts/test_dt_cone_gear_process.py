@@ -21,6 +21,7 @@ import tomllib
 from fractions import Fraction
 from pathlib import Path
 
+import numpy as np
 import pytest
 
 import _cam_programs
@@ -182,6 +183,106 @@ def test_the_keyed_roots_clear_their_collars() -> None:
             continue
         root = spec.outside_dia_mm(n) / IN - 2 * spec.stock_form_profile(n).plunge_mm / IN
         assert collar[rows[n]["collar"]] < root - 0.02, n
+
+
+def _moves(prog: dict) -> list[tuple[str, dict[str, float], dict[str, float], str]]:
+    """(G word, from, to, feed name) of each move of one recipe program, in inches."""
+    at = {"X": 0.0, "Y": 0.0, "Z": 0.0}
+    out = []
+    for line in prog["lines"][1:]:
+        words = line.split()
+        to = at | {w[0]: float(w[1:]) / IN for w in words[1:] if w[0] in "XYZ"}
+        out.append((words[0], at, to, next((w[2:-1] for w in words if w[0] == "F"), "")))
+        at = to
+    return out
+
+
+def _cutter_side(n: int) -> list[tuple[float, float]]:
+    """One side of gear ``n``'s cutter from its tip's corner outward:
+    (distance back from the tip, half width), in inches, to the end of the
+    cutter's flank. The tip's arc (.0003 deep at most, the same on both
+    passes) is taken as flat."""
+    p = spec.stock_form_profile(n)
+    u0, u1 = p.flank_parameter_min, p.flank_parameter_max
+    corner = p.root_point(p.root_half_angle_rad)
+    assert (p.root_point(0.0)[0] - corner[0]) / IN < 0.0003
+    flank = [p.flank_point(u0 + (u1 - u0) * i / 200) for i in range(201)]
+    if math.dist(corner, flank[0]) < 1e-9:
+        flank = flank[1:]
+    return [((x - corner[0]) / IN, abs(y) / IN) for x, y in [corner, *flank]]
+
+
+@pytest.mark.parametrize("n", [n for n in TEETH if spec.keyed(n)])
+def test_the_keyed_finish_entrys_fast_part_stays_in_the_rough_passs_slot(context, n) -> None:
+    """#4732. The rough pass's X travel leaves one slot along the whole face,
+    its floor at the rough's Y. At each X of the face the finish cutter,
+    still at the X start, stands back from that by the rim's rise there too.
+    Swept over the fast part, against the metal the slot leaves, the blank's
+    outside anywhere from the first run's allowance to the band's bottom over
+    the pins, give or take the outside's band and the arbor's runout."""
+    moves = _moves(context["programs"][2])
+    feeds = [m for m in moves if m[0] == "G1"]
+    entry, travel, fast, slow, finish = feeds
+    # The rough entry and both cutting passes are as they were; only the
+    # finish entry is in two parts, and they join.
+    assert [m[3] for m in feeds] == ["plunge", "feed", "feed", "plunge", "feed"]
+    rough_y = entry[2]["Y"]
+    assert rough_y == pytest.approx(P["plunge_keyed_in"] - RECIPE.ROUGH_SHORT_IN, abs=1e-4)
+    assert (entry[1]["Y"], entry[1]["X"]) == (fast[1]["Y"], fast[1]["X"])
+    assert fast[2] == slow[1] and slow[2]["Y"] == pytest.approx(P["plunge_keyed_in"], abs=1e-4)
+    assert travel[1]["X"] < -P["width_aim_in"] and travel[2]["X"] > 0.0
+    assert {m[2]["Z"] for m in moves[1:]} == {0.0}
+
+    r = RECIPE.CUTTER_R_IN
+    lo, hi = (v / IN for v in spec.over_pins_limits_mm(n))
+    # G55 moves into the work from the first run (its W up to .002 over the
+    # band's top) to the band's bottom.
+    deepest = P["pins_gain"] * (hi + 0.002 - lo)
+    stray = 0.002 + P["arbor_tir_in"]
+    first = P["first_run_shallow_in"]
+    outsides = (first + stray, first, first - deepest / 2, first - deepest, first - deepest - stray)
+    back, half = np.array(_cutter_side(n)).T
+    assert np.all(np.diff(back) > 0) and np.all(np.diff(half) > 0)
+    # The section reaches past the outside at the deepest.
+    assert back[-1] > rough_y - outsides[-1]
+    floor_gap = side_gap = math.inf
+    for x in np.linspace(-P["width_aim_in"], 0.0, 9):
+        rise = r - math.sqrt(r**2 - (x - fast[1]["X"]) ** 2)
+        for y in np.linspace(fast[1]["Y"], fast[2]["Y"], 11):
+            tip = y - rise
+            floor_gap = min(floor_gap, rough_y - tip)
+            for outside in outsides:
+                if tip <= outside:
+                    continue
+                depth = np.linspace(outside, tip, 40)
+                cutter, slot = np.interp(tip - depth, back, half), np.interp(rough_y - depth, back, half)
+                assert np.all(cutter < slot), (x, y, outside)
+                wall_y = np.linspace(outside, rough_y, 4000)
+                wall_z = np.interp(rough_y - wall_y, back, half)
+                near = np.hypot(depth[:, None] - wall_y, cutter[:, None] - wall_z).min(axis=1)
+                side_gap = min(side_gap, near.min())
+    assert floor_gap >= RECIPE.ROUGH_CLEAR_IN
+    # The sides stand off by less than the floor (the slot narrows inward by
+    # a few degrees), so the fast part may not outrun the feed that cut them.
+    assert side_gap > 0.001
+
+
+def test_only_the_keyed_program_enters_faster(context) -> None:
+    for prog in context["programs"][:2]:
+        assert [m[3] for m in _moves(prog) if m[0] == "G1"] == ["plunge", "feed"] * 2
+
+
+def test_a_fast_entry_too_near_the_roughs_floor_is_refused(monkeypatch) -> None:
+    monkeypatch.setattr(RECIPE, "FINISH_FAST_TO_IN", 0.0145)
+    with pytest.raises(ValueError, match="rough pass's floor"):
+        _context()
+
+
+def test_the_rough_floor_allowance_covers_its_terms() -> None:
+    cnc = tomllib.loads((_process_plans.CAD_ROOT / "config/shop-equipment/cnc.toml").read_text(encoding="utf-8"))
+    repeat = 2 * cnc["cnc"]["pm-30mv"]["repeatability_mm"] / IN
+    od_band, spring, chips = 0.002, 0.001, 0.005
+    assert RECIPE.ROUGH_CLEAR_IN >= repeat + P["arbor_tir_in"] + od_band + spring + chips - 0.00005
 
 
 def test_the_turned_outsides_are_the_drawings() -> None:
