@@ -37,7 +37,7 @@
 # all drilled here (owner ruling 2026-12-21, #4725): the drawing places them
 # from the hub hole, so ch-rocker-strap-05-hub drills them in the hub hole's
 # own clamping, the blank flat on the plate. The rod-pin hole's ±.002 is the
-# drawing's; the first blank proves it at the bench (measure-rod-pin, check-rod-pin).
+# drawing's; the first blank proves it at the bench (check-rod-pin).
 #
 # NC (cam:ch_rocker_strap, cad/process/ch_rocker_strap/cam.py): the four face
 # files ch-rocker-strap-01-face-1-rough to ch-rocker-strap-04-face-2-finish
@@ -699,6 +699,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges make the three holes, on the zeros just set. Stone the plate top, blow the holes out, wipe."
+diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs at X 5.00 and 7.00, Y −1.11 and at X 11.24, Y −.67. Section: the 1/8 in end mill plunged .12 into the plate top." }
 rpm = 2800
 feed = "4.6 in/min plunge"
 milling_cuts = [
@@ -962,15 +963,10 @@ steps = [
 # hole .667. The calipers' two readings, pins pressed apart and together,
 # take the pins' slack out of the centre distance.
 [[setups.operations]]
-id = "measure-rod-pin"
-steps = [
-  { kind = "action", text = "First blank, before the second is clamped: the .400 minus pin through the hub hole, the largest minus pin that enters the rod-pin hole (near the right end; .078 up)." },
-  { kind = "action", text = "Height: the blank on the surface plate on its FENCE edge, C-clamped to a 1-2-3 block; height gauge over each pin, less half its Ø. Centre distance: calipers over both pins, pressed apart, then together; the mean less half of each pin." },
-]
-
-[[setups.operations]]
 id = "check-rod-pin"
 steps = [
+  { kind = "action", text = "First blank, before the second is clamped: the .400 minus pin in the hub hole, the largest minus pin that enters (.078 up) in the rod-pin hole." },
+  { kind = "action", text = "Blank on its FENCE edge on the surface plate, C-clamped to a 1-2-3 block: height gauge over each pin, less half its Ø. Calipers over both, pressed apart, then together: the mean less half of each." },
   { kind = "check", text = "Hub hole's height less the rod-pin hole's {{cad.rod_hole_from_hub_y_min_in:.3dot}}–{{cad.rod_hole_from_hub_y_max_in:.3dot}}; centre distance {{process.rod_centres_min_in:.4f}}–{{process.rod_centres_max_in:.4f}}." },
   { kind = "stop", text = "Out: the blank is scrap; set X and Y again ({{op.probe-z-plate}}), change the #47 and read the next blank too." },
 ]
