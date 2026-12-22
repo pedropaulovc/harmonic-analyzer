@@ -21,9 +21,12 @@
 # parked for the saw). Setup 5, the same clamping: saw the fork slot (ch-connecting-rod-06-slot);
 # spot, drill and ream the pin hole (ch-connecting-rod-07-pin). Setup 6, the same clamping: cut
 # the outline on seven tabs, the 1/8 in end mill leaving the shank's four
-# corners at its R.0625 (ch-connecting-rod-08-outline). Setup 7, bench: break the rods out, file the
+# corners at its R.0625 (ch-connecting-rod-08-outline). Setup 7, the same clamping and end mill:
+# mill two of each rod's tabs off (ch-connecting-rod-09-tabs; owner ruling 2026-12-21, #4729:
+# "do now, milling off two tabs per part"). Setup 8, bench: saw the rods off their other
+# five tabs, file the
 # stubs, deburr, chamfer the bore's two mouths by hand (they clear MHA-DT-12's cam
-# root: owner audit 2026-11-29, inside-corner seats), inspect. Setup 8: black oxide in the shop, Brownells
+# root: owner audit 2026-11-29, inside-corner seats), inspect. Setup 9: black oxide in the shop, Brownells
 # Oxpho-Blue.
 #
 # The route departs from the drawing's process (cad/config/parts/ch-
@@ -46,7 +49,7 @@
 # Workholding: the agent's recommendation (option A, the vise; owner's
 # per-part choice pending, 2026-11-21). The plate supports the two blanks'
 # inner edges; nothing cuts into it. A switch to a plate fixture replaces
-# only Setup 6 (ch-connecting-rod-08-outline) and its holding.
+# only Setups 6 and 7 (ch-connecting-rod-08-outline, ch-connecting-rod-09-tabs) and their holding.
 #
 # The fork slot (.106 ±.002 through the fork's thickness, its floor under the
 # title block's INSIDE CORNERS R.040 MAX) is sawn with the owned 2-3/4 x .064
@@ -88,17 +91,17 @@
 # MIL-DTL-13924 Class 1 until #3318 lands: that PR makes the callout a
 # process-neutral "matte black oxide, oil sealed" (delegated ruling
 # 2026-11-21, owner review #2144, following the owner's PC9 ruling below),
-# and this plan merges after it. Setup 8 prints the sheet's callout as it is.
+# and this plan merges after it. Setup 9 prints the sheet's callout as it is.
 # Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
 # acceptable as the drawing's black oxide, replacing the 2026-11-21 Presto
-# Black PC9 ruling. Setup 8 blackens the rods with it by the maker's sheet
+# Black PC9 ruling. Setup 9 blackens the rods with it by the maker's sheet
 # 076-200-546, "To Re-Blue Entire Gun", steps 1-7, then oils them, as CH-02's;
 # the gloves, apron, goggles, #0 steel wool, alcohol and cotton swabs are on hand.
 #
 # Zeroing: X0 the left end of the blank against the fixed jaw, probed with
 # the 3D probe on Setup 2's first load only; the work stop's rod then bears
 # on both blanks' left ends at the seam (the stop_* parameters) and every
-# later load, turned-over stack and reseat goes against it through Setup 6
+# later load, turned-over stack and reseat goes against it through Setup 7
 # (owner 2026-11-24: the work stop holds X0; 2026-12-12: a zero is taken
 # again only where its face moved). Y0 the fixed jaw, 3D probe, once, on
 # Setup 2's first load, its `G54` Y written down (J); Setup 3 shifts it by
@@ -112,7 +115,7 @@
 #
 # NC (cam:ch_connecting_rod, cad/process/ch_connecting_rod/cam.py):
 # ch-connecting-rod-01-rough-2, ch-connecting-rod-02-rough-1, ch-connecting-rod-03-finish-1, ch-connecting-rod-04-end-trim, ch-connecting-rod-05-finish-2,
-# ch-connecting-rod-06-slot, ch-connecting-rod-07-pin, ch-connecting-rod-08-outline. Program names, the
+# ch-connecting-rod-06-slot, ch-connecting-rod-07-pin, ch-connecting-rod-08-outline, ch-connecting-rod-09-tabs. Program names, the
 # [parameters] and the milling_cuts names are a contract with that recipe.
 # Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2 1/8
@@ -137,8 +140,8 @@ standing = true
 title = "This job"
 rows = [
   ["Faces", "D, the datum face (the fork's near face), stays as bought; F, the fork's far face, is skimmed in {{setup.face-f-skim-rough}}. Mark D on each blank in {{setup.saw-mic-pair-blanks}} and keep it readable."],
-  ["`G54` X and Y", "X0 is probed once, on the fixed-jaw blank's left end on {{setup.face-f-skim-rough}}'s first load; the work stop's rod then holds both left ends through {{setup.face-f-outline-tabs}} (the unclamped plate never carries X0). Y0 is touched on the fixed jaw once, in {{setup.face-f-skim-rough}}; Setups {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}} shift it with `G10` from its written `G54` Y."],
-  ["Order", "Setups {{setup.face-f-skim-rough:d}} and {{setup.face-d-rough-reseat:d}} each run for all the loads in turn before the next; Setups {{setup.face-f-finish-end:d}}, {{setup.face-f-fork-slot:d}} and {{setup.face-f-outline-tabs:d}} are one clamping, run through on each load before the next load is clamped."],
+  ["`G54` X and Y", "X0 is probed once, on the fixed-jaw blank's left end on {{setup.face-f-skim-rough}}'s first load; the work stop's rod then holds both left ends through {{setup.face-f-tabs-off}} (the unclamped plate never carries X0). Y0 is touched on the fixed jaw once, in {{setup.face-f-skim-rough}}; Setups {{setup.face-d-rough-reseat:d}} and {{setup.face-f-finish-end:d}} shift it with `G10` from its written `G54` Y."],
+  ["Order", "Setups {{setup.face-f-skim-rough:d}} and {{setup.face-d-rough-reseat:d}} each run for all the loads in turn before the next; Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-tabs-off:d}} are one clamping, run through on each load before the next load is clamped."],
 ]
 
 [cad]
@@ -200,7 +203,7 @@ end_trim_max_mm = 3.173
 # It runs before ch-connecting-rod-05-finish-2, whose end-zone arcs come down on the crowns'
 # apex beside the trimmed end. Owner ruling 2026-12-11 (#3316) dropped Setup
 # 4's unclamped first-load mic before the bore: the load stays clamped
-# through Setups 4-6 and Setup 7 checks every rod's ring thickness.
+# through Setups 4-7 and Setup 8 checks every rod's ring thickness.
 end_trim_step_mm = 1.5865
 end_trim_run_past_mm = 0.25
 end_trim_doc_mm = 6.6
@@ -250,7 +253,7 @@ parallel_thickness_mm = 3.175
 # rod 3/8 x 10 in), its base bolted to the table off the vise's LEFT end, its
 # rod lying between the jaws with its end on the seam between the two
 # blanks, bearing on both left ends. Set on Setup 2's first load after its
-# touch-offs, it stays through Setup 6 and every load: each later load, each
+# touch-offs, it stays through Setup 7 and every load: each later load, each
 # stack turned over (the seam stays the seam, so each blank meets the rod
 # at the same corner every time) and each reseat goes against it and takes
 # no X0 touch-off. The plate, narrower than the load and never gripped,
@@ -565,6 +568,20 @@ tab_top_3_x_mm = 140.5
 tab_ring_1_deg = 90
 tab_ring_2_deg = 225
 outline_start_x_mm = 83
+# The two tabs milled off once both rods' outlines are cut (owner ruling
+# 2026-12-21, #4729: two per part): stations 3 and 5 below, the first and
+# third along the shank from the ring. Both ring tabs, the far end's and the
+# shank's two on the other edge stay. On the outline's own path, .020 past
+# each end of the tab, in three levels of .023 (the outline's limit .047)
+# from the tab's top to the outline's floor, .010 past the shank's near face
+# and .040 over the support plate. The spans grow from 29.5 to 56 mm at
+# most: with only the five left, prechips bends the shank 0.0188 mm at the
+# tab being cut, inside its 0.025 finish limit.
+tab_milled_1 = 3
+tab_milled_2 = 5
+tab_cut_level_max_mm = 0.6
+tab_cut_level_mm = 0.5927
+tab_cut_lead_mm = 0.5
 # The tabs' stations from X0 (cam.py checks them), and the outline's extent:
 # the ring's far side to just past the slot's floor.
 tab_station_1_mm = 9.042
@@ -1026,7 +1043,7 @@ milling_cuts = [
 ]
 
 # Owner ruling 2026-12-11 (#3316): Setup 4 stays clamped from 04-end-trim
-# through the bore (no unclamped first-load mic/reseat before it); Setup 7
+# through the bore (no unclamped first-load mic/reseat before it); Setup 8
 # checks every rod's ring thickness and the first rod's shank thickness.
 # The bore runs in ch-connecting-rod-05-finish-2 right after the finish, T1
 # still in, before T2 cuts the band (#4597: no return to T1 after the band).
@@ -1274,9 +1291,43 @@ milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.rod_start_mm}}", "{{process.outline_end_mm}}"] },
 ]
 
+[[setups]]
+id = "face-f-tabs-off"
+machine_kind = "other"
+title = "Face F: mill off two tabs per rod"
+machine = "PM-30MV CNC / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Unchanged from {{setup.face-f-outline-tabs}}: the same load, F up, still clamped, both rods cut to shape and hanging on seven tabs. Two tabs come off each rod here, the first and the third along the shank from the ring, both on its edge toward the fixed jaw. Five stay to hold it: two on the ring, and the second, fourth and fifth along the shank."
+zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.face-f-finish-end}}", y = "unchanged from {{setup.face-f-finish-end}}", z = "the plate's top, as set in {{setup.face-f-fork-slot}}" }
+datum = "Program ch-connecting-rod-09-tabs, on the same T2, no tool change."
+diagram = { file = "diagrams/tabs_off.svg", alt = "From above: the pair F up, still clamped, each rod free of its blank but for its tabs. On each rod the first and third tabs along the shank from the ring, both on the edge toward the fixed jaw, are hatched: milled off here. The other five, solid, stay. The 1/8 in end mill, to scale, crosses rod 1's third shank tab, fed along -X. Section across the jaws through it: the end mill through the tab, just past the shank's near face and clear of the support plate; rod 2's tab still standing." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.blank_thickness_max_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", 1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.blank_thickness_max_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# Only the five tabs that stay: each cut is judged as if both were gone.
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.rod_start_mm}}", "{{process.outline_end_mm}}"], seat = "the blanks' frames, gripped along their edges by the jaws; the rods hang on their tabs in them, over the support plate", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{cad.shank_right_flank_width_mm}}", z = "{{cad.shank_far_face_thickness_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
+
+[[setups.operations]]
+id = "clear-tab-cuts"
+instruction = "Vise still closed, T2 still in the spindle, spindle off: blow the chips out of the cut round each rod, mostly at the first and third tabs along the shank."
+inspection = "All seven tabs on both rods are whole. One is cracked or broken: do not run ch-connecting-rod-09-tabs; go on to {{op.unload-next-pair}} and saw every tab of this load."
+gauge_checks = "other"
+
+[[setups.operations]]
+id = "mill-tabs-off"
+speed_kind = "spindle"
+tool = "em-eighth"
+drilling = "none"
+sizing = "other"
+instruction = "Run ch-connecting-rod-09-tabs, the speed still set at 2800 (the file has no tool change): on each rod in turn T2 cuts through the first and third tabs along the shank, flush with its edge, in three levels of {{process.tab_cut_level_mm:in.3dot}}. To run it again on its own, console `M6 T2` first."
+settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+milling_cuts = [
+  { name = "tabs off", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.tab_cut_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = ["{{process.tab_station_3_mm}}", "{{process.tab_station_5_mm}}"] },
+]
+
 [[setups.operations]]
 id = "unload-next-pair"
-instruction = "Unclamp the load and lift the blanks out, each rod hanging on its tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in {{op.probe-zero-finish-f}}); probe out. Clamp the next pair as in {{setup.face-f-finish-end}}, its lower number against the fixed jaw, both left ends against the work stop's rod (X0 stands), and repeat Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-outline-tabs:d}} from ch-connecting-rod-04-end-trim."
+instruction = "Unclamp the load and lift the blanks out flat, each rod hanging on its five tabs in its frame. 3D probe (`M6 T99`): `G54` Z0 on the bare plate's top (as in {{op.probe-zero-finish-f}}); probe out. Clamp the next pair as in {{setup.face-f-finish-end}}, its lower number against the fixed jaw, both left ends against the work stop's rod (X0 stands), and repeat Setups {{setup.face-f-finish-end:d}} to {{setup.face-f-tabs-off:d}} from ch-connecting-rod-04-end-trim."
 inspection = "Closed: a .002 leaf does not enter between the work stop's rod and either left end. Enters: open the vise, push that blank onto the rod and close it again."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 uses = ["probe", "feelers", "work-stop"]
@@ -1299,7 +1350,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Cut each rod out of its frame: the frame flat on the bench, the rod supported level beside it, saw through each tab with the 12 in hacksaw (never bend or snap the tabs). File each tab's stub flush with the edge."
+instruction = "Cut each rod out of its frame: the frame flat on the bench, the rod supported level beside it until the last tab is through, saw its five tabs with the 12 in hacksaw (never bend or snap them). File each tab's stub flush with the edge. Where the mill took the other two tabs off, file only a ridge you can feel."
 
 [[setups.operations]]
 id = "deburr-edges"

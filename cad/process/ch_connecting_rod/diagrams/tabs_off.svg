@@ -1,0 +1,89 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 490" width="840" height="490" font-family="sans-serif" font-size="13">
+  <!-- Setup 7. Drawn as outline.svg, both views at 2.4 px/mm (61 px/in), the same clamping and fixture (its comment lists the sizes); the outline's cut round each rod is open now (drawn white). Of each rod's seven tabs the first and third along the shank from the ring (tab_milled_1, tab_milled_2: stations 3 and 5, X 50.5 and 106.5) are milled off, five left. ch-connecting-rod-09-tabs: T2, the 1/8 in end mill to scale (3.175 = 7.6 px), on rod 1's shank edge toward the fixed jaw at Y -19.749, at its last level Z 1.016 (.010 past the shank's near face, shank_near_mm 1.27; .040 over the plate), fed -X; drawn at X 106.5, mid-tab. The section there shows both rods' tabs (1.27 to 2.794 over the plate): rod 1's under the end mill, rod 2's still standing. -->
+  <rect class="paper" x="0" y="0" width="840" height="490"/>
+  <text class="title" x="20" y="24">{{setup.face-f-tabs-off}}, ch-connecting-rod-09-tabs T2 through a shank tab: from above (2.4 px/mm)</text>
+  <rect class="part-rest" x="40" y="80" width="448.39" height="121.9"/>
+  <path class="part-kept" d="M 40 84.3 L 167.53 84.3 L 167.53 117.32 L 445.1 117.32 L 445.1 98.62 L 476.47 98.62 L 476.47 183.37 L 445.1 183.37 L 445.1 164.58 L 167.53 164.58 L 167.53 197.68 L 40 197.68 Z"/>
+  <rect class="part-rest" x="40" y="201.9" width="448.39" height="121.9"/>
+  <path class="part-kept" d="M 40 206.21 L 167.53 206.21 L 167.53 239.23 L 445.1 239.23 L 445.1 220.52 L 476.47 220.52 L 476.47 305.27 L 445.1 305.27 L 445.1 286.48 L 167.53 286.48 L 167.53 319.59 L 40 319.59 Z"/>
+  <path class="holes" fill-rule="evenodd" d="M 150.4 158.37 L 437.49 158.37 L 437.49 160.44 L 476.47 160.44 A 19.53 19.53 0 0 0 476.47 121.46 L 437.49 121.46 L 437.49 123.61 L 150.4 123.61 A 56.69 56.69 0 1 0 150.4 158.37 Z M 144.52 150.68 L 445.1 150.68 L 445.1 152.83 L 476.47 152.83 A 11.92 11.92 0 0 0 476.47 129.08 L 445.1 129.08 L 445.1 131.23 L 144.52 131.23 A 49.08 49.08 0 1 0 144.52 150.68 Z"/>
+  <path class="part-kept" d="M 144.52 150.68 L 445.1 150.68 L 445.1 152.83 L 476.47 152.83 A 11.92 11.92 0 0 0 476.47 129.08 L 445.1 129.08 L 445.1 131.23 L 144.52 131.23 A 49.08 49.08 0 1 0 144.52 150.68 Z"/>
+  <circle class="holes" cx="96.36" cy="140.99" r="36.99"/>
+  <circle class="holes" cx="476.47" cy="140.99" r="2.4"/>
+  <rect class="paper" x="158.18" y="124.86" width="6.12" height="4.97"/><rect class="part-removed" x="158.18" y="124.86" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="225.38" y="152.08" width="6.12" height="4.97"/>
+  <rect class="paper" x="292.58" y="124.86" width="6.12" height="4.97"/><rect class="part-removed" x="292.58" y="124.86" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="359.78" y="152.08" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="430.54" y="124.86" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="93.05" y="84.72" width="6.62" height="6.62"/>
+  <rect class="part-kept" x="55.64" y="175.09" width="6.62" height="6.62"/>
+  <path class="holes" fill-rule="evenodd" d="M 150.4 280.28 L 437.49 280.28 L 437.49 282.43 L 476.47 282.43 A 19.53 19.53 0 0 0 476.47 243.37 L 437.49 243.37 L 437.49 245.52 L 150.4 245.52 A 56.69 56.69 0 1 0 150.4 280.28 Z M 144.52 272.66 L 445.1 272.66 L 445.1 274.73 L 476.47 274.73 A 11.92 11.92 0 0 0 476.47 250.98 L 445.1 250.98 L 445.1 253.13 L 144.52 253.13 A 49.08 49.08 0 1 0 144.52 272.66 Z"/>
+  <path class="part-kept" d="M 144.52 272.66 L 445.1 272.66 L 445.1 274.73 L 476.47 274.73 A 11.92 11.92 0 0 0 476.47 250.98 L 445.1 250.98 L 445.1 253.13 L 144.52 253.13 A 49.08 49.08 0 1 0 144.52 272.66 Z"/>
+  <circle class="holes" cx="96.36" cy="262.9" r="36.99"/>
+  <circle class="holes" cx="476.47" cy="262.9" r="2.4"/>
+  <rect class="paper" x="158.18" y="246.84" width="6.12" height="4.97"/><rect class="part-removed" x="158.18" y="246.84" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="225.38" y="273.99" width="6.12" height="4.97"/>
+  <rect class="paper" x="292.58" y="246.84" width="6.12" height="4.97"/><rect class="part-removed" x="292.58" y="246.84" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="359.78" y="273.99" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="430.54" y="246.84" width="6.12" height="4.97"/>
+  <rect class="part-kept" x="93.05" y="206.62" width="6.62" height="6.62"/>
+  <rect class="part-kept" x="55.64" y="296.99" width="6.62" height="6.62"/>
+  <rect class="clamp" x="68.8" y="65.6" width="380.82" height="14.4"/>
+  <rect class="clamp" x="68.8" y="323.84" width="380.82" height="14.4"/>
+  <text class="label-on-clamp" x="232" y="76.6" text-anchor="middle">fixed jaw</text>
+  <text class="label-on-clamp" x="232" y="334.84" text-anchor="middle">moving jaw</text>
+  <path class="hidden" d="M40 81.52H405.76V322.32H40Z"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 22.86 px at 2.4 px/mm) from the left, between the jaws, its end on both blanks' left ends at X0 on the seam between them, left from Setup 2; drawn short to a break line. -->
+  <path class="stop-rod" d="M40 190.47L11 190.47L6 196.19L16 201.9L6 207.62L11 213.33L40 213.33Z"/>
+  <text class="label" x="4" y="174">work</text>
+  <text class="label" x="4" y="188">stop</text>
+  <line class="datum" x1="40" y1="51.2" x2="40" y2="347.84"/>
+  <text class="datum-label" x="38" y="360.84" text-anchor="middle">X0</text>
+  <line class="datum" x1="16" y1="80" x2="64" y2="80"/>
+  <text class="datum-label" x="44" y="60">Y0 (the fixed jaw's face)</text>
+  <text class="label" x="26" y="144.96" text-anchor="middle">1</text>
+  <text class="label" x="26" y="266.88" text-anchor="middle">2</text>
+  <text class="label" x="172" y="235">1st</text>
+  <text class="label" x="286" y="235">3rd</text>
+  <circle class="cutter" cx="295.6" cy="127.4" r="3.81"/>
+  <line class="arrow" x1="286" y1="112" x2="260" y2="112"/>
+  <text class="label" x="238" y="116">&#8722;X</text>
+  <text class="label" x="20" y="378">The 1/8 in end mill (T2), back in the open cut (white), takes the two hatched</text>
+  <text class="label" x="20" y="394">tabs off each rod, in levels to .010 past the near face. The other five tabs</text>
+  <text class="label" x="20" y="410">(solid) stay and hold the rod. Drawn on rod 1's third shank tab, the first</text>
+  <text class="label" x="20" y="426">being the one next to the ring.</text>
+  <rect class="fixture-vise" x="531.76" y="391.44" width="272.64" height="16"/>
+  <rect class="clamp" x="790" y="283.57" width="14.4" height="107.87"/>
+  <rect class="clamp" x="531.76" y="283.57" width="14.4" height="107.87"/>
+  <rect class="fixture-support" x="782.38" y="330.48" width="7.62" height="60.96"/>
+  <rect class="fixture-support" x="546.16" y="330.48" width="7.62" height="60.96"/>
+  <rect class="fixture-plate" x="547.68" y="300" width="240.79" height="30.48"/>
+  <rect class="part-rest" x="752.68" y="284.76" width="37.32" height="15.24"/>
+  <rect class="part-rest" x="705.4" y="289.03" width="47.28" height="7.92"/>
+  <rect class="part-kept" x="719.3" y="289.03" width="19.49" height="7.92"/>
+  <rect class="part-rest" x="668.08" y="284.76" width="37.32" height="15.24"/>
+  <rect class="part-rest" x="630.76" y="284.76" width="37.32" height="15.24"/>
+  <rect class="part-rest" x="583.48" y="289.03" width="47.28" height="7.92"/>
+  <rect class="part-kept" x="597.38" y="289.03" width="19.49" height="7.92"/>
+  <rect class="part-rest" x="546.16" y="284.76" width="37.32" height="15.24"/>
+  <rect class="paper" x="711.66" y="288.4" width="7.03" height="9.2"/>
+  <rect class="paper" x="739.4" y="288.4" width="7.03" height="9.2"/>
+  <rect class="part-removed" x="738.79" y="293.29" width="7.63" height="3.66"/>
+  <rect class="paper" x="589.74" y="288.4" width="7.03" height="9.2"/>
+  <rect class="paper" x="617.48" y="288.4" width="7.03" height="9.2"/>
+  <rect class="part-kept" x="616.87" y="293.29" width="7.63" height="3.66"/>
+  <text class="label" x="804.4" y="423.44" text-anchor="end">fixed jaw</text>
+  <text class="label" x="531.76" y="423.44">moving jaw</text>
+  <text class="title" x="531.76" y="52">Section at X 4.1929, from the right end</text>
+  <text class="label" x="531.76" y="70">through the cutter and the third tabs;</text>
+  <text class="label" x="531.76" y="86">rod 2's tab is still standing</text>
+  <text class="label" x="668.08" y="443.44" text-anchor="middle">plate on a 1 in pair of the 6 in set</text>
+  <line class="leader" x1="668.08" y1="431.44" x2="668.08" y2="330.48"/>
+  <circle class="leader-dot" cx="668.08" cy="330.48" r="2"/>
+  <line class="leader" x1="628.08" y1="431.44" x2="549.97" y2="360.96"/>
+  <circle class="leader-dot" cx="549.97" cy="360.96" r="2"/>
+  <path class="cutter" d="M746.41 296.65L746.41 249.56L744.5 252.56L742.6 249.56L740.69 252.56L738.79 249.56L738.79 296.65A3.81 0.91 0 0 0 746.41 296.65Z"/>
+  <line class="datum" x1="501.76" y1="300" x2="527.76" y2="300"/>
+  <text class="datum-label" x="525.76" y="316" text-anchor="end">Z0</text>
+  <text class="label" x="734.6" y="256.8" text-anchor="end">T2, 1/8 in</text>
+</svg>

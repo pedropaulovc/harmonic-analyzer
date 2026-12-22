@@ -17,8 +17,10 @@
 # Setup 3, turned over, side A up: pocket A down to the plate's far face
 # (ch-channel-lever-05-pocket-a). Setup 4, the same clamping: cut each lever's outline over the
 # plate on seven tabs (ch-channel-lever-06-outline), then, on the same 1/8 in end mill, round each
-# hub above and below the plate (ch-channel-lever-07-hub). Setup 5, bench: break the
-# levers off their tabs, file the tab stubs, deburr, inspect. Setup 6: black
+# hub above and below the plate (ch-channel-lever-07-hub). Setup 5, the same clamping and end
+# mill: mill two of each lever's tabs off (ch-channel-lever-08-tabs; owner ruling 2026-12-21,
+# #4729: "do now, milling off two tabs per part"). Setup 6, bench: saw the
+# levers off their other five tabs, file the tab stubs, deburr, inspect. Setup 7: black
 # oxide in the shop, Brownells Oxpho-Blue.
 #
 # Pockets: the 1/2 in end mill's slot along each lever's centre line, from
@@ -34,7 +36,7 @@
 # cut from a 5/8 x 4 in 6061 flat (stock.6061-flat-5-8x4, to buy; delegated
 # ruling D44, see Holding below), not a drawn fixture: the parallels alone
 # would leave the two inner blanks unsupported. A switch to a plate fixture
-# replaces only Setup 4 (ch-channel-lever-06-outline, ch-channel-lever-07-hub) and its holding.
+# replaces only Setups 4 and 5 (ch-channel-lever-06-outline to ch-channel-lever-08-tabs) and their holding.
 #
 # The fulcrum bore is drilled F, .257, at the title block's DRILLED HOLES row
 # (owner ruling 2026-11-24, fit audit question 1, approved as recommended;
@@ -49,7 +51,7 @@
 # beside the finish line in cad/config/parts/ch-channel-lever.yaml by #3318.
 # Owner (Pedro) ruling 2026-11-28: Brownells Oxpho-Blue (on hand) is
 # acceptable as the drawing's black oxide, replacing the 2026-11-21 Presto
-# Black PC9 ruling. Setup 6 blackens the levers with it by the maker's sheet
+# Black PC9 ruling. Setup 7 blackens the levers with it by the maker's sheet
 # 076-200-546, "To Re-Blue Entire Gun", steps 1-7 (cad/config/shop-equipment/
 # consumables.oxpho-blue, which cites them), then oils them; the gloves, apron,
 # goggles, #0 steel wool, alcohol and cotton swabs are on hand
@@ -71,7 +73,7 @@
 #
 # NC (cam:ch_channel_lever, cad/process/ch_channel_lever/cam.py):
 # ch-channel-lever-01-face-b, ch-channel-lever-02-pocket-b, ch-channel-lever-03-bore, ch-channel-lever-04-holes, ch-channel-lever-05-pocket-a,
-# ch-channel-lever-06-outline, ch-channel-lever-07-hub. Program names, the [parameters] and the
+# ch-channel-lever-06-outline, ch-channel-lever-07-hub, ch-channel-lever-08-tabs. Program names, the [parameters] and the
 # milling_cuts names are a contract with that recipe. Tool numbers are the
 # places in the tools list among the mill's tools: T1 1/2 in end mill, T2 1/8
 # in end mill, T3 #1 centre drill, T4 #47 drill, T5 #21 drill, T6 D drill, T7
@@ -96,7 +98,7 @@ title = "This job"
 rows = [
   ["Faces", "B, the hub's near face, is faced in {{setup.side-b-face-pocket}}; A, the far face, stays as bought. Mark A on each blank in {{setup.saw-mic-blanks-spoil}} and keep it readable."],
   ["Words", "The plate is the aluminium spoil plate the blanks lie on (Z0). The web is the lever's thin section along its bar: the drawing's {{cad.plate_far_face_thickness_nominal_in:.3dot}} section, sliding fit in the notch of MHA-CH-01 ({{cad.plate_far_face_thickness_min_in:.3dot}}–{{cad.plate_far_face_thickness_max_in:.3dot}} thick)."],
-  ["Order", "{{setup.side-b-face-pocket}} for all the loads; then Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} back to back on each load (the same clamping) before the next load."],
+  ["Order", "{{setup.side-b-face-pocket}} for all the loads; then Setups {{setup.side-a-pocket:d}} to {{setup.side-a-tabs-off:d}} back to back on each load (the same clamping) before the next load."],
   ["Zeros", "`G54` Z0 (the plate's top plus any {{op.mike-hub}} shift written on its left end) stays while vise, parallels and plate stay put. Y0: the fixed jaw, shifted by each {{setup.side-a-pocket}} load's width ({{op.probe-y-side-a}}, arithmetic). X0: probed on the first load; the plate's LEFT end stays on the work stop's rod, each load flushed to it."],
 ]
 
@@ -338,6 +340,22 @@ tab_bottom_2_x_mm = 110
 tab_top_3_x_mm = 136
 tab_bottom_3_x_mm = 172
 outline_start_x_mm = 95
+# The two tabs milled off once the whole load's outlines and hubs are cut
+# (owner ruling 2026-12-21, #4729: two per part): stations 2 and 5 below, the
+# first and fourth along the bar, one on its top edge and one on its bottom.
+# The hub's tab, the far end's and two of each edge's between them stay. On
+# the outline's own path, .020 past each end of the tab, in three levels of
+# .020 (the outline's own reach .043) from the tab's top to the outline's
+# floor, .010 past the web's near face and .081 over the spoil plate. The
+# spans grow from 36 to 56.1 mm at most (hub to second bar tab): with only
+# the five left, prechips bends the web 0.0248 mm at the tab being cut,
+# inside its 0.025 finish limit. The other balanced pairs need 60 mm or more
+# and fail it. The last level is charged .020 of steel; only .010 is left.
+tab_milled_1 = 2
+tab_milled_2 = 5
+tab_cut_level_max_mm = 0.51
+tab_cut_level_mm = 0.508
+tab_cut_lead_mm = 0.5
 # The tabs' stations from X0: the hub's far side, then the hub's place plus
 # each bar tab's (cam.py checks them).
 tab_station_1_mm = 5.715
@@ -829,7 +847,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = [2.2733, 2.4257] }]
 id = "side-a-outline-tabs"
 machine_kind = "other"
 title = "Side A: outline on tabs"
-uses = ["stone", "work-stop"]
+uses = ["work-stop"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -865,9 +883,44 @@ milling_cuts = [
   { name = "outline hub", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_max_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
 ]
 
+[[setups]]
+id = "side-a-tabs-off"
+machine_kind = "other"
+title = "Side A: mill off two tabs per lever"
+uses = ["stone"]
+machine = "PM-30MV CNC / vise, swivel off"
+indexing = "none"
+machine_ref = "pm-30mv"
+holding = "Unchanged: the same load, A up, still clamped, all four levers cut to shape and hanging on seven tabs. Two tabs come off each lever here, the first and the fourth along the bar from the hub. Five stay to hold it: the hub's, and the second, third, fifth and sixth along the bar."
+zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.side-b-face-pocket}}", y = "unchanged from {{setup.side-a-outline-tabs}}", z = "the spoil plate's top" }
+datum = "Program ch-channel-lever-08-tabs, on the same T2, no tool change."
+diagram = { file = "diagrams/side_a_tabs_off.svg", alt = "The four blanks A up on the spoil plate, still clamped, each lever free of its blank but for its tabs. On each lever the first tab from the hub, on the bar's top edge, and the fourth, on its bottom edge, are hatched: milled off here. The other five, solid, stay. T2 stands in the open cut at the left of blank 2's fourth tab, about to cross it toward the right." }
+envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", 2.0574], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
+vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
+# Only the five tabs that stay: each cut is judged as if both were gone.
+beam = { axis = "x", hold = "plate", extent_mm = ["{{process.lever_start_mm}}", "{{process.lever_end_mm}}"], seat = "the blanks' frames, gripped along their edges by the jaws; the levers hang on their tabs in them, over the spoil plate", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{cad.outline_bar_height_mm}}", z = "{{process.plate_thickness_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
+
+[[setups.operations]]
+id = "clear-tab-cuts"
+instruction = "Vise still closed, T2 still in the spindle, spindle off: blow the chips out of the cut round each lever, mostly at the first and fourth tabs along the bar."
+inspection = "All seven tabs on every lever are whole. One is cracked or broken: do not run ch-channel-lever-08-tabs; go on to {{op.unload-stone-plate}} and saw every tab of this load."
+gauge_checks = "other"
+
+[[setups.operations]]
+id = "mill-tabs-off"
+speed_kind = "spindle"
+tool = "em-eighth"
+drilling = "none"
+sizing = "other"
+instruction = "Run ch-channel-lever-08-tabs, the speed still set at 2800 (the file has no tool change): on each lever in turn T2 cuts through the first and fourth tabs along the bar, flush with its edge, in three levels of {{process.tab_cut_level_mm:in.3dot}}. To run it again on its own, console `M6 T2` first."
+settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
+milling_cuts = [
+  { name = "tabs off", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.tab_cut_level_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = ["{{process.tab_station_2_mm}}", "{{process.tab_station_5_mm}}"] },
+]
+
 [[setups.operations]]
 id = "unload-stone-plate"
-instruction = "Unclamp the load and lift the blanks out, each lever hanging on its tabs. Brush the spoil plate clean and stone its top flat round the hub rings and hole stations. Next load: repeat Setups {{setup.side-a-pocket:d}} and {{setup.side-a-outline-tabs:d}} from {{op.probe-y-side-a}} (the plate pushed back onto the rod there)."
+instruction = "Unclamp the load and lift the blanks out flat, each lever hanging on its five tabs. Brush the spoil plate clean and stone its top flat round the hub rings and hole stations. Next load: repeat Setups {{setup.side-a-pocket:d}} to {{setup.side-a-tabs-off:d}} from {{op.probe-y-side-a}} (the plate pushed back onto the rod there)."
 inspection = "Before each later load: a 6 in rule laid across the spoil plate at both ends and the middle: no rock, no burr or edge standing proud. Fail: stone it again and recheck."
 gauge_checks = "other"
 
@@ -889,7 +942,7 @@ speed_kind = "other"
 tool = "hacksaw"
 drilling = "none"
 sizing = "other"
-instruction = "Write each frame's number on its lever's bar with a felt marker. With the frame flat on the bench and the lever supported level, saw each tab with the 12 in hacksaw (never bend or pry), then file each tab stub flush with the 8 in smooth file."
+instruction = "Write each frame's number on its lever's bar with a felt marker. With the frame flat on the bench and the lever supported level until the last tab is through, saw its five tabs with the 12 in hacksaw (never bend or pry), then file each tab stub flush with the 8 in smooth file. Where the mill took the other two tabs off, file only a ridge you can feel."
 
 [[setups.operations]]
 id = "deburr-levers"

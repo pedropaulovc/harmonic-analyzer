@@ -129,6 +129,42 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     }
 
 
+def test_two_tabs_are_milled_off_and_the_beam_hangs_on_the_other_five(ctx) -> None:
+    """Owner ruling 2026-12-21 (#4729): two nonadjacent tabs between the end
+    ones, cut last, never deeper than the outline; the setup's bending check
+    counts only the tabs that stay."""
+    assert [name for name, _ops in RECIPE.PROGRAMS][-1] == "ch-channel-lever-08-tabs"
+    of = {
+        p: kw for p, c, kw in ctx["expect"] if c == "outline"
+    }
+    outline, off = of["ch-channel-lever-06-outline"], of["ch-channel-lever-08-tabs"]
+    p = PLAN["parameters"]
+    milled = {p["tab_milled_1"], p["tab_milled_2"]}
+    cut = [
+        tab["name"]
+        for tab in outline["tabs"]
+        for e in off["elements"]
+        if min(e["start"][0], e["end"][0]) < tab["x"][0]
+        and tab["x"][1] < max(e["start"][0], e["end"][0])
+        and tab["y"][0] < e["start"][1] < tab["y"][1]
+    ]
+    assert cut == [f"lever {k} {tab}" for k in (1, 2, 3, 4) for tab in ("top x20", "bottom x110")]
+    levels = off["passes"][0]["levels"]
+    assert levels[-1] == outline["passes"][0]["levels"][-1] > 0
+    assert max(a - b for a, b in zip([p["tab_top_mm"], *levels], levels)) <= p["outline_level_max_mm"]
+    (setup,) = [s for s in PLAN["setups"] if s["id"] == "side-a-tabs-off"]
+    kept = [f"{{{{process.tab_station_{k}_mm}}}}" for k in range(1, 8) if k not in milled]
+    assert setup["beam"]["clamps_mm"] == setup["beam"]["tabs"]["stations_mm"] == kept
+
+
+@pytest.mark.parametrize("pair", [(1, 5), (2, 3), (2, 7), (5, 2)])
+def test_a_tab_pair_that_leaves_an_end_or_a_double_gap_is_refused(pair) -> None:
+    plan = copy.deepcopy(PLAN)
+    plan["parameters"].update(tab_milled_1=pair[0], tab_milled_2=pair[1])
+    with pytest.raises(ValueError, match="nonadjacent"):
+        _context(plan)
+
+
 def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> None:
     _post(ctx, tmp_path)
     assert _findings(ctx, tmp_path) == []
@@ -150,6 +186,7 @@ def test_rule_t_grip_report_keeps_only_side_bs_thin_flat_exception(ctx, tmp_path
         2: "no owned parallel",
         3: cam_nc.GRIP_NO_CUT,
         4: cam_nc.GRIP_NO_CUT,
+        5: cam_nc.GRIP_NO_CUT,
     }
     assert "grip the part" in rows[2]["reason"]
     # The recipe enforces the rule and waives exactly the argued setups.
@@ -163,8 +200,8 @@ def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) ->
     change: each load runs two M6 fewer (T8 in, T2 back). One T3 load spots
     the bores and the holes (#4598): 11 in all."""
     names = [name for name, _ops in RECIPE.PROGRAMS]
-    assert names[-2:] == ["ch-channel-lever-06-outline", "ch-channel-lever-07-hub"]
-    assert RECIPE.LOAD_FIRST_TOOL == tuple(names[:-1])
+    assert names[-3:] == ["ch-channel-lever-06-outline", "ch-channel-lever-07-hub", "ch-channel-lever-08-tabs"]
+    assert RECIPE.LOAD_FIRST_TOOL == tuple(names[:-2])
     changes = {
         program: kwargs
         for program, check, kwargs in ctx["expect"]
@@ -172,8 +209,9 @@ def test_the_1_8_end_mill_leaves_the_roots_and_rounds_the_hubs_unchanged(ctx) ->
     }
     assert changes["ch-channel-lever-06-outline"]["tools"] == [2]
     assert changes["ch-channel-lever-06-outline"]["loads_first"] is True
-    assert changes["ch-channel-lever-07-hub"]["tools"] == []
-    assert changes["ch-channel-lever-07-hub"]["loads_first"] is False
+    for name in names[-2:]:
+        assert changes[name]["tools"] == []
+        assert changes[name]["loads_first"] is False
     assert sum(len(kwargs["tools"]) for kwargs in changes.values()) == 11
     band = FEATURES["features"]["outline"]["root_corner_r"]
     assert band == pytest.approx([0.060 * 25.4, 0.070 * 25.4])
@@ -394,6 +432,27 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             lambda line: line.startswith("G1 Z"),
             lambda line: "G1 Z5.000 F{feed}",
             "outline",
+        ),
+        # A tab cut run on into the web's edge.
+        (
+            "tabs_off",
+            lambda line: line.startswith("G1 X"),
+            lambda line: "G1 X28.000 Y-9.000 F{feed}",
+            "outline",
+        ),
+        # A tab cut run on along the bar, toward a tab that stays.
+        (
+            "tabs_off",
+            lambda line: line.startswith("G1 X"),
+            lambda line: line.replace("X28.", "X20."),
+            "outline",
+        ),
+        # The last level deeper than the outline's floor.
+        (
+            "tabs_off",
+            lambda line: line == "G1 Z2.057 F{feed}",
+            lambda line: "G1 Z-0.500 F{feed}",
+            "depth",
         ),
     ],
 )

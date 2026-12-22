@@ -156,6 +156,32 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
+def test_two_tabs_are_milled_off_and_the_beam_hangs_on_the_other_five(ctx) -> None:
+    """Owner ruling 2026-12-21 (#4729): two nonadjacent tabs between the end
+    ones, cut last, never deeper than the outline; the setup's bending check
+    counts only the tabs that stay."""
+    assert [name for name, _ops in RECIPE.PROGRAMS][-1] == "ch-connecting-rod-09-tabs"
+    of = {p: kw for p, c, kw in ctx["expect"] if c == "outline"}
+    outline, off = of["ch-connecting-rod-08-outline@0"], of["ch-connecting-rod-09-tabs"]
+    p = PLAN["parameters"]
+    milled = {p["tab_milled_1"], p["tab_milled_2"]}
+    cut = [
+        tab["name"]
+        for tab in outline["tabs"]
+        for e in off["elements"]
+        if min(e["start"][0], e["end"][0]) < tab["x"][0]
+        and tab["x"][1] < max(e["start"][0], e["end"][0])
+        and tab["y"][0] < e["start"][1] < tab["y"][1]
+    ]
+    assert cut == [f"rod {k} {tab}" for k in (1, 2) for tab in ("top x27", "top x83")]
+    levels = off["passes"][0]["levels"]
+    assert levels[-1] == outline["passes"][0]["levels"][-1] > 0
+    assert max(a - b for a, b in zip([p["tab_top_mm"], *levels], levels)) <= p["outline_level_max_mm"]
+    (setup,) = [s for s in PLAN["setups"] if s["id"] == "face-f-tabs-off"]
+    kept = [f"{{{{process.tab_station_{k}_mm}}}}" for k in range(1, 8) if k not in milled]
+    assert setup["beam"]["clamps_mm"] == setup["beam"]["tabs"]["stations_mm"] == kept
+
+
 def test_the_saw_is_mounted_and_moved_only_where_its_arbor_clears(ctx) -> None:
     p = PLAN["parameters"]
     # ch-connecting-rod-05-finish-2 ends with T2 parked over the touch-off
@@ -359,7 +385,7 @@ def test_each_setup_places_the_pair_by_blank_number() -> None:
     and Setups 2 and 3 keep the unclamped load's two together."""
     resolved = _process_plans.resolve_plan_refs(PLAN)
     face_f, face_d, finish_f = resolved["setups"][1:4]
-    outline = resolved["setups"][5]
+    tabs_off = resolved["setups"][6]
     assert "the lower number against the fixed jaw" in face_f["holding"]
     assert "the higher number against the fixed jaw" in face_d["holding"]
     assert "the lower number against the fixed jaw" in finish_f["holding"]
@@ -377,7 +403,7 @@ def test_each_setup_places_the_pair_by_blank_number() -> None:
         assert f"{number} number against the fixed jaw" in unclamp(setup)
     assert (
         "Clamp the next pair as in Setup 4, its lower number against the fixed jaw"
-        in unclamp(outline)
+        in unclamp(tabs_off)
     )
 
 
@@ -389,7 +415,7 @@ def test_x0_is_touched_once_and_the_work_stop_holds_the_left_ends(tmp_path) -> N
     every later load, turned-over stack and reseat goes against the rod with
     no X touch; Setups 3 and 4 move Y0 from the jaw's written G54 Y."""
     resolved = _process_plans.resolve_plan_refs(PLAN)
-    face_f, face_d, finish_f, fork, outline = resolved["setups"][1:6]
+    face_f, face_d, finish_f, fork, outline, tabs_off = resolved["setups"][1:7]
     ids = [op["id"] for op in face_f["operations"]]
     (stop,) = [op for op in face_f["operations"] if op.get("tool") == "work-stop"]
     assert ids.index("probe-y-z-face-f") < ids.index("clamp-probe-x-face-f")
@@ -399,7 +425,7 @@ def test_x0_is_touched_once_and_the_work_stop_holds_the_left_ends(tmp_path) -> N
     assert "First load only" in x0["instruction"]
     assert "Status: write `G54` Y" in face_f["operations"][ids.index("probe-y-z-face-f")]["instruction_detailed"]
     assert [check["gauge"] for check in stop["gauge_checks"]] == ["calipers"]
-    for setup in (face_d, finish_f, fork, outline):
+    for setup in (face_d, finish_f, fork, outline, tabs_off):
         for op in setup["operations"]:
             text = op.get("instruction", "") + op.get("instruction_detailed", "")
             assert "Zero tab X" not in text and "Zero tab Y" not in text, op["id"]
@@ -414,17 +440,17 @@ def test_x0_is_touched_once_and_the_work_stop_holds_the_left_ends(tmp_path) -> N
         ("probe-y-flip-pair", face_d),
         ("reseat-blanks", face_d),
         ("probe-zero-finish-f", finish_f),
-        ("unload-next-pair", outline),
+        ("unload-next-pair", tabs_off),
     ):
         op = next(op for op in setup["operations"] if op["id"] == op_id)
         assert op["gauge_checks"] == [{"gauge": "feeler-gauges", "nogo_mm": 0.0508}], op_id
-    # Setup 4's clamping holds through Setup 6 (owner ruling 2026-12-11,
-    # #3316), and Setup 7 gauges every rod's ring and the shank thickness.
+    # Setup 4's clamping holds through Setup 7 (owner ruling 2026-12-11,
+    # #3316), and Setup 8 gauges every rod's ring and the shank thickness.
     for op in finish_f["operations"]:
         assert "unclamp" not in op.get("instruction", "").lower()
     bench_checks = {
         check["band_mm"]
-        for op in PLAN["setups"][6]["operations"]
+        for op in PLAN["setups"][7]["operations"]
         for check in op.get("gauge_checks", ())
         if isinstance(check, dict) and isinstance(check.get("band_mm"), str)
     }
@@ -651,6 +677,9 @@ def test_the_thickness_gate_is_the_flats_tolerance_row() -> None:
         ({"ring_from_end_mm": 22.0}, "left end by its margin"),
         ({"spot_dia_mm": 2.0}, "under the #49"),
         ({"tab_top_3_x_mm": 142.0}, "off the shank's flanks"),
+        # A ring tab cannot be one of the two milled off.
+        ({"tab_milled_1": 2}, "not on the shank's flanks"),
+        ({"tab_milled_2": 7}, "nonadjacent"),
         (
             {"blank_length_in": 7.36, "blank_length_min_mm": 186.944},
             "right end by its margin",
@@ -726,6 +755,13 @@ def _seed(ctx: dict, key: str, pick, change) -> dict:
             "outline",
             lambda line: line == "G1 Z2.794 F{feed}",
             lambda line: "G1 Z2.201 F{feed}",
+            "outline",
+        ),
+        # A tab cut run on into the shank's edge.
+        (
+            "tabs_off",
+            lambda line: line.startswith("G1 X"),
+            lambda line: "G1 X47.000 Y-21.000 F{feed}",
             "outline",
         ),
         # The first blank's shank band left .012 high at the rough floor.

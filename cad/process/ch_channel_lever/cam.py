@@ -28,7 +28,10 @@ ch-channel-lever-06-outline cuts the outline on seven tabs with the 1/8 in end m
 the two bar-to-hub roots at its own radius, R.0625, inside the drawing's
 2X R.065 (.060-.070; owner ruling 2026-11-23, tool audit Q9: no 5/64 in
 cutter), and ch-channel-lever-07-hub, on the same tool, rounds the hubs above and below the
-plate. A switch to a plate fixture replaces ch-channel-lever-06-outline, ch-channel-lever-07-hub and their setup only.
+plate. ch-channel-lever-08-tabs, still on the same tool and with the whole load otherwise
+finished, mills two of each lever's seven tabs off along the outline's own path (owner ruling
+2026-12-21, #4729); five stay for the saw. A switch to a plate fixture replaces
+ch-channel-lever-06-outline, ch-channel-lever-07-hub, ch-channel-lever-08-tabs and their setups only.
 
 Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
 use the work stop for X0"): the owned work stop's rod lies between the jaws
@@ -41,7 +44,7 @@ Work frames (G54), each set in its setup: X0 the blanks' left ends (flush),
 Y0 the fixed jaw, Z0 the spoil plate's top. Blank k's centre line is Y
 −(k + ½) × the pitch; the hub centre is ``hub_from_end_mm`` from the left
 end. Side B up (ch-channel-lever-01-face-b to ch-channel-lever-04-holes): the lever turned about X (model y → −Y, model
-z → −Z, face A on the plate). Side A up (ch-channel-lever-05-pocket-a to ch-channel-lever-07-hub): model axes, face B on
+z → −Z, face A on the plate). Side A up (ch-channel-lever-05-pocket-a to ch-channel-lever-08-tabs): model axes, face B on
 the plate.
 
 Toolpath rules (owner rulings 2026-11-16): plunges beside the stock at the
@@ -91,11 +94,16 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     # same speed the post joins sections with no M6 or M0, so ch-channel-lever-06-outline's
     # per-section checks could not tell the outline's passes from these.
     ("ch-channel-lever-07-hub", ("outline_hub",)),
+    # Its own file: the kerfs are cleared of chips before the cutter goes
+    # back into them.
+    ("ch-channel-lever-08-tabs", ("tabs_off",)),
 )
-# Every program loads its own first tool (M6, the tool setter), but ch-channel-lever-07-hub:
-# it runs on the 1/8 in end mill ch-channel-lever-06-outline left in the spindle, already touched
-# off.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-channel-lever-07-hub")
+# Every program loads its own first tool (M6, the tool setter), but
+# ch-channel-lever-07-hub and ch-channel-lever-08-tabs: they run on the 1/8 in end mill
+# ch-channel-lever-06-outline left in the spindle, already touched off.
+LOAD_FIRST_TOOL = tuple(
+    name for name, _ops in PROGRAMS if name not in ("ch-channel-lever-07-hub", "ch-channel-lever-08-tabs")
+)
 # Rule T-grip (cam_nc's grip report) is enforced on every vise setup but
 # the one the plan's Rule T-grip note argues, waived by its setup id.
 ENFORCE_GRIP = True
@@ -684,6 +692,20 @@ def context(
     tab_stations = sorted([hub_x - g["hub_r"]] + [hub_x + x for _side, x in tab_list])
     for k, station in enumerate(tab_stations, 1):
         _agree(plan, f"tab_station_{k}_mm", station)
+    # The tabs milled off after the hubs: both on the bar's parallel edges,
+    # on the outline's own path from lead to lead past the tab.
+    reach = tab_half + p["tab_cut_lead_mm"]
+    first, second = int(p["tab_milled_1"]), int(p["tab_milled_2"])
+    if not 1 < first < second - 1 < len(tab_stations) - 1:
+        raise ValueError("tab_milled_1 and tab_milled_2 are not two nonadjacent tabs between the end tabs")
+    milled = []
+    for station in (tab_stations[first - 1], tab_stations[second - 1]):
+        side, x = next(t for t in tab_list if abs(hub_x + t[1] - station) < 1e-6)
+        if x + reach > g["taper_start"]:
+            raise ValueError(f"the milled tab at x {x:g} is not on the bar's parallel edges")
+        milled.append((side, x))
+    tab_levels = _levels(tab_top, offset - through, p["tab_cut_level_max_mm"])
+    _agree(plan, "tab_cut_level_mm", tab_top - tab_levels[0])
     _agree(plan, "lever_start_mm", hub_x - g["hub_r"])
     _agree(plan, "lever_end_mm", hub_x + lever_end)
 
@@ -788,6 +810,8 @@ def context(
     outline: list[str] = []
     hub_elements: list[dict[str, Any]] = []
     outline_hub: list[str] = []
+    milled_elements: list[dict[str, Any]] = []
+    milled_lines: list[str] = []
     for k, h in enumerate(hubs):
         els, path = _outline(g, h, r8, f"lever {k + 1}")
         elements += els
@@ -847,6 +871,29 @@ def context(
                 _arc("G3", path["w"], mirror_j, h),
             ]
         outline_hub.append(f"G0 Z{_r(clear):.3f}")
+        for side, x in milled:
+            # Anticlockwise: the bottom edge runs toward +X, the top toward -X.
+            sign = 1.0 if side == "bottom" else -1.0
+            a, b = h[0] + x - sign * reach, h[0] + x + sign * reach
+            edge, path_y = h[1] - sign * g["bar_half"], h[1] - sign * (g["bar_half"] + r8)
+            milled_elements.append(
+                {
+                    "name": f"lever {k + 1} {side} tab x{x:g}",
+                    "start": (a, edge),
+                    "end": (b, edge),
+                    "tol": OUTLINE_TOL_MM,
+                }
+            )
+            # Lifted clear between levels, so every pass runs the outline's way.
+            for z in tab_levels:
+                milled_lines += [
+                    f"G0 Z{_r(clear):.3f}",
+                    f"G0 {_xy(a, path_y)}",
+                    f"G0 Z{safe:.3f}",
+                    f"G1 Z{_r(z):.3f} F{{feed}}",
+                    f"G1 {_xy(b, path_y)} F{{feed}}",
+                ]
+            milled_lines.append(f"G0 Z{_r(clear):.3f}")
 
     def job(
         key,
@@ -1082,6 +1129,20 @@ def context(
             "a",
             stock,
             outline_hub,
+            3,
+        ),
+        job(
+            "tabs_off",
+            "mill two tabs off each lever",
+            "em-eighth",
+            e8,
+            "endmill",
+            e8_rpm,
+            e8_feed,
+            e8_feed,
+            "a",
+            stock,
+            milled_lines,
             3,
         ),
     ]
@@ -1344,6 +1405,26 @@ def context(
                 "elements": hub_elements,
                 "z_top": hub_t,
                 "passes": [{"offset": r8, "levels": [_r(z) for z in hub_levels]}],
+                "cut": "conventional",
+                "part": "left",
+            },
+        ],
+        [name, "keep_out", {"radius": r8, "boxes": holding}],
+    ]
+    # ch-channel-lever-08-tabs, on the same end mill again: every cut lies on the outline's path
+    # across one of the two tabs, so the five that hold the lever stay whole.
+    name = "ch-channel-lever-08-tabs"
+    expect += common(name, hub_t, [], [e8_rpm], tab_levels[-1])
+    expect += [
+        [name, "rapids_clear", {"z_top": hub_t}],
+        [name, "air_feed", {"z_top": hub_t}],
+        [
+            name,
+            "outline",
+            {
+                "elements": milled_elements,
+                "z_top": hub_t,
+                "passes": [{"offset": r8, "levels": [_r(z) for z in tab_levels]}],
                 "cut": "conventional",
                 "part": "left",
             },
