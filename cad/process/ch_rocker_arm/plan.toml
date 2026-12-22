@@ -77,7 +77,7 @@ title = "Rocker arm"
 part = "{{cad.drawing_number}}"
 revision = "{{cad.revision}}"
 material = "AISI 1018: hub MHA-CH-12 bonded into strap MHA-CH-13"
-stock = "Per arm: one finished hub MHA-CH-12 ({{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long, its Ø{{process.hub_pilot_bore_in:.3dot}} letter-D pilot bore drilled, its land a hand slide in a strap's reamed hole) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Bond saddles: 20 in of the 1/2 × 1 in 6061 bar."
+stock = "Per arm: one finished hub MHA-CH-12 ({{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}} long, its Ø{{process.hub_pilot_bore_in:.3dot}} letter-D pilot bore drilled, its land a hand slide in a strap's reamed hole) and one finished strap MHA-CH-13; {{process.quantity:d}} arms. Bond saddles: 24 in (six and a spare) of the 1/2 × 1 in 6061 bar."
 stock_refs = ["6061-flat-1-2x1-24in"]
 shop = "../shop"
 material_key = "rocker-1018-cold-finished"
@@ -125,7 +125,7 @@ bond_clearance_max_in = 0.003
 saddle_depth_1_mm = 2.8956
 saddle_depth_2_mm = 3.0226
 saddle_depth_3_mm = 3.1496
-saddle_depth_tol_in = 0.001
+saddle_depth_tol_in = 0.002
 saddle_pick_in = 0.005
 # A blank: 3-1/4 in of the 1/2 x 1 in bar, a 1 in face down. The slot,
 # 1-1/2 in wide, is three full-width passes of the 1/2 in HSS end mill
@@ -388,7 +388,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "mike-slot-depth"
 instruction = "Unclamp and file burrs off the slot's edges. Micrometer, frame in from the side: thickness over each shoulder beside the slot, then over the floor middle. Depth = shoulder less floor; write it on both shoulders."
-inspection = "Shoulders within .001; depth within {{process.saddle_depth_tol_in:.3dot}} of target ({{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}). In: next blank from {{op.clamp-saddle-blank}}; keep all six for every lot. Short: {{op.recut-slot-depth}}. Over, or shoulders over .001 apart: scrap and remake from {{op.clamp-saddle-blank}}."
+inspection = "Shoulders within .001; depth within {{process.saddle_depth_tol_in:.3dot}} of target ({{process.saddle_depth_1_mm:in.3dot}}, {{process.saddle_depth_2_mm:in.3dot}} or {{process.saddle_depth_3_mm:in.3dot}}). In: next blank from {{op.clamp-saddle-blank}}; keep all six for every lot. Short: {{op.recut-slot-depth}}. Over, or shoulders over .001 apart: scrap; saw another 3-1/4 in blank off the bar and go on from {{op.clamp-saddle-blank}}."
 gauge_checks = [
   { gauge = "micrometers", band_mm = [2.8702, 2.921] },
   { gauge = "micrometers", band_mm = [2.9972, 3.048] },
@@ -441,24 +441,36 @@ beam = "other"
 
 [[setups.operations]]
 id = "measure-hub-length"
-speed_kind = "other"
-tool = "saddles"
-drilling = "none"
-sizing = "other"
 steps = [
-  { kind = "check", text = "Each hub: length L across faces, calipers, {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}}. Pick a saddle whose depth is within {{process.saddle_pick_in:.3dot}} of H = (L − {{cad.strap_thickness_in:.3dot}})/2 (up to six joints at once)." },
+  { kind = "check", text = "Each hub: length L across faces, calipers, {{process.hub_supply_length_min_in:.2dot}}–{{process.hub_supply_length_max_in:.2dot}}. Number the hub on its outside with a marker; list its number and L on paper." },
   { kind = "stop", text = "Under {{process.hub_supply_length_min_in:.2dot}}: scrap and remake. Over {{process.hub_supply_length_max_in:.2dot}}: file the parted face back flat and square (leave the lathe-faced end untouched) and remeasure." },
+]
+
+# Which hub waits for which saddle: every H has one saddle depth at least
+# within saddle_pick_in, some have more, and a hub that takes several can
+# wait for any of them. The hub with the least choice goes first, so no
+# saddle that alone fits a later hub is taken by one that had others.
+[[setups.operations]]
+id = "pick-saddles"
+steps = [
+  { kind = "action", text = "Beside each hub on the list: H = (L − {{cad.strap_thickness_in:.3dot}})/2, and every saddle whose written depth is within {{process.saddle_pick_in:.3dot}} of H." },
+  { kind = "action", text = "Bond in this order: the hubs with the fewest saddles listed first, each on a free saddle from its own list, up to six at once. A saddle is free again after its 30 min ({{op.cure-bond}})." },
+  { kind = "stop", text = "A hub with no saddle listed: measure it and the saddles again; do not bond it." },
 ]
 
 [[setups.operations]]
 id = "dry-fit-hub"
-instruction = "Pair each hub with a strap and number both with a marker, hub n and strap n, on the strap's arm and the hub's outside; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap across both shoulders."
+speed_kind = "other"
+tool = "saddles"
+drilling = "none"
+sizing = "other"
+instruction = "Pair each hub with a strap: hub n's number on the strap's arm, with a marker; they stay together from here. Dry fit as in Holding, no compound: hub n into strap n's reamed hole by hand, then standing on its lathe-faced end on the paper, the strap across both shoulders."
 inspection = "Dry fit (the {{process.bond_clearance_min_in:.4dot}}–{{process.bond_clearance_max_in:.4dot}} clearance of the hub drawing MHA-CH-12): hub n slides into strap n's hole by hand, no force, no shake; the strap rests on both shoulders, no light under either; the hub stands on the paper unheld."
 gauge_checks = "other"
 
 [[setups.operations]]
 id = "fix-hub-fit"
-instruction = "If the dry fit is tight or shakes: try the hub in the next hubless strap of the lot and number the new pair, then {{op.dry-fit-hub}}'s check again; it fits none: the hub is scrap (its land is not cut again), make another. Never force a hub in; never bond a pair that failed the dry fit."
+instruction = "If the dry fit is tight or shakes: try the hub in the next hubless strap of the lot and move its number to that strap, then {{op.dry-fit-hub}}'s check again; it fits none: the hub is scrap (its land is not cut again), make another. Never force a hub in; never bond a pair that failed the dry fit."
 
 [[setups.operations]]
 id = "bond-hub"

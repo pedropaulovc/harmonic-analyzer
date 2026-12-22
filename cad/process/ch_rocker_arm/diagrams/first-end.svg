@@ -24,8 +24,16 @@
   <circle class="part-kept" cx="380" cy="130" r="11"/>
   <circle class="hidden" cx="380" cy="130" r="6.8"/>
   <!-- Step clamps from the back, toes on the strap over each gap block. -->
+  <rect class="fixture-support" x="228" y="34" width="29" height="20"/>
+  <rect class="fixture-support" x="503" y="34" width="29" height="20"/>
   <rect class="clamp" x="231.7" y="44" width="21.6" height="74"/>
   <rect class="clamp" x="506.7" y="44" width="21.6" height="74"/>
+  <circle class="clamp" cx="242.5" cy="76" r="10.3"/>
+  <circle class="clamp" cx="517.5" cy="76" r="10.3"/>
+  <text class="label" x="150" y="46">step block</text>
+  <line class="leader" x1="216" y1="42" x2="229" y2="42"/>
+  <text class="label" x="150" y="78">3/8-16 stud</text>
+  <line class="leader" x1="222" y1="74" x2="236" y2="76"/>
   <text class="label" x="150" y="62">step clamp</text>
   <text class="label" x="534" y="62">step clamp, X +2.50</text>
   <text class="label" x="205" y="172">gap block</text>
