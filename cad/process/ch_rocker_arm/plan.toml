@@ -202,8 +202,10 @@ traverse_z_mm = 45.0
 # drawing leaves it .010 either way. The holes can move the next arms' edge
 # .0057 RSS, so a first arm within the .0043 left (arc_first_arm_in, .004)
 # speaks for the lot; beyond it each arm is read, against the .010 less
-# .001 for the reading (arc_limit_in). arc_tilt_share is 4.500/5.239, the
-# station's share of the rod-pin hole's height error. cam.py recomputes all.
+# .001 for the reading (arc_limit_in). arc_tilt_share is how much
+# the edge there moves per .001 the rod-pin hole does as the arm turns about
+# the bore: 31.811 x 4.500 / (√(31.486² - 4.5²) x 5.239). Up to 1.4 degrees
+# (.130 at the pin hole) it is right within .0006. cam.py recomputes all.
 arc_station_in = 4.5
 arc_first_arm_in = 0.004
 arc_limit_in = 0.009
@@ -211,7 +213,7 @@ arc_height_min_in = 0.644
 arc_height_max_in = 0.652
 arc_scrap_min_in = 0.639
 arc_scrap_max_in = 0.657
-arc_tilt_share = 0.859
+arc_tilt_share = 0.877
 # The strap as a beam (milling_deflection): its 16 mm depth (the drawing's
 # REF, cad.profile_outer_depth_ref_mm) at its thickness, from tip to tip.
 strap_depth_mm = 16.0
@@ -617,7 +619,7 @@ steps = [
   { kind = "action", text = "First arm only, still clamped: probe in (console `M6 T99`, Measure tool), .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "√(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
-  { kind = "action", text = "Pass: {{op.read-arc}}, still clamped. Arms 2–20: unclamp (first {{op.read-arc}} if {{op.check-arc}} asked)." },
+  { kind = "action", text = "First arm passes: {{op.read-arc}}. Arms 2–20: unclamp; or, if {{op.check-arc}} says every arm, step 1, then {{op.read-arc}}." },
 ]
 
 [[setups.operations]]
@@ -631,7 +633,7 @@ steps = [
 [[setups.operations]]
 id = "check-arc"
 steps = [
-  { kind = "action", text = "T = P − M − .333 (the rod-pin hole's error in height)." },
+  { kind = "action", text = "T = P − M − .333. Over .130 either way: straighten the arm, clamp, read M, P, L and R again." },
   { kind = "check", text = "L − M + {{process.arc_tilt_share:.3dot}} T and R − M − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}} (top edge over the bore)." },
   { kind = "stop", text = "Either out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: this arm is good; read arms 2–20 the same way, each good within that band. Beyond it: read again; still out, scrap: find the cause in the strap's outline or holes before the second arm." },
   { kind = "action", text = "Unclamp, pin and tape off, then {{op.check-pin-radius}}." },

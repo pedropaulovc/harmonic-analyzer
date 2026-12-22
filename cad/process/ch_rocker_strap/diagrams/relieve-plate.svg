@@ -1,37 +1,48 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" font-family="sans-serif" font-size="13">
-  <!-- Plan: 2 px/mm, X0 Y0 (the stop and fence faces) at (65.4, 45.4), +Y up; the reliefs at X 5.00, 7.00, Y -1.11 and X 11.24, Y -.67; the hub counterbore at X 6.000, Y -1.000; the clamp pockets at X 1.000, 4.250, 7.750, 11.000, Y -1.500 to -1.877. Section at the left relief, seen from the front: 10 px/mm, plate top Z0 at y 300, the 1/8 in end mill (31.75 px) .12 (30.5 px) deep, its square end drawn as an arc 4 px deep; the plate .416 under Z0 (105.7 px). -->
-  <rect class="paper" x="0" y="0" width="760" height="420"/>
-  <text class="title" x="20" y="16">The sub-plate, bare in the vise: the three plunges of ch-rocker-strap-tl-sub-plate-08-reliefs</text>
-  <rect class="fixture-support" x="40" y="20" width="660" height="152.4"/>
-  <rect class="paper" x="65.4" y="36.76" width="46.74" height="8.64"/>
-  <rect class="paper" x="628.26" y="36.76" width="71.74" height="8.64"/>
-  <line class="datum" x1="65.4" y1="45.4" x2="65.4" y2="172.4"/>
-  <line class="datum" x1="112.14" y1="45.4" x2="628.26" y2="45.4"/>
-  <rect class="paper" x="101.98" y="121.6" width="28.44" height="19.05"/>
-  <rect class="paper" x="267.08" y="121.6" width="28.44" height="19.05"/>
-  <rect class="paper" x="444.88" y="121.6" width="28.44" height="19.05"/>
-  <rect class="paper" x="609.98" y="121.6" width="28.44" height="19.05"/>
-  <circle class="paper" cx="370.2" cy="96.2" r="12.7"/>
-  <circle class="cutter" cx="319.4" cy="101.79" r="3.18"/>
-  <circle class="cutter" cx="421" cy="101.79" r="3.18"/>
-  <circle class="cutter" cx="636.39" cy="79.44" r="3.18"/>
-  <text class="datum-label" x="74" y="64">X0 Y0</text>
-  <line class="leader" x1="317" y1="99" x2="270" y2="80"/>
-  <text class="label" x="110" y="84">5.00 from X0, 1.11 from Y0</text>
-  <line class="leader" x1="423" y1="99" x2="450" y2="84"/>
-  <text class="label" x="454" y="86">7.00 from X0, 1.11 from Y0</text>
-  <line class="leader" x1="634" y1="77" x2="606" y2="66"/>
-  <text class="label" x="446" y="66">11.24 from X0, .67 from Y0</text>
-  <text class="label" x="324" y="66">hub counterbore</text>
-  <text class="label" x="20" y="200">Section at one relief, from the front: a straight plunge, no side cut</text>
-  <path class="section" d="M250 300L364.1 300L364.1 330.5L395.9 330.5L395.9 300L510 300L510 405.7L250 405.7Z"/>
-  <path class="cutter" d="M364.1 326.5L364.1 222L372 218L380 222L388 218L395.9 222L395.9 326.5A15.9 4 0 0 1 364.1 326.5Z"/>
-  <line class="arrow" x1="420" y1="230" x2="420" y2="262"/>
-  <line class="datum" x1="510" y1="300" x2="540" y2="300"/>
-  <text class="datum-label" x="546" y="304">Z0 (plate top)</text>
-  <line class="dims" x1="236" y1="300" x2="236" y2="330.5"/>
-  <line class="dims" x1="228" y1="300" x2="248" y2="300"/>
-  <line class="dims" x1="228" y1="330.5" x2="364" y2="330.5"/>
-  <text class="label" x="150" y="320">.12 deep</text>
-  <text class="label" x="404" y="286">T2, the 1/8 in end mill (broken)</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 500" font-family="sans-serif" font-size="13">
+  <!-- Plan: 2 px/mm, fixed jaw at the top: X0 Y0 (the stop and fence faces) at (65.4, 85.4); the jaws 6.247 in wide, a jack under each end (schematic). The moment: ch-rocker-strap-tl-sub-plate-08-reliefs' first plunge, X 5.00 Y -1.11. Hatched: the two it cuts next, X 7.00 Y -1.11 and X 11.24 Y -.67. Section at the same relief, from the front: 10 px/mm, Z0 at y 350, the plate .416 thick (105.7 px), the 1/8 in end mill (31.75 px) .12 (30.5 px) deep, its square end drawn as an arc 4 px deep. -->
+  <rect class="paper" x="0" y="0" width="760" height="500"/>
+  <text class="title" x="20" y="18">The sub-plate, bare in the vise: the first plunge of ch-rocker-strap-tl-sub-plate-08-reliefs</text>
+  <rect class="clamp" x="211.5" y="30" width="317.4" height="30"/>
+  <rect class="clamp" x="211.5" y="212.4" width="317.4" height="30"/>
+  <rect class="fixture-plate" x="40" y="60" width="660" height="152.4"/>
+  <path class="fixture-plate" d="M40 60L700 60L700 76.76L628.26 76.76L628.26 85.4L112.14 85.4L112.14 76.76L65.4 76.76L65.4 212.4L40 212.4Z"/>
+  <rect class="holes" x="101.98" y="161.6" width="28.44" height="19.05"/>
+  <rect class="holes" x="267.08" y="161.6" width="28.44" height="19.05"/>
+  <rect class="holes" x="444.88" y="161.6" width="28.44" height="19.05"/>
+  <rect class="holes" x="609.98" y="161.6" width="28.44" height="19.05"/>
+  <circle class="holes" cx="370.2" cy="136.2" r="12.7"/>
+  <circle class="fixture-support" cx="65.4" cy="136.2" r="12.7"/>
+  <circle class="fixture-support" cx="674.6" cy="136.2" r="12.7"/>
+  <circle class="cutter" cx="319.4" cy="141.79" r="3.18"/>
+  <circle class="part-removed" cx="421" cy="141.79" r="3.18"/>
+  <circle class="part-removed" cx="636.39" cy="119.44" r="3.18"/>
+  <line class="datum" x1="65.4" y1="72" x2="65.4" y2="100"/>
+  <line class="datum" x1="52" y1="85.4" x2="80" y2="85.4"/>
+  <text class="datum-label" x="70" y="104">X0 Y0</text>
+  <line class="leader" x1="306" y1="122" x2="319.4" y2="141.79"/>
+  <text class="label-halo" x="120" y="118">1: 5.00 from X0, 1.11 from Y0</text>
+  <line class="leader" x1="436" y1="150" x2="421" y2="141.79"/>
+  <circle class="leader-dot" cx="421" cy="141.79" r="2"/>
+  <text class="label-halo" x="438" y="154">2: 7.00 from X0, 1.11 from Y0</text>
+  <line class="leader" x1="606" y1="108" x2="636.39" y2="119.44"/>
+  <circle class="leader-dot" cx="636.39" cy="119.44" r="2"/>
+  <text class="label-halo" x="420" y="110">3: 11.24 from X0, .67 from Y0</text>
+  <text class="label-halo" x="222" y="50">vise jaw</text>
+  <text class="label-halo" x="222" y="232">vise jaw</text>
+  <line class="leader" x1="60" y1="234" x2="65.4" y2="136.2"/>
+  <text class="label" x="40" y="248">jack under each end</text>
+  <line class="leader" x1="600" y1="234" x2="674.6" y2="136.2"/>
+  <text class="label" x="560" y="248">jack</text>
+  <text class="label" x="20" y="278">Section at relief 1, from the front: a straight plunge, no side cut</text>
+  <path class="fixture-plate" d="M250 350L364.1 350L364.1 380.5L395.9 380.5L395.9 350L510 350L510 455.7L250 455.7Z"/>
+  <path class="cutter" d="M364.1 376.5L364.1 296L372 292L380 296L388 292L395.9 296L395.9 376.5A15.9 4 0 0 1 364.1 376.5Z"/>
+  <line class="arrow" x1="350" y1="300" x2="350" y2="332"/>
+  <line class="datum" x1="510" y1="350" x2="540" y2="350"/>
+  <text class="datum-label" x="546" y="354">Z0 (plate top)</text>
+  <line class="dims" x1="236" y1="350" x2="236" y2="380.5"/>
+  <line class="dims" x1="228" y1="350" x2="248" y2="350"/>
+  <line class="dims" x1="228" y1="380.5" x2="364" y2="380.5"/>
+  <text class="label" x="176" y="370">.12 deep</text>
+  <text class="label" x="404" y="318">T2, the 1/8 in end mill (broken)</text>
+  <text class="label" x="250" y="478">the plate, .42 thick, cut off either side of the relief</text>
 </svg>

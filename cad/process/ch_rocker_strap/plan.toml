@@ -521,7 +521,7 @@ ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .078, .400 and .401 minus"
+name = "Pin gauges .078, .120, .400 and .401 minus"
 ref = "pin-gauges-minus"
 [[tools]]
 id = "surface-plate"
@@ -630,7 +630,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub and the three #47 reliefs empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
-datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set once a batch on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and once by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, #47 reference holes {{cad.ref_hole_from_hub_x_in:.3f}} either side of it at Y −{{cad.ref_hole_y_in:.3f}}, #47 rod-pin hole at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate; blanks still to face: {{op.load-fly-cutter}} again before the next face file."
+datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub; ch-rocker-strap-tl-sub-plate-08-reliefs once, if the plate lacks its reliefs. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set once a batch on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and once by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, #47 reference holes {{cad.ref_hole_from_hub_x_in:.3f}} either side of it at Y −{{cad.ref_hole_y_in:.3f}}, #47 rod-pin hole at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate; blanks still to face: {{op.load-fly-cutter}} again before the next face file."
 diagram = { file = "diagrams/face.svg", alt = "Plan of the sub-plate: the blank, face 1 up, its end mark at the right, against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly partway through its one pass along −X." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -698,20 +698,17 @@ tool = "em-eighth"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges make the three holes, on the zeros just set. Stone the plate top, blow the holes out, wipe."
+steps = [
+  { kind = "action", text = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges. Stone the plate top, wipe." },
+  { kind = "check", text = "A .120 minus pin's length less its height over the plate: .11–.13, each hole. No burr." },
+  { kind = "stop", text = "Shallow: Z0 again ({{op.probe-z-plate}}), run it again. Deep: go on." },
+]
 diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .12 into the plate top." }
 rpm = 2800
 feed = "4.6 in/min plunge"
 milling_cuts = [
   { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.ref_hole_x_mm}}" },
   { name = "rod relief plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.rod_hole_x_mm}}" },
-]
-
-[[setups.operations]]
-id = "check-reliefs"
-steps = [
-  { kind = "check", text = "Each new hole: a .120 minus pin stood in it; its length less its height over the plate top (calipers' depth rod) is .11–.13. The stone catches on no burr." },
-  { kind = "stop", text = "Shallow: Z0 again ({{op.probe-z-plate}}), run the file again. Burr: stone again. Check again. Deep: go on, the plate is .42 thick." },
 ]
 
 # The Tri Fly's Z0, once a batch, on the bare plate (owner ruling

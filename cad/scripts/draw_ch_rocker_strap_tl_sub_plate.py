@@ -326,6 +326,11 @@ HOLE_TABLE_SIZES = {
     spec.CLAMP_NUMBER: spec.CLAMP_TAP_THREAD.removeprefix("#"),
     spec.STRAP_NUMBER: spec.inch_text(spec.REF_RELIEF_DIA, HOLE_TABLE_SIZE_PLACES),
 }
+RELIEF_DEPTH = re.compile(
+    r"<HOLE-DEPTH>\s*"
+    + re.escape(spec.inch_text(spec.REF_RELIEF_DEPTH, spec.REF_RELIEF_DEPTH_PLACES))
+    + r"(?!\d)"
+)
 # Each hole's tag on a leader to its hole, the native note's upper-left
 # corner (sheet m), clear of every line and text: a tap's between its
 # pocket's back wall and the front edge, right of its axis on pockets 1-2;
@@ -1370,6 +1375,7 @@ def _check_hole_table(table: Any, rows: dict[int, int]) -> None:
             or len(sizes) != 1
             or HOLE_TABLE_SIZES[mate] not in next(iter(sizes))
             or "2B" in next(iter(sizes))
+            or (mate == spec.STRAP_NUMBER and not RELIEF_DEPTH.search(next(iter(sizes))))
             or {row[_MATE_COLUMN] for row in group} != {mate}
         ):
             raise RuntimeError(f"sub-plate hole-table group {mate} reads {group!r}")

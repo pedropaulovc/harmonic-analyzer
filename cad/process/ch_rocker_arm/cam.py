@@ -392,7 +392,15 @@ def context(
         ("arc_height_max_in", edge + p["arc_first_arm_in"], 6e-4),
         ("arc_scrap_min_in", edge - p["arc_limit_in"], 6e-4),
         ("arc_scrap_max_in", edge + p["arc_limit_in"], 6e-4),
-        ("arc_tilt_share", station * IN / rod[0], 6e-4),
+        (
+            # Turning the arm moves the curved edge up and also along X.
+            "arc_tilt_share",
+            (_arc_y(g, g["top_r"], 0.0) + g["top_r"])
+            * station
+            * IN
+            / (math.sqrt(g["top_r"] ** 2 - (station * IN) ** 2) * rod[0]),
+            6e-4,
+        ),
     ):
         if not math.isclose(p[key], value, abs_tol=tol):
             raise ValueError(f"process.{key} {p[key]:g}, the recipe computes {value:.4f}")
