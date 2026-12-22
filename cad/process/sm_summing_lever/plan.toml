@@ -527,7 +527,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-ferrous-1-2-var-4fl-gray-iron-haas"
-instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Level by level across the bar, .020 left on every surface, to just past the axis's plane."
+instruction = "Run sm-summing-lever-03-side-a-rough: `M6 T1`, the 1/2 in end mill in the Weldon holder ({{process.half_mill_projection_mm:in.2f}} out); set 2800. Level by level across the bar, .020 left on every surface, to just past the axis's plane; the widest cuts at {{process.rough_full_width_feed_per_min_mm:in.1f}} in/min."
 milling_cuts = [
   { name = "side a rough", kind = "side", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 5.08, traverse_mm = [-87.0, 81.0] },
   { name = "side a rough full width", kind = "slot", phase = "rough", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.54, radial_woc_mm = 12.7, traverse_mm = [-87.0, 81.0] },
@@ -541,7 +541,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-gray-iron"
-instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, 1/4 in end mill ({{process.quarter_mill_table_projection_mm:in.2f}} out); set 2800. Faces, ribs, boss and outline to the axis plane. Console `M6 T99` (3D probe, Measure tool): C's Z at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}} (Reading a size; Z0 kept); write c = −Z on sheet (sets insert room, VIEW G; with {{op.measure-thickness}}'s t, plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>`, boss `<t − c + .0122>`)."
+instruction = "Run sm-summing-lever-04-side-a-finish: `M6 T2`, 1/4 in end mill ({{process.quarter_mill_table_projection_mm:in.2f}} out); set 2800. Faces, ribs, boss and outline to the axis plane; it slows, or cuts in levels, where the rough left more. Console `M6 T99` (3D probe, Measure tool): C's Z at X{{process.slot_e_middle_x_mm:in.4f}} Y{{process.c_touch_y_mm:in.4f}} (Reading a size; Z0 kept); write c = −Z on sheet (sets insert room, VIEW G; with {{op.measure-thickness}}'s t, plate `<t − c − {{cad.plate_top_crest_above_c_nominal_in:.4dot}}>`, boss `<t − c + .0122>`)."
 inspection = "c {{process.c_min_mm:in.3dot}}–{{cad.plate_top_crest_above_c_max_in:.3dot}} and `<t − {{process.c_min_from_t_mm:in.4dot}}>`–`<t − {{process.c_max_from_t_mm:in.4dot}}>`. Under: Z zero + setter reference on A at E's block, `G10 L20 P1 Z<the DRO Z + {{cad.plate_top_crest_above_c_nominal_in:.4dot}} − c>` (A over C − c), Setter reference with current tool; -04 again; `M6 T99` (no Measure tool), Z zero + setter reference there; c again. Over: scrap."
 gauge_checks = [
   { gauge = "mill-z-dro", band_mm = ["{{process.c_min_mm}}", 11.938] },
@@ -734,12 +734,28 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "endmill-carbide-3fl-1-4-4140-ht"
-instruction = "Z0 up for a slot's w: `G10 L20 P1 Z<the DRO Z − w + .4375>`, then Setter reference with current tool; back, the signs changed. E alone, flat 1 down, up for wE: run sm-summing-lever-34-shank-flat-2; back; F with wF; back. Each a quarter turn, on flats 1 and 2: run sm-summing-lever-35-shank-flat-3; S on flat 3. Flat 3 down, up for its slot: run sm-summing-lever-36-shank-flat-4; Z0 back. Sheet: sW across W, s across S."
+instruction = "E alone, flat 1 down: `G10 L20 P1 Z<the DRO Z − wE + .4375>` (− slot wE + nominal .4375), then Setter reference with current tool; run sm-summing-lever-34-shank-flat-2; back, `G10 L20 P1 Z<the DRO Z + wE − .4375>` (+ slot wE − nominal .4375), then Setter reference with current tool. F the same with wF. Then each alone, a quarter turn, on flats 1 and 2: run sm-summing-lever-35-shank-flat-3; S on flat 3."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
-inspection = "Each flat pair (micrometers): its slot's w less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round. Over: W (for sW) or S down, on the other flats, `G10 L20 P1 Z<the DRO Z − 2w + reading + .4390>`, then Setter reference with current tool: -36 again; Z0 back. Under: scrap; new bar."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 3 }
 milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
+
+[[setups.operations]]
+id = "mill-last-flats"
+speed_kind = "spindle"
+tool = "em-quarter"
+drilling = "none"
+sizing = "other"
+fluid = "mill"
+settings = "endmill-carbide-3fl-1-4-4140-ht"
+instruction = "E alone, flat 3 down: `G10 L20 P1 Z<the DRO Z − wE + .4375>` (− slot wE + nominal .4375), then Setter reference with current tool; run sm-summing-lever-36-shank-flat-4; back, `G10 L20 P1 Z<the DRO Z + wE − .4375>` (+ slot wE − nominal .4375), then Setter reference with current tool. F the same with wF. Sheet: sW across W, s across S."
+inspection = "Each flat pair (micrometers): its slot's w less {{cad.knife_slots_shank_clearance_min_in:.3dot}}–{{cad.knife_slots_shank_clearance_max_in:.3dot}}, corners left round. Over: {{op.recut-flat}}. Under: scrap; new bar."
+gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.knife_slots_shank_clearance_band_mm}}" }]
+beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 3 }
+milling_cuts = [{ name = "flat 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
+
+[[setups.operations]]
+id = "recut-flat"
+instruction = "If a pair is over: e is its reading less (w − .0015). That blank alone, W (for sW) or S down, on the other two flats: `G10 L20 P1 Z<the DRO Z − w + .4375 + e>` (− slot w + nominal .4375 + excess e), then Setter reference with current tool; run -36; back, `G10 L20 P1 Z<the DRO Z + w − .4375 − e>` (+ slot w − nominal .4375 − excess e), then Setter reference with current tool. Then {{op.mill-last-flats}}'s Check again."
 
 [[setups]]
 id = "knife-stubs"
@@ -765,7 +781,7 @@ milling_material = "steel_o1"
 
 [[setups.operations]]
 id = "probe-stub"
-instruction = "Once, before the first -37, {{setup.insert-shanks-square}}'s 1/4 in end mill (T2) still in: Z0 from the bed to .4360 over S, both inserts: `G10 L20 P1 Z<the DRO Z − .9360>` (parallel .5000 + shank .4360), then Setter reference with current tool. Then each insert: Y, F stands; E `G10 L20 P1 Y<the DRO Y + sW − .4375>` before its runs, `G10 L20 P1 Y<the DRO Y − sW + .4375>` after. X0: 3D probe (no Measure tool), Zero tab X, corner BL, on the stub's end (-38: BR, past the jaws' right end)."
+instruction = "Once, before the first -37, {{setup.insert-shanks-square}}'s 1/4 in end mill (T2) still in: Z0 from the bed to .4360 over S, both inserts: `G10 L20 P1 Z<the DRO Z − .9360>` (parallel .5000 + shank .4360), then Setter reference with current tool. Then each insert: Y, F stands; E `G10 L20 P1 Y<the DRO Y + sW − .4375>` (+ its shank sW − nominal .4375) before its runs, `G10 L20 P1 Y<the DRO Y − sW + .4375>` (− sW + nominal .4375) after. X0: 3D probe (no Measure tool), Zero tab X, corner BL, on the stub's end (-38: BR, past the jaws' right end)."
 
 [[setups.operations]]
 id = "mill-stub-top"
@@ -798,7 +814,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
-instruction = "When both inserts have had Ops {{op.mill-stub-top:d}} and {{op.mill-upper-flanks:d}}, each in turn, T3 still in: Z0 on S, `G10 L20 P1 Z<the DRO Z + .4360 − s>` (.4360 over S − s), then Setter reference with current tool; the insert turned end for end as in Holding; Y and X0 as {{op.probe-stub}}. Run sm-summing-lever-38-stub-bottom (T3, set 2600); T3 back in: `G10 L20 P1 Z<the DRO Z − .4360 + s>`, then Setter reference with current tool."
+instruction = "When both inserts have had Ops {{op.mill-stub-top:d}} and {{op.mill-upper-flanks:d}}, each in turn, T3 still in: Z0 on S, `G10 L20 P1 Z<the DRO Z + .4360 − s>` (+ nominal .4360 − shank s), then Setter reference with current tool; the insert turned end for end as in Holding; Y and X0 as {{op.probe-stub}}. Run sm-summing-lever-38-stub-bottom (T3, set 2600); T3 back in: `G10 L20 P1 Z<the DRO Z − .4360 + s>` (− nominal .4360 + shank s), then Setter reference with current tool."
 diagram = { file = "diagrams/stub-bottom.svg", alt = "To scale: plan, the insert turned end for end, the stub past the jaws' right end, S up, the other insert mirrored at the left end to balance the jaws; the 1/4 in ball end mill on a lower flank." }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = ["{{process.stub_overhang_mm}}", "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "end", vise_hold = 2 }
 milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
@@ -806,8 +822,12 @@ milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutte
 [[setups.operations]]
 id = "inspect-ridges"
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat, no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); flanks and sides: no tear, no chatter. A flat: re-hold; X and Y as in {{op.probe-stub}}; Z zero + setter reference on the jaw's top, -37 `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.7695 − parallel .5000 − shank .4360 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (shank s for .4360), then Setter reference with current tool; that file, this Op again."
+inspection = "The ridge one line, no flat, no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); flanks and sides: no tear, no chatter. Else {{op.recut-ridge}}."
 gauge_checks = "other"
+
+[[setups.operations]]
+id = "recut-ridge"
+instruction = "If a ridge shows a flat, or a flank a tear or chatter: hold that insert as in Holding, X and Y as in {{op.probe-stub}}. Z zero + setter reference on the jaw's top. S down, for -37: `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.7695 − parallel .5000 − shank .4360 + skim .0020); S up, for -38: `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (jaw 1.7695 − parallel .5000 − shank s + skim .0020); then Setter reference with current tool. Run that file, then {{op.inspect-ridges}} again."
 
 [[setups.operations]]
 id = "deburr-inserts"
@@ -834,14 +854,22 @@ gauge_checks = [{ gauge = "micrometers", band_mm = ["{{process.stub_width_min_mm
 [[setups.operations]]
 id = "measure-ridge-height"
 instruction = "Each insert on the surface plate, the test indicator on the height gauge. On W, a gauge-block stack beside it (the height gauge reads .001 against this .004 band), from {{process.w_stack_mm:in.4dot}}, changed in .0001 steps until the indicator reads the same on the stack and on the stub's upper side: that stack is Sw, and the stub's middle from W is `<Sw − width/2>`, where the program cuts the ridge ({{op.measure-inserts}}). On S: the indicator nulled on the plate, the gauge zeroed there, then nulled on the crown as it is swept across: the gauge reads h. hE and hF on the sheet."
-inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h `<{{process.h_plus_c_min_mm:in.4dot}} − c>`–`<{{process.h_plus_c_max_mm:in.4dot}} − c>` (c, {{op.finish-side-a}}). If h is over: {{setup.knife-stubs}} again, -37's Z on the jaw's top: Z zero + setter reference, `G10 L20 P1 Z<the DRO Z + .8335 + h − {{process.h_sharp_mm:in.4dot}}>` (jaw 1.7695 − parallel .5000 − shank .4360, then h less the sharp ridge's), then Setter reference with current tool; then {{op.inspect-ridges}} onward. Else out: scrap; the job stops for a new bar."
+inspection = "Ridge from W {{cad.knife_slots_ridge_from_wall_min_in:.3dot}}–{{cad.knife_slots_ridge_from_wall_max_in:.3dot}}; h `<{{process.h_plus_c_min_mm:in.4dot}} − c>`–`<{{process.h_plus_c_max_mm:in.4dot}} − c>` (c, {{op.finish-side-a}}). If h is over: {{op.lower-ridge}}. Else out: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_ridge_from_wall_band_mm}}" }, { gauge = "height-gauge", band_mm = ["{{process.h_min_mm}}", "{{process.h_max_mm}}"] }, { gauge = "dti", band_mm = [0.0, 0.1016] }]
+
+[[setups.operations]]
+id = "lower-ridge"
+instruction = "If h is over: that insert in {{setup.knife-stubs}} again, S down. Z zero + setter reference on the jaw's top: `G10 L20 P1 Z<the DRO Z + .8335 + h − {{process.h_sharp_mm:in.4dot}}>` (jaw 1.7695 − parallel .5000 − shank .4360 + height h − sharp ridge's {{process.h_sharp_mm:in.4dot}}), then Setter reference with current tool. Run -37, then {{op.inspect-ridges}} onward."
 
 [[setups.operations]]
 id = "fit-shanks"
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); no parallels, X0, Y0 and Z0 taken again as {{op.zero-shank-vise}} (no -33); W down, centred on flats 3 and 4, `G10 L20 P1 Z<the DRO Z − sW + .4365>`, then Setter reference with current tool: -36 takes .0005 off flat 2; deburr, this Op again. Still tight, or the leaf enters: scrap; new bar."
+inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: {{op.ease-shank}}. The leaf enters: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
+
+[[setups.operations]]
+id = "ease-shank"
+instruction = "If tight: its sW again (micrometers). In the vise, no parallels, X0, Y0 and Z0 taken again as {{op.zero-shank-vise}} (no -33). W down, centred on flats 3 and 4: `G10 L20 P1 Z<the DRO Z − sW + .4365>` (− sW + shank .4360 + cut .0005), then Setter reference with current tool; run -36, .0005 off flat 2. Deburr, then {{op.fit-shanks}} again. Still tight: scrap; new bar."
 
 [[setups]]
 id = "side-a-again-slot"
@@ -912,6 +940,15 @@ uses = ["probe", "tap-guide"]
 machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
+# The plate past the jacks, P's corners at the end ribs (#4758; the farthest
+# spring hole stands about 1.4 in from the nearest jack or block): no support
+# needed there. The plate is one piece with the cylinder, so a corner is a
+# cantilever 1.25 in out from it, as wide as it is long at the least. All of
+# the cutting force taken straight down, no jack counted, gray iron at 100 GPa:
+# the 1/2 in rough at full width (125 lbf) bends it .002 and leaves .020; the
+# 1/4 in finish at its heaviest (12 lbf), .0003. In Setups 4 and 10 side B's
+# stock still stands under it, over twice as thick. The ribs' and end blocks'
+# own support is not counted either.
 holding = "As {{setup.side-a-rough-finish}}, the bar turned over about its long axis: B up, E still to the right, P now toward you. Each run up until it just bears, then locked, and left through the finish passes and the boss's tap: a screw jack on a 1-2-3 block 2 in up under the middle rib's crest; the machinist's jack under the web's A face beside the boss, .60 from the boss's hole toward the axis (clear of the tap's exit); under the plate's A face, 1.10 toward P from the axis and clear of the spring holes, the jack screw on a 1-2-3 block 1 in up 1.50 toward E from the middle, and the other screw jack on a 1-2-3 block 2 in up with a 1/2 in parallel on it 1.50 toward the far end."
 zero = { offset = "`G54`", x = "the middle rib's centre, +X toward E, picked up from E's block end", y = "the pivot axis, +Y away from P (P at Y −1.7500, cut in {{setup.side-a-rough-finish}})", z = "B" }
 datum = "Programs sm-summing-lever-08 to -10, -31 and -32."
