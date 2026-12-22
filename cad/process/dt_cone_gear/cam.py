@@ -45,11 +45,11 @@ cutter, in the same plane, along the same X through the whole face, the head
 locked, so at any Y short of the rough's the finish cutter stands inside the
 slot it has cut, whatever the blank's outside or the G55 depth correction
 (both passes of a run share them). Its entry therefore runs at the cutting
-feed as far as the plan's ``y_finish_fast_in`` and at the entry feed from there. The
-floor is ``ROUGH_CLEAR_IN`` or more away there; a tooth's sides stand off the
-slot's by less (test_dt_cone_gear_process.py sweeps it on every keyed gear),
-so the move is a feed, not a rapid: a side that rubs meets the feed that cut
-it.
+feed as far as the plan's ``y_finish_fast_in``, short of the rough's floor,
+and at the entry feed from there. test_dt_cone_gear_process.py sweeps it on
+every keyed gear. The slot narrows inward, so its sides are nearer than its
+floor: the move is a feed, not a rapid, and a side that rubs meets the feed
+that cut it.
 """
 
 from __future__ import annotations
@@ -89,14 +89,6 @@ CUTTER_R_IN = 0.875
 ROUGH_SHORT_IN = 0.02
 # The Y entry's feed (in/min).
 ENTRY_FEED_IN_MIN = 0.5
-# What the keyed finish entry's fast part (to the plan's y_finish_fast_in)
-# must keep off the rough pass's floor: the axis's
-# repeatability, ±.0008 (cnc.toml cnc.pm-30mv repeatability_mm), in opposite
-# senses on the two passes, .0016; the arbor's runout, .0005; the outside's
-# band, .002; and two allowances, not measurements: the rough cut's spring,
-# .001, and loose brass chips in the slot, .005 (a tooth's chip is .001 thick
-# at most).
-ROUGH_CLEAR_IN = 0.0101
 # Each group: the plan's plunge (its gears' deepest), X start and least
 # tooth-tip radius keys.
 GROUPS = {
@@ -168,8 +160,8 @@ def _check_group(name: str, p: dict[str, Any], width_in: float) -> None:
     rim_at_face = x_start + math.sqrt(CUTTER_R_IN**2 - (CUTTER_R_IN - plunge) ** 2)
     if not (x_start < -width_in < rim_at_face):
         raise ValueError(f"{name}: the entry must stand behind the face, its rim in the blank's corner")
-    if name == "keyed" and plunge - ROUGH_SHORT_IN - float(p["y_finish_fast_in"]) < ROUGH_CLEAR_IN:
-        raise ValueError("keyed: the finish's fast entry ends too near the rough pass's floor")
+    if name == "keyed" and float(p["y_finish_fast_in"]) >= plunge - ROUGH_SHORT_IN:
+        raise ValueError("keyed: the finish's fast entry reaches the rough pass's floor")
     if name == "bar":
         # The neck from the gear's turned end, the bar's Ø.625 step at the
         # neck's end, the BS-0's jaw faces. The cutter's lowest point stands

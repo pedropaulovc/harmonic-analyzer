@@ -93,9 +93,9 @@
 #   keyed arbor's at -1.553.
 # - The keyed gears' finish pass enters by Y at the cutting feed to Y.0100,
 #   .0133 short of the rough's floor, then at .5 in/min (#4732, owner ruling
-#   2026-12-21; 84 min over the 1,200 spaces): y_finish_fast_in; cam.py's
-#   ROUGH_CLEAR_IN says why it is clear, swept on every keyed gear by
-#   test_dt_cone_gear_process.py. T012-T024 keep .5 in/min throughout.
+#   2026-12-21; 84 min over the 1,200 spaces): y_finish_fast_in. cam.py says
+#   why it is clear; test_dt_cone_gear_process.py sweeps it on every keyed
+#   gear. T012-T024 keep .5 in/min throughout.
 # - T012 and T018 separated by a junior hacksaw in the bench vise, not by
 #   the lathe's blade: prechips refuses a lathe cut through the Ø.18 neck
 #   with the gear outboard (the neck under the hold's load section, and 1.05
@@ -1538,7 +1538,7 @@ beam = { axis = "x", hold = "between", extent_mm = [0, "{{process.keyed_span_mm}
 
 [[setups.operations]]
 id = "set-keyed-head"
-instruction = "The BS-0 as {{op.mount-dividing-head}}, its tailstock in the same T-slot to the right, its centre wound back: the point 1.0 or more clear of the arbor's end until {{op.clamp-keyed-blank}} puts it in. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth. From the flat's levelling ({{op.orient-key-flat}}) to the blank's last tooth the crank turns one way only, clockwise facing the plate: the worm's backlash is then always taken up the same way."
+instruction = "The BS-0 as {{op.mount-dividing-head}}, its tailstock in the same T-slot to the right, its centre wound back: the point 1.0 or more clear of the arbor's end until {{op.clamp-keyed-blank}} puts it in. Each blank's plate and circle by the table 'Gears' (A 15–20, B 21–33, C 37–49 holes; TL-01 24, 51, 57): plate on, the index pin in the circle, the sector arms set to one tooth. From the flat's levelling ({{op.orient-key-flat}}) to the blank's last tooth the crank turns clockwise only, facing the plate."
 inspection = "TL-01 on (T048, T096, T102, T114; .25 thick against the stock plates' .277): the plate does not rock on the hub; the sector arms swing over its face and stay where set; the index pin, let go over a hole, drops in to its stop on its spring alone, the crank not rocking. Else: the plate off, its back face, the hub and the head's face wiped, its screws even; again. Still loose: no cut on it; the plate back to its own traveler."
 gauge_checks = "other"
 

@@ -19,3 +19,9 @@ checks:
     reason: "T024 slips on round arbor and scraps gear"
     source: "10 in-lb dry at conservative nut factor K=0.25, μ=0.15 on integral Ø.40 shoulder face alone (TL-08 collar discounted) vs Machinery's Handbook Table 3a 0.70 hp*min/in^3 bronze peak slab load on 10 teeth at R.250 pitch radius"
     basis: worst_case
+  - id: C-04
+    check: "floor_gap >= repeat + P[\"arbor_tir_in\"] + (band[1] - band[0]) + chip"
+    kind: gap
+    reason: "cutter meets the rough slot's floor at fast entry feed"
+    source: "cnc.toml cnc.pm-30mv repeatability_mm ±0.02 mm on each of two passes (owner 2026-11-16), keyed arbor runout .0005 (kit sheet MHA-DT-03-TL-05 step 13), the drawing's .002 outside band, one tooth's chip at 4 in/min and 323 rpm on 12 teeth (settings.gear-cutter-48dp-c360); owner ruling 2026-12-21, #4732, asks for the clearance"
+    basis: worst_case

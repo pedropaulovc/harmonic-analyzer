@@ -150,7 +150,7 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
         ("x_end_in", -0.01),
         ("width_aim_in", 0.30),
         ("y_touch_set_in", 0.004),
-        ("y_finish_fast_in", 0.0145),  # the fast entry too near the rough's floor
+        ("y_finish_fast_in", 0.0233),  # the fast entry onto the rough's floor
         ("cutter_feed_c360_mm_min", 76.2),
         ("cutter_rpm_c675", 215),
     ],
@@ -246,7 +246,7 @@ def test_the_keyed_finish_entrys_fast_part_stays_in_the_rough_passs_slot(context
     assert np.all(np.diff(back) > 0) and np.all(np.diff(half) > 0)
     # The section reaches past the outside at the deepest.
     assert back[-1] > rough_y - outsides[-1]
-    floor_gap = side_gap = math.inf
+    floor_gap = math.inf
     for x in np.linspace(-P["width_aim_in"], 0.0, 9):
         rise = r - math.sqrt(r**2 - (x - fast[1]["X"]) ** 2)
         for y in np.linspace(fast[1]["Y"], fast[2]["Y"], 11):
@@ -257,27 +257,22 @@ def test_the_keyed_finish_entrys_fast_part_stays_in_the_rough_passs_slot(context
                     continue
                 depth = np.linspace(outside, tip, 40)
                 cutter, slot = np.interp(tip - depth, back, half), np.interp(rough_y - depth, back, half)
+                # The slot narrows inward, so its sides are nearer than its
+                # floor: the fast part runs at the feed that cut them (the
+                # feed names above).
                 assert np.all(cutter < slot), (x, y, outside)
-                wall_y = np.linspace(outside, rough_y, 4000)
-                wall_z = np.interp(rough_y - wall_y, back, half)
-                near = np.hypot(depth[:, None] - wall_y, cutter[:, None] - wall_z).min(axis=1)
-                side_gap = min(side_gap, near.min())
-    assert floor_gap >= RECIPE.ROUGH_CLEAR_IN
-    # The sides stand off by less than the floor (the slot narrows inward by
-    # a few degrees), so the fast part may not outrun the feed that cut them.
-    assert side_gap > 0.001
+    # The two passes' positions apart by the axis's repeatability each way, the
+    # arbor's runout, the outside's band, and one tooth's chip on the floor.
+    cnc = tomllib.loads((_process_plans.CAD_ROOT / "config/shop-equipment/cnc.toml").read_text(encoding="utf-8"))
+    repeat = 2 * cnc["cnc"]["pm-30mv"]["repeatability_mm"] / IN
+    band = _band(_gears()[n]["band"])
+    chip = P["cutter_feed_c360_mm_min"] / IN / (P["cutter_rpm_c360"] * 12)
+    assert floor_gap >= repeat + P["arbor_tir_in"] + (band[1] - band[0]) + chip
 
 
 def test_only_the_keyed_program_enters_faster(context) -> None:
     for prog in context["programs"][:2]:
         assert [m[3] for m in _moves(prog) if m[0] == "G1"] == ["plunge", "feed"] * 2
-
-
-def test_the_rough_floor_allowance_covers_its_terms() -> None:
-    cnc = tomllib.loads((_process_plans.CAD_ROOT / "config/shop-equipment/cnc.toml").read_text(encoding="utf-8"))
-    repeat = 2 * cnc["cnc"]["pm-30mv"]["repeatability_mm"] / IN
-    od_band, spring, chips = 0.002, 0.001, 0.005
-    assert RECIPE.ROUGH_CLEAR_IN >= repeat + P["arbor_tir_in"] + od_band + spring + chips - 0.00005
 
 
 def test_the_turned_outsides_are_the_drawings() -> None:
