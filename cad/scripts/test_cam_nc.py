@@ -1119,6 +1119,15 @@ def test_a_pass_with_an_x_range_runs_round_that_end_only_and_before_its_lap(tmp_
         "bottom at X" in d
         for d in found(end.replace("G0 X8 Y-1", "G0 X9.5 Y-1") + lap, 0.02)
     )
+    # An entry before the range starts, by less than a sampling step.
+    assert any(
+        "off every pass offset" in d
+        for d in found(end.replace("G0 X8 Y-1", "G0 X7.9 Y-1") + lap)
+    )
+    # The end wall, the cutter's centre within the range beside it, left out.
+    skip = end.replace("G1 X11 Y10\n", "G0 Z5\nG0 X11 Y10\nG1 Z-0.5\n")
+    assert skip != end
+    assert any("right at X10.000" in d for d in found(skip + lap))
     # The end pass left out, cut after its lap, or run round the whole part.
     assert any("uncut at Z-0.500" in d for d in found(lap))
     assert any("after a later pass" in d for d in found(lap + end))

@@ -1867,23 +1867,11 @@ def check_outline(
     for m in moves:
         previous = m.start
         # A run's first point is cut too, though _xy_points leaves it out.
-        if run_end is None or math.dist(run_end, m.start) > _TOL_MM:
-            distance, _tangent, element = min(
-                ((*_element_distance(e, m.start), e) for e in elements),
-                key=lambda item: item[0],
-            )
-            level = next((z for z in levels if _close(m.start[2], z)), None)
-            key = (int(m.start[0] // cell), int(m.start[1] // cell))
-            for k, p in enumerate(passes):
-                if (
-                    level is not None
-                    and at(level, p["levels"])
-                    and abs(distance - p["offset"]) <= element["tol"]
-                    and spans(p, m.start[0])
-                ):
-                    grids.setdefault((k, level), {}).setdefault(key, []).append(m.start[:2])
+        opens = _close(m.start[2], m.end[2]) and (
+            run_end is None or math.dist(run_end, m.start) > _TOL_MM
+        )
         run_end = m.end
-        for point in _xy_points(m):
+        for point in (*([m.start] if opens else []), *_xy_points(m)):
             nearest = [(*_element_distance(e, point), e) for e in elements]
             distance, tangent, element = min(nearest, key=lambda item: item[0])
             step = (point[0] - previous[0], point[1] - previous[1])
@@ -1944,7 +1932,7 @@ def check_outline(
                     where = f"{_where(point)} is {distance:.3f}"
                     stray.append(f"{where} from {element['name']}")
                     continue
-                if cut is not None:
+                if cut is not None and step != (0.0, 0.0):
                     _judge_cut(point, step, tangent, element, part, cut, m.spindle, wrong)
             # A point two passes could own goes to the earliest not yet done.
             chosen = min((s for s in stages if s >= stage), default=min(stages))
@@ -1965,13 +1953,16 @@ def check_outline(
 
     def reached(p: dict, element: dict, s: Point) -> bool:
         """Whether pass ``p`` cuts outline point ``s``: its ``x`` ranges limit
-        the cutter's centre, which stands the offset off ``s`` along the
-        normal."""
-        _distance, tangent = _element_distance(element, s)
-        if tangent is None:
-            return spans(p, s[0])
-        along = p["offset"] * tangent[1] / math.hypot(*tangent)
-        return spans(p, s[0] - along) and spans(p, s[0] + along)
+        the cutter's centre, which stands the offset off ``s``, square to the
+        element on the side away from the part (its left when not stated)."""
+        start, end, c = element["start"], element["end"], element.get("centre")
+        if c is None:
+            tangent = (end[0] - start[0], end[1] - start[1])
+        else:
+            sign = 1.0 if _cross(c, start, end) > 0 else -1.0
+            tangent = (-sign * (s[1] - c[1]), sign * (s[0] - c[0]))
+        off = p["offset"] if part != "right" else -p["offset"]
+        return spans(p, s[0] + off * tangent[1] / math.hypot(*tangent))
 
     for k, p in enumerate(passes):
         reach = p["offset"]
