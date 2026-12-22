@@ -802,7 +802,8 @@ settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 # A "full width" cut, here and in the 1/2 in end mill's other operations at
 # this setting: a level's first row and the links between rows, wider than the
 # rows. The program runs them at the slotting setting's feed (cam.py
-# _slow_wide), 20 % under the operation's, at which prechips judges them.
+# _slow_wide), 20 % under the operation's; prechips judges them at the
+# operation's, so its bending figure for them reads high.
 milling_cuts = [
   { name = "bars top", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 3.175, radial_woc_mm = 5.08, traverse_mm = [-187.325, 187.325] },
   { name = "bars top full width", kind = "face", phase = "finish", cutter_dia_mm = 12.7, flutes = 4, axial_doc_mm = 2.779, radial_woc_mm = 11.43, traverse_mm = [-187.325, 187.325] },
