@@ -547,8 +547,9 @@ numbers:
   end and later returns (owner 2026-12-21). Putting the opposite parallel face
   on the fixed jaw turns the part 180° on the same parallels and keeps the stop
   face on its side; when nothing else moves, X0 and the rod stand too. Not where
-  the drawing measures from the face now on the fixed jaw closer than the width
-  between the jaws holds.
+  the setup cuts a feature the drawing locates from the face that would leave
+  the fixed jaw: the tolerance on the width between the two faces then adds to
+  its position.
 - **Redundant check:** an op that re-checks what the traveler already
   specifies or an earlier op already guaranteed (`[trv.spec.stock-gates]`):
   checking the bar's tag or order against the Stock/Material line, re-reading

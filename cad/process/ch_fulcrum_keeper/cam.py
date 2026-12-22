@@ -862,7 +862,7 @@ def context(
     wall_x = -(foot_top + r)
     far_x = -(top_max + r + APPROACH_MM)
     step_xs = _cam_face.wall_lanes(
-        -top_max, wall_x - p["wall_finish_woc_mm"], r, step_max
+        -top_max, -foot_top, r, p["wall_finish_woc_mm"], step_max
     )
     for name, axial, woc in (("step wall", length - ear, p["wall_finish_woc_mm"]),):
         if not (
@@ -1153,8 +1153,8 @@ def context(
         "apex": jaws(upright_grip, (-length, 0.0), (-width, 0.0))
         + parallels(0.0, (-length, 0.0), (-width, 0.0)),
     }
-    # The work stop's rod: on the left (the blank's left end, I, the seat) in
-    # Setups 2-5 and 7, on the right (the seat, I) in Setups 6 and 8. Setup 4
+    # The work stop's rod: on the left (the blank's left end, I) in Setups
+    # 2-5, on the right (the seat, I) in Setups 6-8. Setup 4
     # keeps Setup 2's rod, set over the lower parallels.
     keep["west"].append(_stop_rod(p, -1, (-section, 0.0)))
     keep["inner"].append(_stop_rod(p, -1, (-west_level, 0.0)))
