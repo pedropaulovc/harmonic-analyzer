@@ -462,14 +462,14 @@ instruction = "If the dry fit is tight or shakes: try the hub in the next hubles
 
 [[setups.operations]]
 id = "bond-hub"
-instruction = "Lift the strap and hub off. Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore, none in the strap's two #47 holes), slide in with a quarter turn, and reseat on the saddle, none onto the paper."
+instruction = "Lift the strap and hub off. Put a thin ring of LOCTITE 638 round the land's middle (none on ends or bore, none in the strap's two #47 holes), slide in with a quarter turn, and reseat on the saddle, none onto the paper. Wipe the squeeze-out from both corners where hub meets strap."
 
 [[setups.operations]]
 id = "cure-bond"
 steps = [
   { kind = "action", text = "Leave untouched on the saddle for 30 min, then lift by the strap, peel paper off the lathe-faced end, wipe the saddle with alcohol, and cure 24 h at room temperature before Setups {{setup.first-hub-end-height:d}}–{{setup.second-hub-end-f:d}}." },
-  { kind = "check", text = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends or in bore." },
-  { kind = "stop", text = "Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from {{op.bond-hub}}." },
+  { kind = "check", text = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends, in bore, or beaded in either corner where hub meets strap." },
+  { kind = "stop", text = "A bead: scrape it out of the corner. Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from {{op.bond-hub}}." },
 ]
 
 # Setup 3: the first hub end. Strap face 1 (the face toward datum G's end,
@@ -682,9 +682,17 @@ instruction = "Break the edges the cuts left, R{{cad.edge_break_in:.3dot}} or ch
 
 [[setups.operations]]
 id = "check-hub-length"
-instruction = "Each arm: hub length across its two ends, micrometer, the anvils on the hub's rim beside the bore. The 1/4 in ground bar offcut through the bore by hand, and a bought MHA-SH-VN-58 dowel pin dropped through the #47 hole."
-inspection = "Hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}}; the offcut slides through the bore; MHA-SH-VN-58 drops through the #47 hole under its own weight. Length over: rub second end (not end G) flat on the stone's 320 face and re-mic. Bore tight: hand-turn F drill through bore (never larger). #47 tight: scrape mouth burrs, then hand-turn #47 drill through and recheck (never larger). Under or still out: scrap."
-gauge_checks = [{ gauge = "micrometers", band_mm = "{{cad.hub_length_band_mm}}" }]
+steps = [
+  { kind = "check", text = "Each arm: hub length {{cad.hub_length_min_in:.3dot}}–{{cad.hub_length_max_in:.3dot}} across its two ends, micrometer, the anvils on the hub's rim beside the bore." },
+  { kind = "stop", text = "Over: rub the second end (not end G) flat on the stone's 320 face, mic again. Under: scrap." },
+]
+
+[[setups.operations]]
+id = "check-hole-fits"
+steps = [
+  { kind = "check", text = "Each arm: the 1/4 in ground bar offcut slides through the bore by hand; a bought MHA-SH-VN-58 dowel pin drops through the #47 hole under its own weight." },
+  { kind = "stop", text = "Bore tight: hand-turn the F drill through it (never larger). #47 tight: scrape its mouth burrs, then hand-turn the #47 drill through (never larger). Check again; still tight: scrap." },
+]
 
 [[setups]]
 id = "oil-bright-finish"

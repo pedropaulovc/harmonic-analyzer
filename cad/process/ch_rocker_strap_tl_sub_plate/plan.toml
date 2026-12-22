@@ -378,7 +378,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. The bar broad face down on three 1-2-3 blocks (the two Taytools blocks plus one makerspace block) lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in {{setup.top-faces-plate-walls}}); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
-datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, but on a finished edge the Y entry is `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>` (front edge at −2.5000), and run the file again."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: repeat {{op.square-bar}} and {{op.probe-z-table}}, but on a finished edge the Y entry is `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>` (front edge at −2.5000), and run the file again."
 diagram = { file = "diagrams/edges.svg", alt = "Plan of the bar on the table: three 1-2-3 blocks under the plate's 3 in, the third under its middle, and two step clamps along X over the end blocks; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the back edge's .46 in, fed −X." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [88.9, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
@@ -388,6 +388,16 @@ vise_hold = "other"
 # hold has two supports, so the screen takes the two clamps alone, an upper
 # bound.
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], supports_mm = ["{{process.strap_inset_mm}}", "{{process.strap_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.thickness_mm}}" } }
+
+# Nothing under the clamps squares the bar: .0400 to come off the front edge
+# (edge_stock_mm) must not run out toward one end of the 13 in.
+[[setups.operations]]
+id = "square-bar"
+steps = [
+  { kind = "action", text = "Bar on the blocks, both step clamps finger tight. DTI in the spindle, on the bar's front edge: jog along X from 1 in inside one end to 1 in inside the other." },
+  { kind = "check", text = "The front edge reads within .010 end to end; tighten both clamps and sweep it again." },
+  { kind = "stop", text = "Over: loosen the clamps, tap one end of the bar toward the lower reading, sweep again." },
+]
 
 [[setups.operations]]
 id = "probe-z-table"
@@ -618,7 +628,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Set the 4-40 tap in the T-handle wrench in the hole, jog Z down until the tap guide's point is pushed fully home in the wrench's centre hole, and tap through by hand (backing off to clear chips; jog Z down if the spring runs out). Back tap out and jog Z clear before the next file."
+instruction = "Set the 4-40 tap in the T-handle wrench in the hole, the tap guide's point in the wrench's centre hole, and tap through by hand, backing off to clear chips. Back tap out and jog Z clear before the next file."
 diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -629,7 +639,7 @@ speed_kind = "other"
 tool = "tap-10-32"
 drilling = "none"
 sizing = "other"
-instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide, its point pushed fully home in the wrench. Jog Z up clear of the wrench at the end."
+instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide. Jog Z up clear of the wrench at the end."
 diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at the hub hole: the #10-32 tap, to scale across, in the T-handle wrench from the counterbore floor, under the tap guide, its spring point in the wrench's centre hole, all in the tool colour." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
