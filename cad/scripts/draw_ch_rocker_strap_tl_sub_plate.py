@@ -779,9 +779,10 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
             "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
             "x": (
                 [
-                    round(_x + side * (spec.XXX + spec.XX), 12) for side in (-1, 1)
+                    round(_x + side * (spec.HUB_LOCATION_TOL + spec.XXX), 12)
+                    for side in (-1, 1)
                 ],
-                ("REF_RELIEF_X", "HUB_LOCATION_TOL", "XX", _TOP),
+                ("REF_RELIEF_X", "HUB_LOCATION_TOL", "XXX", _TOP),
             ),
             "y": (
                 limits(-spec.REF_RELIEF_Y, _P["RefReliefY"], unit=UNIT),

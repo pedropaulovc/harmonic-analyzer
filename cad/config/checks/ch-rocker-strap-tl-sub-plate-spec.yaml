@@ -47,7 +47,7 @@ checks:
   - id: C-09
     check: "REF_RELIEF_LOCATION_SPARE"
     kind: gap
-    reason: "relief and #47 hole at their printed limits"
+    reason: "the #47 drill cuts the plate and drags tape"
     source: "the smallest .125 relief and the largest #47 hole; X: hub, relief offset and strap hole at .XXX, Y: relief and strap hole at .XXX, taken together on the diagonal"
     basis: worst_case
   - id: C-08
