@@ -885,7 +885,7 @@ def context(
     # thickness (both faces pocketed to the shank's), on tabs; open past the
     # slot's floor, where the 1/2 in end mill's contour cut the fork's sides.
     e8_rpm, e8_feed = _setting(plan, shop, "band rough 2")
-    for name in ("band rough 1", "band 1", "band 2", "outline"):
+    for name in ("band rough 1", "band 1", "band 2", "outline", "tabs off"):
         if _setting(plan, shop, name) != (e8_rpm, e8_feed):
             raise ValueError(f"'{name}' runs at another setting than 'band rough 2'")
     plunge8 = p["eighth_plunge_feed_per_min_mm"]

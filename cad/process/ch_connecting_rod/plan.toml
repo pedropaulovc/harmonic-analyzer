@@ -1178,7 +1178,7 @@ instruction = "Run ch-connecting-rod-06-slot (saw; set 100): one light pass alon
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
-inspection = "At `M0`: both witness lines unbroken: Cycle Start (100 still set). Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
+inspection = "At `M0`: both witness lines unbroken: spindle on (100 still set), Cycle Start. Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
 gauge_checks = "other"
 milling_cuts = [
   { name = "fork slot light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slot_light_mm}}", stations_mm = "{{process.slot_mid_x_mm}}" },

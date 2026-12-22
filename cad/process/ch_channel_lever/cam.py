@@ -571,7 +571,7 @@ def context(
             f"corners' band {root_band}"
         )
     e8_rpm, e8_feed = _setting(plan, shop, "rings b")
-    for name in ("rings a", "outline", "outline hub"):
+    for name in ("rings a", "outline", "outline hub", "tabs off"):
         if _setting(plan, shop, name) != (e8_rpm, e8_feed):
             raise ValueError(f"'{name}' runs at another setting than 'rings b'")
     plunge8 = p["eighth_plunge_feed_per_min_mm"]
@@ -701,7 +701,7 @@ def context(
     milled = []
     for station in (tab_stations[first - 1], tab_stations[second - 1]):
         side, x = next(t for t in tab_list if abs(hub_x + t[1] - station) < 1e-6)
-        if x + reach > g["taper_start"]:
+        if not g["hub_r"] + r8 + reach < x < g["taper_start"] - reach:
             raise ValueError(f"the milled tab at x {x:g} is not on the bar's parallel edges")
         milled.append((side, x))
     tab_levels = _levels(tab_top, offset - through, p["tab_cut_level_max_mm"])
