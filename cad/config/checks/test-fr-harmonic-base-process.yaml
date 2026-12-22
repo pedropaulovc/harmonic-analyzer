@@ -1,0 +1,21 @@
+# Check register for test_fr_harmonic_base_process.py (tolerance-policy.md,
+# "Checks in spec modules and tests"; cad/scripts/check_register.py).
+checks:
+  - id: C-01
+    check: "meets the bar"
+    kind: joint
+    reason: "cutter strikes the end bar at the Z rapid rate"
+    source: "owner ruling 2026-12-21, #4727; plan.toml bar_width_max_mm and finish_wall_mm, cnc.toml cnc.shank-clearance and cnc.pm-30mv repeatability, holders.toml r8-collets-south-bend-sb1280 runout"
+    basis: worst_case
+  - id: C-02
+    check: "above the floor cut there"
+    kind: joint
+    reason: "cutter meets the next level faster than its cutting feed"
+    source: "owner ruling 2026-12-21, #4727; cam.py SAFE_MM, the height every other descent starts above its stock"
+    basis: worst_case
+  - id: C-03
+    check: "under the spindle, "
+    kind: joint
+    reason: "spindle comes down on a strap or a stud"
+    source: "_cam_fixtures.QUILL_COLLAR_RADIUS_MM (shop machines.pm-30mv quill_collar_od_in) past Setup 5's step clamps"
+    basis: worst_case

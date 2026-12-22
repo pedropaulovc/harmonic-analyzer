@@ -56,7 +56,9 @@ Work frames (each program's G54 unless named; +Y away from the operator):
 
 Toolpath rules (owner rulings 2026-11-16; #3691): faces zigzag; every side
 pass and outline cuts conventional (M3: the stock on the cutter's left);
-plunges beside the stock at the cutting feed, real G0 above it; drills peck
+plunges beside the stock at the cutting feed, real G0 above it (06's share
+columns come down past the levels already cut at descent_feed_mm, then at the
+cutting feed, #4727); drills peck
 with full retracts. The sockets' fit to MHA-FR-03's tube is found by trying it
 after each finishing circle (M5, M0): a look-only stop, the tube tried and
 taken out again, so the file still reruns from its start (the bores before
@@ -279,6 +281,15 @@ class Path:
         self.rapid(x, y)
         self.lines.append(f"G0 Z{_f(self.top + SAFE_MM)}")
         self.lines.append(f"G1 Z{_f(z)} F{{{feed}}}")
+        self.z = z
+
+    def descend(self, x: float, y: float, cut_to: float, z: float) -> None:
+        """Down to ``z`` in the air beside a column already cut to ``cut_to``:
+        at ``{descent}`` to SAFE_MM above that floor, then at ``{feed}``."""
+        self.rapid(x, y)
+        self.lines.append(f"G0 Z{_f(self.top + SAFE_MM)}")
+        self.lines.append(f"G1 Z{_f(cut_to + SAFE_MM)} F{{descent}}")
+        self.lines.append(f"G1 Z{_f(z)} F{{feed}}")
         self.z = z
 
     def line(self, x: float, y: float, feed: str = "feed") -> None:
@@ -660,12 +671,25 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     shallow = _levels(0.0, lug_z, p["rough_level_max_mm"] + 1e-6)
     deeper = _levels(lug_z, pocket_z, p["rough_level_max_mm"] + 1e-6)
     columns = _rows(-(share_half - e), share_half - e, p["rough_stepover_mm"])  # from +X stepping -X
+    # Each column comes down in the air in front of the inner face, LEAD_MM
+    # off it as file 06 has just cut it (one clamping, one zero, one tool:
+    # the bar's width, placement and zero error are gone from that gap), and
+    # clear of the widest raw bar's face besides. Past the levels already cut
+    # it comes down at descent_feed_mm; the top level, which has none, and the
+    # last SAFE_MM over each floor stay at the cutting feed (#4727, owner
+    # 2026-12-21: the cutting feed wherever clearance is not proven).
+    _agree(plan, "descent_slow_mm", SAFE_MM)
+    cut_to: float | None = None
     for z in shallow + deeper:
         for x in columns:
             top_y = y_end(x, z < lug_z - 1e-6, e)
-            bp.plunge(x, share_out, z)
+            if cut_to is None:
+                bp.plunge(x, share_out, z)
+            else:
+                bp.descend(x, share_out, cut_to, z)
             bp.line(x, top_y)
             bp.up()
+        cut_to = z
     # Finish: the walls, bosses and lugs in one pass at the lug top (shallow)
     # and one at the floor (deep), conventional.
     R = boss_r + r
@@ -699,7 +723,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     outer.lines += bp.lines
     bp = outer
     bar_stock = ((-raw, raw), (-bar_w, 0.0), (-bar_t, 0.0))
-    jobs.append(em_job("end_bar", "end bar", bp.lines, bar_stock))
+    jobs.append({**em_job("end_bar", "end bar", bp.lines, bar_stock), "descent": p["descent_feed_mm"]})
     name = "fr-harmonic-base-06-end-bar"
     standard(name, 0.0, ["em-3-8"], [[em_rpm]], bar_bottom)
     # The bar is deeper than the end mill's flutes: no feed move meets more
@@ -1623,7 +1647,11 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
             flutes=section.get("flutes"),
             tip_angle=section.get("tip_angle"),
         )
-        ops[section["key"]] = rt.custom(target, tc, section["label"], section["lines"])
+        lines = section["lines"]
+        if "descent" in section:
+            # rt.custom formats only the controller's two feeds; a literal F is in mm/s.
+            lines = [line.replace("{descent}", f"{section['descent'] / 60:.6f}") for line in lines]
+        ops[section["key"]] = rt.custom(target, tc, section["label"], lines)
     ops.update(ctx["manual"])
     rt.generate(doc)
     return {"ops": ops}

@@ -257,6 +257,13 @@ cross_rib_saw_mm = 252.73
 em_dia_mm = 9.525
 em_feed_mm = 533.4
 em_plunge_feed_mm = 266.7
+# File 06's share columns come down in front of the inner face at
+# descent_feed_mm, the Z axis's fastest (cnc.toml cnc.pm-30mv-controller
+# max_rate_mm_per_min: what the G0 above the bar already runs at), as far as
+# descent_slow_mm over the level already cut, then at the cutting feed. The
+# top level comes down at the cutting feed all the way (#4727).
+descent_feed_mm = 2000.0
+descent_slow_mm = 1.0
 em_projection_mm = 69.85
 em_overall_mm = 101.6
 r8_collet_gauge_mm = 6.3
@@ -503,7 +510,7 @@ end_bar_lug_max_mm = 28.448
 # the set-in, its end face from its boss's centre (4.41 less 2.955).
 lug_rise_mm = 21.336
 lug_set_in_mm = 36.957
-end_bar_minutes = 137
+end_bar_minutes = 115
 bar_finish_level_mm = 25.781
 # The end bars lie on 1-2-3 blocks flat (1 in up), not standing.
 bar_block_height_mm = 25.4
@@ -1116,7 +1123,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC / table, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One bar at a time, its TOP face down, one long 2 in face toward you (it becomes the inner face; the two are alike), lengthwise along X over the middle T-slot. Three 1-2-3 blocks lying flat (1 in up), 3 in along X and 2 in across the bar, flush with its far (outer) face, so their front faces are {{process.bar_block_back_mm:in.2f}} behind the inner face: one under the bar's middle and one centred {{process.bar_block_x_mm:in.2f}} each side. No cut more than 1 in past a block. Three step clamps from studs in the back T-slot, each toe on the bar's far {{process.bar_toe_mm:in.2f}} over a block, each heel on step blocks level with it."
+holding = "One bar at a time, its TOP face down, one long 2 in face toward you (it becomes the inner face; the two are alike), lengthwise along X over the middle T-slot. Three 1-2-3 blocks lying flat (1 in up), 3 in along X and 2 in across the bar, flush with its far (outer) face, so their front faces are {{process.bar_block_back_mm:in.2f}} behind the inner face: one under the bar's middle and one centred {{process.bar_block_x_mm:in.2f}} each side. No cut more than 1 in past a block. Three step clamps from studs in the back T-slot, each toe on the bar's far {{process.bar_toe_mm:in.2f}} over a block, each heel on step blocks level with it. Keep hands, chip brush and everything else out from in front of the bar while it runs: cutting the share, the cutter drops fast there, just off the inner face, slowing {{process.descent_slow_mm:in.2dot}} above the last cut."
 zero = { offset = "`G54`", x = "midway between the sawn ends", y = "the far (outer) face; +Y away from you", z = "the bar's top as it lies (its underside)" }
 datum = "Program fr-harmonic-base-06-end-bar. Z0 by 3D probe."
 diagram = { file = "diagrams/end-bar.svg", alt = "To scale, plan and section A-A across the bar: the end bar on three 1-2-3 blocks lying flat (1 in up) under its far 2 in, three step clamps over the blocks; the pocket share open on the near (inner) face, 1.55 deep from the top, the two bosses at X ±4.41 left full height, the two lugs from X ±2.955 to the bosses left 1.10 below the top; the 3/8 end mill at the pocket floor." }
