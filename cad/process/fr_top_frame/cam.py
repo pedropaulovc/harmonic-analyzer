@@ -364,9 +364,10 @@ def _cut(plan: dict[str, Any], name: str, key: str) -> float:
     return _resolve(plan, _op_with_cut(plan, name)[1][key], f"'{name}' {key}")
 
 
-def _deepest(plan: dict[str, Any], cut: str) -> float:
-    """The deepest of the milling cuts declared in ``cut``'s operation."""
-    return max(_resolve(plan, c["axial_doc_mm"], c["name"]) for c in _op_with_cut(plan, cut)[0]["milling_cuts"])
+def _declared(plan: dict[str, Any], cut: str) -> list[list[float]]:
+    """The (depth, width) of every milling cut declared in ``cut``'s operation."""
+    return [[_resolve(plan, c[key], c["name"]) for key in ("axial_doc_mm", "radial_woc_mm")]
+            for c in _op_with_cut(plan, cut)[0]["milling_cuts"]]
 
 
 def _setting(plan: dict[str, Any], shop: dict[str, Any], cut: str) -> tuple[float, float]:
@@ -1221,11 +1222,9 @@ def context(
         cutter = tool(key, cut)
         wide = None
         if engage is not None:
-            engage = {"cell": LEVEL_CELL_MM, "max_axial": _deepest(plan, cut), **engage}
+            engage = {"cell": LEVEL_CELL_MM, "cuts": _declared(plan, cut), **engage}
         if key == "em-half" and cutter["feed"] > full_width_feed:
             wide = full_width_feed
-            ops = [[name_, label, _slow_wide(lines, stock, engage.get("tops", ()), cutter["dia"] / 2,
-                                             _cut(plan, cut, "radial_woc_mm"), engage["cell"])] for name_, label, lines in ops]
             engage = {**engage, "opening_radial": None, "wide_feed": wide, "rate": WIDE_TRAVEL_MM}
         programs.setdefault(program, []).append(
             {**cutter, "wide": wide, "label": cut, "top": top, "ops": ops, "stock": stock, "holes": holes, "keep": keep, "pecks": pecks,
@@ -1422,14 +1421,7 @@ def context(
     outer_lines = _drop_raster([], -run_s, run_s, east_all, _levels(east_face, boss_face, face_level), r12, east_face, east_face + CLEAR_MM)
     outer_lines += _drop_raster([boss_box], -run_s, run_s, face_rows(east_top_y, -hpw, r12, _walls([boss_box], r12, 1)),
                                 _levels(boss_face, rail_face, face_level), r12, east_face, east_face + CLEAR_MM)
-    # The west's first row overhangs the joint into the east's hub layer,
-    # which stands at the set-screw boss's face there (the rows above rode
-    # round the boss): down to the rows' depth in levels first.
-    west_faces = face_rows(-hpw, 0.0, r12)
-    for z in _levels(boss_face, rail_face, rebate_level)[:-1]:
-        outer_lines += _line_x(band[0] - r12 - APPROACH_MM, band[1] + r12 + APPROACH_MM, min(west_faces), z,
-                               east_face, east_face + CLEAR_MM, plunge=True)
-    outer_lines += _drop_raster([], -run_s, run_s, west_faces, _levels(west_blank_w, rail_face, face_level),
+    outer_lines += _drop_raster([], -run_s, run_s, face_rows(-hpw, 0.0, r12), _levels(west_blank_w, rail_face, face_level),
                                 r12, east_face, east_face + CLEAR_MM)
     # The rib and the set-screw boss on it keep the faces the rasters above
     # cut (the boss stands proud of the rail face): the rebate hops both.
@@ -1446,8 +1438,10 @@ def context(
         {"name": "the set-screw boss", "x": band, "y": (east_top_y, east_under_y), "z_top": _r(boss_face)},
     ]}
     section(name, "em-half", "side rails outer", east_face, [[
-        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09,
-        engage={"tops": [{"x": (-side_len / 2, side_len / 2), "y": (-hpw, 0.0), "z_top": west_blank_w}]})
+        "side_outer", "face both outer sides, the set-screw boss proud; rebate both", outer_lines]], stock_09, keep=keep_09, engage={"tops": [
+            {"x": (-side_len / 2, side_len / 2), "y": (-hpw, 0.0), "z_top": west_blank_w},
+            # File 08 left the hub layer no higher than the barrel.
+            {"x": (-side_len / 2, side_len / 2), "y": (east_under_y, -hpw), "z_top": from_inner + hub_r}]})
     out_root = _line_x(-run_bs, run_bs, west_wall - rb, floor_out, east_face, east_face + CLEAR_MM)
     for stop, side in ((rib9[0], -1.0), (rib9[1], 1.0)):
         out_root += _corner(stop, side, east_wall + rb, _levels(rail_face, floor_out + rb, _cut(plan, "side rails outer root", "axial_doc_mm")),
@@ -2389,6 +2383,7 @@ def context(
 
     # --- jobs and expectations ---
     jobs: list[dict[str, Any]] = []
+    slowed: list[tuple[dict[str, Any], dict[str, Any]]] = []
     expect: list[list[Any]] = []
     for program, ops in PROGRAMS:
         if program not in programs:
@@ -2444,6 +2439,13 @@ def context(
             expect += [[f"{program}@{k}", check, kwargs] for check, kwargs in checks]
             jobs.append({**{key: s[key] for key in ("tool", "rpm", "feed", "plunge", "wide", "dia", "shape", "label", "stock", "ops")},
                          **{key: s[key] for key in ("flutes", "tip_angle") if key in s}})
+            if s["wide"] is not None:
+                slowed.append((jobs[-1], s["engage"]))
+    # Last: it replays each program over its stock, after every cheaper check.
+    for job, engage in slowed:
+        job["ops"] = [[key, label, _slow_wide(lines, job["stock"], engage.get("tops", ()), job["dia"] / 2,
+                                              _cut(plan, job["label"], "radial_woc_mm"), engage["cell"])]
+                      for key, label, lines in job["ops"]]
     return {
         "stem": STEM,
         "step": step_path,
