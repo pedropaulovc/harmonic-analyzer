@@ -138,6 +138,11 @@ LEAD_MM = 1.0
 # (cnc.toml cnc.shank-clearance: up to .001 a side proud of the flutes), so
 # it clears the wall.
 SHANK_STANDOFF_MM = 0.1016
+# The end bar's share: how much each rough level leaves on both walls of an
+# inside corner for the finish pass, whose whole front meets it there: along
+# the travel, at most twice this (no corner is under 60°), under one tooth's
+# advance (context refuses more); over the mill's repeatability and runout.
+CORNER_LEAVE_MM = 0.03
 # cam_nc's shank check reads the shank's air on cells this fine, over each
 # end of the end bar and this much of the bar inside it.
 SHANK_CELL_MM = 0.02
@@ -670,7 +675,62 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     share_out = inner - r - LEAD_MM
     shallow = _levels(0.0, lug_z, p["rough_level_max_mm"] + 1e-6)
     deeper = _levels(lug_z, pocket_z, p["rough_level_max_mm"] + 1e-6)
-    columns = _rows(-(share_half - e), share_half - e, p["rough_stepover_mm"])  # from +X stepping -X
+    columns = _rows(-(share_half - e), share_half - e, p["rough_stepover_mm"])[1:-1]  # from +X stepping -X
+
+    # The columns stop where they meet a boss, a lug or the back wall, and
+    # leave a piece standing beside each boss and a ridge between every two
+    # (#4749). So each level then runs along the walls, bosses and lugs at the
+    # finish pass's allowance, up the two end columns' own lines. In each
+    # inside corner it reaches on to CORNER_LEAVE_MM off both walls and back:
+    # the cutter roughs and finishes at one radius, so a corner left at the
+    # allowance would stand across the finish cutter's whole front.
+    bxl, by = -abs(bosses[0][0]), bosses[0][1]
+
+    def share_nodes(deep_level: bool, off: float) -> list[tuple[tuple[float, float], tuple[float, float] | None, bool]]:
+        """The cutter's centres ``off`` from the share's walls, conventional,
+        from the open face and back out to it: each move's end, its arc's
+        centre (``None``: a line) and whether it ends in an inside corner."""
+        R = boss_r + off
+        wall_x = share_half - off
+        back_y = back - off
+        y1 = by - math.sqrt(R * R - (wall_x - abs(bxl)) ** 2)
+        west, east = (bxl, by), (-bxl, by)
+        nodes: list[tuple[tuple[float, float], tuple[float, float] | None, bool]] = [
+            ((-wall_x, share_out), None, False), ((-wall_x, y1), None, True)]
+        if deep_level:
+            ly = lug_y_lo - off
+            dx = math.sqrt(R * R - (ly - by) ** 2)
+            nodes += [
+                ((bxl + dx, ly), west, True),
+                ((-lug_x_in, ly), None, False),
+                ((-lug_x_in + off, lug_y_lo), (-lug_x_in, lug_y_lo), False),
+                ((-lug_x_in + off, back_y), None, True),
+                ((lug_x_in - off, back_y), None, True),
+                ((lug_x_in - off, lug_y_lo), None, False),
+                ((lug_x_in, ly), (lug_x_in, lug_y_lo), False),
+                ((-bxl - dx, ly), None, True),
+            ]
+        else:
+            dx = math.sqrt(R * R - (back_y - by) ** 2)
+            nodes += [((bxl + dx, back_y), west, True), ((-bxl - dx, back_y), None, True)]
+        return [*nodes, ((wall_x, y1), east, True), ((wall_x, share_out), None, False)]
+
+    if 2 * CORNER_LEAVE_MM > setting["chip_load_mm_per_tooth"]:
+        raise ValueError(f"a share corner left {CORNER_LEAVE_MM} for the finish takes more than one tooth's advance")
+
+    def contour(deep_level: bool, off: float, reach: float | None = None) -> None:
+        """Cut along :func:`share_nodes`, the cutter already down at the first;
+        with ``reach``, on into each inside corner to that offset and back."""
+        nodes = share_nodes(deep_level, off)
+        corners = share_nodes(deep_level, off if reach is None else reach)
+        for (start, _c, _i), (end, centre, inside), (corner, _d, _j) in zip(nodes, nodes[1:], corners[1:]):
+            if centre is None:
+                bp.line(*end)
+            else:
+                bp.arc_ccw(start, end, centre)
+            if inside and reach is not None:
+                bp.line(*corner)
+                bp.line(*end)
     # Each column comes down in the air in front of the inner face, LEAD_MM
     # off it as file 06 has just cut it (one clamping, one zero, one tool:
     # the bar's width, placement and zero error are gone from that gap), and
@@ -680,44 +740,25 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     # 2026-12-21: the cutting feed wherever clearance is not proven).
     _agree(plan, "descent_slow_mm", SAFE_MM)
     cut_to: float | None = None
-    for z in shallow + deeper:
-        for x in columns:
-            top_y = y_end(x, z < lug_z - 1e-6, e)
-            if cut_to is None:
-                bp.plunge(x, share_out, z)
-            else:
-                bp.descend(x, share_out, cut_to, z)
-            bp.line(x, top_y)
-            bp.up()
-        cut_to = z
-    # Finish: the walls, bosses and lugs in one pass at the lug top (shallow)
-    # and one at the floor (deep), conventional.
-    R = boss_r + r
-    bxl, by = -abs(bosses[0][0]), bosses[0][1]
-    wall_x = share_half - r
-    back_y = back - r
-    y1 = by - math.sqrt(R * R - (wall_x - abs(bxl)) ** 2)
-    for z, deep_level in ((lug_z, False), (pocket_z, True)):
-        bp.plunge(-wall_x, share_out, z)
-        bp.line(-wall_x, y1)
-        if deep_level:
-            ly = lug_y_lo - r
-            dx = math.sqrt(R * R - (ly - by) ** 2)
-            bp.arc_ccw((-wall_x, y1), (bxl + dx, ly), (bxl, by))
-            bp.line(-lug_x_in, ly)
-            bp.arc_ccw((-lug_x_in, ly), (-lug_x_in + r, lug_y_lo), (-lug_x_in, lug_y_lo))
-            bp.line(-lug_x_in + r, back_y)
-            bp.line(lug_x_in - r, back_y)
-            bp.line(lug_x_in - r, lug_y_lo)
-            bp.arc_ccw((lug_x_in - r, lug_y_lo), (lug_x_in, ly), (lug_x_in, lug_y_lo))
-            bp.line(-bxl - dx, ly)
-            bp.arc_ccw((-bxl - dx, ly), (wall_x, y1), (-bxl, by))
-        else:
-            dx = math.sqrt(R * R - (back_y - by) ** 2)
-            bp.arc_ccw((-wall_x, y1), (bxl + dx, back_y), (bxl, by))
-            bp.line(-bxl - dx, back_y)
-            bp.arc_ccw((-bxl - dx, back_y), (wall_x, y1), (-bxl, by))
-        bp.line(wall_x, share_out)
+    # The walls and bosses are finished to the lug top in one pass before the
+    # levels below it: those reach into the corners beside the bosses, where
+    # the wall above must not still stand at its allowance. Then the walls,
+    # bosses and lugs in one pass at the floor; both conventional.
+    for deep_level, levels_, bottom_ in ((False, shallow, lug_z), (True, deeper, pocket_z)):
+        for z in levels_:
+            for x in [*columns, -(share_half - e)]:
+                if cut_to is None:
+                    bp.plunge(x, share_out, z)
+                else:
+                    bp.descend(x, share_out, cut_to, z)
+                if x in columns:
+                    bp.line(x, y_end(x, deep_level, e))
+                else:
+                    contour(deep_level, e, r + CORNER_LEAVE_MM)
+                bp.up()
+            cut_to = z
+        bp.plunge(-(share_half - r), share_out, bottom_)
+        contour(deep_level, r)
         bp.up()
     bp.lines.append(f"G0 Z{_f(CLAMP_RISE_MM)}")
     outer.lines += bp.lines
@@ -732,6 +773,26 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
     expect.append([name, "engagement", {"stock": bar_stock, "radius": r, "max_radial": None,
                                         "max_axial": shop_tool["em-3-8"]["flute_length_mm"], "cell": 0.1,
                                         "plunge_feed": em_plunge}])
+    # The share's finish meets only its declared stock: finish_wall_mm, and
+    # where a move ends in an inside corner, twice CORNER_LEAVE_MM of travel
+    # across the cutter's front, averaged like the rest over engagements'
+    # _RATE_MM. The arcs round the lugs' corners get the same: they turn on
+    # the corner itself, where engagements divides by a turn near no radius.
+    # One check a move, its window the move's own ends (the last rough level
+    # runs at the same Z, its ends outside every one), its stock the bar
+    # within a cutter's width of it.
+    import _gcode
+
+    for deep_level, z in ((False, lug_z), (True, pocket_z)):
+        nodes = share_nodes(deep_level, r)
+        for (start, _c, _i), (end, centre, inside) in zip(nodes, nodes[1:]):
+            window = tuple((_r(min(pair)), _r(max(pair))) for pair in zip(start, end))
+            near = tuple((max(lo, a - d_em), min(hi, b + d_em)) for (lo, hi), (a, b) in zip(bar_stock, window))
+            corner = 2 * CORNER_LEAVE_MM * d_em / _gcode._RATE_MM if inside or centre else 0.0
+            expect.append([name, "engagement", {
+                "stock": (*near, bar_stock[2]), "radius": r, "z": _r(z), "cut": "conventional",
+                "window": window, "max_radial": fw + corner, "cell": 0.1,
+            }])
     # The shank (its largest) passes clear of every wall the flutes (the
     # cutter's smallest) finished above it, at both ends and along the inner
     # face: a box over each end, the whole width (cnc.shank-clearance).
