@@ -13,7 +13,7 @@
   <path class="cutter" d="M280.9 64.5L280.9 149.9A19.0 4.6 0 0 0 319.1 149.9L319.1 64.5Z"/>
   <line class="leader" x1="430.0" y1="80.0" x2="300.0" y2="115.5"/>
   <circle class="leader-dot" cx="300.0" cy="115.5" r="2.0"/>
-  <text class="label" x="430.0" y="76.0">tap guide in the 1/2 in collet (spindle off)</text>
+  <text class="label" x="430.0" y="76.0">tap guide in the 1/2 in collet</text>
   <line class="leader" x1="430.0" y1="140.0" x2="390.0" y2="163.5"/>
   <circle class="leader-dot" cx="390.0" cy="163.5" r="2.0"/>
   <text class="label" x="430.0" y="136.0">T-handle tap wrench (schematic)</text>

@@ -25,12 +25,13 @@
 # boss's axis, replacing D5's .62 from the socket axis; the cross-screw
 # axis is .90 ±.03 below the boss top; each side rail's cope takes a #21
 # hole .50 deep on that axis and a pin through the boss into it sets the
-# boss at fit-up." Setups 13 and 14 cut them; at fit-up (Setup 16) the
+# boss at fit-up." Setups 12 and 14 cut them; at fit-up (Setup 16) the
 # index's #21 drill, shank first, is that pin; Setup 21 taps through.
 #
 # Every milled surface is NC (coordinator, option 1): cam.py writes the 23
 # files fr-top-frame-01 to -23. Pre-weld files hold the pieces in the vise,
-# Y0 the fixed jaw (13 and 14 the boss's axis, 15 the rail's top face);
+# Y0 the fixed jaw (12 and 13 the boss's axis); files 14 and 15 run on the
+# table, the vise off (14 Y0 the crossbar's middle, 15 the rail's inner side);
 # post-weld files hold the frame on 1-2-3 blocks with step clamps, and
 # every clamping after file 16 picks G54 up again on the E hole of the half
 # it cuts (the E holes are drilled in file 16, from the crossbar's sides,
@@ -74,14 +75,20 @@
 # not; Setup 10 writes it 1/8 in up to the 5/8 in parallels and Setup 11
 # 1/8 in back down to the 1/2 in. Z0, the blocks' top, stands from Op 560
 # through Setup 20: the bars and their four blocks stay put while the frame
-# is turned and rolled over on them. Setup 13 (the vise back on, every zero
-# taken on B1) sets the work stop (owner ruling 2026-11-24: "Yes, use the
+# is turned and rolled over on them. The bosses (Setup 12) run before the
+# crossbar's ends, while the vise still stands square from Setup 3 (owner
+# ruling 2026-12-21 (Pedro), #4726: "do now. Drill all four bosses before
+# the vise comes off for the crossbar"), so the vise goes on once and comes
+# off once. Setup 12 takes every zero anew on B1 (the 3/4 in parallels; the
+# boss's axis replaces the jaw's Y0 and the parallels' Z0, which nothing
+# uses again) and sets the work stop (owner ruling 2026-11-24: "Yes, use the
 # work stop for X0"; [parameters] stop_*) on B1's left end: B2-B4 go
 # against it for X0, keep Z0 (the axis on the parallels' edges) and move Y0
-# by half the logged Ø difference. Setup 14's first cope's Y0, the
+# by half the logged Ø difference. Setup 13 (the vise off) takes every zero
+# on CB and its blocks. Setup 14's first cope's Y0, the
 # upright's front face, stands for the other three. Taken again: every
-# other X0 (each piece placed anew by its sawn or faced ends), Setup 12's
-# zeros (vise off), Setup 14's X0 and Z0 at every cope.
+# other X0 (each piece placed anew by its sawn or faced ends), Setup 14's
+# X0 and Z0 at every cope.
 #
 # Stress-relief watch item (Q22/Q54): the faces are finished after a night
 # unclamped; the drift the welds can still leave is estimated at .0005-.0015
@@ -221,15 +228,15 @@ e_peck_mm = 6.35
 ream_peck_mm = 3.048
 knockout_peck_mm = 1.524
 tap21_peck_mm = 4.0
-# The jobber #21 (files 14, 15): the shop's #21 in plain carbon steel is
+# The jobber #21 (files 13, 15): the shop's #21 in plain carbon steel is
 # 1800 rpm x .002 (LittleMachineShop "Cutting Speeds", 1006-1026, 60-100
 # ft/min; AutoDrill "Suggested drilling feed rates", Stl, Carbon, read
-# 2026-11-20, as MHA-FR-01); standing 2.00 (file 14) or 2.25 (file 15) out
+# 2026-11-20, as MHA-FR-01); standing 2.00 (file 13) or 2.25 (file 15) out
 # of its holder, 12.6 or 14.2 diameters, it is held to the Irwin "Metal
 # Drilling" catalog's deep-hole table's deepest row (p. 3: speed less 40%, feed less 20%): 1100 rpm x
 # .0016 = 1.76 in/min; pecks of one diameter or less (tap21_peck_mm).
 tap21_feed_mm = 44.704
-# Setup 13 (Q64 A): the boss on the 3/4 parallels; its hole's axis this far
+# Setup 12 (Q64 A): the boss on the 3/4 parallels; its hole's axis this far
 # from its top end, the drawing's .90 plus the top's .060 allowance.
 boss_parallel_height_mm = 19.05
 boss_cross_from_top_mm = 24.384
@@ -242,7 +249,7 @@ boss_cross_from_top_mm = 24.384
 # (its top 7.64 mm under the axis at most, the bore's radius 6.55) and
 # inside the Ø (its underside 20.34 mm under it at most, R 22.23); cam.py
 # refuses a band that leaves either, and keeps every cutter
-# stop_clear_min_mm off the rod (programs 13 and 14).
+# stop_clear_min_mm off the rod (programs 12 and 13).
 stop_rod_dia_mm = 9.525
 stop_rod_top_min_mm = 0.635
 stop_rod_top_max_mm = 3.81
@@ -325,11 +332,11 @@ frame_x_mm = 445.0
 frame_y_mm = 268.986
 frame_rough_top_mm = 50.0
 # A step clamp's stud and nut stand at most this over the face its toe
-# bears on (each stud the shortest that takes its nut full: Setups 12 and
+# bears on (each stud the shortest that takes its nut full: Setups 13 and
 # 17-20 say so; the cam recipe's fixture check holds every file clear).
 clamp_top_mm = 50.8
-# Workholding the cam recipe's fixture check places (as Setups 12, 17 and
-# 19 and their pictures do): Setup 12's screw jacks from CB's ends, its
+# Workholding the cam recipe's fixture check places (as Setups 13, 17 and
+# 19 and their pictures do): Setup 13's screw jacks from CB's ends, its
 # blocks' inner ends and its two clamps' straps at CB's middle (owner
 # ruling 2026-12-07); Setups 17 and 19's side clamp studs outside the
 # frame's edge, Setups 18 and 20's rail clamp studs outside the rail's.
@@ -1189,7 +1196,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-top-frame-10-east-set-tap: `M6 T8`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file parks it over the #7 hole at the machine top."
+instruction = "Run fr-top-frame-10-east-set-tap: `M6 T8`, the tap guide in the 1/2 in collet, pointed end out; the file parks it over the #7 hole at the machine top."
 diagram = { file = "diagrams/p10.svg", alt = "File 10: EAST on its inner side in the vise; the 1/4-20 tap in the T-handle wrench in the #7 hole, the tap guide's spring point in the wrench's centre hole; the tap down to the gooseneck's axis (the gooseneck marked, drilled after welding)." }
 
 [[setups.operations]]
@@ -1211,7 +1218,7 @@ uses = ["probe", "parallels-6"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 12 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
+holding = "CB on its side on the 6 in 1/2 parallels (the thin set, ±3.00), its top against the fixed jaw, centred along the jaws. File 11 cuts each side only between the pocket's ends (±2.71; file 14 takes the side waste beyond them, round the gussets), so after the turn CB seats on its uncut side at its full 2-1/2, on the parallels' last .29 at each end: Z0 holds. Run once, then turn CB over end for end about Y and run again."
 zero = { offset = "`G54`", x = "midway between CB's ends", y = "the fixed jaw", z = "the parallels' top" }
 datum = "fr-top-frame-11. Z0 is {{setup.vise-east-west-rails-4}}'s 5/8 in parallels' top written 1/8 in down to these ({{op.probe-crossbar-side}})."
 diagram = { file = "diagrams/p11.svg", alt = "File 11, to scale: from above, CB on its side; the 1/2 in end mill's rows along Y between the pocket's ends, cutting the side down to the web, the ball the root along the flange; the parallels reaching past the pocket's ends." }
@@ -1253,47 +1260,6 @@ inspection = "After the second run: the web {{cad.crossbar_web_min_in:.3dot}}–
 gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_web_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crossbar_width_band_mm}}" }, { gauge = "calipers", band_mm = "{{cad.crossbar_pocket_length_band_mm}}" }]
 
 # ---------------------------------------------------------------- Setup 12
-[[setups]]
-id = "table-crossbars-ends-gussets"
-machine_kind = "other"
-title = "Table: the crossbar's ends, gussets and tongues (file 12)"
-uses = ["probe", "blocks-123", "step-clamps", "screw-jacks"]
-machine = "PM-30MV CNC / table, vise off"
-indexing = "none"
-machine_ref = "pm-30mv"
-# CB's middle over the middle T-slot keeps both ends' cuts inside the 180 mm
-# the spindle reaches behind the table's front edge (owner measurement
-# 2026-12-08; #4225), the clamps' studs in the front and rear T-slots clear
-# of the blocks.
-holding = "CB top up on two 1-2-3 blocks lying flat end to end under its middle (1 in up, 2 × 3 on the table, each 2 in along CB from the middle, the 3 in across it), under the web, CB's middle over the middle T-slot; two step clamps (3/8-16 studs in the front and rear T-slots beside the blocks, one on each side of CB, step blocks under their heels) at CB's middle, over the blocks' joint, each strap across from its own side, its toe on CB's top at its own edge; each stud the shortest that takes its nut full, standing no more than {{process.clamp_top_mm:in.2f}} above CB's top (the file crosses from one end to the other .50 above that). Not out toward the ends: the quill's collar, 4.24 across and 1.00 over the spindle nose, comes down over a clamp there while the ends are cut. Under each end, one of the two small screw jacks (.91 to 1.18 in: CB's underside is 1.00 up), its middle on CB's centre line {{process.cb_jack_from_end_mm:in.2f}} in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to CB before clamping."
-zero = { offset = "`G54`", x = "midway between CB's ends", y = "midway between its sides", z = "the blocks' top" }
-datum = "fr-top-frame-12."
-diagram = { file = "diagrams/p12.svg", alt = "File 12, to scale: from above, CB on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's rows in from CB's sides shaping the gussets and the tongue, through to below the blocks' top." }
-envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 9.525, 5.08], y_span_mm = ["{{process.crossbar_blank_width_mm}}", 9.525], work_top_mm = ["{{process.block_height_mm}}", "{{process.preweld_height_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
-vise_hold = "other"
-beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp_mm = [-7.9375, 7.9375], section_mm = { y = 25.146, z = 39.6875 } }
-
-[[setups.operations]]
-id = "probe-crossbar-ends"
-instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides at X−2.0000, clear of the straps; Z0 a block's top beside CB."
-instruction_detailed = "3D probe, ball .25 below CB's top: X0 midway between its ends, the left first (Reading a size). At X−2.0000, clear of the straps, Y0 midway between its near and far sides, the near first (Reading a size). Ball on a block's top beside CB: Z zero + setter reference."
-
-[[setups.operations]]
-id = "mill-crossbar-ends"
-speed_kind = "spindle"
-tool = "em-3-8"
-drilling = "none"
-sizing = "other"
-fluid = "mill"
-instruction = "Run fr-top-frame-12-crossbar-ends (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): at both ends, the side waste file 11 left beyond the pocket's ends, the gussets and the tongue in rows of .150 at most, from the end in to the gussets' ends, then from the pocket's end out along the gussets; every row enters from CB's side, none drops into the waste; levels of .125, through."
-settings = "endmill-carbide-3fl-3-8-1018-cf"
-milling_cuts = [
-  { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 3.81, traverse_mm = [-104.775, 104.775] },
-]
-inspection = "Gussets {{cad.crossbar_gusset_min_in:.3dot}}–{{cad.crossbar_gusset_max_in:.3dot}} (caliper); each tongue drops into a rail's land slot. If one binds: stop, note it in the logbook."
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}" }]
-
-# ---------------------------------------------------------------- Setup 13
 # Owner ruling 2026-12-07 (Pedro), verbatim: "Q64 A for MHA-FR-02: the
 # counterbores, #4 clearances and #21 far-wall holes are cut in each boss
 # before welding; each counterbore floor stands .66 from its own boss's
@@ -1309,15 +1275,15 @@ gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}
 [[setups]]
 id = "vise-bosss-cross-holes"
 machine_kind = "other"
-title = "Vise: each boss's cross holes, before welding (files 13, 14)"
+title = "Vise: each boss's cross holes, before welding (files 12, 13)"
 uses = ["probe", "parallels-6", "work-stop"]
 machine = "PM-30MV CNC, 6 in vise"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise back on the table, square to X as {{setup.vise-rails-crossbars-tops}}. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top ({{op.mill-boss-counterbore}} marks it). B2–B4: that end pushed against the work stop's rod, which B1 set ({{op.probe-boss-crest}})."
+holding = "Leave the vise on the table as {{setup.vise-crossbars-sides}} used it, square to X; take the 1/2 in parallels out. Each boss in turn (B1–B4): lying along the jaws, centred, on the 3/4 in pair of thin parallels (one against each jaw), gripped across its Ø; it rests on the parallels' inner edges, its crest .31 above the jaws. Either end to your left: that end becomes its top ({{op.mill-boss-counterbore}} marks it). B2–B4: that end pushed against the work stop's rod, which B1 set ({{op.probe-boss-crest}})."
 zero = { offset = "`G54`", x = "the boss's left end (its top): B1's touched, B2–B4's on the work stop", y = "the boss's axis", z = "the boss's axis" }
-datum = "fr-top-frame-13 and -14. B1 takes every zero. B2–B4: X0 on the work stop; Z0 stands (the axis, on the parallels' edges, rises .28 × half the Ø difference: under .0015 across the Ø's .010 band); Y0 moves by half the Ø difference (the axis lies half the Ø off the fixed jaw)."
-diagram = { file = "diagrams/boss-cross.svg", alt = "File 13, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end, the work stop's rod on that end, between the parallels (B1 sets it)." }
+datum = "fr-top-frame-12 and -13. B1 takes every zero anew. B2–B4: X0 on the work stop; Z0 stands (the axis, on the parallels' edges, rises .28 × half the Ø difference: under .0015 across the Ø's .010 band); Y0 moves by half the Ø difference (the axis lies half the Ø off the fixed jaw)."
+diagram = { file = "diagrams/boss-cross.svg", alt = "File 12, to scale: the boss in the vise on the 3/4 in parallels, the 5/16 end mill in the 3/8 collet at the Ø.350 counterbore's floor on its crest, .66 above the axis; from above, the counterbore .960 from the boss's left end, the work stop's rod on that end, between the parallels (B1 sets it)." }
 envelope = { x_span_mm = ["{{process.boss_faced_length_mm}}", 7.9375], y_span_mm = [44.45, 7.9375], work_top_mm = ["{{process.vise_bed_height_mm}}", 52.723], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", 6.07], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.cbore_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = 44.45, along_jaws_mm = "{{process.boss_faced_length_mm}}", part_height_mm = 44.45, parallel_height_mm = "{{process.boss_parallel_height_mm}}", overhang_mm = [-54.83, "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 # The boss gripped along its whole length between the jaws and the
@@ -1340,7 +1306,7 @@ tool = "em-5-16"
 drilling = "none"
 sizing = "other"
 fluid = "mill_hss"
-instruction = "Run fr-top-frame-13-boss-counterbore (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): the Ø.350 counterbore on the crest at X{{process.boss_cross_from_top_mm:in.4dot}}, in levels to its floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe, `G54` kept (Reading a size): .05 down in it, its middle in X and Y and its size along Y; then its floor's place on Z; probe out. Paint T on the left end: the boss's top from now on."
+instruction = "Run fr-top-frame-12-boss-counterbore (`M6 T14`, the 5/16 in end mill in the 3/8 collet, {{process.cbore_projection_mm:in.2f}} out; set 950): the Ø.350 counterbore on the crest at X{{process.boss_cross_from_top_mm:in.4dot}}, in levels to its floor {{cad.cross_counterbores_floor_from_axis_nominal_in:.3dot}} above the axis. When the file ends: console `M6 T99`, the 3D probe, `G54` kept (Reading a size): .05 down in it, its middle in X and Y and its size along Y; then its floor's place on Z; probe out. Paint T on the left end: the boss's top from now on."
 inspection = "Counterbore Ø{{cad.cross_counterbores_dia_min_in:.3dot}}–{{cad.cross_counterbores_dia_max_in:.3dot}} (its size along Y); its middle's X .9550–.9650, its Y within .005 of 0; its floor's place on Z {{cad.cross_counterbores_floor_from_axis_min_in:.3dot}}–{{cad.cross_counterbores_floor_from_axis_max_in:.3dot}}. Out: stop, note it in the logbook."
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.cross_counterbores_dia_band_mm}}" },
@@ -1359,7 +1325,7 @@ tool = "drill-4"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Run fr-top-frame-14-boss-cross (`M6 T15`, the #4 drill in the drill chuck, 1.25 out; set 1100): the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the 33/64 bore."
+instruction = "Run fr-top-frame-13-boss-cross (`M6 T15`, the #4 drill in the drill chuck, 1.25 out; set 1100): the clearance Ø{{cad.cross_clearances_dia_min_in:.3dot}}–{{cad.cross_clearances_dia_max_in:.3dot}} through the near wall into the 33/64 bore."
 diagram = { file = "diagrams/boss-cross-4.svg", alt = "{{op.drill-boss-clearance}}, to scale: the #4 in the drill chuck, 1.25 out, from the counterbore floor through the near wall into the 33/64 bore; from above, the hole .960 from the boss's left end, the work stop's rod on that end (B1 sets it)." }
 rpm = 1100
 feed = "3.3 in/min"
@@ -1383,7 +1349,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 drill in the drill chuck, 2.00 out; set 1100): on across the 33/64 bore and through the far wall, pecked .15, breaking out between the parallels. Unclamp; the next boss from {{op.probe-boss-crest}}."
+instruction = "Same file, `M6 T16` (the #21 drill in the drill chuck, 2.00 out; set 1100): on across the 33/64 bore and through the far wall, pecked .15, breaking out between the parallels. Unclamp; the next boss from {{op.probe-boss-crest}}. After B4: the work stop off."
 diagram = { file = "diagrams/boss-cross-21.svg", alt = "{{op.drill-boss-tap-hole}}, to scale: the #21 in the drill chuck, 2.00 out, down the #4 clearance, across the 33/64 bore and through the far wall, breaking out between the parallels; from above, the work stop's rod on the boss's left end (B1 sets it)." }
 rpm = 1100
 feed = "{{process.tap21_feed_mm:in.2f}} in/min"
@@ -1393,8 +1359,49 @@ milling_cuts = [
 hole_depth_mm = 15.7
 peck = { step_mm = 4.0, retract = "full" }
 
+# ---------------------------------------------------------------- Setup 13
+[[setups]]
+id = "table-crossbars-ends-gussets"
+machine_kind = "other"
+title = "Table: the crossbar's ends, gussets and tongues (file 14)"
+uses = ["probe", "blocks-123", "step-clamps", "screw-jacks"]
+machine = "PM-30MV CNC / table, vise off"
+indexing = "none"
+machine_ref = "pm-30mv"
+# CB's middle over the middle T-slot keeps both ends' cuts inside the 180 mm
+# the spindle reaches behind the table's front edge (owner measurement
+# 2026-12-08; #4225), the clamps' studs in the front and rear T-slots clear
+# of the blocks.
+holding = "Vise off the table: no later setup uses it. CB (from {{setup.vise-crossbars-sides}}) top up on two 1-2-3 blocks lying flat end to end under its middle (1 in up, 2 × 3 on the table, each 2 in along CB from the middle, the 3 in across it), under the web, CB's middle over the middle T-slot; two step clamps (3/8-16 studs in the front and rear T-slots beside the blocks, one on each side of CB, step blocks under their heels) at CB's middle, over the blocks' joint, each strap across from its own side, its toe on CB's top at its own edge; each stud the shortest that takes its nut full, standing no more than {{process.clamp_top_mm:in.2f}} above CB's top (the file crosses from one end to the other .50 above that). Not out toward the ends: the quill's collar, 4.24 across and 1.00 over the spindle nose, comes down over a clamp there while the ends are cut. Under each end, one of the two small screw jacks (.91 to 1.18 in: CB's underside is 1.00 up), its middle on CB's centre line {{process.cb_jack_from_end_mm:in.2f}} in from the end (under the bar's full body, clear of the through cut round the tongue), run up snug to CB before clamping."
+zero = { offset = "`G54`", x = "midway between CB's ends", y = "midway between its sides", z = "the blocks' top" }
+datum = "fr-top-frame-14."
+diagram = { file = "diagrams/p14.svg", alt = "File 14, to scale: from above, CB on its blocks, the two step clamps on the web, a screw jack under each end; at each end, the 3/8 in end mill's rows in from CB's sides shaping the gussets and the tongue, through to below the blocks' top." }
+envelope = { x_span_mm = ["{{process.crossbar_blank_length_mm}}", 9.525, 5.08], y_span_mm = ["{{process.crossbar_blank_width_mm}}", 9.525], work_top_mm = ["{{process.block_height_mm}}", "{{process.preweld_height_mm}}", "{{process.clamp_top_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}"], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.em_projection_mm}}"] }
+vise_hold = "other"
+beam = { axis = "x", hold = "cantilever", extent_mm = [-104.775, 104.775], clamp_mm = [-7.9375, 7.9375], section_mm = { y = 25.146, z = 39.6875 } }
+
+[[setups.operations]]
+id = "probe-crossbar-ends"
+instruction = "3D probe .25 below CB's top: X0 midway between its ends, Y0 midway between its sides at X−2.0000, clear of the straps; Z0 a block's top beside CB."
+instruction_detailed = "3D probe, ball .25 below CB's top: X0 midway between its ends, the left first (Reading a size). At X−2.0000, clear of the straps, Y0 midway between its near and far sides, the near first (Reading a size). Ball on a block's top beside CB: Z zero + setter reference."
+
+[[setups.operations]]
+id = "mill-crossbar-ends"
+speed_kind = "spindle"
+tool = "em-3-8"
+drilling = "none"
+sizing = "other"
+fluid = "mill"
+instruction = "Run fr-top-frame-14-crossbar-ends (`M6 T3`, the 3/8 in end mill {{process.em_projection_mm:in.2f}} out; set 2800): at both ends, the side waste file 11 left beyond the pocket's ends, the gussets and the tongue in rows of .150 at most, from the end in to the gussets' ends, then from the pocket's end out along the gussets; every row enters from CB's side, none drops into the waste; levels of .125, through."
+settings = "endmill-carbide-3fl-3-8-1018-cf"
+milling_cuts = [
+  { name = "crossbar ends", kind = "side", phase = "finish", cutter_dia_mm = 9.525, flutes = 3, axial_doc_mm = 3.175, radial_woc_mm = 3.81, traverse_mm = [-104.775, 104.775] },
+]
+inspection = "Gussets {{cad.crossbar_gusset_min_in:.3dot}}–{{cad.crossbar_gusset_max_in:.3dot}} (caliper); each tongue drops into a rail's land slot. If one binds: stop, note it in the logbook."
+gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.crossbar_gusset_band_mm}}" }]
+
 # ---------------------------------------------------------------- Setup 14
-# The pin hole of the owner's Q64 A (Setup 13's comment), in each side
+# The pin hole of the owner's Q64 A (Setup 12's comment), in each side
 # rail's cope after file 07, from the inner side as the cope is
 # (process.pin_from_inner_mm) and as far below the pre-weld top as the boss's
 # hole stands below the boss's (process.pin_from_pre_weld_top_mm; cam.py
@@ -1418,7 +1425,7 @@ machine_ref = "pm-30mv"
 # 2026-12-08): the plate facing away put the drill past that reach, facing
 # you put the foot's clamps within 10 mm of the bracket; turned a quarter
 # the pin holes lie 75-96 mm behind the front edge (#4225).
-holding = "Vise off. A 4 in angle plate on the table on its plain leg, its drilled leg up, turned a quarter so it stands along Y (the rail and the drill then sit over the table's middle, inside the spindle's reach): its face toward your right (+X), its foot to your left, centred on the middle T-slot and held down by two step clamps from the left, toes on the foot between its webs, one each side of the slot, both studs in the middle T-slot beyond the foot's free edge, the straps splayed to their toes. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along X, 1 in along Y), centred on the plate, its tapped 1 in face on the plate, bolted from the left by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table in front of the upright, the cope to be drilled up, its inner side flat on the upright's front face. First cope: its top face flush with the upright's right end, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about Y, its inner side still on the upright: its underside flush with that end, its top face toward the plate, .44 clear of it; EAST's hub stands past the end, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.89 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block lying on a 1 × 3 face (2 in up) on the table against the face flush with the upright's end (the top face, then the underside), the rail pressed square to it (no light between)."
+holding = "CB, its blocks, jacks and clamps off the table. A 4 in angle plate on the table on its plain leg, its drilled leg up, turned a quarter so it stands along Y (the rail and the drill then sit over the table's middle, inside the spindle's reach): its face toward your right (+X), its foot to your left, centred on the middle T-slot and held down by two step clamps from the left, toes on the foot between its webs, one each side of the slot, both studs in the middle T-slot beyond the foot's free edge, the straps splayed to their toes. Against its face the 7.00 rail upright stands on its end on the table, on edge (2 in along X, 1 in along Y), centred on the plate, its tapped 1 in face on the plate, bolted from the left by two 3/8-16 × 1-1/2 cap screws, 1.25 and 3.25 up. WEST, then EAST, each cope in turn: the rail on end on the table in front of the upright, the cope to be drilled up, its inner side flat on the upright's front face. First cope: its top face flush with the upright's right end, so EAST's hub stands .19 clear of the plate. Second cope: the rail turned end for end about Y, its inner side still on the upright: its underside flush with that end, its top face toward the plate, .44 clear of it; EAST's hub stands past the end, above the block. Two C-clamps across rail and upright, the upper centred .50 below the upright's top (.89 below the cope), the lower 5.30 up, above EAST's hub. Before tightening: a 1-2-3 block lying on a 1 × 3 face (2 in up) on the table against the face flush with the upright's end (the top face, then the underside), the rail pressed square to it (no light between)."
 zero = { offset = "`G54`", x = "the rail's top face at the first cope (the upright's right end); at the second, turned, the top face at X−1.5600, so the file's X−.7800 is .780 from it either way", y = "the rail's inner side (the upright's front face): taken at the first cope, standing for the rest", z = "the cope's deepest point" }
 datum = "fr-top-frame-15. Y0, taken at the first cope, stands for the other three: each rail's inner side is clamped flat to the bolted upright's front face, which does not move."
 diagram = { file = "diagrams/rail-pin.svg", alt = "File 15, to scale: from your left (the plate's side, looking along +X), the side rail on end on the table, its cope up, its inner side C-clamped to the 7.00 upright bolted to the angle plate, the plate, its foot and the two step clamps on the foot nearer you than the upright, the upper C-clamp .89 below the cope; the #21 in the ER16 chuck .50 into the cope's deepest point, .675 from the inner side; the section across the rail at the pin hole, .780 below the top face, the 1-2-3 block squaring it." }
@@ -1458,7 +1465,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from {{op.probe-side-cope-pin}}."
+instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2dot}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from {{op.probe-side-cope-pin}}."
 inspection = "The hole's bottom's place on Z (3D probe, Reading a size, a face's place): −.5274 to −.5474 (.49–.51 deep at full Ø: the ball rests .0374 below where full Ø ends). Short: run the file again; over: stop, note it in the logbook."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = [13.396, 13.904] }]
 rpm = 1100

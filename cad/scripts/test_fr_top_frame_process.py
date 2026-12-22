@@ -175,7 +175,7 @@ def _deepest_feed(ctx: dict, key: str) -> float:
         # The knockout from the top stopped short: the halves would not meet.
         ("fr-top-frame-22-top-rear", "ko_top_rear"),
         # The boss's #21 short of breaking out through its far wall (Q64 A).
-        ("fr-top-frame-14-boss-cross", "boss_tapdrill"),
+        ("fr-top-frame-13-boss-cross", "boss_tapdrill"),
         # The side rail's pin hole short of its .50 at full diameter.
         ("fr-top-frame-15-side-rail-pin", "pin_drill"),
     ],
@@ -215,7 +215,7 @@ def test_a_rapid_into_the_rail_tops_is_caught(ctx, tmp_path) -> None:
     ],
 )
 def test_a_stop_rod_band_off_the_boss_end_face_is_refused(key, value) -> None:
-    """Setup 13's B2-B4 take X0 on the work stop's rod: a band that puts its
+    """Setup 12's B2-B4 take X0 on the work stop's rod: a band that puts its
     tip off the end face (into the bore, or under the Ø) is refused."""
     plan = copy.deepcopy(PLAN)
     plan["parameters"][key] = value
@@ -224,13 +224,13 @@ def test_a_stop_rod_band_off_the_boss_end_face_is_refused(key, value) -> None:
 
 
 def test_a_drill_under_the_work_stop_rod_is_caught(ctx, tmp_path) -> None:
-    """The rod B1 sets lies left of X0 under the axis for files 13 and 14:
+    """The rod B1 sets lies left of X0 under the axis for files 12 and 13:
     the #21 plunged there instead of at its station meets it."""
     seeded = copy.deepcopy(ctx)
     lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "boss_tapdrill")
     lines[:] = [line.replace("X24.384", "X-6.000") for line in lines]
     _post(seeded, tmp_path)
-    found = _findings(seeded, tmp_path, "fr-top-frame-14-boss-cross")
+    found = _findings(seeded, tmp_path, "fr-top-frame-13-boss-cross")
     assert any(f.check == "keep_out" and "work stop's rod" in f.detail for f in found), found
 
 
@@ -250,9 +250,9 @@ def test_file_11_cutting_past_the_parallels_drops_the_turned_crossbar(ctx, tmp_p
     assert "support" in _checks_of(seeded, tmp_path, "fr-top-frame-11-crossbar-side")
 
 
-def test_file_12_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -> None:
-    """Codjiflo round 5: file 12 crossed from one end to the other under
-    Setup 12's clamp tops."""
+def test_file_14_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -> None:
+    """Codjiflo round 5: file 14 (12 then) crossed from one end to the other
+    under Setup 13's clamp tops."""
     p = PLAN["parameters"]
     hpw = p["preweld_height_mm"]
     high, low = f"Z{hpw + p['clamp_top_mm'] + RECIPE.CLEAR_MM:.3f}", f"Z{hpw + RECIPE.TABLE_CLEAR_MM:.3f}"
@@ -260,11 +260,11 @@ def test_file_12_crossing_its_clamps_below_their_tops_is_caught(ctx, tmp_path) -
     lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_ends")
     assert sum(high in line for line in lines) >= 3
     lines[:] = [line.replace(high, low) for line in lines]
-    assert "fixture" in _checks_of(seeded, tmp_path, "fr-top-frame-12-crossbar-ends")
+    assert "fixture" in _checks_of(seeded, tmp_path, "fr-top-frame-14-crossbar-ends")
 
 
-def test_file_12s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -> None:
-    """Codjiflo round 6 (P1): file 12's rows stepped in from each end along
+def test_file_14s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -> None:
+    """Codjiflo round 6 (P1): file 14's rows (12's then) stepped in from each end along
     the 45° gussets, each reaching nearer the middle than the one before
     into waste file 11 left: the 3/8 met about 9 of its 9.5 mm against the
     plan's 3.81, and after each hop over the crossbar dropped 3.13 into
@@ -292,7 +292,7 @@ def test_file_12s_rows_stepping_in_along_the_gussets_are_caught(ctx, tmp_path) -
     seeded = copy.deepcopy(ctx)
     next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == "crossbar_ends")[:] = old
     _post(seeded, tmp_path)
-    found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-12-crossbar-ends") if f.check == "engagement"]
+    found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-14-crossbar-ends") if f.check == "engagement"]
     assert any("radial > 3.810" in d for d in found), found[:3]
     assert any("plunges" in d for d in found), found[:3]
 
@@ -457,7 +457,7 @@ def test_every_jack_reaches_what_it_holds_up() -> None:
         "Setups 3-5: a jack screw on a block lying flat, under a rail": (
             p["vise_bed_height_mm"] + p["parallel_height_mm"] - flat, screw),
         "Setup 10: a small screw jack on the vise bed, under a web": (web_gap, small),
-        "Setup 12: a small screw jack under the crossbar's end": (flat, small),
+        "Setup 13: a small screw jack under the crossbar's end": (flat, small),
         "Setups 17, 19: a jack screw under a boss's top rim": (on_end - s["boss_top_proud"], screw),
         "Setups 17-20: a jack screw under a rail": (on_end, screw),
         "Setup 18: a jack screw under a boss's bottom rim": (
@@ -574,16 +574,33 @@ def test_each_vise_hold_states_the_pieces_as_held(ctx) -> None:
     assert stated == {}
 
 
+def test_the_vise_comes_off_once_and_the_files_run_in_order() -> None:
+    """Owner ruling 2026-12-21 (#4726): the bosses are drilled while the vise
+    still stands from Setup 3, so no vise setup follows one with the vise
+    off (it would need the vise back on and indicated again). The files run
+    in their numbers' order, the crossbar's ends (14) after its sides (11)."""
+    mill = [s for s in PLAN["setups"] if s.get("machine_ref") == "pm-30mv"]
+    on = ["6 in vise" in s["machine"] for s in mill]
+    assert on == sorted(on, reverse=True) and True in on and False in on
+    runs = [
+        program
+        for setup in PLAN["setups"]
+        for op in setup.get("operations", ())
+        for program in re.findall(r"\bRun (fr-top-frame-\d\d-[a-z0-9-]+)", op.get("instruction", ""))
+    ]
+    assert list(dict.fromkeys(runs)) == [program for program, _ops in RECIPE.PROGRAMS]
+
+
 def test_every_mill_vise_setup_declares_a_structured_vise_hold(ctx) -> None:
     """Every PM 6 in vise setup in the plan is screened by vise_holding
-    (#4265), including Setup 13 (boss cross holes on 3/4 in parallels)."""
+    (#4265), including Setup 12 (boss cross holes on 3/4 in parallels)."""
     vise_setups = [
         setup for setup in PLAN["setups"] if "6 in vise" in setup.get("machine", "")
     ]
     assert len(vise_setups) == 10
     assert [s["title"] for s in vise_setups if not isinstance(s.get("vise_hold"), dict)] == []
     s, p = _pieces(), PLAN["parameters"]
-    setup = _setup("files 13, 14")
+    setup = _setup("files 12, 13")
     hold, envelope = setup["vise_hold"], setup["envelope"]
     vise = SHOP["workholding"]["vise-pm-6"]
     boss_dia = 2 * s["boss_r"]
@@ -607,13 +624,13 @@ def test_every_mill_vise_setup_declares_a_structured_vise_hold(ctx) -> None:
     assert axis_over_bed < vise["jaw_height_mm"]
     assert axis_over_bed - s["boss_r"] > 0.0
     assert _param(envelope["work_top_mm"][-1]) == pytest.approx(axis_over_bed + s["boss_r"], abs=0.01)
-    depth_14 = next(
+    depth_13 = next(
         kwargs["z_min"]
         for program, check, kwargs in RECIPE.expectations(ctx)
-        if program == "fr-top-frame-14-boss-cross" and check == "depth"
+        if program == "fr-top-frame-13-boss-cross" and check == "depth"
     )
-    assert axis_over_bed + depth_14 > 0.0
-    assert _param(envelope["deepest_cut_mm"][-1]) == pytest.approx(axis_over_bed + depth_14, abs=0.02)
+    assert axis_over_bed + depth_13 > 0.0
+    assert _param(envelope["deepest_cut_mm"][-1]) == pytest.approx(axis_over_bed + depth_13, abs=0.02)
 
 
 _SVG = "{http://www.w3.org/2000/svg}"
