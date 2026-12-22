@@ -49,8 +49,8 @@
 # screw heads, and the full Ø1.008 bore interpolated on the split line with
 # the 1/2 in carbide end mill (sh-column-clamp-13-pair-bore;
 # sh-column-clamp-14-bore-open opens it if the gauge reads it small), gauged
-# with the telescoping gauges. Setup 11 (two 1-1/4 in parallels; work stop
-# back on the left against the far end): .020 faced off the back's mating
+# with the telescoping gauges. Setup 11 (two 1-1/4 in parallels; the work
+# stop still on the right, against N): .020 faced off the back's mating
 # face (sh-column-clamp-back-15-face-off; .685 -> .665), the drawing's gap
 # between the halves. Setup 12: inspect, the one
 # edge break, black enamel: the owner's Rust-Oleum Flat Black 376855 (owner
@@ -105,8 +105,8 @@
 # Setup 6's Z0 (the 1/2 in parallels: Setup 5's Z0 was each blank's own top)
 # and X0 (the rod moves to the seam), Setup 7's X0, Setup 9's X0 (the stop
 # moves to the front's N end; Setup 8 keeps every zero of Setup 7), every
-# pair's X0 in Setup 10, and Setup 11's X0 (the stop moves back to the far
-# end) and Z0 (the back's own face).
+# pair's X0 in Setup 10, and Setup 11's X0 (the back's N end, the
+# stop's base still on the right) and Z0 (the back's own face).
 #
 # Tapping: FluidNC cannot rigid-tap (owner, Pedro, 2026-11-17). The tap is
 # guided by the Fisher spring tap guide in the 1/2 in R8 collet (owner, Pedro,
@@ -528,7 +528,7 @@ centre_drill_oal_mm = 47.625
 # (agent's recommendation)."): the owned HHIP 3900-2125 (cad/config/
 # shop-equipment/ fixtures.work-stop-hhip-3900-2125, rod 3/8 x 10 in) on the
 # table, its rod lying between the jaws against the blank's X0 end (left end
-# in Setups 2–8, 11; right end in Setup 9), set on a setup's first blank
+# in Setups 2–8; right end in Setups 9 and 11), set on a setup's first blank
 # (or first pair in Setup 6) after its touch-offs; every later blank/pair is
 # pushed against it and takes no X0 touch-off. The rod's top is set no higher
 # than stop_rod_top_max_mm (.440) above the parallels' top, and no cutter comes
@@ -1195,7 +1195,7 @@ holding = "The bolted pair in the vise: the back's outside face against the FIXE
 serves = ["front", "back"]
 programs = ["sh-column-clamp-13-pair-bore", "sh-column-clamp-14-bore-open"]
 zero = { offset = "`G54`", x = "the two N ends (flush, on the LEFT), the pair to +X", y = "the split line, +Y toward the fixed jaw (the back)", z = "the parallels' top (both B faces)" }
-datum = "Program sh-column-clamp-13-pair-bore. The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Every pair: X0 touched again on its N ends; Y0 written in off the fixed jaw by that back's mean depth. Z0 is written in before the first pair and stands for the others (the same 1 in parallels)."
+datum = "Program sh-column-clamp-13-pair-bore. The bore at X {{cad.bore_location_in:.3f}} in, Y0. No work stop here. Its rod slid out clear of the jaws, its base stays off the vise's RIGHT end. Every pair: X0 touched again on its N ends; Y0 written in off the fixed jaw by that back's mean depth. Z0 is written in before the first pair and stands for the others (the same 1 in parallels)."
 diagram = { file = "diagrams/pair.svg", alt = "From above: the fixed jaw on the back's outside face, the back, the split line, the front, the two screw heads on the front's bar face with the 1-2-3 block between them against the moving jaw; one parallel along the front against the block, one along the back stopped short of the bore and running on left past the N ends, Z0 on the parallels' top; the 1/2 in end mill interpolates the full bore on the split line." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.pair_depth_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{cad.height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.pair_parallel_height_mm}}", "{{process.bore_tip_height_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.bore_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{process.pair_jaw_span_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.height_mm}}", parallel_height_mm = "{{process.pair_parallel_height_mm}}", overhang_mm = ["{{process.vise_pair_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
@@ -1300,17 +1300,17 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "The back alone, on a 1-1/4 in parallel against each jaw ({{setup.outside-faces}}'s; {{setup.seat-check-pair-bore}}'s 1 in parallels out): the outside face down, B against the FIXED jaw, gripped on B and the top, centred; the mating face up, the half bore open upward, the far end at the LEFT (N at the RIGHT). Close the vise, then tap it down onto both parallels after the final tightening."
 programs = ["sh-column-clamp-back-15-face-off"]
-zero = { offset = "`G54`", x = "the LEFT end (far end), the part to +X", y = "the fixed jaw's face (B)", z = "the mating face as it stands" }
+zero = { offset = "`G54`", x = "the RIGHT end (N), the part to −X", y = "the fixed jaw's face (B)", z = "the mating face as it stands" }
 datum = "Program sh-column-clamp-back-15-face-off. First back only: Y0 is written back onto the fixed jaw from {{setup.seat-check-pair-bore}}'s split line. Each later back: against the work stop, then Z0 again (it is taken on the back's own face); X0 and Y0 stand."
-diagram = { file = "diagrams/face-off.svg", alt = "Across the jaws and from above: the back lying on two 1-1/4 in parallels, outside face down, bottom face B at the fixed jaw, the half bore open upward, the jaw tops a little over 1/8 in under the cut; the 1/2 in end mill faces {{cad.grip_offset_in:.3dot}} off the mating face. From above: the work stop's rod against the LEFT (far) end, N at the right." }
+diagram = { file = "diagrams/face-off.svg", alt = "Across the jaws and from above: the back lying on two 1-1/4 in parallels, outside face down, bottom face B at the fixed jaw, the half bore open upward, the jaw tops a little over 1/8 in under the cut; the 1/2 in end mill faces {{cad.grip_offset_in:.3dot}} off the mating face. From above: the work stop's rod against the RIGHT end (N), the far end at the left." }
 envelope = { x_span_mm = ["{{cad.width_mm}}", "{{process.face_cutter_dia_mm}}", 5.08], y_span_mm = ["{{cad.height_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.pre_face_depth_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.riser_height_mm}}", "{{cad.depth_mm}}"], longest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.weldon_holder_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.height_mm}}", along_jaws_mm = "{{cad.width_mm}}", part_height_mm = "{{cad.pre_face_depth_mm}}", parallel_height_mm = "{{process.riser_height_mm}}", overhang_mm = ["{{process.vise_lying_inset_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "machined", moving_jaw_face = "machined", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.width_mm}}"], clamp_mm = [0, "{{cad.width_mm}}"], section_mm = { y = "{{cad.height_mm}}", z = "{{cad.pre_face_depth_mm}}" }, vise_left = "start" }
 
 [[setups.operations]]
 id = "probe-back-mating"
-instruction = "3D probe. First back only: `G54` X0 LEFT end (far end); Y0 back on the fixed jaw (B), written in. Every back: Z0 mating face on far-end corner pad clear of the far ear hole (SHORT back: Z0 {{process.short_face_raise_mm:in.3dot}} higher)."
-instruction_detailed = "3D probe. First back only (later backs: X0 and Y0 stand; never rewrite Y): Zero tab X, corner BL: on the LEFT end (far end); Y0 back from the last pair's split line to the fixed jaw's face: `G10 L20 P1 Y<the DRO Y − the mean written for the last pair>` (skip it if this session's Session check already set Y0 on the fixed jaw). Every back: raise Z; MDI `G0 X.1000 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore); ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}) and Setter reference with current tool. Probe out."
+instruction = "3D probe. First back only: `G54` X0 RIGHT end (N); Y0 back on the fixed jaw (B), written in. Every back: Z0 mating face on far-end corner pad clear of the far ear hole (SHORT back: Z0 {{process.short_face_raise_mm:in.3dot}} higher)."
+instruction_detailed = "3D probe. First back only (later backs: X0 and Y0 stand; never rewrite Y): Zero tab X, corner BR: on the RIGHT end (N), from the right; Y0 back from the last pair's split line to the fixed jaw's face: `G10 L20 P1 Y<the DRO Y − the mean written for the last pair>` (skip it if this session's Session check already set Y0 on the fixed jaw). Every back: raise Z; MDI `G0 X-1.7900 Y-.1200` (far-end corner pad, clear of the #8-32 tap exit and half bore); ball over the pad: Z zero + setter reference. SHORT back: then `G10 L20 P1 Z<the DRO Z − {{process.short_face_raise_mm:in.3dot}}>` (takes {{process.short_face_off_mm:in.3dot}}) and Setter reference with current tool. Probe out."
 
 [[setups.operations]]
 id = "set-stop-face-off"
@@ -1318,7 +1318,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "Work stop, its base moved back to the table off the vise's LEFT end (from {{setup.fronts-drill}}'s RIGHT end): its rod's tip on the blank's LEFT end (far end)."
+instruction = "Work stop (base still off the vise's RIGHT end from {{setup.fronts-drill}}): its rod's tip on the back's RIGHT end (N)."
 inspection = "Rod's top <= {{process.stop_rod_top_max_mm:in.3dot}} above the parallels' top (depth rod beside it)."
 gauge_checks = [{ gauge = "calipers", band_mm = [0, "{{process.stop_rod_top_max_mm}}"] }]
 

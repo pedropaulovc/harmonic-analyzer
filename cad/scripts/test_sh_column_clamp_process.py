@@ -252,17 +252,18 @@ def test_squaring_sequence_uses_vise_rod_before_flat_parallel_clamping(context) 
     # Setup 11 Z0 probe stays clear of the worst-case far #8-32 tapped exit,
     # fixed jaw, far end, and half-bore.
     face_off = by_title["Backs: face the grip offset off the mating face"]
-    m = re.search(r"G0 X([.\d]+) Y(-?[.\d]+)", face_off["operations"][0]["instruction_detailed"])
+    m = re.search(r"G0 X-([.\d]+) Y(-?[.\d]+)", face_off["operations"][0]["instruction_detailed"])
     assert m, "Setup 11 Z0 probe G0 coordinate missing"
     px_in, py_in = float(m.group(1)), float(m.group(2))
     probe_r_in = 0.0571
     tap_major_r_in = 0.164 / 2
-    # Clear of far end (X=0) and fixed jaw (Y=0)
-    assert px_in - probe_r_in > 0.02
+    # X0 is N, so the far end stands at the width: clear of it on the
+    # shortest back (width_min 1.880), and of the fixed jaw (Y=0).
+    assert 1.880 - px_in - probe_r_in > 0.02
     assert -py_in - probe_r_in > 0.04
-    # Clear of worst-case far tapped hole (width_min 1.880 - ear_far_max 1.638 - wander .0035 = .2385;
+    # Clear of worst-case far tapped hole (ear_far_max 1.638 + wander .0035 = 1.6415 from N;
     # ear_y_min .311 - wander .0035 = .3075; the tap's wander over the .670 deepest back)
-    hole_dist = ((px_in - 0.2385) ** 2 + (py_in - (-0.3075)) ** 2) ** 0.5
+    hole_dist = ((px_in - 1.6415) ** 2 + (py_in - (-0.3075)) ** 2) ** 0.5
     assert hole_dist > probe_r_in + tap_major_r_in + 0.02
     # Every hand-authored diagram with a work stop uses class="stop-rod".
     diag_dir = _process_plans.plan_path(STEM).parent / "diagrams"
@@ -497,13 +498,13 @@ def test_no_cutter_comes_within_the_promised_clearance_of_the_work_stop(
     assert [box["z_top"] for box in rods["sh-column-clamp-03-height"]] == [
         pytest.approx(top)
     ]
-    # Work stop is on the right only for the fronts' holes (Setup 9), on the
-    # left for Setups 2-8 (the outside faces and the backs' holes) and 11
-    # (back face-off against the far end).
+    # The stop's base moves once: on the left through Setup 8 (the outside
+    # faces and the backs' holes), on the right from the fronts' holes
+    # (Setup 9), also for the backs' face-off (Setup 11), against N.
     assert rods["sh-column-clamp-front-11-spot"][0]["x"][0] == 0.0
     assert rods["sh-column-clamp-front-12-drill"][0]["x"][0] == 0.0
-    for name in ("sh-column-clamp-06-face", "sh-column-clamp-back-08-drill",
-                 "sh-column-clamp-back-15-face-off"):
+    assert rods["sh-column-clamp-back-15-face-off"][0]["x"][0] == 0.0
+    for name in ("sh-column-clamp-06-face", "sh-column-clamp-back-08-drill"):
         assert rods[name][0]["x"][1] == 0.0, name
     # A rod set .068 higher than the plan allows is under Setup 4's top-face
     # cut at .630, the lowest facing cut over it since the back's face-off

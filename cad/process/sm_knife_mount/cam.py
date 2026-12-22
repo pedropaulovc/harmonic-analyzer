@@ -38,7 +38,7 @@ Work frames (G54), each set in its setup:
 - sm-knife-mount-02-bottom: X0 the S end (the left), Y0 the fixed jaw (K), Z0 the faced underside U.
 - sm-knife-mount-03-front: X0 the S end (the left), Y0 the fixed jaw (U), Z0 the parallels' top (K).
 - sm-knife-mount-04-s-end: X0 the underside U, Y0 the fixed jaw (F), Z0 the faced S end.
-- sm-knife-mount-05-width: X0 the underside U (the right), Y0 the fixed jaw (F), Z0 the
+- sm-knife-mount-05-width: X0 the underside U (the left), Y0 the fixed jaw (K), Z0 the
   parallels' top (S).
 - sm-knife-mount-06-top-holes, sm-knife-mount-07-stud-tap: X0 the S end, Y0 the fixed jaw (F), Z0 the parallels' top (U):
   sm-knife-mount-05-width's Z0 lowered by the parallels' nominal step (`G10`).
@@ -47,8 +47,8 @@ Work frames (G54), each set in its setup:
 
 Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
 use the work stop for X0"): in Setups 2-7 the owned work stop's rod lies
-between the jaws against the face X0 names (S on the left in Setups 2-4, set
-once; U on the left in Setup 5 and on the right in Setup 6; S on the left in
+between the jaws against the face X0 names, always on the left (S in Setups
+2-4, set once; U in Setups 5 and 6, set in each; S in
 Setup 7), so only a setup's first piece takes an X0 touch-off. The rod is a
 keep-out of every program but the bore's and the tap file, with the plan's
 clearance above its highest top (``_stop_rod``). sm-knife-mount-08-bore takes
@@ -721,8 +721,8 @@ def context(
         "front": _frame([raw_s, g["under"], g["back"]], [0, -1, 0], [0, 0, 1]),
         # Upright, S up, F at the fixed jaw, U at the left.
         "s_end": _frame([g["s_end"], g["under"], g["front"]], [0, 0, 1], [1, 0, 0]),
-        # Upright, S down, F at the fixed jaw, U at the right (X0).
-        "n_end": _frame([g["s_end"], g["under"], g["front"]], [0, 0, 1], [-1, 0, 0]),
+        # Upright, S down, K at the fixed jaw, U at the left.
+        "n_end": _frame([g["s_end"], g["under"], g["back"]], [0, 0, -1], [-1, 0, 0]),
         # On edge, U down, F at the fixed jaw, S at the left.
         "top": _frame([g["s_end"], g["under"], g["front"]], [0, 0, 1], [0, 1, 0]),
         # Lying, K down, S at the fixed jaw, A at the left.
@@ -738,7 +738,7 @@ def context(
         ("underside", suk, (1, 2)),
         ("front", suk, (1, 2)),
         ("s_end", suf, (0, 1, 2)),
-        ("n_end", suf, (0, 1, 2)),
+        ("n_end", suk, (0, 1, 2)),
         ("top", suf, (0, 1, 2)),
         ("bore", sak, (0, 1, 2)),
     ):
@@ -753,7 +753,7 @@ def context(
         "underside": ((0.0, l_max), (-front_top, 0.0), (-(w_max - under_skim), under_skim)),
         "front": ((0.0, l_max), (-top_top, 0.0), (0.0, front_top)),
         "s_end": ((0.0, top_top), (-depth, 0.0), (-(l_max - end_skim), end_skim)),
-        "n_end": ((-top_top, 0.0), (-depth, 0.0), (0.0, end_top)),
+        "n_end": ((0.0, top_top), (-depth, 0.0), (0.0, end_top)),
         "top": ((0.0, width), (-depth, 0.0), (0.0, top_top)),
         "bore": ((0.0, height), (-width, 0.0), (0.0, depth)),
     }
@@ -923,7 +923,7 @@ def context(
         "n_end": (
             width_levels,
             end_top,
-            run((-top_top, 0.0)),
+            run((0.0, top_top)),
             stations((-depth, 0.0)),
             (-depth, 0.0),
             top_top,
@@ -1112,7 +1112,7 @@ def context(
             (-top_top, -(w_min - under_skim)),
         ),
         "s_end": jaws(end_grip - (l_min - end_skim), (0.0, top_top), (-depth, -depth)),
-        "n_end": jaws(width_grip, (-top_top, 0.0), (-depth, -depth)),
+        "n_end": jaws(width_grip, (0.0, top_top), (-depth, -depth)),
         "top_face": jaws(edge_grip, (0.0, width), (-depth, -depth)),
         "bore": jaws(lying_grip, (0.0, height), (-width, -width)),
     }
@@ -1120,8 +1120,8 @@ def context(
     # Setups 2-4 (set over Setup 2's 1-3/8 in parallels, Setup 4's again, and
     # left there for Setup 3, whose 3/4 in parallels stand lower; the thinnest
     # bar or narrowest piece puts the parallels highest under a faced Z0), U
-    # on the left in Setup 5 and on the right in Setup 6, S on the left in
-    # Setup 7. The bore (Setup 8) has none.
+    # on the left in Setups 5 and 6, S on the left in Setup 7. The bore
+    # (Setup 8) has none.
     lying_step = p["broad_parallel_height_mm"] - p["parallel_height_mm"]
     keep["back_face"].append(_stop_rod(p, -1, (-w_max, 0.0), -(t_min - back_skim)))
     keep["underside"].append(
@@ -1129,7 +1129,7 @@ def context(
     )
     keep["front_face"].append(_stop_rod(p, -1, (-top_top, 0.0)))
     keep["s_end"].append(_stop_rod(p, -1, (-depth, 0.0), -(l_min - end_skim)))
-    keep["n_end"].append(_stop_rod(p, 1, (-depth, 0.0)))
+    keep["n_end"].append(_stop_rod(p, -1, (-depth, 0.0)))
     keep["top_face"].append(_stop_rod(p, -1, (-depth, 0.0)))
     top_keep = keep["top_face"] + parallels((0.0, width), (-depth, -depth))
     bore_keep = keep["bore"] + parallels((0.0, height), (-width, -width))
