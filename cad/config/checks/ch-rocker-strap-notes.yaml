@@ -1,0 +1,9 @@
+# What fails past each numeric check ch_rocker_strap_notes asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "REF_HOLE_ARM_SPARE"
+    kind: gap
+    reason: "a #47 reference hole misses its MHA-CH-06 coordinate"
+    source: "MHA-CH-06 prints the holes 1.00 and .11 from its bore at .XX (+/-.010); this sheet's .XXX (+/-.005) from the hub hole, half the greatest BOND_CLEARANCE (.0015) and half the hub O.D.'s .004 position zone leave .0015"
+    basis: worst_case

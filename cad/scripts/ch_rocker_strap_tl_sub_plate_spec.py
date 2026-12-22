@@ -7,7 +7,9 @@ strip, its fence and end stop milled integral with it (the top is milled down
 round them). Four Mitee-Bite Pitbull edge clamps MHA-CH-13-TL-VN-50 sit in
 pockets with #4-40 taps; the #10-32 hub screw MHA-CH-13-TL-VN-51 runs into
 the tap under the hub counterbore, the drill's and reamer's relief (owner
-rulings 2026-11-17 and 2026-11-30).
+rulings 2026-11-17 and 2026-11-30). Two blind reliefs beside it take the tips
+of the #47 drill through the strap's reference holes (owner ruling 2026-12-21,
+#4725).
 
 Model frame = the strap programs' G54 (``cad/process/ch_rocker_strap``):
 X0 the end stop's face, Y0 the fence's face, Z0 the plate top the strap's
@@ -25,8 +27,11 @@ from __future__ import annotations
 import math
 
 import _config
+from _inch_wall_limits import WALL_TARGET_MM
 from _hole_spec import TAP_DRILL_MM, THREAD_MAJOR_MM, HoleSpec
 from _printed_tolerance import (
+    drilled_oversize_mm,
+    drilled_undersize_mm,
     edge_break_chamfer_mm,
     edge_break_radius_mm,
     printed_band_mm,
@@ -183,6 +188,35 @@ HUB_THREAD_ROW = f"{HUB_TAP_THREAD.removeprefix('#')} UNF"
 # the clamp taps'.
 HUB_THREAD_LABEL = f"{HUB_TAP_THREAD} Tapped Hole"
 
+# --- Reference-hole reliefs (owner ruling 2026-12-21, #4725) ------------------------
+# Blind, flat-bottomed, one under each of the strap's two #47 reference holes
+# as the blank lies on the plate: 1.00 either side of the hub hole and .11
+# past it from the fence. The drill leaves the strap into air, so it neither
+# marks the plate nor drags tape into the hole. Ø.125, no larger: the tape
+# the relief takes from under the strap is tape the last outline cut needs.
+REF_RELIEF_OFFSET_X = 25.4  # 1.00 either side of the hub hole
+REF_RELIEF_X: tuple[float, ...] = (
+    HUB_X - REF_RELIEF_OFFSET_X,
+    HUB_X + REF_RELIEF_OFFSET_X,
+)
+REF_RELIEF_Y = -28.194  # 1.11 from Y0
+REF_RELIEF_DEPTH = 3.048  # .12
+REF_RELIEF_SPEC = HoleSpec(
+    "drilled_fractional",
+    "1/8",
+    end="blind",
+    depth_mm=REF_RELIEF_DEPTH,
+    drill_angle_deg=180.0,
+)
+REF_RELIEF_DIA = 3.175  # .125, the 1/8 end mill plunged
+REF_RELIEF_DIA_PLACES = 3
+REF_RELIEF_DEPTH_PLACES = 2
+# The title block's drilled-hole row.
+REF_RELIEF_DIA_BAND = (
+    drilled_oversize_mm(unit=UNIT),
+    -drilled_undersize_mm(unit=UNIT),
+)
+
 # --- Strap-plan mirrors (asserted against plan.toml in the plan test) -------------
 PLAN_HUB_X = 152.4
 PLAN_HUB_Y = 25.4  # the plan's distance toward the operator from Y0
@@ -191,6 +225,9 @@ PLAN_FENCE_NOTCH_OUTER = 150.0
 PLAN_FENCE_NOTCH_DEPTH = 4.0
 PLAN_DRILL_TIP_Z = -4.0
 PLAN_REAM_TIP_Z = -4.0
+PLAN_REF_DRILL_TIP_Z = -1.1
+PLAN_X_STOP_TOLERANCE = 0.5
+PLAN_REF_HOLE_DIA_MAX = 2.0955  # #47 at the drilled-hole row's largest
 PLAN_RELIEF_FLOOR_CLEARANCE = 0.5
 # The finished strap's thinnest top (ch_rocker_arm_spec ARM_THICKNESS less its
 # band, .097): the face cutter's lowest pass in Setups 2-3 (no tape under).
@@ -366,6 +403,37 @@ if HUB_CBORE_TIP_CLEARANCE_MIN <= TIP_FLOOR_READING:
         "the strap's hub drill or reamer tip can reach the counterbore floor"
     )
 
+# The reliefs' floors, at their shallowest, against the #47 drill's tip by the
+# plan's own floor clearance, and their walls against the drill, by the most
+# the blank may lie off the end stop.
+REF_RELIEF_TIP_CLEARANCE_MIN = REF_RELIEF_DEPTH - XX + PLAN_REF_DRILL_TIP_Z
+if REF_RELIEF_TIP_CLEARANCE_MIN < PLAN_RELIEF_FLOOR_CLEARANCE:
+    raise AssertionError("the #47 drill's tip can reach a reference relief's floor")
+REF_RELIEF_WALL_CLEARANCE_MIN = (
+    REF_RELIEF_DIA + REF_RELIEF_DIA_BAND[1] - PLAN_REF_HOLE_DIA_MAX
+) / 2.0
+if REF_RELIEF_WALL_CLEARANCE_MIN < PLAN_X_STOP_TOLERANCE:
+    raise AssertionError("a blank off its stop puts the #47 drill into the plate")
+# The plate left between a relief and the nearest cut beside it: the hub
+# counterbore or a clamp pocket, all at their printed limits.
+REF_RELIEF_WALL_MIN = (
+    min(
+        math.dist((x, REF_RELIEF_Y), centre) - half
+        for x in REF_RELIEF_X
+        for centre, half in (
+            ((HUB_X, HUB_Y), (HUB_CBORE_DIA + HUB_CBORE_BAND[0]) / 2.0),
+            *(
+                ((s, POCKET_NEAR_WALL_Y), (POCKET_LENGTH + XX) / 2.0)
+                for s in CLAMP_STATIONS
+            ),
+        )
+    )
+    - (REF_RELIEF_DIA + REF_RELIEF_DIA_BAND[0]) / 2.0
+    - 2.0 * XX
+)
+if REF_RELIEF_WALL_MIN < WALL_TARGET_MM:
+    raise AssertionError("a reference relief thins the plate beside the hub or a clamp")
+
 # --- Printed grid (rule 3) ------------------------------------------------------------
 PRINTED_PLACES: tuple[tuple[float, int], ...] = (
     (-LEFT_END_X, 1),
@@ -386,6 +454,10 @@ PRINTED_PLACES: tuple[tuple[float, int], ...] = (
     (-CLAMP_SCREW_Y, 2),
     (HUB_X, 3),
     (-HUB_Y, 3),
+    (REF_RELIEF_OFFSET_X, 2),
+    (-REF_RELIEF_Y, 2),
+    (REF_RELIEF_DIA, REF_RELIEF_DIA_PLACES),
+    (REF_RELIEF_DEPTH, REF_RELIEF_DEPTH_PLACES),
     (HUB_CBORE_DIA, 3),
     (HUB_CBORE_DEPTH, 3),
 )
@@ -414,6 +486,9 @@ V_CLAMP_TAPS = (
     len(CLAMP_STATIONS) * math.pi / 4.0 * CLAMP_TAP_DRILL**2 * CLAMP_THREAD_LENGTH
 )
 V_HUB_TAP = math.pi / 4.0 * HUB_TAP_DRILL**2 * HUB_THREAD_LENGTH
+V_REF_RELIEFS = (
+    len(REF_RELIEF_X) * math.pi / 4.0 * REF_RELIEF_DIA**2 * REF_RELIEF_DEPTH
+)
 V_FINISHED = (
     V_PLATE
     - V_FLOOR_CUT
@@ -424,6 +499,7 @@ V_FINISHED = (
     - V_HUB_CBORE
     - V_CLAMP_TAPS
     - V_HUB_TAP
+    - V_REF_RELIEFS
 )
 
 # --- Native model contract ------------------------------------------------------------
@@ -432,7 +508,8 @@ V_FINISHED = (
 # PlateTopProfile/PlateTop the Z0 floor milled down round the fence and stop,
 # NotchProfile/FenceNotches and NotchCorners, PocketProfile/ClampPockets and
 # PocketCorners, the wizard taps ClampTaps and the wizard counterbore
-# HubHole (its #10-32 cosmetic thread HubThread). The faced top is the
+# HubHole (its #10-32 cosmetic thread HubThread) and the blind RefReliefs,
+# their printed coordinates in the sketch RefReliefReference. The faced top is the
 # reference plane FacedTopPlane, FENCE_HEIGHT
 # above the Front Plane (Z0).
 FACED_TOP_PLANE = "FacedTopPlane"
@@ -472,6 +549,8 @@ if not (
     < POCKET_LENGTH / 2.0 - CORNER_RADIUS
 ):
     raise AssertionError("section A-A cuts pocket 3's tap or a corner radius")
+# The reliefs' coordinates: X from the hub's hole they flank, Y from Y0.
+REF_RELIEF_REFERENCE = "RefReliefReference"
 CLAMP_TAP_X_NAMES: tuple[str, ...] = tuple(
     f"ClampTapX{index}" for index in range(1, len(CLAMP_STATIONS) + 1)
 )
@@ -482,6 +561,7 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PocketProfile": {"PocketLength"},
     "PocketCorners": {"PocketCornerR"},
     "HubHole": {"HubX", "HubY"},
+    REF_RELIEF_REFERENCE: {"RefReliefX", "RefReliefY"},
     "ClampTaps": {*CLAMP_TAP_X_NAMES, "ClampTapY"},
     SECTION_A_REFERENCE: {
         "PocketNearWallY",
@@ -498,6 +578,7 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PocketProfile": {"PocketLength": 2},
     "PocketCorners": {"PocketCornerR": 2},
     "HubHole": {"HubX": 3, "HubY": 3},
+    REF_RELIEF_REFERENCE: {"RefReliefX": 2, "RefReliefY": 2},
     # Routine tap locations at two places (rule 3; machinist review r24:
     # three places with no band or function were over-specification).
     "ClampTaps": {**{name: 2 for name in CLAMP_TAP_X_NAMES}, "ClampTapY": 2},
@@ -536,6 +617,8 @@ DIMENSION_VALUES: dict[str, float] = {
     "PocketCornerR": CORNER_RADIUS,
     "HubX": HUB_X,
     "HubY": -HUB_Y,
+    "RefReliefX": REF_RELIEF_OFFSET_X,
+    "RefReliefY": -REF_RELIEF_Y,
     **dict(zip(CLAMP_TAP_X_NAMES, CLAMP_STATIONS, strict=True)),
     "ClampTapY": -CLAMP_SCREW_Y,
 }
@@ -579,6 +662,8 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     ("PocketCorners", "PocketCornerR"): f"{4 * POCKET_COUNT}X R",
     ("NotchCorners", "NotchCornerR"): f"{NOTCH_CORNER_COUNT}X R",
     ("NotchProfile", "NotchDepth"): f"{NOTCH_COUNT}X ",
+    (REF_RELIEF_REFERENCE, "RefReliefX"): f"{len(REF_RELIEF_X)}X ",
+    (REF_RELIEF_REFERENCE, "RefReliefY"): f"{len(REF_RELIEF_X)}X ",
 }
 HUB_CALLOUT_PLACES = 3
 CLAMP_NUMBER = "TL-VN-50"

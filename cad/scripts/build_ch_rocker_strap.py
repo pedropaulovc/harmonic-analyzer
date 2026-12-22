@@ -4,8 +4,9 @@ Flat 1018 strap for the built-up rocker arm MHA-CH-06
 (``ch_rocker_arm_notes.BUILT_UP_PERMISSION_NOTE``). Shares ``build_ch_rocker_arm``'s
 outline (R31.5 top arc, concentric bottom arc, radial tip lands, tapered end
 faces) at finished thickness, with the Ø.400 reamed hole for the bonded
-MHA-CH-12 hub (``ch_rocker_hub_fit``). The #47 rod-pin hole is drilled after
-joining (``ch_rocker_strap_spec``).
+MHA-CH-12 hub (``ch_rocker_hub_fit``) and the two #47 reference holes either
+side of it. The #47 rod-pin hole is drilled after joining
+(``ch_rocker_strap_spec``).
 
 Layout: MHA-CH-06 frame (origin at bottom-arc midpoint, +X rod side, hub hole
 at PIVOT_MID_Y), extruded mid-plane in Z. A single ``StrapProfile`` sketch
@@ -45,6 +46,8 @@ from _drawing_tolerances import (
 )
 from _feature_tree import name_last_feature
 from _fit_deviations import deviations
+from _hole_spec import blind_cut_dia_mm
+from _holes import SharedCoordinate, wizard_holes
 from _part_checks import report_mass_properties, volume_check
 from _part_properties import part_drawing_unit
 from _part_save import save_part_and_images
@@ -53,18 +56,27 @@ from _saved_part_guard import require_saved_drawing_properties
 from _session import run_build
 from _sketch import (
     SketchDims,
+    anchor_point_to_origin,
+    blank_reference_sketches,
     dimension_between,
     ensure_fully_defined,
     set_sketch_direct_db,
 )
 from _sketch_circle import define_circle
 from ch_rocker_arm_notes import TOP_EDGE_CHAMFER
-from ch_rocker_arm_spec import _ALPHA_TOP
+from ch_rocker_arm_spec import (
+    _ALPHA_TOP,
+    REF_HOLE_BELOW_PIVOT,
+    REF_HOLE_SPEC,
+    REF_HOLE_X,
+    REF_HOLE_Y,
+)
 from ch_rocker_strap_notes import (
     DRAWING_DIMENSIONS,
     DRAWING_PRECISION,
     DRAWING_PRECISION_BY_NAME,
     ISOMETRIC_VIEW_NOTE,
+    REF_HOLE_BELOW_PREFIX,
     TIP_LAND_PREFIX,
 )
 from ch_rocker_strap_spec import (
@@ -108,6 +120,7 @@ V_STRAP = (strap_area() - math.pi * (HOLE_DIA / 2.0) ** 2) * ARM_THICKNESS
 V_TOP_EDGE_CHAMFER = (
     2.0 * TOP_EDGE_CHAMFER**2 / 2.0 * 2.0 * _ALPHA_TOP * (R_TOP + TOP_EDGE_CHAMFER / 3.0)
 )
+V_REF_HOLES = 2.0 * math.pi / 4.0 * blind_cut_dia_mm(REF_HOLE_SPEC) ** 2 * ARM_THICKNESS
 
 
 def _as_construction(adapter, entity_id: str) -> None:
@@ -167,6 +180,89 @@ def _tip_land_angle_reference(adapter, rod_tip_line: str, dims: SketchDims) -> N
     dims.record("TipLandAngle")
 
 
+def _reference_holes(
+    adapter, drive_jobs: list[tuple[str, str]], volume: float
+) -> float:
+    """MHA-CH-06's two #47 reference holes, one 2-point Hole Wizard feature
+    placed from the part's origin, and the construction sketch that owns their
+    printed coordinates from the hub hole's centre (build_ch_rocker_arm's
+    RefHoleReference)."""
+    cut = wizard_holes(
+        adapter,
+        REF_HOLE_SPEC,
+        [
+            [-REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0],
+            [REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0],
+        ],
+        (0.0, 0.0, 1.0),
+        f"reference holes ({REF_HOLE_SPEC.size})",
+        name="RefHoles",
+        expect_dia_mm=blind_cut_dia_mm(REF_HOLE_SPEC),
+        placement_dims=[
+            (("RefHoleLeftCutX", '"RefHoleX"'), ("RefHoleCutY", '"RefHoleY"')),
+            (("RefHoleRightCutX", '"RefHoleX"'), SharedCoordinate(0)),
+        ],
+    )
+    drive_jobs += cut.placement_drive_jobs
+    volume = volume_check(
+        adapter, "reference holes", volume - V_REF_HOLES, 0.05 * V_REF_HOLES
+    )
+
+    dims = SketchDims()
+    check("create_sketch ref hole reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    drop, left, right = (
+        check(f"ref hole reference {label}", adapter.add_line(*points))
+        for label, points in (
+            ("drop", (0.0, PIVOT_MID_Y, 0.0, REF_HOLE_Y)),
+            ("left", (0.0, REF_HOLE_Y, -REF_HOLE_X, REF_HOLE_Y)),
+            ("right", (0.0, REF_HOLE_Y, REF_HOLE_X, REF_HOLE_Y)),
+        )
+    )
+    set_sketch_direct_db(adapter, False)
+    for line, direction in (
+        (drop, "vertical"),
+        (left, "horizontal"),
+        (right, "horizontal"),
+    ):
+        _as_construction(adapter, line)
+        check(
+            f"ref hole reference {line} {direction}",
+            adapter.add_sketch_constraint(line, None, direction),
+        )
+    for line in (left, right):
+        check(
+            f"ref hole reference {line} root",
+            adapter.add_sketch_constraint(
+                f"{line}.start", f"{drop}.end", "coincident"
+            ),
+        )
+    anchor_point_to_origin(
+        adapter, f"{drop}.start", 0.0, PIVOT_MID_Y, "ref hole reference hub hole"
+    )
+    dims.record("HubHoleY", '"ArmDepth" / 2')
+    for line, direction, length, name, drive in (
+        (
+            drop,
+            "vertical_distance",
+            REF_HOLE_BELOW_PIVOT,
+            "RefHoleBelowHub",
+            '"ArmDepth" / 2 - "RefHoleY"',
+        ),
+        (left, "horizontal_distance", REF_HOLE_X, "RefHoleLeftX", '"RefHoleX"'),
+        (right, "horizontal_distance", REF_HOLE_X, "RefHoleRightX", '"RefHoleX"'),
+    ):
+        dimension_between(
+            adapter, f"{line}.start", f"{line}.end", direction, length, name
+        )
+        dims.record(name, drive)
+    ensure_fully_defined(adapter, "ref hole reference sketch")
+    check("exit_sketch ref hole reference", adapter.exit_sketch())
+    name_last_feature(adapter, "RefHoleReference")
+    drive_jobs += dims.apply(adapter, "RefHoleReference")
+    return volume
+
+
 def build(adapter) -> dict[str, str]:
     from solidworks_mcp.adapters.base import ExtrusionParameters
 
@@ -186,6 +282,8 @@ def build(adapter) -> dict[str, str]:
     set_global(adapter, "TipX", f"{ROD_TIP_X}mm")
     set_global(adapter, "BottomEndX", f"{BOT_END_X}mm")
     set_global(adapter, "TopEdgeChamfer", f"{TOP_EDGE_CHAMFER}mm")
+    set_global(adapter, "RefHoleX", f"{REF_HOLE_X}mm")
+    set_global(adapter, "RefHoleY", f"{REF_HOLE_Y}mm")
     set_global(adapter, "RTop", '"CurveRadius"')
 
     drive_jobs: list[tuple[str, str]] = []
@@ -365,6 +463,8 @@ def build(adapter) -> dict[str, str]:
         0.05 * V_TOP_EDGE_CHAMFER + 1.0,
     )
 
+    v_measured = _reference_holes(adapter, drive_jobs, v_measured)
+
     # Axis1: the hub hole's axis (Right Plane x Top Plane + PIVOT_MID_Y).
     name_bore_axis(
         adapter, "Right Plane", 0.0, "Top Plane", PIVOT_MID_Y, "hub hole"
@@ -414,6 +514,9 @@ def build(adapter) -> dict[str, str]:
         display_unit=UNIT,
     )
     set_dimension_prefix(adapter, "StrapProfile", "RodTipLen", TIP_LAND_PREFIX)
+    set_dimension_prefix(
+        adapter, "RefHoleReference", "RefHoleBelowHub", REF_HOLE_BELOW_PREFIX
+    )
     apply_drawing_precision(adapter, DRAWING_PRECISION)
     clear_dimensions_for_drawing(adapter)
     for feature_name, dimension_names in DRAWING_DIMENSIONS.items():
@@ -421,6 +524,8 @@ def build(adapter) -> dict[str, str]:
     apply_drawing_properties(
         adapter, PART_NAME, {"Isometric View Note": ISOMETRIC_VIEW_NOTE}
     )
+    # Construction-only: the drawing shows it in its front view.
+    blank_reference_sketches(adapter, ("RefHoleReference",))
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(adapter, _SAVED_DRAWING_PROPERTIES)
     return artefacts

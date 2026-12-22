@@ -10,8 +10,15 @@ offline test. The fork fit's wording is the finished part's
 
 from __future__ import annotations
 
-from ch_rocker_arm_notes import STRAP_FIT_CALLOUT, TOP_EDGE_CHAMFER_CALLOUT
-from ch_rocker_strap_spec import HUB_NUMBER
+from _printed_tolerance import printed_band_mm
+from ch_rocker_arm_notes import (
+    DEFAULT_DRAWING_PRECISION,
+    STRAP_FIT_CALLOUT,
+    TOP_EDGE_CHAMFER_CALLOUT,
+)
+from ch_rocker_arm_spec import HUB_COAXIALITY_DIA
+from ch_rocker_hub_fit import BOND_CLEARANCE
+from ch_rocker_strap_spec import HUB_NUMBER, UNIT
 
 __all__ = [
     "DIMENSION_CALLOUTS",
@@ -21,6 +28,7 @@ __all__ = [
     "DRAWING_NOTES",
     "HOLE_CALLOUT",
     "ISOMETRIC_VIEW_NOTE",
+    "REF_HOLE_BELOW_PREFIX",
     "STRAP_FIT_CALLOUT",
     "TOP_EDGE_CHAMFER_CALLOUT",
     "TIP_LAND_ANGLE_PREFIX",
@@ -53,6 +61,9 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "TipLandAngle",
     },
     "Strap": {"StrapThickness"},
+    # The two #47 reference holes, from the hub hole (build_ch_rocker_arm's
+    # RefHoleReference sketch): the finished MHA-CH-06's own two holes.
+    "RefHoleReference": {"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowHub"},
 }
 # The hole at three places, the .400 reamer's size, no band (drawing-guidelines
 # rule 3: a fourth place would read as a .0001 requirement); the thickness at three with
@@ -62,7 +73,10 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # one (noncritical sizes: each edge is held at the centreline by its own
 # height, and a .1 radius error moves the 5.76 half-chord's sagitta .002);
 # the offsets and the land at two (the title block's .XX); the land angle at
-# one, under the title block's angular +/-1 deg.
+# one, under the title block's angular +/-1 deg. The reference holes at three:
+# drilled from the hub hole, whose place against the hub's bore the bond and
+# the hub's own position zone move by up to .0035, they must still land in
+# MHA-CH-06's .XX (REF_HOLE_ARM_SPARE below).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "StrapProfile": {
         "HoleDia": 3,
@@ -78,6 +92,11 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "TipLandAngle": 1,
     },
     "Strap": {"StrapThickness": 3},
+    "RefHoleReference": {
+        "RefHoleLeftX": 3,
+        "RefHoleRightX": 3,
+        "RefHoleBelowHub": 3,
+    },
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {
     name: decimals
@@ -88,6 +107,20 @@ if {name for names in DRAWING_DIMENSIONS.values() for name in names} != set(
     DRAWING_PRECISION_BY_NAME
 ):
     raise AssertionError("every marked strap dimension needs authored places")
+
+# What the finished arm's .XX coordinate from its bore leaves over this sheet's
+# .XXX from the hub hole, the bonded hub's sideways play (radial) and half the
+# hub O.D.'s position zone about the bore.
+REF_HOLE_ARM_SPARE = (
+    printed_band_mm(DEFAULT_DRAWING_PRECISION, unit=UNIT)
+    - printed_band_mm(DRAWING_PRECISION_BY_NAME["RefHoleBelowHub"], unit=UNIT)
+    - BOND_CLEARANCE[1] / 2.0
+    - HUB_COAXIALITY_DIA / 2.0
+)
+if REF_HOLE_ARM_SPARE < 0.0:
+    raise AssertionError("the strap's reference holes can leave MHA-CH-06's band")
+# Both reference holes lie the same distance under the hub hole.
+REF_HOLE_BELOW_PREFIX = "2X "
 
 # Both lands print as one 2X (the J land is the K land's mirror), and so does
 # their angle.

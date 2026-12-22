@@ -221,6 +221,7 @@ def test_finished_volume_is_the_blank_less_every_cut() -> None:
         - math.pi / 4.0 * 12.7**2 * 4.699
         - 4 * math.pi / 4.0 * 2.261**2 * (10.5664 - 3.556)
         - math.pi / 4.0 * 4.0386**2 * (10.5664 - 4.699)
+        - 2 * math.pi / 4.0 * 3.175**2 * 3.048
     )
     assert spec.V_FINISHED == pytest.approx(expected)
     # Owner ruling 2026-11-30 (#3730): the wall .002 past C.
@@ -327,7 +328,10 @@ def test_section_sizes_live_in_hidden_reference_sketches_on_each_cut() -> None:
         and isinstance(node.func, ast.Name)
         and node.func.id == "blank_reference_sketches"
     ]
-    assert blanked == ["(spec.SECTION_A_REFERENCE, spec.SECTION_B_REFERENCE)"]
+    assert blanked == [
+        "(spec.REF_RELIEF_REFERENCE, spec.SECTION_A_REFERENCE, "
+        "spec.SECTION_B_REFERENCE)"
+    ]
 
 
 # --- The sheet, modelled offline (sheet mm) ------------------------------------------
@@ -740,6 +744,8 @@ def _sheet() -> _Sheet:
             ],
         )
     sheet.geometry += _circle(_top(s.HUB_X, s.HUB_Y), s.HUB_CBORE_DIA / 4.0)
+    for x in s.REF_RELIEF_X:
+        sheet.geometry += _circle(_top(x, s.REF_RELIEF_Y), s.REF_RELIEF_DIA / 4.0)
     origin = (0.0, 0.0)
     tap1 = (s.CLAMP_STATIONS[0], s.CLAMP_SCREW_Y)
     hub = (s.HUB_X, s.HUB_Y)
@@ -754,6 +760,8 @@ def _sheet() -> _Sheet:
         ),
         ("HubX", origin, hub, "x"),
         ("HubY", origin, hub, "y"),
+        ("RefReliefX", hub, (s.REF_RELIEF_X[0], s.REF_RELIEF_Y), "x"),
+        ("RefReliefY", origin, (s.REF_RELIEF_X[1], s.REF_RELIEF_Y), "y"),
         ("ClampTapY", origin, tap1, "y"),
         ("NotchDepth", origin, (0.0, nd), "y"),
         ("FenceWidth", origin, (left, back), "y"),
@@ -863,6 +871,13 @@ def _sheet() -> _Sheet:
         s.HUB_CBORE_DIA,
         drawing.HUB_TAP_CALLOUT_XY,
         _hub_callout_rows(),
+    )
+    sheet.callout(
+        "reliefs",
+        _top(*drawing.REF_RELIEF_CENTRE_MM),
+        s.REF_RELIEF_DIA,
+        drawing.REF_RELIEF_CALLOUT_XY,
+        ["2X Ø.125 DRILL", "↧.12"],
     )
     return sheet
 
@@ -1237,10 +1252,10 @@ def test_the_pocket_s_tight_sizes_flag_one_note_naming_the_clamp() -> None:
     assert "add_note(adapter, spec.POCKET_SEAT_NOTE, *POCKET_SEAT_NOTE_XY)" in source
 
 
-def test_top_view_keeps_four_y_lanes_and_the_sections_carry_the_rest() -> None:
+def test_top_view_keeps_five_y_lanes_and_the_sections_carry_the_rest() -> None:
     """r7 stacked seven Y lanes from Y0 left of the top view; the pocket
     walls print over A-A. The widths stay on the top view (r13/r14: B-B
-    never imported them), in four lanes, no extension line crossing a lane's
+    never imported them), in five lanes, no extension line crossing a lane's
     dimension line: each span inner to every span holding one of its
     extension lines."""
     top = drawing.TOP_KEEP
@@ -1254,6 +1269,7 @@ def test_top_view_keeps_four_y_lanes_and_the_sections_carry_the_rest() -> None:
         "HubY",
         "NotchDepth",
         "PlateWidth",
+        "RefReliefY",
     ]
     assert (
         top["NotchDepth"][0]
@@ -1377,6 +1393,8 @@ def test_feature_export_names_every_requirement_the_plate_program_reads() -> Non
         "hub_tap",
         *(f"clamp_pocket_{i}" for i in range(1, 5)),
         *(f"clamp_tap_{i}" for i in range(1, 5)),
+        "relief_hole_1",
+        "relief_hole_2",
     }
     assert set(features) == expected
     assert manifest["material"]["thickness"] == spec.PLATE_THICKNESS
@@ -1492,6 +1510,10 @@ def test_each_feature_face_has_one_owner() -> None:
             spec.CLAMP_TAP_DRILL,
             (station, spec.CLAMP_SCREW_Y, spec.POCKET_FLOOR_Z),
             spec.CLAMP_THREAD_LENGTH,
+        )
+    for index, x in enumerate(spec.REF_RELIEF_X, 1):
+        faces[f"relief_hole_{index}"] = _cylinder(
+            spec.REF_RELIEF_DIA, (x, spec.REF_RELIEF_Y, 0.0), spec.REF_RELIEF_DEPTH
         )
     for name, geometry in faces.items():
         assert _owners(geometry) == [name], name

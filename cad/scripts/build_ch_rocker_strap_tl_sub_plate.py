@@ -24,6 +24,9 @@ model dimension located from X0, Y0 or Z0:
   ``HubThread``: the #10-32 cosmetic thread on its drill, THRU.
 * ``ClampTaps``: one native #4-40 THRU wizard feature, four instances on the
   pocket floors.
+* ``RefReliefs``: the two blind flat-bottomed reliefs under the strap's #47
+  reference holes, one native wizard feature; ``RefReliefReference`` owns
+  their printed coordinates (X from the hub hole, Y from Y0).
 * ``SectionAPlane`` / ``SectionAReference`` and ``SectionBPlane`` /
   ``SectionBReference``: hidden construction-only sketches in the two
   sections' cutting planes (Right-parallel, across the plate), owning every
@@ -118,6 +121,8 @@ GLOBALS: dict[str, float] = {
     "ClampTapY": -spec.CLAMP_SCREW_Y,
     "HubX": spec.HUB_X,
     "HubY": -spec.HUB_Y,
+    "RefReliefX": spec.REF_RELIEF_OFFSET_X,
+    "RefReliefY": -spec.REF_RELIEF_Y,
 }
 _RIGHT_OF_X0 = '"PlateLength" - "LeftEnd" + "CutOverrun"'
 _FRONT_OF_Y0 = '"PlateWidth" - "FenceWidth" + "CutOverrun"'
@@ -613,6 +618,65 @@ def _taps(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> flo
     return volume_check(adapter, "clamp taps", volume, _V_TOL)
 
 
+def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> float:
+    """The two blind reliefs under the strap's #47 reference holes, down from
+    Z0, and the hidden construction sketch that owns their printed
+    coordinates: X from the hub hole they flank, Y from Y0."""
+    _left, right = spec.REF_RELIEF_X
+    reliefs = wizard_holes(
+        adapter,
+        spec.REF_RELIEF_SPEC,
+        [[x, spec.REF_RELIEF_Y, spec.PLATE_TOP_Z] for x in spec.REF_RELIEF_X],
+        (0.0, 0.0, 1.0),
+        "reference-hole reliefs (Ø.125 blind)",
+        name="RefReliefs",
+        expect_dia_mm=spec.REF_RELIEF_DIA,
+        placement_dims=[
+            (
+                ("RefReliefLeftCutX", '"HubX" - "RefReliefX"'),
+                ("RefReliefCutY", '"RefReliefY"'),
+            ),
+            (
+                ("RefReliefRightCutX", '"HubX" + "RefReliefX"'),
+                SharedCoordinate(0),
+            ),
+        ],
+    )
+    drive_jobs += reliefs.placement_drive_jobs
+    volume -= spec.V_REF_RELIEFS
+    volume = volume_check(adapter, "reference-hole reliefs", volume, _V_TOL)
+
+    dims = SketchDims()
+    check("create_sketch relief reference", adapter.create_sketch("Front"))
+    set_sketch_direct_db(adapter, True)
+    line = check(
+        "relief reference line",
+        adapter.add_line(spec.HUB_X, spec.REF_RELIEF_Y, right, spec.REF_RELIEF_Y),
+    )
+    set_sketch_direct_db(adapter, False)
+    segment = _early_bound(adapter._sketch_entities[line], "ISketchSegment")
+    segment.ConstructionGeometry = True
+    if not bool(segment.ConstructionGeometry):
+        raise RuntimeError("relief reference did not take the construction flag")
+    check(
+        "relief reference horizontal",
+        adapter.add_sketch_constraint(line, None, "horizontal"),
+    )
+    anchor_point_to_origin(
+        adapter, f"{line}.start", spec.HUB_X, spec.REF_RELIEF_Y, "relief reference"
+    )
+    dims.record("ReliefHubX", '"HubX"')
+    dims.record("RefReliefY", '"RefReliefY"')
+    _length(
+        adapter, dims, line, spec.REF_RELIEF_OFFSET_X, "RefReliefX", '"RefReliefX"'
+    )
+    ensure_fully_defined(adapter, "relief reference sketch")
+    check("exit_sketch relief reference", adapter.exit_sketch())
+    name_last_feature(adapter, spec.REF_RELIEF_REFERENCE)
+    drive_jobs += dims.apply(adapter, spec.REF_RELIEF_REFERENCE)
+    return volume
+
+
 def _section_plane(adapter: Any, name: str, x_mm: float) -> None:
     """A cutting plane parallel to the Right Plane at model X ``x_mm``, read
     back against it (build_pd_platen._cbore_section_plane): the same rotation,
@@ -815,6 +879,7 @@ def build(adapter: Any) -> dict[str, str]:
     volume = _pockets(adapter, drive_jobs, volume)
     volume = _hub(adapter, drive_jobs, volume)
     volume = _taps(adapter, drive_jobs, volume)
+    volume = _reliefs(adapter, drive_jobs, volume)
     volume_check(adapter, "sub-plate (analytic)", spec.V_FINISHED, _V_TOL)
     _section_references(adapter, drive_jobs)
     blank_reference_geometry(
@@ -865,9 +930,14 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, PART_NAME, {"Isometric View Note": spec.ISOMETRIC_VIEW_NOTE}
     )
     # Construction-only: saved hidden so no assembly renders them; the
-    # drawing shows each in its section (build_pd_platen's CboreFloorReference).
+    # drawing shows each in its view (build_pd_platen's CboreFloorReference).
     blank_reference_sketches(
-        adapter, (spec.SECTION_A_REFERENCE, spec.SECTION_B_REFERENCE)
+        adapter,
+        (
+            spec.REF_RELIEF_REFERENCE,
+            spec.SECTION_A_REFERENCE,
+            spec.SECTION_B_REFERENCE,
+        ),
     )
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(adapter, _SAVED_DRAWING_PROPERTIES)

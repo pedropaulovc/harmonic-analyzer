@@ -5,7 +5,8 @@ the vise (rule 11): the top view at 1:2 across the top, the fence along its
 top and the end stop at its left, every X from the stop face (X0) above and
 below it, the notch depth, the hub's and the clamp taps' Y, the fence width
 and the overall width from the fence face (Y0) to its left, both taps'
-callouts on it; under it two sections cut across the plate's full width at
+callouts on it, and the two reference-hole reliefs, X from the hub hole they
+flank; under it two sections cut across the plate's full width at
 2:1, the pocket walls as rows from Y0 over the cut (farm run
 20261118T001932117Z: seven Y lanes beside the top view piled their texts):
 section A-A through clamp pocket 3, its walls from Y0, its depth and the
@@ -96,10 +97,10 @@ SECTION_SCALE = (2, 1)
 ISO_SCALE = (1, 4)
 _T = TOP_SCALE[0] / TOP_SCALE[1] / 1000.0
 _S = SECTION_SCALE[0] / SECTION_SCALE[1] / 1000.0
-# The top view's model origin (X0, Y0): the plate's left end at x 0.075, Y0
+# The top view's model origin (X0, Y0): the plate's left end at x 0.0825, Y0
 # at y 0.204 (the back edge at 0.210, the front edge at 0.172), low enough
 # that the hub tap's callout and the X rows above it fit under the border.
-TOP_ORIGIN = (0.075 - spec.LEFT_END_X * _T, 0.204)
+TOP_ORIGIN = (0.0825 - spec.LEFT_END_X * _T, 0.204)
 # Each section prints model +Z up and +Y to the left: its arrows point +X,
 # so each letter stands right of its line. Its origin is the sheet point of
 # its plane's (Y0, Z0), the fence face's foot. Projected, a section off a
@@ -171,14 +172,14 @@ _FENCE_TOP_B = section_b_xy(0.0, spec.FENCE_HEIGHT)[1]
 # under the front edge, its text left of its span, room the notch depth's 2X
 # text took from it over the back corner (machinist review r26); clamp 1's
 # text right of its span, which is narrower than it; under the cutting
-# lines' letters). Y sizes from Y0 to the left in five lanes, a span inner
+# lines' letters). Y sizes from Y0 to the left in six lanes, a span inner
 # to every span holding one of its extension lines so no extension line
 # crosses another's dimension line: the notch depth innermost, 2 mm off the
 # plate's left end, its text (2X: both notches) over its span above the
 # back corner's extension lines, where the hub's text leaves it room; the
 # fence width, its outside
 # arrows clear of the notch depth's and the hub's texts; the hub, its text
-# centred in its span; clamp 1's tap, its text high in its span, under the
+# centred in its span; the reliefs' 2X, .11 past the hub's; clamp 1's tap, its text high in its span, under the
 # hub's text and clear of its own lower arrow (machinist review mr5:
 # centred between the hub's and the tap's levels, the arrow ran through its
 # '6'); the overall width outermost, its text low in its span, under clamp
@@ -205,11 +206,17 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
     "ClampTapX4": (top_xy(_STATIONS[3] / 2.0, 0.0)[0], _FRONT_Y - 0.045),
     "HubY": (_LEFT_X - 0.0275, top_xy(0.0, spec.HUB_Y / 2.0)[1]),
     "FenceWidth": (_LEFT_X - 0.013, top_xy(0.0, spec.BACK_EDGE_Y / 2.0)[1]),
-    "ClampTapY": (_LEFT_X - 0.045, top_xy(0.0, spec.HUB_Y)[1] - 0.0013),
+    "RefReliefY": (_LEFT_X - 0.0451, top_xy(0.0, spec.REF_RELIEF_Y / 2.0)[1]),
+    "ClampTapY": (_LEFT_X - 0.0553, top_xy(0.0, spec.HUB_Y)[1] - 0.0016),
     # Farm run r27: the fence width's outside line rises 6.3 mm over the
     # back edge, through the text 2.9 mm lower.
     "NotchDepth": (_LEFT_X - 0.002, _BACK_Y + 0.0105),
-    "PlateWidth": (_LEFT_X - 0.055, _FRONT_Y + 0.00675),
+    # The left relief's offset from the hub hole, two rows over the hub's own,
+    # its text past the hub's extension line, short of clamp 3's (left of the
+    # relief it would strike clamp 2's; off the right relief its extension
+    # line runs into B-B's letter).
+    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] + 0.0110, _FRONT_Y - 0.013),
+    "PlateWidth": (_LEFT_X - 0.0625, _FRONT_Y + 0.00675),
     "PocketLength": (
         top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
         _BACK_Y + 0.0055,
@@ -278,9 +285,13 @@ STOP_ROOT_NOTE_XY = (_LEFT_X - 0.0285, _STOP_ROOT_LANE_Y + 0.0045)
 # 20261118T001932117Z: led off section B-B, it ran 20 mm over the part).
 # Farm run r21: 3.2 mm higher, clear over the notch start's (.92) row.
 CLAMP_TAP_CENTRE_MM = (_STATIONS[-1], spec.CLAMP_SCREW_Y)
-CLAMP_TAP_CALLOUT_XY = (0.254, 0.165)
+CLAMP_TAP_CALLOUT_XY = (0.2615, 0.165)
 HUB_TAP_CENTRE_MM = (spec.HUB_X, spec.HUB_Y)
-HUB_TAP_CALLOUT_XY = (0.1314, 0.2333)
+HUB_TAP_CALLOUT_XY = (0.1389, 0.2333)
+# The reliefs' callout on the right one, over the back edge between B-B's and
+# A-A's letters and the notch start's extension line.
+REF_RELIEF_CENTRE_MM = (spec.REF_RELIEF_X[1], spec.REF_RELIEF_Y)
+REF_RELIEF_CALLOUT_XY = (0.2094, 0.2300)
 # Driven horizontal X-centering dimension on pocket 2 (left wall to clamp tap 2
 # axis, 4X .28), locating every 4X .56 pocket explicitly in X relative to its
 # 4-40 tap (release v57 review); text left of pocket 2's left wall below the
@@ -369,6 +380,19 @@ def clamp_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
     return tap_callout_definitions(definitions, count=spec.CLAMP_TAP_COUNT)
 
 
+def ref_relief_definitions(definitions: dict[int, str]) -> dict[int, str]:
+    """The reliefs' native blind callout with DRILL after its Ø and the depth
+    on its own row; its count, Ø and depth stay native."""
+    size, depth = "<hw-diam>", "<HOLE-DEPTH>"
+    joined = "\n".join(definitions.values())
+    if (joined.count(size), joined.count(depth)) != (1, 1) or DRILL_PROCESS in joined:
+        raise RuntimeError(f"unexpected relief callout layout: {definitions!r}")
+    return {
+        key: text.replace(size, f"{size} {DRILL_PROCESS}").replace(depth, f"\n{depth}")
+        for key, text in definitions.items()
+    }
+
+
 def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
     """The native counterbore callout's parts (5..8) in the shop's form
     (draw_ch_fulcrum_keeper.foot_hole_callout_definitions): its through row
@@ -437,6 +461,7 @@ _TOP = (_SELF, "TOP_KEEP")
 _SEC_A = (_SELF, "SECTION_A_KEEP")
 _SEC_B = (_SELF, "SECTION_B_KEEP")
 _HUB_CALLOUT = (_SELF, "HUB_TAP_CALLOUT_XY")
+_RELIEF_CALLOUT = (_SELF, "REF_RELIEF_CALLOUT_XY")
 _BAND = (spec.POCKET_BACK_WALL_TOL, -spec.POCKET_BACK_WALL_TOL)
 
 
@@ -740,6 +765,56 @@ requirement(
         ),
     },
 )
+for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
+    requirement(
+        f"relief_hole_{_index}",
+        kind="hole",
+        faces=(CylinderFace(spec.REF_RELIEF_DIA, contains_x_mm=_x),),
+        requirements=("at", "x", "y", "dia", "depth"),
+        fields={
+            "at": (
+                [_x, spec.REF_RELIEF_Y, spec.PLATE_TOP_Z],
+                ("REF_RELIEF_X", "REF_RELIEF_Y", _TOP),
+            ),
+            "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
+            "x": (
+                [
+                    round(_x + side * (spec.XXX + spec.XX), 12) for side in (-1, 1)
+                ],
+                ("REF_RELIEF_X", "HUB_LOCATION_TOL", "XX", _TOP),
+            ),
+            "y": (
+                limits(-spec.REF_RELIEF_Y, _P["RefReliefY"], unit=UNIT),
+                ("REF_RELIEF_Y", _TOP),
+            ),
+            "dia": (
+                limits(
+                    spec.REF_RELIEF_DIA,
+                    spec.REF_RELIEF_DIA_PLACES,
+                    spec.REF_RELIEF_DIA_BAND,
+                    unit=UNIT,
+                ),
+                ("REF_RELIEF_DIA", "REF_RELIEF_DIA_BAND", _RELIEF_CALLOUT),
+            ),
+            "depth": (
+                limits(
+                    spec.REF_RELIEF_DEPTH, spec.REF_RELIEF_DEPTH_PLACES, unit=UNIT
+                ),
+                ("REF_RELIEF_DEPTH", _RELIEF_CALLOUT),
+            ),
+            "floor_z": (
+                spec.PLATE_TOP_Z - spec.REF_RELIEF_DEPTH,
+                ("PLATE_TOP_Z", "REF_RELIEF_DEPTH"),
+            ),
+            "thru": (False, ("REF_RELIEF_SPEC",)),
+        },
+        precision={
+            "x": _P["RefReliefX"],
+            "y": _P["RefReliefY"],
+            "dia": spec.REF_RELIEF_DIA_PLACES,
+            "depth": spec.REF_RELIEF_DEPTH_PLACES,
+        },
+    )
 
 
 # --- Native drawing ------------------------------------------------------------------
@@ -1069,6 +1144,31 @@ def _clamp_tap_callout(adapter: Any, top: Any) -> str:
     return resolved
 
 
+def _ref_relief_callout(adapter: Any, top: Any) -> str:
+    """The two reference-hole reliefs' native 2X callout, on the right one."""
+    label = "reference-hole reliefs"
+    display, resolved = _hole_callout(
+        adapter,
+        top,
+        REF_RELIEF_CENTRE_MM,
+        spec.REF_RELIEF_DIA,
+        REF_RELIEF_CALLOUT_XY,
+        ref_relief_definitions,
+        label=label,
+    )
+    if resolved.count(DRILL_PROCESS) != 1:
+        raise RuntimeError(f"{label} callout text did not resolve: {resolved!r}")
+    set_hole_callout_precision(
+        display,
+        {
+            "hw-diam": spec.REF_RELIEF_DIA_PLACES,
+            "hw-depth": spec.REF_RELIEF_DEPTH_PLACES,
+        },
+        label=label,
+    )
+    return resolved
+
+
 def _hub_hole_callout(adapter: Any, top: Any) -> str:
     """The hub hole's callout on its counterbore's rim: drill, thread,
     counterbore and depth, the shortfall (hub_hole_definitions), each size a
@@ -1244,6 +1344,7 @@ def build(adapter: Any) -> dict[str, str]:
     adapter.currentModel.GraphicsRedraw2()
     _clamp_tap_callout(adapter, top)
     _hub_hole_callout(adapter, top)
+    _ref_relief_callout(adapter, top)
     _add_pocket_centering_dimension(adapter, top)
     add_leader_note(
         adapter, spec.FENCE_ROOT_NOTE, text_xy=FENCE_ROOT_NOTE_XY,

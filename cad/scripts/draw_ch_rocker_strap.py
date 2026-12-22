@@ -13,7 +13,9 @@ the tip corners ties the two offsets together (rule 10: the overall size is
 conspicuous). The hole prints the .4000 reamer's size with no band, names
 the MHA-CH-12 hub turned to it (rule 4, made to fit; the bond clearance is the
 hub sheet's) and keeps both its edges sharp (the title block's break would
-groove the bonded root); the thickness, on the end view, names the rod fork it
+groove the bonded root); the finished MHA-CH-06's two #47 reference holes are
+placed from the same hub hole, their drill and count one native callout; the
+thickness, on the end view, names the rod fork it
 runs in. No notes, no datums, no frames, no roughness symbol (rule 6: a
 bonded bore carries none). The decimal places and bands are the PART's
 (``ch_rocker_strap_notes.DRAWING_PRECISION``); this script only reads them
@@ -43,7 +45,6 @@ from _drawing_common import (
     read_required_properties,
     stamp_drawing_summary,
 )
-from _drawing_dimension_import import curate_view_dimensions
 from _drawing_dimensions import (
     assert_imported_precision,
     set_dimension_callouts,
@@ -51,6 +52,8 @@ from _drawing_dimensions import (
 )
 from _drawing_edge_dimensions import add_edge_dimension, assert_dimension_measures
 from _drawing_edges import scan_view_edges
+from _drawing_hidden_sketches import curate_view_dimensions
+from _drawing_hole_callout import add_native_hole_callout, set_hole_callout_precision
 from _drawing_notes import add_property_linked_note
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_view_display import set_hidden_lines_removed
@@ -61,7 +64,12 @@ from _machinist_review_mode import MachinistReviewMode
 from _paths import CAD_ROOT
 from _part_properties import part_drawing_unit
 from _printed_limits import limits
-from _printed_tolerance import angular_band_deg
+from _hole_spec import blind_cut_dia_mm, drill_process
+from _printed_tolerance import (
+    angular_band_deg,
+    drilled_oversize_mm,
+    drilled_undersize_mm,
+)
 from _session import run_build
 from ch_rocker_arm_notes import (
     TOP_EDGE_CHAMFER,
@@ -69,7 +77,13 @@ from ch_rocker_arm_notes import (
     TOP_EDGE_CHAMFER_MAX,
     TOP_EDGE_CHAMFER_MIN,
 )
-from ch_rocker_arm_spec import _ALPHA_TOP
+from ch_rocker_arm_spec import (
+    _ALPHA_TOP,
+    REF_HOLE_BELOW_PIVOT,
+    REF_HOLE_SPEC,
+    REF_HOLE_X,
+    REF_HOLE_Y,
+)
 from ch_rocker_hub_fit import STRAP_HOLE_BAND
 from ch_rocker_strap_notes import (
     DIMENSION_CALLOUTS,
@@ -164,6 +178,12 @@ FRONT_KEEP = {
     # above and the foot-offset line below.
     "HoleDia": (_HOLE[0] + 0.060, 0.149),
     "TopAbovePivot": (_HOLE[0] - 0.035, 0.207),
+    # The reference holes: both 1.000 offsets over the strap, meeting on the
+    # hub hole's centreline inside the top height's line; their one height
+    # under the hole outside that line, its text over the strap.
+    "RefHoleLeftX": (_HOLE[0] - REF_HOLE_X / 2000.0, 0.207),
+    "RefHoleRightX": (_HOLE[0] + REF_HOLE_X / 2000.0, 0.207),
+    "RefHoleBelowHub": (_HOLE[0] - 0.054, 0.193),
     # Radial land extension lines run ~5.6 mm apart rising ~10 deg right; place
     # text above both lines so neither strikes it.
     "RodTipLen": (_front(ROD_TIP_X, 0.0)[0] + 0.031, 0.226),
@@ -175,6 +195,12 @@ FRONT_KEEP = {
         _front(TOP_END_X, TOP_END_Y)[1] - 0.025 * math.cos(_ALPHA_TOP),
     ),
 }
+
+# The reference holes' callout, up and right of the +X hole, clear of its 1.000
+# offset and under the tip offsets' row.
+REF_CALLOUT_XY = (_HOLE[0] + 0.075, 0.207)
+_REF_HOLE_DIA = blind_cut_dia_mm(REF_HOLE_SPEC)
+_DRILL_P = 4
 
 # Feature-export declarations (cad/docs/pipeline/features-travelers.md) in the
 # model frame (origin on mirror axis at book bottom edge, +X rod side, hub hole
@@ -235,6 +261,78 @@ requirement(
     precision={"dia": _P["HoleDia"]},
 )
 
+# The two #47 reference holes, drilled in the hub hole's clamping: each
+# coordinate runs from the hub hole's centre (FRONT_KEEP), the drill's Ø under
+# the title block's drilled-hole row.
+_REF_CALLOUT = (
+    ("ch_rocker_arm_spec", "REF_HOLE_SPEC"),
+    ("_drawing_hole_callout", "add_native_hole_callout"),
+)
+for _name, _side, _x_dimension in (
+    ("ref_hole_neg_x", -1, "RefHoleLeftX"),
+    ("ref_hole_pos_x", 1, "RefHoleRightX"),
+):
+    requirement(
+        _name,
+        kind="hole",
+        faces=(
+            CylinderFace(
+                _REF_HOLE_DIA,
+                contains_x_mm=_side * REF_HOLE_X,
+                contains_y_mm=REF_HOLE_Y,
+            ),
+        ),
+        requirements=("at", "dia", "thru"),
+        fields={
+            "at": (
+                [_side * REF_HOLE_X, REF_HOLE_Y, 0.0],
+                (
+                    ("ch_rocker_arm_spec", "REF_HOLE_X"),
+                    ("ch_rocker_arm_spec", "REF_HOLE_Y"),
+                ),
+            ),
+            "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
+            "drill": (REF_HOLE_SPEC.size, _REF_CALLOUT[:1]),
+            "dia": (
+                limits(
+                    _REF_HOLE_DIA,
+                    _DRILL_P,
+                    (drilled_oversize_mm(unit=UNIT), -drilled_undersize_mm(unit=UNIT)),
+                ),
+                ("UNIT", ("_hole_spec", "NUMBER_DRILL_MM"), *_REF_CALLOUT),
+            ),
+            "nominal_dia": (_REF_HOLE_DIA, _REF_CALLOUT[:1]),
+            "thru": (REF_HOLE_SPEC.end == "through_all", _REF_CALLOUT),
+            "x_from_hub": (
+                limits(REF_HOLE_X, _P[_x_dimension], unit=UNIT),
+                (
+                    ("ch_rocker_arm_spec", "REF_HOLE_X"),
+                    "UNIT",
+                    ("draw_ch_rocker_strap", "FRONT_KEEP"),
+                ),
+            ),
+            "x_from_hub_nominal": (REF_HOLE_X, (("ch_rocker_arm_spec", "REF_HOLE_X"),)),
+            "y_below_hub": (
+                limits(REF_HOLE_BELOW_PIVOT, _P["RefHoleBelowHub"], unit=UNIT),
+                (
+                    ("ch_rocker_arm_spec", "REF_HOLE_BELOW_PIVOT"),
+                    "UNIT",
+                    ("draw_ch_rocker_strap", "FRONT_KEEP"),
+                ),
+            ),
+            "y_below_hub_nominal": (
+                REF_HOLE_BELOW_PIVOT,
+                (("ch_rocker_arm_spec", "REF_HOLE_BELOW_PIVOT"),),
+            ),
+        },
+        precision={
+            "at": _P[_x_dimension],
+            "dia": _DRILL_P,
+            "x_from_hub": _P[_x_dimension],
+            "y_below_hub": _P["RefHoleBelowHub"],
+        },
+    )
+
 # 2.5 mm end view is narrower than its four-row callout; place text below the
 # view and left of its left extension line so the lines do not strike it.
 RIGHT_KEEP = {"StrapThickness": (RIGHT_CENTER[0] - 0.027, 0.150)}
@@ -286,17 +384,40 @@ CENTRE_MARK_ARMS_MM = {
 }
 
 
+_CENTER_MARK_ANNOTATION = 13  # swAnnotationType_e.swCenterMarkSym
+
+
+def _mark_centre(annotation: Any) -> tuple[float, float]:
+    """The sheet point a centre mark's drawn lines are centred on
+    (draw_mg_magnifying_wheel._trim_centre_marks)."""
+    data = _early_bound(annotation.GetDisplayData(), "IDisplayData")
+    lines = [
+        tuple(float(value) for value in data.GetLineAtIndex2(index))
+        for index in range(int(data.GetLineCount()))
+    ]
+    if not lines:
+        raise RuntimeError("a strap centre mark draws no line")
+    xs = [value for line in lines for value in (line[4], line[7])]
+    ys = [value for line in lines for value in (line[5], line[8])]
+    return ((min(xs) + max(xs)) / 2.0, (min(ys) + max(ys)) / 2.0)
+
+
 @_telemetry.traced("drawing.strap_hole_centreline")
 def _extend_hole_centreline(front: Any) -> None:
-    """Extend the template's one centre mark (the hub hole's) per
-    CENTRE_MARK_ARMS_MM (draw_dt_cone_gear_tl_index_plate._centre_mark_bore)."""
-    view = _early_bound(front, "IView")
-    raw = view.GetFirstCenterMark2()
-    if raw is None:
-        raise RuntimeError("the strap front view has no hub-hole centre mark")
-    mark = _early_bound(raw, "ICenterMark")
-    if mark.GetNext() is not None:
-        raise RuntimeError("the strap front view carries more than one centre mark")
+    """Extend the template's centre mark on the hub hole per
+    CENTRE_MARK_ARMS_MM (draw_dt_cone_gear_tl_index_plate._centre_mark_bore);
+    the reference holes' marks stay as the template places them."""
+    at_hub = []
+    marks = _early_bound(front, "IView").GetAnnotationsByType(_CENTER_MARK_ANNOTATION)
+    for raw in marks or ():
+        annotation = _early_bound(raw, "IAnnotation")
+        if math.dist(_mark_centre(annotation), _HOLE) < HOLE_DIA / 2000.0:
+            at_hub.append(annotation)
+    if len(at_hub) != 1:
+        raise RuntimeError(
+            f"the strap front view has {len(at_hub)} hub-hole centre marks, not one"
+        )
+    mark = _early_bound(at_hub[0].GetSpecificAnnotation(), "ICenterMark")
     mark.UseDocDisplaySettings = False
     mark.ShowLines = True
     for handle, arm_mm in CENTRE_MARK_ARMS_MM.items():
@@ -555,6 +676,26 @@ for _name, _side, _corner_dimension in (
     )
 
 
+def _add_reference_hole_callout(adapter: Any, front: Any) -> None:
+    """The two reference holes' one native 2X callout, on the +X hole."""
+    label = "reference holes"
+    edge = scan_view_edges(front, label="strap reference holes").circle_at(
+        (REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0),
+        _REF_HOLE_DIA / 2.0,
+        axis=(0.0, 0.0, 1.0),
+        label="+X reference hole",
+    ).edge
+    callout = add_native_hole_callout(
+        adapter,
+        front,
+        edge=edge,
+        callout_xy=REF_CALLOUT_XY,
+        label=label,
+        process=f"{drill_process(REF_HOLE_SPEC)}\n",
+    )
+    set_hole_callout_precision(callout, {"hw-diam": _DRILL_P}, label=label)
+
+
 @_telemetry.traced("drawing.strap_overall_length")
 def _add_overall_length(adapter: Any, front: Any) -> None:
     """Parenthesised overall length across both tip corners (rule 10), a
@@ -729,8 +870,10 @@ def build(adapter: Any) -> dict[str, str]:
     _dress_tip_land_angle(adapter, front_annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     _add_overall_length(adapter, front)
-    # Template auto-places the hub-hole centre mark (AutoInsertCenterMarks2
-    # would duplicate it); extend its vertical arms into the symmetry line.
+    _add_reference_hole_callout(adapter, front)
+    # Template auto-places each hole's centre mark (AutoInsertCenterMarks2
+    # would duplicate it); extend the hub hole's vertical arms into the
+    # symmetry line.
     _extend_hole_centreline(front)
     add_property_linked_note(adapter, "Isometric View Note", *ISO_CAPTION_XY)
 

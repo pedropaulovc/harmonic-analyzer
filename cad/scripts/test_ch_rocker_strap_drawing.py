@@ -157,6 +157,8 @@ def test_the_strap_stays_flat_by_its_route_not_by_a_frame() -> None:
 
 _FEATURE_KINDS = {
     "hub_hole": "hole",
+    "ref_hole_neg_x": "hole",
+    "ref_hole_pos_x": "hole",
     "broad_face_pos_z": "face",
     "broad_face_neg_z": "face",
     "top_arc": "profile",
@@ -177,6 +179,15 @@ def _plane(normal: tuple[float, ...], point_mm: tuple[float, float, float]):
 def _cylinder(radius_mm: float, centre_y_mm: float):
     axis = (0.0, centre_y_mm / 1000, 0.0, 0.0, 0.0, 1.0)
     return FaceGeometry(None, 4002, (*axis, radius_mm / 1000), None, ())
+
+
+def _reference_hole(x_mm: float):
+    radius = rocker.REF_HOLE_DIA / 2.0
+    low = (x_mm - radius, rocker.REF_HOLE_Y - radius, -rocker.ARM_THICKNESS / 2.0)
+    high = (x_mm + radius, rocker.REF_HOLE_Y + radius, rocker.ARM_THICKNESS / 2.0)
+    axis = (x_mm / 1000, rocker.REF_HOLE_Y / 1000, 0.0, 0.0, 0.0, 1.0)
+    box = tuple(value / 1000 for value in (*low, *high))
+    return FaceGeometry(None, 4002, (*axis, radius / 1000), None, box)
 
 
 def _owners(geometry: FaceGeometry) -> list[str]:
@@ -204,6 +215,8 @@ def test_the_strap_is_a_feature_export_part_with_one_feature_per_face() -> None:
         "broad_face_pos_z": _plane((0.0, 0.0, 1.0), (0.0, 0.0, t)),
         "broad_face_neg_z": _plane((0.0, 0.0, -1.0), (0.0, 0.0, -t)),
         "hub_hole": _cylinder(spec.HOLE_DIA / 2.0, spec.PIVOT_MID_Y),
+        "ref_hole_neg_x": _reference_hole(-rocker.REF_HOLE_X),
+        "ref_hole_pos_x": _reference_hole(rocker.REF_HOLE_X),
         "top_arc": _cylinder(spec.R_TOP, spec.CENTER_Y),
         "bottom_arc": _cylinder(spec.R_BOTTOM, spec.CENTER_Y),
     }
