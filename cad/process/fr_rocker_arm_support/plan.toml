@@ -159,7 +159,12 @@ chamfer_projection_mm = 45.72
 # region (the pocket ring below the rim) is a full-width slot a level deep:
 # declared as a slot. The top half's files rough from the back edge to the
 # first station at or in front of the joint (joint_y_mm), the foot half's
-# the stations in front of that.
+# the stations in front of that. The passes along X stop a station short of
+# the pocket's foot and top walls and leave scallops where they end on its
+# side walls and on the end faces, so each level also runs along the pocket
+# walls and the outline, finish_stock_mm off them. The floor, wall and
+# outline finishes then meet only the depth and width their cuts declare
+# (#4739; the recipe checks the posted moves).
 rough_level_max_mm = 3.175
 rough_level_mm = 3.1359
 rough_stepover_mm = 3.81
@@ -786,10 +791,12 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-06-a-foot-mill (`M6 T1`, the 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 60 min): the foot half, everything from the joint (now 1-1/2 in behind the part's middle) back: rough levels, the pocket floor and the slant face, as file 03's. The joint's end of each finish pass runs into waste file 03 cleared."
+instruction = "Run fr-rocker-arm-support-06-a-foot-mill (`M6 T1`, the 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 75 min): the foot half, everything from the joint (now 1-1/2 in behind the part's middle) back: rough levels, the pocket floor and the slant face, as file 03's. The joint's end of each finish pass runs into waste file 03 cleared."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side A foot rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-101.6, 101.6] },
+  { name = "side A foot floor finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.finish_stock_mm}}", radial_woc_mm = "{{process.floor_stepover_mm}}", traverse_mm = [-88.138, 88.138] },
+  { name = "side A foot slant finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = 0.762, radial_woc_mm = "{{process.slant_stepover_mm}}", traverse_mm = [-96.012, 96.012] },
 ]
 
 [[setups.operations]]
@@ -894,6 +901,8 @@ instruction = "Run fr-rocker-arm-support-09-b-top-mill (`M6 T1`, 3/8 in end mill
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side B rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-101.6, 101.6] },
+  { name = "side B floor finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.finish_stock_mm}}", radial_woc_mm = "{{process.floor_stepover_mm}}", traverse_mm = [-88.138, 88.138] },
+  { name = "side B slant finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = 0.762, radial_woc_mm = "{{process.slant_stepover_mm}}", traverse_mm = [-96.012, 96.012] },
 ]
 
 [[setups.operations]]
@@ -996,10 +1005,12 @@ tool = "em-3-8"
 drilling = "none"
 sizing = "other"
 fluid = "mill"
-instruction = "Run fr-rocker-arm-support-12-b-foot-mill (`M6 T1`, 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 60 min): side B's foot half, everything from the joint (now 1-1/2 in behind the part's middle) back: rough levels, pocket floor and slant face, as file 09's."
+instruction = "Run fr-rocker-arm-support-12-b-foot-mill (`M6 T1`, 3/8 in end mill, {{process.em_projection_mm:in.2f}} out of the collet; set 2800; about 75 min): side B's foot half, everything from the joint (now 1-1/2 in behind the part's middle) back: rough levels, pocket floor and slant face, as file 09's."
 settings = "endmill-carbide-3fl-3-8-1018-cf"
 milling_cuts = [
   { name = "side B foot rough", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.rough_level_max_mm}}", radial_woc_mm = "{{process.em_dia_mm}}", traverse_mm = [-101.6, 101.6] },
+  { name = "side B foot floor finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.finish_stock_mm}}", radial_woc_mm = "{{process.floor_stepover_mm}}", traverse_mm = [-88.138, 88.138] },
+  { name = "side B foot slant finish", kind = "end", phase = "finish", cutter_dia_mm = "{{process.em_dia_mm}}", flutes = 3, axial_doc_mm = 0.762, radial_woc_mm = "{{process.slant_stepover_mm}}", traverse_mm = [-96.012, 96.012] },
 ]
 
 [[setups.operations]]
