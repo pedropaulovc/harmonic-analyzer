@@ -773,7 +773,7 @@ drilling = "none"
 sizing = "other"
 fluid = "mill"
 settings = "ball-endmill-carbide-2fl-1-4-4140-ht"
-instruction = "Same file, `M6 T3`, the 1/4 in ball end mill 1.25 out of its collet (the collet then stays over the jaws' top); set 2600: the two upper flanks, from the ridge out."
+instruction = "Same file, `M6 T3`, the 1/4 in ball end mill 1.25 out of its collet (the collet then stays over the jaws' top); set 2600: the two upper flanks, from the ridge out. The flanks Ra 63."
 diagram = { file = "diagrams/stub-top.svg", alt = "To scale, the stub's end view as held for -37: the 1/4 in ball end mill 1.25 out of its collet on an upper flank, the collet over the jaws' top, the ridge .219 from W." }
 milling_cuts = [{ name = "stub flanks", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 2, axial_doc_mm = 3.0, radial_woc_mm = 0.25, stations_mm = [0.0, 18.542] }]
 
@@ -827,7 +827,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 [[setups.operations]]
 id = "fit-shanks"
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); parallels out, {{op.zero-shank-vise}} again; W down, gripped on flats 3 and 4, `G10 L20 P1 Z<the DRO Z − sW + .4365>`, then Setter reference with current tool: -36 takes .0005 off flat 2; deburr, this Op again. Still tight, or the leaf enters: scrap; new bar."
+inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); no parallels, only {{op.zero-shank-vise}}'s zeros; W down, centred on flats 3 and 4, `G10 L20 P1 Z<the DRO Z − sW + .4365>`, then Setter reference with current tool: -36 takes .0005 off flat 2; deburr, this Op again. Still tight, or the leaf enters: scrap; new bar."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
