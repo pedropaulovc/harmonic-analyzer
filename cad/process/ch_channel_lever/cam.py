@@ -24,11 +24,12 @@ spots the fulcrum bore and the #47 and #21 holes in one centre-drill pass
 ruling 2026-11-24, fit audit question 1: no reamer), ch-channel-lever-04-holes drills the #47 and
 #21 holes (#4598: one centre-drill load per load of four, not two; the bore
 check between the files uses no T3). Turned over, side A up: ch-channel-lever-05-pocket-a pockets A to the plate's far face,
-ch-channel-lever-06-outline cuts the outline on seven tabs with the 1/8 in end mill, which leaves
+and with the 1/8 in end mill clears round the hubs and the waste beside the bars to that face,
+ch-channel-lever-06-outline cuts the outline on six bar tabs with the same tool, which leaves
 the two bar-to-hub roots at its own radius, R.0625, inside the drawing's
 2X R.065 (.060-.070; owner ruling 2026-11-23, tool audit Q9: no 5/64 in
-cutter), and ch-channel-lever-07-hub, on the same tool, rounds the hubs above and below the
-plate. ch-channel-lever-08-tabs, still on the same tool and with the whole load otherwise
+cutter), and ch-channel-lever-07-hub, on the same tool, rounds the hubs below the plate
+to the seventh tab. ch-channel-lever-08-tabs, still on the same tool and with the whole load otherwise
 finished, mills two of each lever's seven tabs off along the outline's own path (owner ruling
 2026-12-21, #4729); five stay for the saw. A switch to a plate fixture replaces
 ch-channel-lever-06-outline, ch-channel-lever-07-hub, ch-channel-lever-08-tabs and their setups only.
@@ -265,6 +266,122 @@ def _outline(
     return elements, path
 
 
+def _beside(elements: list[dict[str, Any]], distance: float, step: float = 1.0) -> list[list[float]]:
+    """Points ``distance`` outside anticlockwise ``elements`` (the part on
+    their left), no more than ``step`` apart, an element's own end included."""
+    points = []
+    for e in elements:
+        (x0, y0), (x1, y1) = e["start"], e["end"]
+        if "centre" in e:
+            cx, cy = e["centre"]
+            radius = math.hypot(x0 - cx, y0 - cy)
+            begin = math.atan2(y0 - cy, x0 - cx)
+            sweep = (math.atan2(y1 - cy, x1 - cx) - begin) % (2 * math.pi)
+            n = max(1, math.ceil(radius * sweep / step))
+            for k in range(n + 1):
+                a = begin + sweep * k / n
+                points.append((cx + (radius + distance) * math.cos(a), cy + (radius + distance) * math.sin(a)))
+            continue
+        length = math.hypot(x1 - x0, y1 - y0)
+        nx, ny = (y1 - y0) / length, (x0 - x1) / length
+        n = max(1, math.ceil(length / step))
+        points += [
+            (x0 + (x1 - x0) * k / n + distance * nx, y0 + (y1 - y0) * k / n + distance * ny)
+            for k in range(n + 1)
+        ]
+    return [[_r(x), _r(y)] for x, y in points]
+
+
+def _hub_lap(
+    h: tuple[float, float],
+    path: dict[str, Any],
+    z: float,
+    box: dict[str, Any] | None = None,
+) -> list[str]:
+    """The offset path anticlockwise round the hub at ``z``, from the top
+    root round the far side to the bottom one, hopping the hub tab's ``box``
+    when the lap runs below its ``top``."""
+    j = path["j"]
+    mirror_j = (j[0], 2 * h[1] - j[1])
+    if box is None or z >= box["top"] - 1e-6:
+        return [_arc("G3", j, path["w"], h), _arc("G3", path["w"], mirror_j, h)]
+    a0, a1 = (
+        _polar(h, path["big"], 180.0 - box["deg"]),
+        _polar(h, path["big"], 180.0 + box["deg"]),
+    )
+    return [
+        _arc("G3", j, a0, h),
+        f"G1 Z{_r(box['top']):.3f} F{{feed}}",
+        _arc("G3", a0, a1, h),
+        f"G1 Z{_r(z):.3f} F{{plunge}}",
+        _arc("G3", a1, mirror_j, h) + " F{feed}",
+    ]
+
+
+def _straight(
+    a: tuple[float, float],
+    b: tuple[float, float],
+    z: float,
+    boxes: list[dict[str, Any]],
+) -> list[str]:
+    """A line of the offset path from ``a`` to ``b`` at ``z``, over each of
+    ``boxes`` (a bar tab's box) it crosses below its ``top``: up to the top at
+    its first edge, level across it, down at its far edge."""
+    lines = []
+    lo, hi = sorted((a[0], b[0]))
+    crossing = [
+        box
+        for box in boxes
+        if z < box["top"] - 1e-6
+        and lo <= box["x"][0]
+        and box["x"][1] <= hi
+        and box["y"][0]
+        <= a[1] + (box["x"][0] - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+        <= box["y"][1]
+    ]
+    forward = b[0] > a[0]
+    crossing.sort(key=lambda box: box["x"][0] if forward else -box["x"][1])
+    for box in crossing:
+        x0, x1 = (
+            (box["x"][0], box["x"][1]) if forward else (box["x"][1], box["x"][0])
+        )
+        y0 = a[1] + (x0 - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+        y1 = a[1] + (x1 - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
+        lines += [
+            f"G1 {_xy(x0, y0)} F{{feed}}",
+            f"G1 Z{_r(box['top']):.3f} F{{feed}}",
+            f"G1 {_xy(x1, y1)} F{{feed}}",
+            f"G1 Z{_r(z):.3f} F{{plunge}}",
+        ]
+    return lines + [f"G1 {_xy(*b)} F{{feed}}"]
+
+
+def _bar_lap(
+    h: tuple[float, float],
+    path: dict[str, Any],
+    start: tuple[float, float],
+    z: float,
+    boxes: list[dict[str, Any]],
+) -> list[str]:
+    """The offset path anticlockwise round the bar at ``z``, from ``start`` on
+    the bottom run round the tip to the top root, hopping the bar tabs'
+    ``boxes``."""
+    hy = h[1]
+
+    def mirror(point: tuple[float, float]) -> tuple[float, float]:
+        return (point[0], 2 * hy - point[1])
+
+    p, c = path["p"], path["c"]
+    lines = _straight(start, mirror(path["p_line"]), z, boxes)
+    lines.append(_arc("G3", mirror(path["p_line"]), mirror(path["p_taper"]), mirror(p)))
+    lines += _straight(mirror(path["p_taper"]), mirror(path["t"]), z, boxes)
+    lines.append(_arc("G3", mirror(path["t"]), path["t"], c))
+    lines += _straight(path["t"], path["p_taper"], z, boxes)
+    lines.append(_arc("G3", path["p_taper"], path["p_line"], p))
+    lines += _straight(path["p_line"], path["j"], z, boxes)
+    return lines
+
+
 def _lap(
     h: tuple[float, float],
     path: dict[str, Any],
@@ -272,72 +389,13 @@ def _lap(
     z: float,
     boxes: list[dict[str, Any]],
 ) -> list[str]:
-    """One anticlockwise lap of the offset path at ``z``, from ``start`` on
-    the bottom run round to it again. Each of ``boxes`` (a bar tab's box, or
-    the hub tab's) the lap crosses below its ``top`` is hopped: up to the top
-    at its first edge, level across it along the path, down at its far edge."""
-    hy = h[1]
-
-    def mirror(point: tuple[float, float]) -> tuple[float, float]:
-        return (point[0], 2 * hy - point[1])
-
-    def straight(a: tuple[float, float], b: tuple[float, float]) -> list[str]:
-        lines = []
-        lo, hi = sorted((a[0], b[0]))
-        crossing = [
-            box
-            for box in boxes
-            if box["kind"] == "bar"
-            and z < box["top"] - 1e-6
-            and lo <= box["x"][0]
-            and box["x"][1] <= hi
-            and box["y"][0]
-            <= a[1] + (box["x"][0] - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
-            <= box["y"][1]
-        ]
-        forward = b[0] > a[0]
-        crossing.sort(key=lambda box: box["x"][0] if forward else -box["x"][1])
-        for box in crossing:
-            x0, x1 = (
-                (box["x"][0], box["x"][1]) if forward else (box["x"][1], box["x"][0])
-            )
-            y0 = a[1] + (x0 - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
-            y1 = a[1] + (x1 - a[0]) * (b[1] - a[1]) / (b[0] - a[0])
-            lines += [
-                f"G1 {_xy(x0, y0)} F{{feed}}",
-                f"G1 Z{_r(box['top']):.3f} F{{feed}}",
-                f"G1 {_xy(x1, y1)} F{{feed}}",
-                f"G1 Z{_r(z):.3f} F{{plunge}}",
-            ]
-        return lines + [f"G1 {_xy(*b)} F{{feed}}"]
-
-    p, c = path["p"], path["c"]
-    lines = straight(start, mirror(path["p_line"]))
-    lines.append(_arc("G3", mirror(path["p_line"]), mirror(path["p_taper"]), mirror(p)))
-    lines += straight(mirror(path["p_taper"]), mirror(path["t"]))
-    lines.append(_arc("G3", mirror(path["t"]), path["t"], c))
-    lines += straight(path["t"], path["p_taper"])
-    lines.append(_arc("G3", path["p_taper"], path["p_line"], p))
-    lines += straight(path["p_line"], path["j"])
-    hub = [box for box in boxes if box["kind"] == "hub" and z < box["top"] - 1e-6]
-    if hub:
-        box = hub[0]
-        a0, a1 = (
-            _polar(h, path["big"], 180.0 - box["deg"]),
-            _polar(h, path["big"], 180.0 + box["deg"]),
-        )
-        lines += [
-            _arc("G3", path["j"], a0, h),
-            f"G1 Z{_r(box['top']):.3f} F{{feed}}",
-            _arc("G3", a0, a1, h),
-            f"G1 Z{_r(z):.3f} F{{plunge}}",
-            _arc("G3", a1, mirror(path["j"]), h) + " F{feed}",
-        ]
-    else:
-        lines.append(_arc("G3", path["j"], path["w"], h))
-        lines.append(_arc("G3", path["w"], mirror(path["j"]), h))
-    lines += straight(mirror(path["j"]), start)
-    return lines
+    """One anticlockwise lap of the whole offset path at ``z``, from ``start``
+    on the bottom run round to it again, hopping the bar tabs' ``boxes``."""
+    return (
+        _bar_lap(h, path, start, z, boxes)
+        + _hub_lap(h, path, z)
+        + _straight((path["j"][0], 2 * h[1] - path["j"][1]), start, z, boxes)
+    )
 
 
 def context(
@@ -659,19 +717,21 @@ def context(
     # The outline: the 1/8 in end mill round each lever on its tabs, from
     # the hub's face to through the plate's near face into the spoil plate.
     through = p["outline_through_mm"]
-    # Round the whole outline over the plate's thickness only (above and
-    # below it the bar is pocketed); round the hub alone above the plate and
-    # below it, to .010 into the spoil plate.
+    # Above the plate, before the outline: round the hub in levels, then once
+    # round the bar, whose slot leaves the waste beside it at full height. Then
+    # the whole outline over the plate's thickness (below it the bar is
+    # pocketed), and round the hub alone below it, to .010 into the spoil plate.
     step = p["outline_level_max_mm"]
     out_levels = _levels(floor_a, offset - through, step)
-    hub_levels = _levels(hub_t, floor_a, step) + _levels(offset, -through, step)
+    clear_levels = _levels(hub_t, floor_a, step)
+    hub_levels = _levels(offset, -through, step)
     tab_t = p["tab_thickness_mm"]
     tab_top = offset + tab_t
     _agree(plan, "tab_top_mm", tab_top)
     tab_half = (p["tab_width_mm"] + e8) / 2
     start_x = p["outline_start_x_mm"]
     # Bar tabs alternate top and bottom edges; the hub's tab is at its far
-    # (-X) side. Spaced so no stretch of the lever between tabs, nor its tip
+    # (-X) side, on the spoil plate. Spaced so no stretch of the lever between tabs, nor its tip
     # past the last, bends past the finish limit under the cut (prechips).
     tab_list = [
         ("top", p["tab_top_1_x_mm"]),
@@ -809,7 +869,9 @@ def context(
     tabs: list[dict[str, Any]] = []
     outline: list[str] = []
     hub_elements: list[dict[str, Any]] = []
+    hub_tabs: list[dict[str, Any]] = []
     outline_hub: list[str] = []
+    clear_waste: list[str] = []
     milled_elements: list[dict[str, Any]] = []
     milled_lines: list[str] = []
     for k, h in enumerate(hubs):
@@ -825,29 +887,27 @@ def context(
             lever_tabs.append(
                 {
                     "name": f"lever {k + 1} {side} x{x:g}",
-                    "kind": "bar",
                     "x": (h[0] + x - tab_half, h[0] + x + tab_half),
                     "y": tuple(y_span),
                 }
             )
         hub_deg = math.degrees(math.asin(tab_half / path["big"]))
-        lever_tabs.append(
-            {
-                "name": f"lever {k + 1} hub",
-                "kind": "hub",
-                "deg": hub_deg,
-                "x": (h[0] - path["big"] - 1.0, h[0] - g["hub_r"] + 1.0),
-                "y": (h[1] - tab_half, h[1] + tab_half),
-            }
-        )
         for box in lever_tabs:
             box.update(top=tab_top, floor=offset, thickness=tab_t)
-            tabs.append(
-                {
-                    key: box[key]
-                    for key in ("name", "x", "y", "top", "floor", "thickness")
-                }
-            )
+        # The hub reaches the spoil plate, so its tab stands on it: the laps
+        # below the plate's near face would cut one level with the bar's.
+        hub_tab = {
+            "name": f"lever {k + 1} hub",
+            "deg": hub_deg,
+            "x": (h[0] - path["big"] - 1.0, h[0] - g["hub_r"] + 1.0),
+            "y": (h[1] - tab_half, h[1] + tab_half),
+            "top": tab_t,
+            "floor": 0.0,
+            "thickness": tab_t,
+        }
+        box_keys = ("name", "x", "y", "top", "floor", "thickness")
+        tabs += [{key: box[key] for key in box_keys} for box in lever_tabs]
+        hub_tabs.append({key: hub_tab[key] for key in box_keys})
         start = (h[0] + start_x, 2 * h[1] - path["j"][1])
         outline += [
             f"G0 Z{_r(clear):.3f}",
@@ -867,10 +927,19 @@ def context(
                 f"G0 {_xy(*path['j'])}",
                 f"G0 Z{safe:.3f}",
                 f"G1 Z{_r(z):.3f} F{{feed}}",
-                _arc("G3", path["j"], path["w"], h),
-                _arc("G3", path["w"], mirror_j, h),
+                *_hub_lap(h, path, z, hub_tab),
             ]
         outline_hub.append(f"G0 Z{_r(clear):.3f}")
+        for z in clear_levels:
+            clear_waste += [
+                f"G0 Z{_r(clear):.3f}",
+                f"G0 {_xy(*path['j'])}",
+                f"G0 Z{safe:.3f}",
+                f"G1 Z{_r(z):.3f} F{{feed}}",
+                *_hub_lap(h, path, z),
+            ]
+        clear_waste += _bar_lap(h, path, mirror_j, clear_levels[-1], [])
+        clear_waste.append(f"G0 Z{_r(clear):.3f}")
         for side, x in milled:
             # Anticlockwise: the bottom edge runs toward +X, the top toward -X.
             sign = 1.0 if side == "bottom" else -1.0
@@ -1100,7 +1169,7 @@ def context(
             e8_feed,
             "a",
             stock,
-            ring_lines(ring_levels_a),
+            ring_lines(ring_levels_a) + clear_waste,
             3,
         ),
         job(
@@ -1125,7 +1194,7 @@ def context(
             "endmill",
             e8_rpm,
             e8_feed,
-            e8_feed,
+            plunge8,
             "a",
             stock,
             outline_hub,
@@ -1392,6 +1461,16 @@ def context(
         ],
         [name, "keep_out", {"radius": r8, "boxes": holding}],
     ]
+    # 05 clears the outline's whole width to the web's far face, so 06's first
+    # level meets one level's depth, not the waste at full height (#4750).
+    expect += [
+        [
+            "ch-channel-lever-05-pocket-a@1",
+            "cleared",
+            {"points": _beside(elements, d), "radius": r8, "z": _r(floor_a)},
+        ]
+        for d in (OUTLINE_TOL_MM, e8 - OUTLINE_TOL_MM)
+    ]
     # ch-channel-lever-07-hub carries on with ch-channel-lever-06-outline's 1/8 in end mill: no M6 at all.
     name = "ch-channel-lever-07-hub"
     expect += common(name, hub_t, [], [e8_rpm], -through)
@@ -1405,6 +1484,7 @@ def context(
                 "elements": hub_elements,
                 "z_top": hub_t,
                 "passes": [{"offset": r8, "levels": [_r(z) for z in hub_levels]}],
+                "tabs": hub_tabs,
                 "cut": "conventional",
                 "part": "left",
             },

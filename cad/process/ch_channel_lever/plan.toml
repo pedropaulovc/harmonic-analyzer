@@ -15,9 +15,10 @@
 # spring holes in one centre-drill pass, then drill the bores D, then F
 # (ch-channel-lever-03-bore); drill the #47 pin holes and the #21 spring holes (ch-channel-lever-04-holes).
 # Setup 3, turned over, side A up: pocket A down to the plate's far face
+# and, with the 1/8 in end mill, round each hub and the waste beside each bar down to that face
 # (ch-channel-lever-05-pocket-a). Setup 4, the same clamping: cut each lever's outline over the
-# plate on seven tabs (ch-channel-lever-06-outline), then, on the same 1/8 in end mill, round each
-# hub above and below the plate (ch-channel-lever-07-hub). Setup 5, the same clamping and end
+# plate on six bar tabs (ch-channel-lever-06-outline), then, on the same end mill, round each
+# hub below the plate to a seventh tab (ch-channel-lever-07-hub). Setup 5, the same clamping and end
 # mill: mill two of each lever's tabs off (ch-channel-lever-08-tabs; owner ruling 2026-12-21,
 # #4729: "do now, milling off two tabs per part"). Setup 6, bench: saw the
 # levers off their other five tabs, file the tab stubs, deburr, inspect. Setup 7: black
@@ -320,10 +321,14 @@ drill_d_feed_per_min_mm = 60.96
 drill_f_feed_per_min_mm = 60.96
 # The outline: the 1/8 in end mill round each lever at its radius outside
 # the drawn edge, over the plate's thickness in levels no deeper than .043,
-# from its far face to .010 past its near face; then round the hub alone above
-# and below the plate to .010 into the spoil plate. Seven tabs .100 wide and
-# .050 thick on the plate's near face (the tab's top .050 above it): one at
-# the hub's far side and six along the bar, alternately on its top and bottom
+# from its far face to .010 past its near face; then round the hub alone
+# below the plate to .010 into the spoil plate. Before that, in
+# ch-channel-lever-05-pocket-a, the same path clears what the 1/2 in slot leaves
+# standing at the blank's full height down to the plate's far face, so no
+# outline level meets more than its own depth (#4750). Seven tabs .100 wide and
+# .050 thick: one at the hub's far side, on the spoil plate (the hub reaches
+# it, and the laps below the plate's near face would cut a higher one away),
+# and six along the bar on the plate's near face (their top .050 above it), alternately on its top and bottom
 # edges, 20 to 172 mm from the hub's centre (the last at the end of the bar's
 # straight edge, before the tip's round), so no stretch between tabs, nor
 # the tip past the last, bends past prechips' finish limit under the cut.
@@ -843,10 +848,15 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (set 2800): the two rings round each hub, as in {{setup.side-b-face-pocket}} (picture at {{op.mill-rings-b}})."
+instruction = "Same file, `M6 T2` (set 2800): the two rings round each hub, as in {{setup.side-b-face-pocket}} (picture at {{op.mill-rings-b}}); then three levels right round each hub and one lap round its bar, clearing what stands beside the slot down to the web's far face."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "rings a", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 1.162, radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
+  { name = "hub above web", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 0.7832, radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
+  # It leaves the frame strips 9.6 of the beam's 12.7 mm, so its limit is the
+  # rough 0.1 mm times 9.6/12.7 (lift). Across Y the uncut web, not in the
+  # beam's section, is three times as stiff as the strips.
+  { name = "waste beside bar", kind = "side", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 2.3495, radial_woc_mm = 1.65, max_deflection_mm = 0.075, traverse_mm = ["{{process.lever_start_mm}}", "{{process.lever_end_mm}}"] },
 ]
 
 [[setups.operations]]
@@ -866,7 +876,7 @@ machine_ref = "pm-30mv"
 holding = "Unchanged from the pocket: the same load, A up, still clamped."
 zero = { offset = "`G54`, unchanged", x = "unchanged from {{setup.side-b-face-pocket}} (the ends on the plate's end, on the work stop's rod)", y = "the fixed jaw's face shifted by this load's width", z = "the spoil plate's top" }
 datum = "Programs ch-channel-lever-06-outline (T2), then ch-channel-lever-07-hub on the same T2, no tool change."
-diagram = { file = "diagrams/side_a.svg", alt = "The blanks A up on the spoil plate, the work stop's rod still on the plate's left end under its top; the 1/8 in end mill cuts each lever's outline on seven tabs, one at the hub's far side and six alternately along the bar's top and bottom edges, leaving its own radius in the two roots at the hub, then rounds each hub." }
+diagram = { file = "diagrams/side_a.svg", alt = "The blanks A up on the spoil plate, the work stop's rod still on the plate's left end under its top; the 1/8 in end mill cuts each lever's outline on six tabs alternately along the bar's top and bottom edges, leaving its own radius in the two roots at the hub, then rounds each hub to a seventh tab at its far side." }
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", "{{process.eighth_cutter_dia_mm}}", 5.08], y_span_mm = [101.6, 1.0], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", "{{process.hub_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.support_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 50.8], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.eighth_mill_projection_min_mm}}"] }
 vise_hold = { vise = "vise-pm-6", grips = "plate", across_jaws_mm = 101.6, along_jaws_mm = "{{process.blank_length_min_mm}}", part_height_mm = "{{process.hub_thickness_mm}}", parallel_height_mm = "{{process.support_height_mm}}", overhang_mm = ["{{process.jaw_start_mm}}", "rest"], jaw_offset = "centred", fixed_jaw_face = "as_bought", moving_jaw_face = "as_bought", moving_jaw_contact = "flat" }
 beam = { axis = "x", hold = "plate", extent_mm = ["{{process.lever_start_mm}}", "{{process.lever_end_mm}}"], seat = "the blanks' frames, gripped along their edges by the jaws; the levers hang on their tabs in them, over the spoil plate", seat_mm = [0, "{{process.blank_length_min_mm}}"], vise_left = "start", plate_material = "steel_1018", supports = "none", clamps_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { y = "{{cad.outline_bar_height_mm}}", z = "{{process.plate_thickness_mm}}" }, tabs = { stations_mm = ["{{process.tab_station_1_mm}}", "{{process.tab_station_2_mm}}", "{{process.tab_station_3_mm}}", "{{process.tab_station_4_mm}}", "{{process.tab_station_5_mm}}", "{{process.tab_station_6_mm}}", "{{process.tab_station_7_mm}}"], section_mm = { x = "{{process.tab_width_mm}}", z = "{{process.tab_thickness_mm}}" }, length_mm = "{{process.eighth_cutter_dia_mm}}" } }
@@ -877,7 +887,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-06-outline (`M6 T2`; set 2800): each lever's outline anticlockwise round its drawn edge over the web's thickness, in levels from the web's far face to .010 past its near face; below {{process.tab_top_mm:in.3dot}} above Z0 the cutter lifts over seven tabs, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the web's near face: one at the hub's far side, six along the bar, alternately top and bottom. Plunges into metal at {{process.eighth_plunge_feed_per_min_mm:in.1f}} in/min."
+instruction = "Run ch-channel-lever-06-outline (`M6 T2`; set 2800): each lever's outline anticlockwise round its drawn edge over the web's thickness, in levels from the web's far face to .010 past its near face; below {{process.tab_top_mm:in.3dot}} above Z0 the cutter lifts over six tabs along the bar, alternately top and bottom, {{process.tab_width_mm:in.3dot}} wide and {{process.tab_thickness_mm:in.3dot}} thick on the web's near face. Plunges into metal at {{process.eighth_plunge_feed_per_min_mm:in.1f}} in/min."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "outline", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = 1.0837, radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", traverse_mm = ["{{process.lever_start_mm}}", "{{process.lever_end_mm}}"] },
@@ -889,7 +899,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-channel-lever-07-hub right after ch-channel-lever-06-outline, T2 still in the spindle and the speed still set at 2800 (the file has no tool change): round each hub alone above the web and below it, in levels to .010 into the spoil plate: the lever then hangs on its tabs only. ch-channel-lever-07-hub alone has no `M6`: before running it again, console `M6 T2`."
+instruction = "Run ch-channel-lever-07-hub right after ch-channel-lever-06-outline, T2 still in the spindle and the speed still set at 2800 (the file has no tool change): round each hub alone below the web, in levels to .010 into the spoil plate, lifting over a seventh tab the same size at the hub's far side, on the plate: the lever then hangs on its seven tabs only. ch-channel-lever-07-hub alone has no `M6`: before running it again, console `M6 T2`."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 milling_cuts = [
   { name = "outline hub", kind = "slot", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", axial_doc_mm = "{{process.outline_level_max_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = "{{process.hub_from_end_mm}}" },
