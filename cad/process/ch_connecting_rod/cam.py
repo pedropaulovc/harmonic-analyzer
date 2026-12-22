@@ -32,8 +32,10 @@ ch-connecting-rod-06-slot saws the fork slot with the slitting saw
 running horizontally; ch-connecting-rod-07-pin spots, drills and reams the pin hole; ch-connecting-rod-08-outline cuts
 the outline on seven tabs with the 1/8 in end mill, whose radius is the
 shank's four corners' R.065 (.060-.070; owner ruling 2026-11-23, tool audit
-Q9: no 5/64 cutter). A switch to a plate fixture replaces ch-connecting-rod-08-outline and its setup
-only.
+Q9: no 5/64 cutter); ch-connecting-rod-09-tabs, on the same tool and with the whole load otherwise
+finished, mills two of each rod's seven tabs off along the outline's own path (owner ruling
+2026-12-21, #4729); five stay for the saw. A switch to a plate fixture replaces
+ch-connecting-rod-08-outline, ch-connecting-rod-09-tabs and their setups only.
 
 Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
 use the work stop for X0"): the owned work stop's rod lies between the jaws
@@ -45,7 +47,7 @@ front of each ring cuts a hair past the left ends, an inch from the seam.
 
 Work frames (G54): X0 the blanks' left ends (flush), Y0 the fixed jaw, blank
 k's centre line at Y −(k + ½) × the pitch, the ring's centre
-``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-08-outline): Z0 the
+``ring_from_end_mm`` from the left end. Side 2 up (ch-connecting-rod-01-rough-2, ch-connecting-rod-04-end-trim to ch-connecting-rod-09-tabs): Z0 the
 support plate's top, which is the datum face (model y → X, model −x → Y,
 model z → Z). Side 1 up (ch-connecting-rod-02-rough-1, ch-connecting-rod-03-finish-1): Z0 the datum face, on top (model y →
 X, model x → Y, model −z → Z), the pair turned over as one stack and Y0
@@ -108,11 +110,17 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-connecting-rod-06-slot", (("slot_light",), ("slot_line",), ("slot",))),
     ("ch-connecting-rod-07-pin", (("pin_spot",), ("pin_drill",), ("pin_ream",))),
     ("ch-connecting-rod-08-outline", ("outline",)),
+    # Its own file: the kerfs are cleared of chips before the cutter goes
+    # back into them.
+    ("ch-connecting-rod-09-tabs", ("tabs_off",)),
 )
 # The end mill and drill-chuck programs load their own first tool (M6, the
 # tool setter); the saw program runs on the saw already on its arbor and
-# touched off, which the tool setter cannot measure.
-LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name != "ch-connecting-rod-06-slot")
+# touched off, which the tool setter cannot measure, and ch-connecting-rod-09-tabs on the
+# 1/8 in end mill ch-connecting-rod-08-outline left in the spindle.
+LOAD_FIRST_TOOL = tuple(
+    name for name, _ops in PROGRAMS if name not in ("ch-connecting-rod-06-slot", "ch-connecting-rod-09-tabs")
+)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these.
 CAM_TOOLS = (
@@ -877,7 +885,7 @@ def context(
     # thickness (both faces pocketed to the shank's), on tabs; open past the
     # slot's floor, where the 1/2 in end mill's contour cut the fork's sides.
     e8_rpm, e8_feed = _setting(plan, shop, "band rough 2")
-    for name in ("band rough 1", "band 1", "band 2", "outline"):
+    for name in ("band rough 1", "band 1", "band 2", "outline", "tabs off"):
         if _setting(plan, shop, name) != (e8_rpm, e8_feed):
             raise ValueError(f"'{name}' runs at another setting than 'band rough 2'")
     plunge8 = p["eighth_plunge_feed_per_min_mm"]
@@ -926,6 +934,20 @@ def context(
         raise ValueError("two tabs share a station")
     for k, station in enumerate(stations, 1):
         _agree(plan, f"tab_station_{k}_mm", station)
+    # The tabs milled off after the outline: both on the shank's flanks, on
+    # the outline's own path from lead to lead past the tab.
+    reach = tab_half + p["tab_cut_lead_mm"]
+    first, second = int(p["tab_milled_1"]), int(p["tab_milled_2"])
+    if not 1 < first < second - 1 < len(stations) - 1:
+        raise ValueError("tab_milled_1 and tab_milled_2 are not two nonadjacent tabs between the end tabs")
+    milled = []
+    for station in (stations[first - 1], stations[second - 1]):
+        on_shank = [t for t in bar_tabs if abs(rx + t[1] - station) < 1e-6]
+        if not on_shank or not jx8 + reach < on_shank[0][1] < fb_rel - k8 - reach:
+            raise ValueError(f"the milled tab at {station:g} is not on the shank's flanks")
+        milled += on_shank
+    tab_levels = _levels(tab_top, shank_near - through, p["tab_cut_level_max_mm"])
+    _agree(plan, "tab_cut_level_mm", tab_top - tab_levels[0])
     _agree(plan, "rod_start_mm", rx - big_r)
     _agree(plan, "outline_end_mm", slot_floor_x + FORK_OVERLAP_MM)
 
@@ -944,6 +966,9 @@ def context(
     _agree(plan, "blank_mid_mm", pitch / 2)
     _agree(plan, "web_d_finish_mm", side2["floor_rough"] - shank_near)
     _agree(plan, "pin_x_mm", rx + g["crown"])
+    pin_hole = features["features"]["pin_hole"]
+    for key, sign in (("pin_distance_min_mm", -1), ("pin_distance_max_mm", 1)):
+        _agree(plan, key, pin_hole["basic_from_a"] + sign * pin_hole["position_dia"] / 2)
     _agree(plan, "slot_mid_x_mm", (slot_floor_x + crown_x) / 2)
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
@@ -1283,6 +1308,8 @@ def context(
     elements: list[dict[str, Any]] = []
     tabs: list[dict[str, Any]] = []
     outline: list[str] = []
+    milled_elements: list[dict[str, Any]] = []
+    milled_lines: list[str] = []
     x_end = slot_floor_x + FORK_OVERLAP_MM
     for k, yc in enumerate(centres):
         name = f"rod {k + 1}"
@@ -1394,6 +1421,29 @@ def context(
             outline += _ring_arc(c, big8, c8, 360.0 - c8, z, boxes)
             outline += _hops(j_bot, start, z, boxes)
         outline.append(f"G0 Z{clear2:.3f}")
+        for side, x in milled:
+            # Anticlockwise: the bottom flank runs toward +X, the top toward -X.
+            sign = 1.0 if side == "bottom" else -1.0
+            a, b = rx + x - sign * reach, rx + x + sign * reach
+            milled_elements.append(
+                {
+                    "name": f"{name} {side} tab x{x:g}",
+                    "start": (a, yc - sign * half),
+                    "end": (b, yc - sign * half),
+                    "tol": OUTLINE_TOL_MM,
+                }
+            )
+            path_y = yc - sign * (half + r8)
+            # Lifted clear between levels, so every pass runs the outline's way.
+            for z in tab_levels:
+                milled_lines += [
+                    f"G0 Z{clear2:.3f}",
+                    f"G0 {_xy(a, path_y)}",
+                    f"G0 Z{safe2:.3f}",
+                    f"G1 Z{_r(z):.3f} F{{feed}}",
+                    f"G1 {_xy(b, path_y)} F{{feed}}",
+                ]
+            milled_lines.append(f"G0 Z{clear2:.3f}")
 
     def job(
         key,
@@ -1636,6 +1686,20 @@ def context(
             outline,
             3,
         ),
+        job(
+            "tabs_off",
+            "mill two tabs off each rod",
+            "em-eighth",
+            e8,
+            "endmill",
+            e8_rpm,
+            e8_feed,
+            e8_feed,
+            "two",
+            stock_two,
+            milled_lines,
+            3,
+        ),
     ]
     # ch-connecting-rod-05-finish-2's T1 section is one Job: the finish, then
     # the bores, on one setting (checked above), before T2 cuts the band.
@@ -1762,7 +1826,11 @@ def context(
             [
                 name,
                 "tool_changes",
-                {"z_top": z_top, "tools": tools_loaded, "loads_first": True},
+                {
+                    "z_top": z_top,
+                    "tools": tools_loaded,
+                    "loads_first": name in LOAD_FIRST_TOOL,
+                },
             ],
             [name, "spindle", {"rpm": [[x] for x in rpms]}],
             [name, "pauses", {"z_top": z_top, "count": 0}],
@@ -2251,6 +2319,26 @@ def context(
             },
         ],
         [f"{name}@0", "keep_out", {"radius": r8, "boxes": jaws2}],
+    ]
+    # ch-connecting-rod-09-tabs, on the same end mill: every cut lies on the outline's path
+    # across one of the two tabs, so the five that hold the rod stay whole.
+    name = "ch-connecting-rod-09-tabs"
+    expect += common(name, t_max, [], [e8_rpm], tab_levels[-1])
+    expect += [
+        [name, "rapids_clear", {"z_top": t_max}],
+        [name, "air_feed", {"z_top": t_max}],
+        [
+            name,
+            "outline",
+            {
+                "elements": milled_elements,
+                "z_top": shank_far,
+                "passes": [{"offset": r8, "levels": [_r(z) for z in tab_levels]}],
+                "cut": "conventional",
+                "part": "left",
+            },
+        ],
+        [name, "keep_out", {"radius": r8, "boxes": jaws2}],
     ]
 
     import _cam_fixtures
