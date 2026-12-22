@@ -48,7 +48,7 @@ checks:
     check: "REF_RELIEF_LOCATION_SPARE"
     kind: gap
     reason: "the #47 drill cuts the plate and drags tape"
-    source: "the smallest .125 relief and the largest #47 hole; X: hub, relief offset and strap hole at .XXX, Y: relief and strap hole at .XXX, taken together on the diagonal, less the .0001 the rod-pin hole's relief stands off its hole by its printed rounding"
+    source: "the smallest .125 relief and the largest #47 hole; the relief at .XX from X0 and Y0, the strap program's zeros, on both axes together, less what the rod-pin hole's relief stands off its hole by its printed rounding"
     basis: worst_case
   - id: C-08
     check: "REF_RELIEF_WALL_MIN"

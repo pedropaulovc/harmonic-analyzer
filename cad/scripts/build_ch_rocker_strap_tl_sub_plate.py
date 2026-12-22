@@ -24,9 +24,10 @@ model dimension located from X0, Y0 or Z0:
   ``HubThread``: the #10-32 cosmetic thread on its drill, THRU.
 * ``ClampTaps``: one native #4-40 THRU wizard feature, four instances on the
   pocket floors.
-* ``RefReliefs``: the three blind flat-bottomed reliefs under the strap's #47
-  holes, one native wizard feature; ``RefReliefReference`` owns
-  their printed coordinates (X from the hub hole, Y from Y0).
+* ``RefReliefs``: one native blind, flat-bottomed wizard feature, three
+  instances down from Z0 under the strap's three #47 holes (owner ruling 2026-12-21,
+  #4725: strap-first drilling), placed from X0 and Y0 by ReliefX1..3 and
+  ReliefY1/ReliefY3 (the drawing's hole table locates them from there).
 * ``SectionAPlane`` / ``SectionAReference`` and ``SectionBPlane`` /
   ``SectionBReference``: hidden construction-only sketches in the two
   sections' cutting planes (Right-parallel, across the plate), owning every
@@ -121,10 +122,12 @@ GLOBALS: dict[str, float] = {
     "ClampTapY": -spec.CLAMP_SCREW_Y,
     "HubX": spec.HUB_X,
     "HubY": -spec.HUB_Y,
-    "RefReliefX": spec.REF_RELIEF_OFFSET_X,
-    "RefReliefY": -spec.REF_RELIEF_Y,
-    "RodReliefX": spec.ROD_RELIEF_X,
-    "RodReliefY": -spec.ROD_RELIEF_Y,
+    **{
+        f"ReliefX{index}": x
+        for index, (x, _y) in enumerate(spec.RELIEF_CENTRES, 1)
+    },
+    "ReliefY1": -spec.RELIEF_CENTRES[0][1],
+    "ReliefY3": -spec.RELIEF_CENTRES[2][1],
 }
 _RIGHT_OF_X0 = '"PlateLength" - "LeftEnd" + "CutOverrun"'
 _FRONT_OF_Y0 = '"PlateWidth" - "FenceWidth" + "CutOverrun"'
@@ -621,11 +624,9 @@ def _taps(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> flo
 
 
 def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> float:
-    """The three blind reliefs under the strap's #47 holes, down from Z0, and
-    the hidden construction sketch that owns their printed coordinates: the
-    reference holes', X from the hub hole they flank and Y from Y0; the
-    rod-pin hole's, from X0 and Y0."""
-    left, _right = spec.REF_RELIEF_X
+    """The three strap reliefs, blind from Z0 (one native feature),
+    their points placed from X0 and Y0 by their globals, the reference pair
+    on one Y."""
     reliefs = wizard_holes(
         adapter,
         spec.REF_RELIEF_SPEC,
@@ -635,70 +636,14 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
         name="RefReliefs",
         expect_dia_mm=spec.REF_RELIEF_DIA,
         placement_dims=[
-            (
-                ("RefReliefLeftCutX", '"HubX" - "RefReliefX"'),
-                ("RefReliefCutY", '"RefReliefY"'),
-            ),
-            (
-                ("RefReliefRightCutX", '"HubX" + "RefReliefX"'),
-                SharedCoordinate(0),
-            ),
-            (("RodReliefCutX", '"RodReliefX"'), ("RodReliefCutY", '"RodReliefY"')),
+            (("ReliefX1", '"ReliefX1"'), ("ReliefY1", '"ReliefY1"')),
+            (("ReliefX2", '"ReliefX2"'), SharedCoordinate(0)),
+            (("ReliefX3", '"ReliefX3"'), ("ReliefY3", '"ReliefY3"')),
         ],
     )
     drive_jobs += reliefs.placement_drive_jobs
     volume -= spec.V_REF_RELIEFS
-    volume = volume_check(adapter, "#47 reliefs", volume, _V_TOL)
-
-    dims = SketchDims()
-    check("create_sketch relief reference", adapter.create_sketch("Front"))
-    set_sketch_direct_db(adapter, True)
-    line = check(
-        "relief reference line",
-        adapter.add_line(spec.HUB_X, spec.REF_RELIEF_Y, left, spec.REF_RELIEF_Y),
-    )
-    drop = check(
-        "rod relief reference line",
-        adapter.add_line(
-            spec.ROD_RELIEF_X, 0.0, spec.ROD_RELIEF_X, spec.ROD_RELIEF_Y
-        ),
-    )
-    set_sketch_direct_db(adapter, False)
-    for entity, direction in ((line, "horizontal"), (drop, "vertical")):
-        segment = _early_bound(adapter._sketch_entities[entity], "ISketchSegment")
-        segment.ConstructionGeometry = True
-        if not bool(segment.ConstructionGeometry):
-            raise RuntimeError("relief reference did not take the construction flag")
-        check(
-            f"relief reference {direction}",
-            adapter.add_sketch_constraint(entity, None, direction),
-        )
-    anchor_point_to_origin(
-        adapter, f"{line}.start", spec.HUB_X, spec.REF_RELIEF_Y, "relief reference"
-    )
-    dims.record("ReliefHubX", '"HubX"')
-    dims.record("RefReliefY", '"RefReliefY"')
-    _length(
-        adapter, dims, line, spec.REF_RELIEF_OFFSET_X, "RefReliefX", '"RefReliefX"'
-    )
-    anchor_point_to_origin(
-        adapter, f"{drop}.start", spec.ROD_RELIEF_X, 0.0, "rod relief reference"
-    )
-    dims.record("RodReliefX", '"RodReliefX"')
-    dimension_between(
-        adapter,
-        f"{drop}.start",
-        f"{drop}.end",
-        "vertical_distance",
-        -spec.ROD_RELIEF_Y,
-        "rod relief from Y0",
-    )
-    dims.record("RodReliefY", '"RodReliefY"')
-    ensure_fully_defined(adapter, "relief reference sketch")
-    check("exit_sketch relief reference", adapter.exit_sketch())
-    name_last_feature(adapter, spec.REF_RELIEF_REFERENCE)
-    drive_jobs += dims.apply(adapter, spec.REF_RELIEF_REFERENCE)
-    return volume
+    return volume_check(adapter, "strap reliefs", volume, _V_TOL)
 
 
 def _section_plane(adapter: Any, name: str, x_mm: float) -> None:
@@ -954,14 +899,10 @@ def build(adapter: Any) -> dict[str, str]:
         adapter, PART_NAME, {"Isometric View Note": spec.ISOMETRIC_VIEW_NOTE}
     )
     # Construction-only: saved hidden so no assembly renders them; the
-    # drawing shows each in its view (build_pd_platen's CboreFloorReference).
+    # drawing shows each in its section (build_pd_platen's CboreFloorReference).
     blank_reference_sketches(
         adapter,
-        (
-            spec.REF_RELIEF_REFERENCE,
-            spec.SECTION_A_REFERENCE,
-            spec.SECTION_B_REFERENCE,
-        ),
+        (spec.SECTION_A_REFERENCE, spec.SECTION_B_REFERENCE),
     )
     artefacts = save_part_and_images(adapter, PART_NAME)
     require_saved_drawing_properties(adapter, _SAVED_DRAWING_PROPERTIES)
