@@ -158,9 +158,9 @@ def _load(svg: str) -> ET.Element:
 
 # --- The views -----------------------------------------------------------------
 
-_SUB_PLATE_REF_RELIEFS = tuple(
-    Feature(f"#47 relief {i}", "circle", "holes", x, sub_plate.REF_RELIEF_Y)
-    for i, x in enumerate(sub_plate.REF_RELIEF_X, 1)
+_SUB_PLATE_RELIEFS = tuple(
+    Feature(f"#47 relief {i}", "circle", "holes", x, y)
+    for i, (x, y) in enumerate(sub_plate.RELIEF_CENTRES, 1)
 )
 _ROCKER_PLAN = Frame(55 / MM_PER_IN, (380, 130))  # "1 in = 55 px, X0 Y0 the hub's axis at (380, 130)"
 _ROD_HOLE = (
@@ -277,6 +277,8 @@ VIEWS: dict[str, View] = {
             Feature("hub", "circle", "part-kept", 0.0, 0.0),
             Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
             Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
+            # Turned over about Y: the rod-pin hole at the left.
+            Feature("#47 rod-pin hole", "circle", "holes", -_ROD_HOLE[0], _ROD_HOLE[1]),
         ),
         region=(0, 0, 760, 230),
     ),
@@ -287,6 +289,7 @@ VIEWS: dict[str, View] = {
             Feature("hub", "circle", "part-kept", 0.0, 0.0),
             Feature("#47 left ref hole", "circle", "holes", *_REF_HOLE_LEFT),
             Feature("#47 right ref hole", "circle", "holes", *_REF_HOLE_RIGHT),
+            Feature("#47 rod-pin hole", "circle", "holes", *_ROD_HOLE),
         ),
         region=(0, 0, 760, 230),
     ),
@@ -478,7 +481,7 @@ VIEWS: dict[str, View] = {
                 )
                 for i, x in enumerate(sub_plate.CLAMP_STATIONS)
             ),
-            *_SUB_PLATE_REF_RELIEFS,
+            *_SUB_PLATE_RELIEFS,
         ),
         region=(0, 0, 760, 230),
     ),

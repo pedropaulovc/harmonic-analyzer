@@ -75,7 +75,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (
             ("tops", "floor", "walls"),
             ("counterbore",),
-            ("notches", "pockets", "hub_spot", "reliefs"),
+            ("notches", "pockets", "hub_spot"),
             ("spot",),
             ("drill_43",),
             ("drill_21",),
@@ -88,19 +88,24 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-rocker-strap-tl-sub-plate-05-tap-clamp-3", ("tap_clamp_3",)),
     ("ch-rocker-strap-tl-sub-plate-06-tap-clamp-4", ("tap_clamp_4",)),
     ("ch-rocker-strap-tl-sub-plate-07-tap-hub", ("tap_hub",)),
+    # The reliefs under the strap's #47 holes, a file of their own: a plate
+    # made without them takes this one file, on the zeros its strap job sets
+    # anyway (cad/process/ch_rocker_strap, relieve-plate).
+    ("ch-rocker-strap-tl-sub-plate-08-reliefs", ("reliefs",)),
 )
-if tuple(name for name, _ops in PROGRAMS[2:]) != tuple(
+if tuple(name for name, _ops in PROGRAMS[2:-1]) != tuple(
     f"ch-rocker-strap-tl-sub-plate-{number:02d}-tap-{hole.replace('_', '-')}"
     for number, hole in enumerate(TAP_HOLES, 3)
 ):
     raise ValueError("PROGRAMS must list one tap file per TAP_HOLES entry, numbered on from 03")
 # Every program loads its own first tool (M6, the tool setter): ch-rocker-strap-tl-sub-plate-01-edges runs
 # once per plate on whatever the mill last held, ch-rocker-strap-tl-sub-plate-02-top after a vise setup,
-# each tap file before its retract (the tap guide).
+# each tap file before its retract (the tap guide), the reliefs' after them.
 LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (tools off the mill, the taps and the files, are
-# not). ch-rocker-strap-tl-sub-plate-02-top runs all but the last; the tap files the last.
+# not). ch-rocker-strap-tl-sub-plate-02-top runs all but the last; the tap files the last;
+# ch-rocker-strap-tl-sub-plate-08-reliefs the second.
 CAM_TOOLS = (
     "em-half",
     "em-eighth",
@@ -781,11 +786,11 @@ def context(
         f"G0 Z{clear_b:.3f}",
     ]
 
-    # The blind reliefs under the strap's #47 reference holes: T2 plunged once
-    # at each, its own Ø the relief's.
+    # The blind reliefs under the strap's #47 holes: T2 plunged once at each,
+    # its own Ø the relief's.
     reliefs = [f[key] for key in sorted(k for k in f if k.startswith("relief_hole_"))]
     if not reliefs:
-        raise ValueError("the export carries no relief_hole_N under the strap's reference holes")
+        raise ValueError("the export carries no relief_hole_N under the strap's #47 holes")
     relief_lines = [f"G0 Z{clear_b:.3f}"]
     for relief in reliefs:
         if not relief["dia"][0] <= d8 <= relief["dia"][1]:
@@ -932,7 +937,6 @@ def context(
                 ["notches", "fence notches", notches],
                 ["pockets", "clamp pockets", pocket_lines],
                 ["hub_spot", "hub tap spot", hub_spot],
-                ["reliefs", "reference-hole reliefs", relief_lines],
             ],
         },
         {
@@ -971,6 +975,15 @@ def context(
             "stock": stock_b,
             "ops": [["drill_21", "drill hub hole", drill_21]],
         },
+        {
+            **em_eighth,
+            "label": "reliefs",
+            "rpm": rpm_8,
+            "feed": feed_8,
+            "plunge": plunge_8,
+            "stock": stock_b,
+            "ops": [["reliefs", "#47 reliefs", relief_lines]],
+        },
     ]
 
     # ch-rocker-strap-tl-sub-plate-02-top's checks, one tool section each (@0 T1 ... @6 T7).
@@ -992,7 +1005,7 @@ def context(
     relief_squares = [
         ((x - d8 / 2, x + d8 / 2), (y - d8 / 2, y + d8 / 2)) for x, y in relief_xy
     ]
-    t2_boxes = [
+    cut_top = [
         _box("fence", (nl_end, nr_start), (y0, y_back), z_face),
         _box("fence behind the left notch", (x0, nl_end), (notch_back, y_back), z_face),
         _box(
@@ -1002,11 +1015,12 @@ def context(
             z_face,
         ),
         _box("end stop", (x_left, x0), (y_front, y_back), z_face),
-        *_complement(
-            "plate top", (x0, x_right), (y_front, y0), [*pocket_rects, hub_square, *relief_squares], z0
-        ),
         *jaws,
     ]
+    t2_boxes, relief_boxes = (
+        cut_top + _complement("plate top", (x0, x_right), (y_front, y0), open_, z0)
+        for open_ in ([*pocket_rects, hub_square], relief_squares)
+    )
     drill_boxes = [
         _box("fence", (x_left, x_right), (y0, y_back), z_face),
         stop_box,
@@ -1120,7 +1134,6 @@ def context(
                         [xw, yi, z0],
                         [xs, yi, z0],
                         *pocket_entries,
-                        *([*xy, _r(q["floor_z"])] for q, xy in zip(reliefs, relief_xy, strict=True)),
                     ],
                     "z_bottom": hub_spot_z,
                 },
@@ -1157,6 +1170,23 @@ def context(
         ]
     for k, checks in enumerate(sections):
         expect += [[f"{sp2}@{k}", check, kwargs] for check, kwargs in checks]
+    sp8 = PROGRAMS[-1][0]
+    relief_floor = min(_r(q["floor_z"]) for q in reliefs)
+    expect += [
+        [
+            sp8,
+            "tool_changes",
+            {"z_top": z0, "tools": [numbers["em-eighth"]], "loads_first": True},
+        ],
+        [sp8, "spindle", {"rpm": rpm_8}],
+        [sp8, "pauses", {"z_top": z0, "count": 0}],
+        [sp8, "depth", {"z_min": relief_floor}],
+        [sp8, "holes", {"centres": relief_xy, "z_bottom": relief_floor}],
+        [sp8, "rapids_clear", {"z_top": z0}],
+        [sp8, "vertical_below_top", {"z_top": z0}],
+        [sp8, "air_feed", {"z_top": z0}],
+        [sp8, "keep_out", {"radius": d8 / 2, "boxes": relief_boxes}],
+    ]
 
     import _cam_fixtures
 
@@ -1219,6 +1249,7 @@ def context(
         overrides={
             sp1: {"solids": sp01_solids},
             sp2: {"solids": sp02_solids},
+            sp8: {"solids": sp02_solids},
         },
     )
 
@@ -1310,7 +1341,8 @@ def as_machined(ctx: dict[str, Any], inputs: Any) -> dict[str, Any]:
     (x0, _x1), y, (z0, _z1) = next(
         job["stock"] for job in ctx["jobs"] if job["ops"][0][0] == "front_edge"
     )
-    route = [[name, "model" if name in (PROGRAMS[0][0], PROGRAMS[1][0]) else None] for name, _ops in PROGRAMS]
+    milled = (PROGRAMS[0][0], PROGRAMS[1][0], PROGRAMS[-1][0])
+    route = [[name, "model" if name in milled else None] for name, _ops in PROGRAMS]
     cutter = next(job["dia"] for job in ctx["jobs"] if job["tool"] == "em-eighth") / 2
     reason = (
         "inside corners drawn R.070 MAX, cut at the 1/8 in end mill's R.0625"

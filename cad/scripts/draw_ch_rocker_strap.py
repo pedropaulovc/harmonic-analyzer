@@ -13,10 +13,10 @@ the tip corners ties the two offsets together (rule 10: the overall size is
 conspicuous). The hole prints the .4000 reamer's size with no band, names
 the MHA-CH-12 hub turned to it (rule 4, made to fit; the bond clearance is the
 hub sheet's) and keeps both its edges sharp (the title block's break would
-groove the bonded root); the finished MHA-CH-06's two #47 reference holes are
-placed from the same hub hole, their drill and count one native callout; the
-thickness, on the end view, names the rod fork it
-runs in. No notes, no datums, no frames, no roughness symbol (rule 6: a
+groove the bonded root); the finished MHA-CH-06's three #47 holes are placed
+from the same hub hole, the rod pin's to its own +/-.002, their drill and
+count one native callout; the thickness, on the end view, names the rod fork
+it runs in. No notes, no datums, no frames, no roughness symbol (rule 6: a
 bonded bore carries none). The decimal places and bands are the PART's
 (``ch_rocker_strap_notes.DRAWING_PRECISION``); this script only reads them
 back off the sheet.
@@ -109,6 +109,10 @@ from ch_rocker_strap_spec import (
     PIVOT_MID_Y,
     R_BOTTOM,
     R_TOP,
+    ROD_HOLE_ABOVE_PIVOT,
+    ROD_HOLE_LOCATION_BAND,
+    ROD_HOLE_X,
+    ROD_HOLE_Y,
     ROD_TIP_X,
     ROD_TIP_Y,
     TIP_FACE,
@@ -185,6 +189,11 @@ FRONT_KEEP = {
     "RefHoleLeftX": (_HOLE[0] - REF_HOLE_X / 2000.0, 0.207),
     "RefHoleRightX": (_HOLE[0] + REF_HOLE_X / 2000.0, 0.207),
     "RefHoleBelowHub": (_HOLE[0] - 0.054, 0.193),
+    # The rod-pin hole: its offset along the strap on its own row between the
+    # 1.000 offsets and the tip offsets; its height over the hub hole right of
+    # the tip corner, clear of the land angle under it.
+    "RodHoleX": (_HOLE[0] + 0.040, 0.2215),
+    "RodHoleAboveHub": (_front(ROD_TIP_X, 0.0)[0] + 0.010, 0.188),
     # Radial land extension lines run ~5.6 mm apart rising ~10 deg right; place
     # text above both lines so neither strikes it.
     "RodTipLen": (_front(ROD_TIP_X, 0.0)[0] + 0.031, 0.226),
@@ -197,8 +206,8 @@ FRONT_KEEP = {
     ),
 }
 
-# The reference holes' callout, up and right of the +X hole, clear of its 1.000
-# offset and under the tip offsets' row.
+# The #47 holes' callout, up and right of the +X reference hole, clear of its
+# 1.000 offset and under the rod-pin hole's row.
 REF_CALLOUT_XY = (_HOLE[0] + 0.075, 0.207)
 _REF_HOLE_DIA = blind_cut_dia_mm(REF_HOLE_SPEC)
 _DRILL_P = 4
@@ -262,7 +271,7 @@ requirement(
     precision={"dia": _P["HoleDia"]},
 )
 
-# The two #47 reference holes, drilled in the hub hole's clamping: each
+# The three #47 holes, drilled in the hub hole's clamping: each
 # coordinate runs from the hub hole's centre (FRONT_KEEP), the drill's Ø under
 # the title block's drilled-hole row.
 _REF_CALLOUT = (
@@ -333,6 +342,56 @@ for _name, _side, _x_dimension in (
             "y_below_hub": _P["RefHoleBelowHub"],
         },
     )
+
+_ROD_BAND_SOURCES = (
+    ("ch_rocker_strap_spec", "ROD_HOLE_LOCATION_BAND"),
+    ("draw_ch_rocker_strap", "FRONT_KEEP"),
+)
+requirement(
+    "rod_hole",
+    kind="hole",
+    faces=(
+        CylinderFace(_REF_HOLE_DIA, contains_x_mm=ROD_HOLE_X, contains_y_mm=ROD_HOLE_Y),
+    ),
+    requirements=("at", "dia", "thru", "x_from_pivot", "y_above_pivot"),
+    fields={
+        "at": (
+            [ROD_HOLE_X, ROD_HOLE_Y, 0.0],
+            (("_rocker_interface", "ROD_HOLE_X"), ("_rocker_interface", "ROD_HOLE_Y")),
+        ),
+        "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
+        "drill": (REF_HOLE_SPEC.size, _REF_CALLOUT[:1]),
+        "dia": (
+            limits(
+                _REF_HOLE_DIA,
+                _DRILL_P,
+                (drilled_oversize_mm(unit=UNIT), -drilled_undersize_mm(unit=UNIT)),
+            ),
+            ("UNIT", ("_hole_spec", "NUMBER_DRILL_MM"), *_REF_CALLOUT),
+        ),
+        "nominal_dia": (_REF_HOLE_DIA, _REF_CALLOUT[:1]),
+        "thru": (REF_HOLE_SPEC.end == "through_all", _REF_CALLOUT),
+        "x_from_pivot": (
+            limits(ROD_HOLE_X, _P["RodHoleX"], ROD_HOLE_LOCATION_BAND),
+            (("_rocker_interface", "ROD_HOLE_X"), *_ROD_BAND_SOURCES),
+        ),
+        "x_from_pivot_nominal": (ROD_HOLE_X, (("_rocker_interface", "ROD_HOLE_X"),)),
+        "y_above_pivot": (
+            limits(ROD_HOLE_ABOVE_PIVOT, _P["RodHoleAboveHub"], ROD_HOLE_LOCATION_BAND),
+            (("ch_rocker_strap_spec", "ROD_HOLE_ABOVE_PIVOT"), *_ROD_BAND_SOURCES),
+        ),
+        "y_above_pivot_nominal": (
+            ROD_HOLE_ABOVE_PIVOT,
+            (("ch_rocker_strap_spec", "ROD_HOLE_ABOVE_PIVOT"),),
+        ),
+    },
+    precision={
+        "at": _P["RodHoleX"],
+        "dia": _DRILL_P,
+        "x_from_pivot": _P["RodHoleX"],
+        "y_above_pivot": _P["RodHoleAboveHub"],
+    },
+)
 
 # 2.5 mm end view is narrower than its four-row callout; place text below the
 # view and left of its left extension line so the lines do not strike it.
@@ -677,10 +736,10 @@ for _name, _side, _corner_dimension in (
     )
 
 
-def _add_reference_hole_callout(adapter: Any, front: Any) -> None:
-    """The two reference holes' one native 2X callout, on the +X hole."""
-    label = "reference holes"
-    edge = scan_view_edges(front, label="strap reference holes").circle_at(
+def _add_hole_47_callout(adapter: Any, front: Any) -> None:
+    """The three #47 holes' one native 3X callout, on the +X reference hole."""
+    label = "#47 holes"
+    edge = scan_view_edges(front, label="strap #47 holes").circle_at(
         (REF_HOLE_X, REF_HOLE_Y, ARM_THICKNESS / 2.0),
         _REF_HOLE_DIA / 2.0,
         axis=(0.0, 0.0, 1.0),
@@ -876,7 +935,7 @@ def build(adapter: Any) -> dict[str, str]:
     _dress_tip_land_angle(adapter, front_annotations)
     set_dimension_callouts(adapter, annotations, DIMENSION_CALLOUTS)
     _add_overall_length(adapter, front)
-    _add_reference_hole_callout(adapter, front)
+    _add_hole_47_callout(adapter, front)
     # Template auto-places each hole's centre mark (AutoInsertCenterMarks2
     # would duplicate it); extend the hub hole's vertical arms into the
     # symmetry line.

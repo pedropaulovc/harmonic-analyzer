@@ -155,11 +155,23 @@ HUB_WALL_NOTE = f"HUB WALL {inch_text(HUB_WALL_MIN, _WALL_PLACES)} MIN"
 # (its fit) is on those two details (ch_rocker_hub_fit), never a method here
 # -- the note points at them so the joint is defined, not left open (r1
 # machinist review of "MAY BE BUILT UP FROM ...").
-BUILT_UP_PERMISSION_NOTE = (
-    "2. MAY BE HUB MHA-CH-12 JOINED TO STRAP MHA-CH-13 PER THEIR DWGS."
+# Owner ruling 2026-12-21 (Pedro, #4725), strap-first drilling: built up, the
+# three #47 holes are the strap's (MHA-CH-13 drills them in the reamed hub
+# hole's clamping, before the bond), so the note names where they are; the
+# rod-pin hole's Ø.014 position to A stays this sheet's inspected result.
+# The stack that holds it: the strap's ±.002 from its hub hole (.0028
+# radial at the corner) + the hub's land in that hole (.0030 diametral at
+# most, ch_rocker_hub_fit.BOND_CLEARANCE) + the hub OD to the bore (Ø.004)
+# = .0063 radial, inside the Ø.014's .007 (ch_rocker_strap_spec
+# ROD_PIN_ZONE_SPARE).
+BUILT_UP_PERMISSION_NOTE = "\n".join(
+    (
+        "2. MAY BE HUB MHA-CH-12 JOINED TO STRAP MHA-CH-13 PER THEIR DWGS;",
+        "   THE #47 HOLES MADE IN MHA-CH-13.",
+    )
 )
 
-# Two lines (drawing-guidelines rule 7; Opus #1020 r3 C3): the stated wall
+# Two notes (drawing-guidelines rule 7; Opus #1020 r3 C3): the stated wall
 # shortfall (rule 20) and the built-up permission. The hub OD's reason
 # (the MHA-CH-01 foot cheeks) is printed once, on the hub-root radius.
 DRAWING_NOTES = "\n".join(

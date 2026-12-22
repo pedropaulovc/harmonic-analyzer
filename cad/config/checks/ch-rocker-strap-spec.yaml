@@ -1,0 +1,15 @@
+# What fails past each numeric check ch_rocker_strap_spec asserts
+# (check_register.py, tolerance-policy.md "Checks in spec modules and tests").
+checks:
+  - id: C-01
+    check: "ROD_PIN_ZONE_SPARE"
+    kind: trace
+    reason: "rod-pin radius error changes the channel's throw"
+    source: "MHA-CH-06's rod-pin hole Ø.014 position to its bore (error_budget.yaml rocker_rod_pin_radius, .007 radial) less this sheet's ±.002 on each axis (.0028 at the corner), half the greatest BOND_CLEARANCE (.0015) and half the hub O.D.'s .004 position zone (.002): .0007 left"
+    basis: worst_case
+  - id: C-02
+    check: "ARC_ZONE_LEFT_FOR_OUTLINE"
+    kind: trace
+    reason: "the bar foot's arc tilts against the rod pin"
+    source: "half of MHA-CH-06's .020 arc profile zone to A|B|C, read from the bore and the rod-pin hole: with the bore .0035 and the pin hole .002 off across the strap, opposite ways, the arcs stand .0095 off at the tip away from the pin; .0005 is left for the outline's own error, so the first arm's arcs are checked from both holes (cad/process/ch_rocker_arm)"
+    basis: worst_case

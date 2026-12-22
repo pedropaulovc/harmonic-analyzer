@@ -8,7 +8,7 @@
 # fixtures.strap-*); this traveler cuts only the strap. Per the part
 # registry's process text (cad/config/parts/ch-rocker-strap.yaml): rough both
 # faces in turns, release and reseat, finish both faces to the thickness band;
-# hub hole reamed and the two #47 reference holes drilled in one clamping;
+# hub hole reamed and the three #47 holes drilled in one clamping;
 # outline milled.
 #
 # Batched (owner ruling 2026-12-17, #4596, Proposal B): each stage runs on all
@@ -33,10 +33,11 @@
 # loose waste into the cutter, and the plate's tape runs over their pockets.
 # No tape is under the blank while its faces are
 # cut: the stack's thickness variation would go into the thickness band. The
-# #47 rod-pin hole is not on this part: MHA-CH-06 drills it from the bonded
-# hub's bore. MHA-CH-06's two #47 reference holes are (owner ruling 2026-12-21,
-# #4725): the drawing places them from the hub hole, so ch-rocker-strap-05-hub
-# drills them in the hub hole's own clamping, the blank flat on the plate.
+# MHA-CH-06's three #47 holes (its rod-pin hole and two reference holes) are
+# all drilled here (owner ruling 2026-12-21, #4725): the drawing places them
+# from the hub hole, so ch-rocker-strap-05-hub drills them in the hub hole's
+# own clamping, the blank flat on the plate. The rod-pin hole's ±.002 is the
+# drawing's; the first blank proves it at the bench (check-rod-pin).
 #
 # NC (cam:ch_rocker_strap, cad/process/ch_rocker_strap/cam.py): the four face
 # files ch-rocker-strap-01-face-1-rough to ch-rocker-strap-04-face-2-finish
@@ -69,7 +70,7 @@ standing = true
 title = "This job"
 rows = [
   ["Finished", "{{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} thick, ({{cad.overall_length_in:.2f}}) long."],
-  ["Fixture", "On the fixture MHA-CH-13-TL-00 (made beforehand to its drawings). Each stage runs on all {{process.quantity:d}} blanks before the next: every blank faced on one Tri Fly zero, every hub hole and its two #47 reference holes on one probe zero, every outline on one 1/8 in end mill."],
+  ["Fixture", "On the fixture MHA-CH-13-TL-00 (made beforehand to its drawings). Each stage runs on all {{process.quantity:d}} blanks before the next: every blank faced on one Tri Fly zero, every hub hole and its three #47 holes on one probe zero, every outline on one 1/8 in end mill."],
 ]
 
 [cad]
@@ -222,17 +223,20 @@ relief_floor_clearance_mm = 0.5
 x_stop_tolerance_mm = 0.5
 drill_tip_z_mm = -4.0
 ream_tip_z_mm = -4.0
-# Under each #47 reference hole the plate has a blind relief (MHA-CH-13-TL-01,
-# Ø.125 × .12): the drill leaves the blank into air, its point stopping in it.
+# Under each of the three #47 holes the plate has a blind relief (MHA-CH-13-TL-01,
+# Ø.125 × .120): the drill leaves the blank into air, its point stopping in it.
 # Here the relief is the drawing's largest Ø (.125 +.004), which takes the most
-# tape from under the strap, and its shallowest depth (.12 -.01);
+# tape from under the strap, and its shallowest depth (.120 -.005);
 # ch_rocker_strap_tl_sub_plate_spec holds its smallest Ø to
 # x_stop_tolerance_mm round the drill, and to both sheets' .XXX locations.
 # The tip: the #47's full diameter .5 mm
 # past the underside and its 118° point, .6.
 ref_relief_dia_mm = 3.2766
-ref_relief_depth_mm = 2.794
+ref_relief_depth_mm = 2.921
 ref_drill_tip_z_mm = -1.1
+# The reliefs' depth as the sub-plate's drawing has it.
+relief_plunge_depth_mm = 3.048
+relief_plunge_chip_mm = 0.0139
 # Outline hold-down (fixture assembly MHA-CH-13-TL-00): the reamed hub hole
 # over the empty counterbore, an unselected #10 SAE washer TL-VN-52 (McMaster
 # 96659A104, owned pack) over the hole and the #10-32 × 5/8 button-head screw
@@ -384,9 +388,11 @@ spot_dia_mm = 3.175
 spot_point_deg = 60
 hub_drill_dia_mm = 9.921875
 hub_reamer_dia_mm = 10.16
-# The two #47 reference holes: spotted Ø.063 on the same centre drill's 118°
-# pilot point, under the drill; the #47 at 2800 rpm × .001 in/rev, as
-# MHA-CH-06's rod-pin hole (its plan's rod_feed_per_min_mm).
+# The three #47 holes: spotted Ø.063 on the same centre drill's 118° pilot
+# point, under the drill; the #47 (.0785) at 2800 rpm (58 ft/min:
+# LittleMachineShop "Cutting Speeds", plain carbon steels 1006-1026, drilling
+# 60-100 ft/min) × .001 in/rev (AutoDrill "Suggested drilling feed rates",
+# carbon steel, 1/16 in).
 ref_spot_dia_mm = 1.6
 ref_drill_dia_mm = 1.9939
 ref_drill_feed_per_min_mm = 71.12
@@ -395,6 +401,10 @@ ref_drill_feed_per_min_mm = 71.12
 # of each pin, ±.005 (the drawing's .XXX); cam.py recomputes both.
 ref_pins_over_min_in = 1.240
 ref_pins_over_max_in = 1.250
+# The rod-pin hole's centre distance from the hub hole, first blank:
+# √(5.239² + .333²) = 5.2494, ±.002; cam.py recomputes both.
+rod_centres_min_in = 5.2474
+rod_centres_max_in = 5.2514
 # Feeds the program runs and the sheet prints, each from one number (mm/min):
 # spot 1800 rpm × .002 in/rev = 3.6 in/min; drill 600 × .004 = 2.4; reamer
 # 400 × .008 = 3.2 (feeds per rev: the author's choice, no source); outline
@@ -511,8 +521,16 @@ ref = "ca-accelerator-starbond"
 description = "Starbond CA accelerator spray: misted on the blank's tape so the glue grabs at once"
 [[tools]]
 id = "pin-gauges"
-name = "Pin gauges .078, .400 and .401 minus"
+name = "Pin gauges .078, .120, .400 and .401 minus"
 ref = "pin-gauges-minus"
+[[tools]]
+id = "surface-plate"
+name = "Granite surface plate"
+ref = "surface-plate"
+[[tools]]
+id = "c-clamps"
+name = "C-clamps, 3 in"
+ref = "c-clamps-3"
 [[tools]]
 id = "dti"
 name = "Lever test indicator on its magnetic base"
@@ -606,13 +624,13 @@ steps = [
 id = "face-sides-hub-hole"
 machine_kind = "other"
 title = "Face every blank; then its hub and #47 holes"
-uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone", "pin-gauges"]
+uses = ["feelers", "dti", "fixture", "jack", "jack-screw", "blocks-123", "probe", "torque-driver", "hex-bit", "junior-hacksaw", "stone", "pin-gauges", "surface-plate", "c-clamps"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub and both #47 reliefs beside it empty."
+holding = "Sub-plate MHA-CH-13-TL-01 in the vise on 1 in parallels, centred, plate top within {{process.plate_top_sweep_max_in:.3dot}} and fence within {{process.fence_sweep_max_in:.3dot}} along X, a jack under each plate end; it all stays there for every blank. Blank flat on the plate, FENCE edge against the fence, left end on the end stop, held by the four Mitee-Bite Pitbull 26000 (4-40) edge clamps TL-VN-50 at X {{cad.clamp_stations_in}} at {{process.clamp_torque_in_lb:g}} in-lb. Counterbore under the hub and the three #47 reliefs empty."
 zero = { offset = "`G54`", x = "the end stop's face", y = "the fence face (blank at −Y)", z = "the sub-plate top" }
-datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set once a batch on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and once by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, #47 reference holes {{cad.ref_hole_from_hub_x_in:.3f}} either side of it at Y −{{cad.ref_hole_y_in:.3f}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate; blanks still to face: {{op.load-fly-cutter}} again before the next face file."
+datum = "Programs ch-rocker-strap-01-face-1-rough to -04-face-2-finish and ch-rocker-strap-05-hub; ch-rocker-strap-tl-sub-plate-08-reliefs once, if the plate lacks its reliefs. One `G54` X and Y while the plate stays put, set in {{op.probe-z-plate}}; Z0 the plate top, set once a batch on the Tri Fly's insert for the faces ({{op.load-fly-cutter}}) and once by the probe for the hub file ({{op.probe-z-hub}}); hub hole at X {{cad.hub_x_in:.3f}}, Y −{{cad.hub_y_in:.3f}}, #47 reference holes {{cad.ref_hole_from_hub_x_in:.3f}} either side of it at Y −{{cad.ref_hole_y_in:.3f}}, #47 rod-pin hole at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. After the plate moves: back the jacks off, indicate it, set all three zeros as {{op.probe-z-plate}} does and the jacks again, bare plate; blanks still to face: {{op.load-fly-cutter}} again before the next face file."
 diagram = { file = "diagrams/face.svg", alt = "Plan of the sub-plate: the blank, face 1 up, its end mark at the right, against the fence and the end stop under the edge clamps at X {{cad.clamp_stations_in}}; the 2 in Tri Fly partway through its one pass along −X." }
 envelope = { x_span_mm = ["{{cad.blank_length_mm}}", "{{process.face_cutter_dia_mm}}"], y_span_mm = ["{{cad.blank_width_mm}}", "{{process.face_cutter_dia_mm}}"], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{cad.blank_thickness_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.parallel_height_mm}}", "{{process.plate_top_height_mm}}", "{{process.ream_tip_z_mm}}"], longest_tool_mm = ["{{process.drill_chuck_gauge_mm}}", "{{process.reamer_oal_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}"] }
 # The vise grips the sub-plate, not the blank: every size here is the plate's.
@@ -663,6 +681,34 @@ steps = [
   { kind = "action", text = "Indicator zeroed on the plate top over each pad: run the jack up till the needle moves, back to zero, lock it." },
   { kind = "check", text = "Locked: the needle reads zero within .0005." },
   { kind = "stop", text = "Off: unlock, set the jack again. Off with both jacks down: the plate moved; {{op.indicate-plate}} again." },
+]
+
+# The reliefs the #47s drill into (owner ruling 2026-12-21, #4725). The plate
+# was made before them, and the made plate is in use: it takes the
+# sub-plate's own last file, on the X, Y and Z zeros just set, which are that
+# file's. A plate that already has them passes the check and skips the rest.
+[[setups.operations]]
+id = "find-reliefs"
+instruction = "Plate top: three blind Ø.125 holes for the #47 drill to run into, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the counterbore at Y −{{cad.ref_hole_y_in:.3f}}, and at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}. All there: {{op.load-fly-cutter}}. Any missing (a plate made before them): next op."
+
+[[setups.operations]]
+id = "relieve-plate"
+speed_kind = "spindle"
+tool = "em-eighth"
+drilling = "none"
+sizing = "other"
+fluid = "mill"
+steps = [
+  { kind = "action", text = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges. Stone the plate top, wipe." },
+  { kind = "check", text = "A .120 minus pin's length less its height over the plate: .115–.125, each hole. No burr." },
+  { kind = "stop", text = "Shallow: Z0 again ({{op.probe-z-plate}}), run it again. Deep: go on." },
+]
+diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .120 into the plate top." }
+rpm = 2800
+feed = "4.6 in/min plunge"
+milling_cuts = [
+  { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.ref_hole_x_mm}}" },
+  { name = "rod relief plunge", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.outline_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.relief_plunge_chip_mm}}", stations_mm = "{{cad.rod_hole_x_mm}}" },
 ]
 
 # The Tri Fly's Z0, once a batch, on the bare plate (owner ruling
@@ -773,14 +819,14 @@ instruction = "Once, every blank faced, the plate bare and wiped: the Tri Fly ou
 [[setups.operations]]
 id = "clamp-blank-hub"
 steps = [
-  { kind = "action", text = "Each faced blank, face 2 up: blow the chips out of the counterbore and both #47 reliefs; wipe plate, fence, stop and blank edges; FENCE on fence, end mark on stop; {{process.clamp_torque_in_lb:g}} in-lb, middle two first, blank pushed onto fence and stop." },
+  { kind = "action", text = "Each faced blank, face 2 up: blow the chips out of the counterbore and the three #47 reliefs; wipe plate, fence, stop and blank edges; FENCE on fence, end mark on stop; {{process.clamp_torque_in_lb:g}} in-lb, middle two first, blank pushed onto fence and stop." },
   { kind = "check", text = "Clamped: a .0015 feeler leaf enters neither at the fence beside any clamp nor at the end stop." },
   { kind = "stop", text = "Enters: unclamp, clear the chip or burr, seat and check again. Never drill an unseated blank." },
 ]
 
 # Hub hole, every blank clamped again face 2 up after its faces, over the
 # plate's empty counterbore: the blank spans it as a short beam between its
-# edges. The #47 reference holes in the same clamping, so the drawing's
+# edges. The #47 holes in the same clamping, so the drawing's
 # distances from the hub hole are the mill's own; over their Ø.125 reliefs the
 # blank lies on the plate.
 [[setups.operations]]
@@ -805,12 +851,13 @@ speed_kind = "spindle"
 tool = "spot"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T3: the two #47 holes spotted Ø{{process.ref_spot_dia_mm:in.3dot}}, {{cad.ref_hole_from_hub_x_in:.3f}} either side of the hub hole at Y −{{cad.ref_hole_y_in:.3f}}."
+instruction = "Same file, T3: the three #47 holes spotted Ø{{process.ref_spot_dia_mm:in.3dot}}: {{cad.ref_hole_from_hub_x_in:.3f}} either side of the hub hole at Y −{{cad.ref_hole_y_in:.3f}}, and the rod-pin hole at X {{cad.rod_hole_x_in:.3f}}, Y −{{cad.rod_hole_y_in:.3dot}}."
 rpm = 1800
 feed = "{{process.hub_spot_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
 milling_cuts = [
   { name = "ref spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.ref_spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.hub_spot_feed_per_min_mm}}", stations_mm = "{{cad.ref_hole_x_mm}}" },
+  { name = "rod spot", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.ref_spot_dia_mm}}", flutes = 2, rpm = 1800, feed_mm_min = "{{process.hub_spot_feed_per_min_mm}}", stations_mm = "{{cad.rod_hole_x_mm}}" },
 ]
 
 # Drill and ream speeds: LittleMachineShop "Cutting Speeds", Drilling &
@@ -860,8 +907,8 @@ speed_kind = "spindle"
 tool = "drill-47"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Same file, `M6 T6`: the #47 drill through at both reference holes into the plate's reliefs, one plunge each; set 2800. Unclamp and lift out."
-diagram = { file = "diagrams/hub-47.svg", alt = "Section across the jaws at a #47 reference hole: the #47 drill, to scale, through the blank on the plate into the plate's blind relief, its point stopped above the relief's floor." }
+instruction = "Same file, `M6 T6`: the #47 drill, 1.0 out of the chuck, through at the three spots into the plate's reliefs, one plunge each; set 2800. Unclamp and lift out."
+diagram = { file = "diagrams/hub-47.svg", alt = "Section across the jaws at a #47 reference hole (the rod-pin hole's cut is the same, over its own relief): the #47 drill, to scale, through the blank on the plate into the plate's blind relief, its point stopped above the relief's floor." }
 rpm = 2800
 feed = "{{process.ref_drill_feed_per_min_mm:in.1f}} in/min"
 fluid = "drill"
@@ -869,6 +916,7 @@ hole_depth_mm = "{{cad.thickness_mm}}"
 peck = "none"
 milling_cuts = [
   { name = "ref drill", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.ref_drill_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.ref_drill_feed_per_min_mm}}", stations_mm = "{{cad.ref_hole_x_mm}}" },
+  { name = "rod drill", kind = "drill", phase = "rough", cutter_dia_mm = "{{process.ref_drill_dia_mm}}", flutes = 2, rpm = 2800, feed_mm_min = "{{process.ref_drill_feed_per_min_mm}}", stations_mm = "{{cad.rod_hole_x_mm}}" },
 ]
 
 # The drills and reamer leave their exit burr on face 1, which seats on the
@@ -878,7 +926,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "stone-hub-burr"
 steps = [
-  { kind = "action", text = "Each reamed blank, out of the clamps: rub each face flat across the hub hole and both #47 holes on the 320-grit face of the two-grit sharpening stone: the burr off, both edges left sharp." },
+  { kind = "action", text = "Each reamed blank, out of the clamps: rub each face flat across the hub hole and the three #47 holes on the 320-grit face of the two-grit sharpening stone: the burr off, both edges left sharp." },
   { kind = "check", text = "Hub hole: both edges sharp, no burr. #47 holes: no burr on either face." },
   { kind = "stop", text = "Burr: stone it off flat again and check again. An edge rounded over: the blank is scrap, before it is taped." },
 ]
@@ -899,10 +947,30 @@ steps = [
 [[setups.operations]]
 id = "check-ref-holes"
 steps = [
-  { kind = "check", text = "First blank, each #47 hole: .400 pin in the hub hole, .078 pin in the #47 hole; calipers over both, pressed apart, then together: the mean {{process.ref_pins_over_min_in:.3f}}–{{process.ref_pins_over_max_in:.3f}}." },
+  { kind = "check", text = "First blank, each #47 hole beside the hub: .400 pin in the hub hole, .078 pin in the #47 hole; calipers over both, pressed apart, then together: the mean {{process.ref_pins_over_min_in:.3f}}–{{process.ref_pins_over_max_in:.3f}}." },
   { kind = "stop", text = "Out: the blank is scrap; change the #47 and read the next blank too." },
-  { kind = "action", text = "Next blank from {{op.clamp-blank-hub}} until all {{process.quantity:d}} are reamed and drilled." },
 ]
+
+# The first blank's rod-pin hole read from its reamed hub hole, before the
+# second blank is clamped: MHA-CH-06 leaves this hole ±.002 on each axis
+# (ch_rocker_strap_spec.ROD_PIN_ZONE_SPARE), so a wrong zero or a wandering
+# drill shows here, not in the bonded arm. Off the plate each pin lies across
+# the blank's whole thickness on its hole's low side, the hub's and the rod
+# pin's alike. On its fence edge the hub hole stands 1.000 up and the rod-pin
+# hole .667. The calipers' two readings, pins pressed apart and together,
+# take the pins' slack out of the centre distance.
+[[setups.operations]]
+id = "check-rod-pin"
+steps = [
+  { kind = "action", text = "First blank, before the second is clamped: the .400 minus pin in the hub hole, the largest minus pin that enters (.078 up) in the rod-pin hole." },
+  { kind = "action", text = "Blank on its FENCE edge on the surface plate, C-clamped to a 1-2-3 block: height gauge over each pin, less half its Ø. Calipers over both, pressed apart, then together: the mean less half of each." },
+  { kind = "check", text = "Hub hole's height less the rod-pin hole's {{cad.rod_hole_from_hub_y_min_in:.3dot}}–{{cad.rod_hole_from_hub_y_max_in:.3dot}}; centre distance {{process.rod_centres_min_in:.4f}}–{{process.rod_centres_max_in:.4f}}." },
+  { kind = "stop", text = "Out: the blank is scrap; set X and Y again ({{op.probe-z-plate}}), change the #47 and read the next blank too." },
+]
+
+[[setups.operations]]
+id = "next-blank-hub"
+instruction = "Next blank from {{op.clamp-blank-hub}} until all {{process.quantity:d}} are reamed and drilled."
 
 # ch-rocker-strap-06-outline: the outline, one tool, one stop inside the file (the tool-length check). The blank is bonded
 # to the plate and screwed down at the hub; the setup's beam is the whole
@@ -937,20 +1005,20 @@ beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"],
 id = "degrease-plate"
 steps = [
   { kind = "action", text = "Before the first blank: mic its mid-length thickness for {{op.check-stack}}. Take the four edge clamps out, each with its screw, O-ring and any shim; they stay out until the last strap is cut." },
-  { kind = "action", text = "Each blank: blow out and wipe the counterbore, its thread and both #47 reliefs. Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
+  { kind = "action", text = "Each blank: blow out and wipe the counterbore, its thread and the three #47 reliefs. Degrease the plate top over the blank's place and the blank's face 1 with isopropyl alcohol; wipe both dry." },
 ]
 
 [[setups.operations]]
 id = "tape-plate"
 steps = [
   { kind = "action", text = "Tape the plate with ScotchBlue 2090 (1.41 in wide), two strips along X from the end stop to {{process.tape_plate_past_blank_mm:in.2dot}} past the blank's right end: first on the fence face, second butted, never overlapped, gap ≤ 1/32 (seam {{process.tape_seam_plate_mm:in.2dot}} from fence)." },
-  { kind = "action", text = "Leave the tape whole over the two #47 reliefs. Knife it away over the counterbore, along the plate's front edge, and between the first two clamp pockets from their back walls to the front edge (length-check bare spot)." },
+  { kind = "action", text = "Leave the tape whole over the three #47 reliefs. Knife it away over the counterbore, along the plate's front edge, and between the first two clamp pockets from their back walls to the front edge (length-check bare spot)." },
 ]
 
 [[setups.operations]]
 id = "tape-face-1"
 steps = [
-  { kind = "action", text = "Tape face 1 with two strips along the blank, butted at mid-width (seam {{process.tape_seam_blank_mm:in.2dot}} from either edge, never overlapped, gap ≤ 1/32); trim flush with edges, ends and hub hole; leave it whole over the two #47 holes, so no glue enters them." },
+  { kind = "action", text = "Tape face 1 with two strips along the blank, butted at mid-width (seam {{process.tape_seam_blank_mm:in.2dot}} from either edge, never overlapped, gap ≤ 1/32); trim flush with edges, ends and hub hole; leave it whole over the three #47 holes, so no glue enters them." },
   { kind = "action", text = "Burnish both tapes down hard with a screwdriver handle, edges included." },
   { kind = "check", text = "No bubble, no lifted edge on either tape (burnish again or replace strip if lifted)." },
 ]
@@ -960,7 +1028,7 @@ steps = [
 [[setups.operations]]
 id = "apply-ca-bead"
 steps = [
-  { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/8 inside the front edge and 1/4 inside the other edges, clear of the counterbore and the two #47 reliefs, about 20 in in all; none on bare metal." },
+  { kind = "action", text = "GH1200 thick CA (1500 cps) on the plate's tape: a zigzag bead about 1/16 wide, lines about 3/4 apart, 1/8 inside the front edge and 1/4 inside the other edges, clear of the counterbore and the three #47 reliefs, about 20 in in all; none on bare metal." },
   { kind = "action", text = "Mist Starbond accelerator on the blank's tape (the face with no glue), two or three sprays." },
   { kind = "action", text = "Within about 10 seconds: lower the blank face 1 down, the FENCE edge on the fence and the end mark on the end stop, as in {{setup.face-sides-hub-hole}}. The glue grabs at once: no sliding after." },
 ]
@@ -1090,7 +1158,7 @@ speed_kind = "other"
 tool = "files"
 drilling = "none"
 sizing = "other"
-instruction = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, both #47 holes' mouths included (deburring set), except the hub hole (keep sharp) and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1."
+instruction = "Edges R{{cad.edge_break_in:.3dot}} or chamfer {{cad.chamfer_max_in:.3dot}} max, the three #47 holes' mouths included (deburring set), except the hub hole (keep sharp) and the top arc's two edges; file off any step left at the skin, {{process.outline_skin_mm:in.3dot}} above face 1."
 
 [[setups.operations]]
 id = "chamfer-top-arc"

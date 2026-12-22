@@ -221,7 +221,8 @@ def test_finished_volume_is_the_blank_less_every_cut() -> None:
         - math.pi / 4.0 * 12.7**2 * 4.699
         - 4 * math.pi / 4.0 * 2.261**2 * (10.5664 - 3.556)
         - math.pi / 4.0 * 4.0386**2 * (10.5664 - 4.699)
-        - 2 * math.pi / 4.0 * 3.175**2 * 3.048
+        # The three blind reliefs under the strap's #47 holes (#4725).
+        - 3 * math.pi / 4.0 * 3.175**2 * 3.048
     )
     assert spec.V_FINISHED == pytest.approx(expected)
     # Owner ruling 2026-11-30 (#3730): the wall .002 past C.
@@ -273,11 +274,12 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     explained = (
         set(spec.DIMENSION_CALLOUTS)
         | {name for _f, name in spec.SYMMETRIC_BANDS}
-        | {"HubX", "HubY", "RefReliefX", "RefReliefY"}
+        | {"HubX", "HubY"}
     )
     assert three_place <= explained
-    for name in ("ClampTapY", *spec.CLAMP_TAP_X_NAMES):
-        assert spec.DRAWING_PRECISION_BY_NAME[name] == 2, name
+    # The hole table's taps and reliefs at two places, one location
+    # precision for the table.
+    assert spec.HOLE_TABLE_PLACES == 2
 
 
 def test_every_drive_expression_names_a_global() -> None:
@@ -328,10 +330,7 @@ def test_section_sizes_live_in_hidden_reference_sketches_on_each_cut() -> None:
         and isinstance(node.func, ast.Name)
         and node.func.id == "blank_reference_sketches"
     ]
-    assert blanked == [
-        "(spec.REF_RELIEF_REFERENCE, spec.SECTION_A_REFERENCE, "
-        "spec.SECTION_B_REFERENCE)"
-    ]
+    assert blanked == ["(spec.SECTION_A_REFERENCE, spec.SECTION_B_REFERENCE)"]
 
 
 # --- The sheet, modelled offline (sheet mm) ------------------------------------------
@@ -379,6 +378,7 @@ _CAPTION_SCALE_ROW = (11.1, 15.6)
 _TEXT_GAP = 3.57
 _LINE_GAP = 2.0
 _DETOUR_LIMIT = 10.0
+_TABLE_ROW = drawing.HOLE_TABLE_ROW_MAX * 1000.0  # _even_rows' cap
 _GLYPH = {
     **dict.fromkeys("MW", 4.2),
     **dict.fromkeys("GOQ", 3.6),
@@ -744,25 +744,17 @@ def _sheet() -> _Sheet:
             ],
         )
     sheet.geometry += _circle(_top(s.HUB_X, s.HUB_Y), s.HUB_CBORE_DIA / 4.0)
-    for x in s.REF_RELIEF_X:
-        sheet.geometry += _circle(_top(x, s.REF_RELIEF_Y), s.REF_RELIEF_DIA / 4.0)
+    for x, y in s.RELIEF_CENTRES:
+        sheet.geometry += _circle(_top(x, y), s.REF_RELIEF_DIA / 4.0)
     origin = (0.0, 0.0)
-    tap1 = (s.CLAMP_STATIONS[0], s.CLAMP_SCREW_Y)
     hub = (s.HUB_X, s.HUB_Y)
     for name, p1, p2, along in (
         ("LeftEnd", (left, back), origin, "x"),
         ("NotchLeftEnd", origin, (nle, nd), "x"),
         ("NotchRightStart", origin, (nrs, -part.CUT_OVERRUN), "x"),
         ("PlateLength", (right, back), (left, back), "x"),
-        *(
-            (name, origin, (station, s.CLAMP_SCREW_Y), "x")
-            for name, station in zip(s.CLAMP_TAP_X_NAMES, s.CLAMP_STATIONS, strict=True)
-        ),
         ("HubX", origin, hub, "x"),
         ("HubY", origin, hub, "y"),
-        ("RefReliefX", hub, (s.REF_RELIEF_X[0], s.REF_RELIEF_Y), "x"),
-        ("RefReliefY", origin, (s.REF_RELIEF_X[1], s.REF_RELIEF_Y), "y"),
-        ("ClampTapY", origin, tap1, "y"),
         ("NotchDepth", origin, (0.0, nd), "y"),
         ("FenceWidth", origin, (left, back), "y"),
         ("PlateWidth", (left, back), (left, front), "y"),
@@ -858,26 +850,51 @@ def _sheet() -> _Sheet:
     sheet.texts["note 1"] = (x, y - _ROW, x + _width(spec.POCKET_SEAT_NOTE), y)
     x2, y2 = _mm(drawing.HUB_NOTE_XY)
     sheet.texts["note 2"] = (x2, y2 - _ROW, x2 + _width(drawing.HUB_NOTE), y2)
-    sheet.callout(
-        "clamp taps",
-        _top(*drawing.CLAMP_TAP_CENTRE_MM),
-        s.CLAMP_TAP_DRILL,
-        drawing.CLAMP_TAP_CALLOUT_XY,
-        ["4X 4-40 UNC THRU ALL", "Ø.089 DRILL THRU ALL"],
+    # The iso's note from its upper-left corner (farm run r4: ink 1.4 mm
+    # over the point to 4.9 mm under it).
+    xi, yi = _mm(drawing.ISO_NOTE_XY)
+    sheet.texts["iso note"] = (xi, yi - 4.9, xi + _width(s.ISOMETRIC_VIEW_NOTE), yi + 1.4)
+    # The hole table, top-left anchored, its header and one row per hole,
+    # each at most HOLE_TABLE_ROW_MAX high (_even_rows refuses taller).
+    ax, ay = _mm(drawing.HOLE_TABLE_ANCHOR)
+    width = sum(drawing.HOLE_TABLE_COLUMN_WIDTHS.values()) * 1000.0
+    rows = 1 + len(s.HOLE_TABLE_HOLES)
+    sheet.texts["hole table"] = (ax, ay - rows * _TABLE_ROW, ax + width, ay)
+    # The origin mark's arrows about X0 Y0 and their letters (farm run r4:
+    # the "X" 3.5-6.3 mm past its tip, 6.4 mm tall about the arrow's line;
+    # the "Y" 0.35-6.65 mm over its tip, 2.7 mm wide). Each arrow's "0"
+    # stands natively at its start, 1.75 mm off X0's line or under Y0's
+    # (r4: neither struck), where no placement moves it.
+    ox, oy = _top(0.0, 0.0)
+    (x_len, x_off), (y_len, y_off) = (
+        tuple(v * 1000.0 for v in drawing.HOLE_TABLE_ORIGIN_X_ARROW),
+        tuple(v * 1000.0 for v in drawing.HOLE_TABLE_ORIGIN_Y_ARROW),
     )
+    xa = ((ox, oy - x_off), (ox + x_len, oy - x_off))
+    ya = ((ox - y_off, oy), (ox - y_off, oy + y_len))
+    sheet.arrows += [("origin X", xa), ("origin Y", ya)]
+    sheet.texts["origin X"] = (xa[1][0] + 3.5, xa[1][1] - 3.2, xa[1][0] + 6.3, xa[1][1] + 3.2)
+    sheet.texts["origin Y"] = (ya[1][0] - 1.35, ya[1][1] + 0.35, ya[1][0] + 1.35, ya[1][1] + 6.65)
+    # Each tag by its upper-left corner, on a leader from its hole's rim to
+    # its near side.
+    for index, ((x, y, _mate), dia) in enumerate(
+        zip(s.HOLE_TABLE_HOLES, drawing.HOLE_TABLE_DIAS, strict=True)
+    ):
+        tx, ty = _mm(drawing.hole_tag_xy(index))
+        box = (tx, ty - _ROW, tx + _width("B1"), ty)
+        sheet.texts[f"tag {index}"] = box
+        centre = _top(x, y)
+        end = (box[0] if centre[0] < box[0] else box[2], ty - _ROW / 2.0)
+        angle = math.atan2(end[1] - centre[1], end[0] - centre[0])
+        rim = dia / 4.0  # radius at 1:2
+        start = (centre[0] + rim * math.cos(angle), centre[1] + rim * math.sin(angle))
+        sheet.leaders.append((f"tag {index}", (start, end)))
     sheet.callout(
         "hub hole",
         _top(*drawing.HUB_TAP_CENTRE_MM),
         s.HUB_CBORE_DIA,
         drawing.HUB_TAP_CALLOUT_XY,
         _hub_callout_rows(),
-    )
-    sheet.callout(
-        "reliefs",
-        _top(*drawing.REF_RELIEF_CENTRE_MM),
-        s.REF_RELIEF_DIA,
-        drawing.REF_RELIEF_CALLOUT_XY,
-        ["2X Ø.125 DRILL", "↧.12"],
     )
     return sheet
 
@@ -1252,10 +1269,10 @@ def test_the_pocket_s_tight_sizes_flag_one_note_naming_the_clamp() -> None:
     assert "add_note(adapter, spec.POCKET_SEAT_NOTE, *POCKET_SEAT_NOTE_XY)" in source
 
 
-def test_top_view_keeps_six_y_lanes_and_the_sections_carry_the_rest() -> None:
+def test_top_view_keeps_four_y_lanes_and_the_sections_carry_the_rest() -> None:
     """r7 stacked seven Y lanes from Y0 left of the top view; the pocket
     walls print over A-A. The widths stay on the top view (r13/r14: B-B
-    never imported them), in five lanes, no extension line crossing a lane's
+    never imported them), in four lanes, no extension line crossing a lane's
     dimension line: each span inner to every span holding one of its
     extension lines."""
     top = drawing.TOP_KEEP
@@ -1263,20 +1280,11 @@ def test_top_view_keeps_six_y_lanes_and_the_sections_carry_the_rest() -> None:
     front = drawing.top_xy(0.0, spec.FRONT_EDGE_Y)[1]
     back = drawing.top_xy(0.0, spec.BACK_EDGE_Y)[1]
     lanes = [name for name, (x, _y) in top.items() if x < left and name != "LeftEnd"]
-    assert sorted(lanes) == [
-        "ClampTapY",
-        "FenceWidth",
-        "HubY",
-        "NotchDepth",
-        "PlateWidth",
-        "RefReliefY",
-    ]
+    assert sorted(lanes) == ["FenceWidth", "HubY", "NotchDepth", "PlateWidth"]
     assert (
         top["NotchDepth"][0]
         > top["FenceWidth"][0]
         > top["HubY"][0]
-        > top["RefReliefY"][0]
-        > top["ClampTapY"][0]
         > top["PlateWidth"][0]
     )
     # The left end under the plate (machinist review r26: the notch depth's
@@ -1284,39 +1292,93 @@ def test_top_view_keeps_six_y_lanes_and_the_sections_carry_the_rest() -> None:
     assert top["LeftEnd"][1] < front
     for name in ("NotchLeftEnd", "NotchRightStart", "PlateLength"):
         assert top[name][1] > back, name
-    below = ("ClampTapX1", "ClampTapX2", "HubX", "ClampTapX3", "ClampTapX4")
-    rows = [top[name][1] for name in below]
-    assert all(row < front for row in rows)
-    assert rows == sorted(rows, reverse=True)
+    # The hub's X the one row under the front edge; the taps and reliefs
+    # are the hole table's.
+    assert top["HubX"][1] < front
     # The plate at 1:2 stands clear of the isometric.
     right = drawing.top_xy(spec.RIGHT_END_X, 0.0)[0]
     assert right < drawing.ISO_CENTER[0] - 0.06
 
 
-def test_tap_callouts_open_with_the_count_then_thread_then_drill() -> None:
-    """The native THRU tap layout (farm run 20261118T000009756Z): the thread
-    in part 5, the drill in part 7 carrying the native count."""
-    native = {
-        5: "<hw-threaddesc> - <hw-threadclass> <hw-thru>",
-        6: "",
-        7: "<NUM_INST>X <MOD-DIAM><hw-thrutapdrldia> <hw-thru>",
-        8: "",
-    }
-    clamp = drawing.clamp_tap_definitions(native)
-    assert clamp == {
-        5: "4X <hw-threaddesc> <hw-thru>",
-        6: "",
-        7: "<MOD-DIAM><hw-thrutapdrldia> DRILL <hw-thru>",
-        8: "",
-    }
-    countless = {**native, 7: "<MOD-DIAM><hw-thrutapdrldia> <hw-thru>"}
-    assert drawing.clamp_tap_definitions(countless) == clamp
-    with pytest.raises(RuntimeError):
-        drawing.clamp_tap_definitions(clamp)
-    with pytest.raises(RuntimeError):
-        drawing.tap_callout_definitions({5: "", 6: "", 7: "", 8: ""})
-    with pytest.raises(RuntimeError):
-        drawing.clamp_tap_definitions({**native, 5: "<NUM_INST>X " + native[5]})
+class _Table:
+    """A hole table's printed cells, as DisplayedText2 reads them."""
+
+    def __init__(self, rows: list[list[str]]) -> None:
+        self.rows = rows
+        self.RowCount = len(rows)
+        self.ColumnCount = len(rows[0])
+
+    def DisplayedText2(self, row, column, _calculated):
+        return self.rows[row][column]
+
+
+def _table_rows(sign_x: str = "", sign_y: str = "-") -> list[list[str]]:
+    """The sub-plate table as SolidWorks prints it: tags lettered by size,
+    LOC at .XX in inch with no leading zero, the given sign per axis."""
+    rows = [["TAG", "X LOC", "Y LOC", "SIZE"]]
+    taps = [h for h in spec.HOLE_TABLE_HOLES if h[2] == spec.CLAMP_NUMBER]
+    reliefs = [h for h in spec.HOLE_TABLE_HOLES if h[2] == spec.STRAP_NUMBER]
+    for letter, group, size in (("A", taps, "4-40 UNC THRU ALL"), ("B", reliefs, "Ø.125 ↧ .12")):
+        for number, (x, y, _mate) in enumerate(group, 1):
+            cells = [spec.inch_text(abs(v), 2) for v in (x, y)]
+            rows.append([f"{letter}{number}", sign_x + cells[0], sign_y + cells[1], size if number == 1 else ""])
+    return rows
+
+
+def test_the_hole_table_binds_each_row_to_its_hole_by_its_corner_distances() -> None:
+    """Which way each native LOC axis counts follows the axis edges, so a row
+    binds on its magnitudes, one sign per axis; each group is one tag letter
+    on contiguous rows."""
+    for sign_y in ("", "-"):
+        rows = drawing._bind_table_rows(_Table(_table_rows(sign_y=sign_y)))
+        assert sorted(rows.values()) == list(range(len(spec.HOLE_TABLE_HOLES)))
+        for row, index in rows.items():
+            assert spec.HOLE_TABLE_HOLES[index][2] == (
+                spec.CLAMP_NUMBER if row <= len(spec.CLAMP_STATIONS) else spec.STRAP_NUMBER
+            )
+        assert drawing._group_runs(rows) == {
+            spec.CLAMP_NUMBER: (1, len(spec.CLAMP_STATIONS)),
+            spec.STRAP_NUMBER: (len(spec.CLAMP_STATIONS) + 1, len(spec.HOLE_TABLE_HOLES)),
+        }
+    mixed = _table_rows()
+    mixed[1][2] = mixed[1][2].removeprefix("-")
+    with pytest.raises(RuntimeError, match="one corner"):
+        drawing._bind_table_rows(_Table(mixed))
+    zero = _table_rows()
+    zero[-1][2] = "-0" + zero[-1][2].removeprefix("-")
+    with pytest.raises(RuntimeError, match="leading zero"):
+        drawing._bind_table_rows(_Table(zero))
+    shifted = _table_rows()
+    shifted[2][1] = "4.30"
+    with pytest.raises(RuntimeError, match="binds no one hole"):
+        drawing._bind_table_rows(_Table(shifted))
+
+def test_the_size_cells_drop_the_title_blocks_class() -> None:
+    """SOLIDWORKS writes the taps' SIZE as '... 4-40 UNC - 2B THRU ALL'
+    (farm run r3); the title block owns 2B, so the cell prints without it,
+    the thread kept; another class is refused, never deleted."""
+    native = "<MOD-DIAM> .089 THRU ALL\r\n4-40 UNC - 2B THRU ALL"
+    assert (
+        drawing.size_text(native) == "<MOD-DIAM> .089 THRU ALL\r\n4-40 UNC THRU ALL"
+    )
+    relief = "<MOD-DIAM>.125 <HOLE-DEPTH> .120"
+    assert drawing.size_text(relief) == relief
+    with pytest.raises(RuntimeError, match="other than 2B"):
+        drawing.size_text("4-40 UNC - 3B THRU ALL")
+
+
+
+def test_each_hole_tag_stands_off_its_hole_on_the_plate() -> None:
+    """Every tag a leader's length off its own hole and nearer it than any
+    other table hole, so the leader reads unambiguously."""
+    for index, (x, y, _mate) in enumerate(spec.HOLE_TABLE_HOLES):
+        tx, ty = _mm(drawing.hole_tag_xy(index))
+        centre = (tx + _width("B1") / 2.0, ty - _ROW / 2.0)
+        own = math.dist(centre, _top(x, y))
+        assert 2.0 < own < 15.0, (index, own)
+        for other, (ox, oy, _m) in enumerate(spec.HOLE_TABLE_HOLES):
+            if other != index:
+                assert math.dist(centre, _top(ox, oy)) > own, (index, other)
 
 
 def test_the_hub_hole_callout_prints_drill_thread_counterbore_and_shortfall() -> None:
@@ -1394,8 +1456,7 @@ def test_feature_export_names_every_requirement_the_plate_program_reads() -> Non
         "hub_tap",
         *(f"clamp_pocket_{i}" for i in range(1, 5)),
         *(f"clamp_tap_{i}" for i in range(1, 5)),
-        "relief_hole_1",
-        "relief_hole_2",
+        *(f"relief_hole_{i}" for i in range(1, 4)),
     }
     assert set(features) == expected
     assert manifest["material"]["thickness"] == spec.PLATE_THICKNESS
@@ -1512,9 +1573,9 @@ def test_each_feature_face_has_one_owner() -> None:
             (station, spec.CLAMP_SCREW_Y, spec.POCKET_FLOOR_Z),
             spec.CLAMP_THREAD_LENGTH,
         )
-    for index, x in enumerate(spec.REF_RELIEF_X, 1):
+    for index, (x, y) in enumerate(spec.RELIEF_CENTRES, 1):
         faces[f"relief_hole_{index}"] = _cylinder(
-            spec.REF_RELIEF_DIA, (x, spec.REF_RELIEF_Y, 0.0), spec.REF_RELIEF_DEPTH
+            spec.REF_RELIEF_DIA, (x, y, 0.0), spec.REF_RELIEF_DEPTH
         )
     for name, geometry in faces.items():
         assert _owners(geometry) == [name], name

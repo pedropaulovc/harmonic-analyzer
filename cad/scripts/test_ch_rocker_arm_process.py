@@ -99,10 +99,10 @@ def test_the_plan_is_an_enrolled_joined_hub_traveler_and_cam_stem() -> None:
 
 
 def test_context_accepts_the_plan_and_numbers_the_tools(ctx) -> None:
-    assert ctx["numbers"] == {"em-half": 1, "drill-f": 2, "spot": 3, "drill-47": 4}
+    assert ctx["numbers"] == {"em-half": 1, "drill-f": 2}
     assert RECIPE.LOAD_FIRST_TOOL == (
         "ch-rocker-arm-01-first-end",
-        "ch-rocker-arm-02-second-end-holes",
+        "ch-rocker-arm-02-second-end-bore",
     )
 
 
@@ -247,7 +247,7 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
     assert set(times) == {
         "ch-rocker-arm-01-first-end",
-        "ch-rocker-arm-02-second-end-holes",
+        "ch-rocker-arm-02-second-end-bore",
     }
 
 
@@ -262,13 +262,12 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
         ("block_inner_x_mm", 5.0, "clear the gap blocks"),
         ("block_outer_x_mm", 80.0, "3 in long"),
         ("ref_hole_centres_min_in", 0.990, "ref_hole_centres_min_in"),
-        ("tip_block_x_mm", 133.5, "reaches the tip block"),
-        ("tip_block_x_mm", 130.0, "between the right block"),
+        ("arc_station_in", 4.0, "arc_height"),
+        ("arc_tilt_share", 0.9, "arc_tilt_share"),
         ("traverse_z_mm", 30.0, "above the clamps"),
         ("bore_tip_z_mm", -6.0, "bore_tip_z_mm"),
         ("bore_drill_past_mm", 2.0, "bore_tip_z_mm"),
-        ("rod_tip_z_mm", -3.0, "rod_tip_z_mm"),
-        ("spot_dia_mm", 2.1, "under the #47"),
+
         ("hub_land_max_in", 0.4110, "hub band"),
     ],
 )
@@ -284,8 +283,8 @@ def test_a_cut_diameter_off_its_shop_tool_is_refused() -> None:
     for setup in plan["setups"]:
         for op in setup.get("operations", ()):
             for milling in op.get("milling_cuts", ()):
-                if milling["name"] == "rod drill":
-                    milling["cutter_dia_mm"] = 2.1
+                if milling["name"] == "bore":
+                    milling["cutter_dia_mm"] = 6.0
     with pytest.raises(ValueError, match="not its tool's"):
         _context(plan)
 
@@ -301,7 +300,7 @@ def test_a_beam_span_off_the_hold_is_refused() -> None:
     ("ref", "dia", "detail"),
     [
         ("jig-drill-f", 6.35, "outside the bore band"),
-        ("drill-47", 2.2, "outside the hole band"),
+
     ],
 )
 def test_a_drill_off_its_band_is_refused(ref, dia, detail) -> None:
@@ -329,14 +328,10 @@ def _seed(ctx: dict, key: str, old: str, new: str) -> dict:
         ("face_second", "G1 Y-5.071", "G1 Y5.071", "face"),
         # The F drill stopped inside the hub.
         ("bore", "G1 Z-7.236 F{feed}", "G1 Z-4.000 F{feed}", "holes"),
-        # The #47 off its BASIC place.
-        ("rod_drill", "G0 X133.067 Y8.456", "G0 X130.000 Y8.456", "holes"),
-        # The #47 moved onto the tip block.
-        ("rod_drill", "G0 X133.067 Y8.456", "G0 X137.000 Y8.456", "keep_out"),
-        # A traverse to the #47 across the right clamp under its top (the
+        # A traverse to the bore across the right clamp under its top (the
         # section's first X Y move runs at the tool-change height, so the
-        # seed starts over X40 and crosses at Z20).
-        ("rod_spot", "G0 Z45.000", "G0 Z20.000\nG0 X40.000 Y8.456", "keep_out"),
+        # seed starts over the clamp's toe and crosses at Z20).
+        ("bore", "G0 Z45.000", "G0 Z20.000\nG0 X63.500 Y0.000", "keep_out"),
     ],
 )
 def test_a_seeded_fault_in_the_program_is_caught(

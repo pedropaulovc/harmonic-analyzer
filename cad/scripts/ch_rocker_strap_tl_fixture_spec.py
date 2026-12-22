@@ -287,7 +287,7 @@ _HUB_FIRST = _FIRST + len(_CLAMPED)
 _CLAMPED += (
     f"EVERY BLANK FACED: CLAMP ONE BY STEPS {_FIRST}-{_CLAMP_REMEDY}, THE FACE "
     "MILLED LAST UP.",
-    "MAKE ITS HUB HOLE AND TWO #47 HOLES (MHA-CH-13 TRAVELER).",
+    "MAKE ITS HUB HOLE AND THREE #47 HOLES (MHA-CH-13 TRAVELER).",
     f"NEXT FACED BLANK FROM STEP {_HUB_FIRST}.",
 )
 # Measurable assembly settings and acceptances (rule 22): printed in the

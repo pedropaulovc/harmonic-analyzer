@@ -18,6 +18,7 @@
   <circle class="holes" cx="370.2" cy="136.2" r="12.7"/>
   <circle class="holes" cx="319.4" cy="141.79" r="3.18"/>
   <circle class="holes" cx="421" cy="141.79" r="3.18"/>
+  <circle class="holes" cx="636.34" cy="119.28" r="3.18"/>
   <circle class="part-threads" cx="370.2" cy="136.2" r="5.1"/>
   <!-- Section: overall thickness over the fence. -->
   <polygon class="section" points="240,343.8 240,322.67 367,322.67 367,318.91 392.4,318.91 392.4,343.8"/>

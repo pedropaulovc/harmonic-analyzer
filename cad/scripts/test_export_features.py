@@ -946,7 +946,9 @@ def test_construction_uses_the_actual_drawing_notes_and_explicit_permission(monk
 def test_rocker_permits_its_hub_and_strap_construction_from_its_actual_notes() -> None:
     manifest = exporter.requirement_manifest("ch_rocker_arm")
     assert manifest["construction"] == "built_up_permitted"
-    assert rocker_notes.BUILT_UP_PERMISSION_NOTE in manifest["notes"]["manufacturing"]
+    # The permission runs over two rows (#4725: the #47 holes are the strap's).
+    permission = rocker_notes.BUILT_UP_PERMISSION_NOTE.splitlines()
+    assert manifest["notes"]["manufacturing"][-len(permission):] == permission
     assert set(exporter._cite(rocker_notes, "DRAWING_NOTES")) <= set(manifest["cite"]["construction"])
 
 

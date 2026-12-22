@@ -5,8 +5,7 @@ the vise (rule 11): the top view at 1:2 across the top, the fence along its
 top and the end stop at its left, every X from the stop face (X0) above and
 below it, the notch depth, the hub's and the clamp taps' Y, the fence width
 and the overall width from the fence face (Y0) to its left, both taps'
-callouts on it, and the two reference-hole reliefs, X from the hub hole they
-flank; under it two sections cut across the plate's full width at
+callouts on it; under it two sections cut across the plate's full width at
 2:1, the pocket walls as rows from Y0 over the cut (farm run
 20261118T001932117Z: seven Y lanes beside the top view piled their texts):
 section A-A through clamp pocket 3, its walls from Y0, its depth and the
@@ -26,6 +25,7 @@ import sys
 from typing import Any, Callable
 
 from solidworks_mcp.adapters.com_variant import double_array
+from solidworks_mcp.adapters import sw_type_info as _sw_type_info
 from solidworks_mcp.adapters.solidworks.drawing import (
     add_note,
     dimension_name,
@@ -60,6 +60,12 @@ from _drawing_notes import add_property_linked_note
 from _drawing_projection import model_point_in_view, model_points_in_view
 from _drawing_registry import DRAWINGS_BY_NAME
 from _drawing_sections import create_section_view
+from _drawing_tables import (
+    create_view_theoretical_datum,
+    drop_hole_table_leading_zeros,
+    insert_hole_table,
+    merged_rows,
+)
 from _drawing_view_display import set_hidden_lines_removed
 from _feature_requirements import part_metadata, requirement
 from _gtol_cylinder import CylinderFace
@@ -70,6 +76,8 @@ from _paths import CAD_ROOT
 from _printed_limits import limits
 from _section_axis import position_section_caption
 from _session import run_build
+from _title_block_units import LENGTH_UNITS
+from _transgear_zone_line import sheet_to_sketch
 
 # Cached machinist review leaf: a FIX or ERROR verdict fails the build.
 MACHINIST_REVIEW = MachinistReviewMode.ENFORCE
@@ -97,10 +105,10 @@ SECTION_SCALE = (2, 1)
 ISO_SCALE = (1, 4)
 _T = TOP_SCALE[0] / TOP_SCALE[1] / 1000.0
 _S = SECTION_SCALE[0] / SECTION_SCALE[1] / 1000.0
-# The top view's model origin (X0, Y0): the plate's left end at x 0.0825, Y0
+# The top view's model origin (X0, Y0): the plate's left end at x 0.075, Y0
 # at y 0.204 (the back edge at 0.210, the front edge at 0.172), low enough
 # that the hub tap's callout and the X rows above it fit under the border.
-TOP_ORIGIN = (0.0825 - spec.LEFT_END_X * _T, 0.204)
+TOP_ORIGIN = (0.075 - spec.LEFT_END_X * _T, 0.204)
 # Each section prints model +Z up and +Y to the left: its arrows point +X,
 # so each letter stands right of its line. Its origin is the sheet point of
 # its plane's (Y0, Z0), the fence face's foot. Projected, a section off a
@@ -115,25 +123,29 @@ TOP_ORIGIN = (0.0825 - spec.LEFT_END_X * _T, 0.204)
 SECTION_LABEL_SCALE_TEXT = "ROTATED 90\N{DEGREE SIGN} CCW  SCALE"
 SECTION_A_ORIGIN = (0.070, 0.085)
 SECTION_B_ORIGIN = (0.266, 0.1088)
-# The cutting lines (model X, Y), each from 12 mm behind the back edge to 12
-# mm past the front edge (machinist review mr5: A-A stopping inside the
-# plate read as a part 2.55 wide), its letter right of each end, 3 mm over
-# the back edge (under the hub tap's callout) and over the X rows.
+# The cutting lines (model X, Y), each from 12 mm behind the back edge to
+# past the front edge (machinist review mr5: A-A stopping inside the plate
+# read as a part 2.55 wide), its letter right of each end, 3 mm over the
+# back edge (under the hub tap's callout) and under the front edge: A-A's
+# 12 mm past it, B-B's 20 mm, so its letter stands clear under clamp tap
+# 3's hole tag.
 SECTION_A_LINE = (
     (spec.SECTION_A_X, spec.BACK_EDGE_Y + 12.0),
     (spec.SECTION_A_X, spec.FRONT_EDGE_Y - 12.0),
 )
 SECTION_B_LINE = (
     (spec.SECTION_B_X, spec.BACK_EDGE_Y + 12.0),
-    (spec.SECTION_B_X, spec.FRONT_EDGE_Y - 12.0),
+    (spec.SECTION_B_X, spec.FRONT_EDGE_Y - 20.0),
 )
 # Each section's caption under its view; each point is the caption's top
 # centre. B-B's view stands 7 mm higher than r15's so its caption clears
 # the title block (farm run r15: over the view, 40 mm off).
 SECTION_A_CAPTION_XY = (0.112, 0.058)
 SECTION_B_CAPTION_XY = (0.317, 0.084)
-ISO_CENTER = (0.365, 0.232)
-ISO_NOTE_XY = (0.335, 0.196)
+# The iso and its note stand over the hole table: farm run r4 drew the iso
+# 211.4-261.8 mm high and its note 203.1-209.4.
+ISO_CENTER = (0.365, 0.2365)
+ISO_NOTE_XY = (0.335, 0.208)
 # Notes 1 and 2, stacked under section A-A's caption and left of the title
 # block, aligned with the caption's scale row (x = 0.077), each by its
 # upper-left corner with >= 3.57 mm vertical white space between rows.
@@ -170,24 +182,21 @@ _FENCE_TOP_B = section_b_xy(0.0, spec.FENCE_HEIGHT)[1]
 # end 12 mm over the back edge, beside the hub hole's callout; over its four
 # rows the notch start and the overall length) and below (the left end 5 mm
 # under the front edge, its text left of its span, room the notch depth's 2X
-# text took from it over the back corner (machinist review r26); clamp 1's
-# text right of its span, which is narrower than it; under the cutting
-# lines' letters). Y sizes from Y0 to the left in six lanes, a span inner
-# to every span holding one of its extension lines so no extension line
-# crosses another's dimension line: the notch depth innermost, 2 mm off the
-# plate's left end, its text (2X: both notches) over its span above the
+# text took from it over the back corner (machinist review r26); the hub two
+# rows under the pocket centring's text, under the cutting lines' letters).
+# The clamp taps and the strap reliefs are located in the hole table
+# (spec.HOLE_TABLE_HOLES). Y sizes from Y0 to the left in four lanes, a span
+# inner to every span holding one of its extension lines so no extension
+# line crosses another's dimension line: the notch depth innermost, 2 mm off
+# the plate's left end, its text (2X: both notches) over its span above the
 # back corner's extension lines, where the hub's text leaves it room; the
-# fence width, its outside
-# arrows clear of the notch depth's and the hub's texts; the hub, its text
-# centred in its span; the reliefs' 2X, .11 past the hub's; clamp 1's tap, its text high in its span, under the
-# hub's text and clear of its own lower arrow (machinist review mr5:
-# centred between the hub's and the tap's levels, the arrow ran through its
-# '6'); the overall width outermost, its text low in its span, under clamp
-# 1's. The pocket length on pocket 2 over the back edge, its text left of
-# its span under the hub hole's callout (machinist review r24: inside the
-# outline over pocket 1 it was text on the part by convenience, rule 14);
-# the radii right of the plate, each leader running out level from its
-# feature.
+# fence width, its outside arrows clear of the notch depth's and the hub's
+# texts; the hub, its text centred in its span; the overall width
+# outermost, its text low in its span. The pocket length on pocket 2 over
+# the back edge, its text left of its span under the hub hole's callout
+# (machinist review r24: inside the outline over pocket 1 it was text on the
+# part by convenience, rule 14); the radii right of the plate, each leader
+# running out level from its feature.
 TOP_KEEP: dict[str, tuple[float, float]] = {
     # Farm run r21: the notch start's (.92) outside dimension line ran into
     # the hub callout's drill row; it and the stock end drop under the
@@ -199,24 +208,16 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
         top_xy(spec.LEFT_END_X + spec.PLATE_LENGTH / 2.0, 0.0)[0],
         _BACK_Y + 0.047,
     ),
-    "ClampTapX1": (top_xy(_STATIONS[0], 0.0)[0] + 0.008, _FRONT_Y - 0.013),
-    "ClampTapX2": (top_xy(_STATIONS[1] / 2.0, 0.0)[0], _FRONT_Y - 0.021),
-    "HubX": (top_xy(spec.HUB_X / 2.0, 0.0)[0], _FRONT_Y - 0.029),
-    "ClampTapX3": (top_xy(_STATIONS[2] / 2.0, 0.0)[0], _FRONT_Y - 0.037),
-    "ClampTapX4": (top_xy(_STATIONS[3] / 2.0, 0.0)[0], _FRONT_Y - 0.045),
-    "HubY": (_LEFT_X - 0.0263, top_xy(0.0, spec.HUB_Y / 2.0)[1]),
+    "HubX": (top_xy(spec.HUB_X / 2.0, 0.0)[0], _FRONT_Y - 0.021),
+    "HubY": (_LEFT_X - 0.0275, top_xy(0.0, spec.HUB_Y / 2.0)[1]),
     "FenceWidth": (_LEFT_X - 0.013, top_xy(0.0, spec.BACK_EDGE_Y / 2.0)[1]),
-    "RefReliefY": (_LEFT_X - 0.0452, top_xy(0.0, spec.REF_RELIEF_Y / 2.0)[1]),
-    "ClampTapY": (_LEFT_X - 0.0566, top_xy(0.0, spec.HUB_Y)[1] - 0.0016),
     # Farm run r27: the fence width's outside line rises 6.3 mm over the
-    # back edge, through the text 2.9 mm lower.
-    "NotchDepth": (_LEFT_X - 0.002, _BACK_Y + 0.0105),
-    # The left relief's offset from the hub hole, two rows over the hub's own,
-    # its text past the hub's extension line, short of clamp 3's (left of the
-    # relief it would strike clamp 2's; off the right relief its extension
-    # line runs into B-B's letter).
-    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] + 0.0107, _FRONT_Y - 0.013),
-    "PlateWidth": (_LEFT_X - 0.0632, _FRONT_Y + 0.00675),
+    # back edge, through the text 2.9 mm lower. Farm run r4: the hole
+    # table's origin mark stands its Y arrow 13.5 mm left of X0, up to its
+    # "Y" 16-23 mm over Y0, through the text 10.5 mm over the back edge; the
+    # text rises over the letter, its shoulder above the arrow's tip.
+    "NotchDepth": (_LEFT_X - 0.002, _BACK_Y + 0.0235),
+    "PlateWidth": (_LEFT_X - 0.055, _FRONT_Y + 0.00675),
     "PocketLength": (
         top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
         _BACK_Y + 0.0055,
@@ -255,7 +256,7 @@ SECTION_A_KEEP: dict[str, tuple[float, float]] = {
 # Section B-B: the fence height's two rows over the fence's top, beside its
 # line right of the fence face, over the counterbore's mouth (the hub hole's
 # sizes are its callout's: drawing-guidelines, "a depth is never deferred to
-# a view").
+# a view"), under the hole table.
 SECTION_B_KEEP: dict[str, tuple[float, float]] = {
     "FenceHeight": (section_b_xy(-18.0, 0.0)[0], _FENCE_TOP_B + 0.0116),
 }
@@ -266,7 +267,7 @@ SECTION_B_KEEP: dict[str, tuple[float, float]] = {
 # walls' 4X 1.50 line, its leader down-left into the corner from the air
 # side. The stop's on the top view, where the stop face is a line from the
 # notch to the front edge: two rows left of the plate between the front
-# edge's and the clamp taps' extension lines (the one free lane there; one
+# edge's and the clamp taps' levels (the one free lane there; one
 # row is wider than it), its leader level onto the stop face across the
 # stop's top. Note positions are the text's upper-left corner.
 FENCE_ROOT_TIP = section_a_xy(0.0, spec.PLATE_TOP_Z)
@@ -276,22 +277,99 @@ _STOP_ROOT_LANE_Y = (
 ) / 2.0
 STOP_ROOT_TIP = (top_xy(0.0, 0.0)[0], _STOP_ROOT_LANE_Y)
 STOP_ROOT_NOTE_XY = (_LEFT_X - 0.0285, _STOP_ROOT_LANE_Y + 0.0045)
-# Both holes' callouts on the top view. The clamp taps' on clamp 4's drill,
-# its text below right of the plate. The hub hole's on its counterbore's rim,
-# its text left of B-B's cutting line's end (clear of its arrow and letter)
-# and right of the notch's extension line, under the notch start's row: its
-# leader rises across the back edge, the hub's shortest way out, right of
-# B-B's line, which runs through the hub's axis (farm run
-# 20261118T001932117Z: led off section B-B, it ran 20 mm over the part).
-# Farm run r21: 3.2 mm higher, clear over the notch start's (.92) row.
-CLAMP_TAP_CENTRE_MM = (_STATIONS[-1], spec.CLAMP_SCREW_Y)
-CLAMP_TAP_CALLOUT_XY = (0.2615, 0.165)
+# The hub hole's callout on the top view, on its counterbore's rim, its text
+# left of B-B's cutting line's end (clear of its arrow and letter) and right
+# of the notch's extension line, under the notch start's row: its leader
+# rises across the back edge, the hub's shortest way out, right of B-B's
+# line, which runs through the hub's axis (farm run 20261118T001932117Z: led
+# off section B-B, it ran 20 mm over the part). Farm run r21: 3.2 mm higher,
+# clear over the notch start's (.92) row.
 HUB_TAP_CENTRE_MM = (spec.HUB_X, spec.HUB_Y)
-HUB_TAP_CALLOUT_XY = (0.1389, 0.2333)
-# The reliefs' callout on the right one, over the back edge between B-B's and
-# A-A's letters and the notch start's extension line.
-REF_RELIEF_CENTRE_MM = (spec.REF_RELIEF_X[1], spec.REF_RELIEF_Y)
-REF_RELIEF_CALLOUT_XY = (0.2094, 0.2300)
+HUB_TAP_CALLOUT_XY = (0.1314, 0.2333)
+# The hole table (spec.HOLE_TABLE_HOLES): TAG, X LOC, Y LOC, SIZE (one per
+# group, merged) and MATE, top-left anchored right of the pocket radius's
+# text, under the iso's note and over section B-B's fence height, its
+# columns sized for "MHA-CH-13", the tap's size (about 3.0 mm a glyph,
+# draw_fr_rocker_arm_support) and "TAG" on one line (farm run r4: at 10 mm
+# it wrapped "TA / G"), ending inside the right border. Every row one
+# height (_even_rows), at most HOLE_TABLE_ROW_MAX: the taps' native rows
+# stand two lines high, their SIZE's, which their merged SIZE cell spans
+# without them (r4: 75.8 mm, down onto '.074'); each merged block's first
+# row holds 6.73 mm, the rest go to 5.75 (farm run r5).
+HOLE_TABLE_ROW_MAX = 0.00673
+HOLE_TABLE_ANCHOR = (0.284, 0.199)
+HOLE_TABLE_MATE_HEADING = "MATE"
+HOLE_TABLE_HEADER = ("TAG", "X LOC", "Y LOC", "SIZE", HOLE_TABLE_MATE_HEADING)
+HOLE_TABLE_COLUMN_WIDTHS = {0: 0.013, 1: 0.017, 2: 0.017, 3: 0.053, 4: 0.030}
+# The origin mark's arrows about X0 Y0, (length, offset) in sheet m
+# (draw_fr_top_frame TABLE_ORIGIN_*_ARROW): native, farm run r4 drew each
+# 16.05 mm long 13.5 mm off the corner, the X arrow along the hub's Y
+# extension line (0.8 mm over it, its "0" and "X" struck). The X arrow runs
+# right on a line 7 mm under the corner, its letters between that line and
+# the fence face; the Y arrow keeps its native place, up from Y0 13.5 mm left
+# of X0, under the notch depth's raised text.
+HOLE_TABLE_ORIGIN_X_ARROW = (0.01605, 0.007)
+HOLE_TABLE_ORIGIN_Y_ARROW = (0.01605, 0.0135)
+if HOLE_TABLE_ANCHOR[0] + sum(HOLE_TABLE_COLUMN_WIDTHS.values()) > 0.4191 - 0.005:
+    raise AssertionError("the sub-plate hole table would reach the right border")
+_ARROWS_INSIDE = 0  # swDimensionArrowsSide_e.swDimArrowsInside
+_SIZE_COLUMN = 3
+_MATE_COLUMN = 4
+_INSERT_COLUMN_AFTER = 3  # swTableItemInsertPosition_After
+_TABLE_SIZE_CAN_CHANGE = 0  # swTableRowColChange_TableSizeCanChange
+# The SIZE column's diameters print at the drawing's hole precision, set to
+# three places for the table (the relief's .125 and the tap drill's .089
+# under the title block's drilled-hole band). Each
+# group's merged SIZE cell must name its size.
+HOLE_TABLE_SIZE_PLACES = 3
+HOLE_TABLE_SIZES = {
+    spec.CLAMP_NUMBER: spec.CLAMP_TAP_THREAD.removeprefix("#"),
+    spec.STRAP_NUMBER: spec.inch_text(spec.REF_RELIEF_DIA, HOLE_TABLE_SIZE_PLACES),
+}
+RELIEF_DEPTH = re.compile(
+    r"<HOLE-DEPTH>\s*"
+    + re.escape(spec.inch_text(spec.REF_RELIEF_DEPTH, spec.REF_RELIEF_DEPTH_PLACES))
+    + r"(?!\d)"
+)
+# Each hole's tag on a leader to its hole, the native note's upper-left
+# corner (sheet m), clear of every line and text: a tap's between its
+# pocket's back wall and the front edge, right of its axis on pockets 1-2;
+# tap 3's left of it, since section A-A's line runs just right of it (B-B's
+# letter stands lower, SECTION_B_LINE); tap 4's left of it, under pocket 4's
+# radius leader. The reference pair's -X tag low right
+# of its hole, under the hub's Y extension line (which runs left from the
+# hub just over that hole) and clear of the counterbore; the +X tag above
+# its hole, 3 mm clear of A-A's line; the rod pin's below right of it, under
+# the notch radius's leader.
+# HOLE_TAG_OFFSETS: each tag's upper-left corner from its hole's centre.
+_TAP_TAG_TOP = _FRONT_Y + 0.0057
+HOLE_TAG_OFFSETS: tuple[tuple[float, float | None], ...] = (
+    (0.003, None),
+    (0.003, None),
+    (-0.0078, None),
+    (-0.010, None),
+    (0.0015, -0.001),
+    (0.0015, 0.0076),
+    (0.003, -0.0059),
+)
+if len(HOLE_TAG_OFFSETS) != len(spec.HOLE_TABLE_HOLES):
+    raise AssertionError("every hole-table hole needs its tag's place")
+# Each table hole's drill, its rim's diameter.
+HOLE_TABLE_DIAS = tuple(
+    spec.CLAMP_TAP_DRILL if mate == spec.CLAMP_NUMBER else spec.REF_RELIEF_DIA
+    for _x, _y, mate in spec.HOLE_TABLE_HOLES
+)
+
+
+def hole_tag_xy(index: int) -> tuple[float, float]:
+    """Upper-left corner of HOLE_TABLE_HOLES[index]'s tag: a tap's on the
+    one row under the pockets, the others at their offsets."""
+    x, y, _mate = spec.HOLE_TABLE_HOLES[index]
+    cx, cy = top_xy(x, y)
+    dx, dy = HOLE_TAG_OFFSETS[index]
+    return (cx + dx, _TAP_TAG_TOP if dy is None else cy + dy)
+
+
 # Driven horizontal X-centering dimension on pocket 2 (left wall to clamp tap 2
 # axis, 4X .28), locating every 4X .56 pocket explicitly in X relative to its
 # 4-40 tap (release v57 review); text left of pocket 2's left wall below the
@@ -316,81 +394,11 @@ if sorted(name for keep in _KEEPS for name in keep) != sorted(sheet_dimension_na
     raise AssertionError("every marked sub-plate dimension prints once, in one view")
 
 # --- Hole callouts -----------------------------------------------------------------
-# Native Hole Wizard THRU tap rows (draw_ch_fulcrum_keeper's layout: the
-# thread in part 5, the drill in part 7) kept in their order: the thread
-# without its class (the title block states 2B), then the drill's Ø and
-# DRILL. The clamp set's count opens the callout as one nX (rule 10).
+# The hub hole's native counterbore callout rows (hub_hole_definitions).
 DRILL_PROCESS = "DRILL"
-_DRILL_TOKENS = ("<hw-tapdrldia>", "<hw-thrutapdrldia>")
-_NATIVE_COUNT = re.compile(r"<NUM_INST>\s*X\s*")
-_THREAD_CLASS = re.compile(r"\s*(?:-\s*)?<hw-threadclass>\s*", re.IGNORECASE)
-TAP_PRECISION_PLACES = 3
 _THRU_TOKEN = "<hw-thru>"
 _CBORE_TOKEN = re.compile(r"<hw-cb[a-z]*>", re.IGNORECASE)
 _HW_VARIABLE = re.compile(r"<(hw-[a-z]+)>", re.IGNORECASE)
-
-
-def tap_callout_definitions(
-    definitions: dict[int, str],
-    *,
-    count: str | None = None,
-    last_row: str | None = None,
-) -> dict[int, str]:
-    """A native THRU tap callout's definition parts (5..8) in the shop's form:
-    DRILL after the drill's Ø, the thread class dropped, the native instance
-    count dropped from whichever row SolidWorks put it on (a THRU tap's drill
-    row: farm run 20261118T000009756Z read "4-40 UNC THRU ALL / 4X Ø.09
-    DRILL THRU ALL") and ``count`` opening the first row instead, and
-    ``last_row`` appended under the native rows."""
-    if set(definitions) != {5, 6, 7, 8}:
-        raise RuntimeError(f"unexpected tap callout parts: {definitions!r}")
-    joined = "\n".join(definitions.values())
-    drills = [token for token in _DRILL_TOKENS if token in joined]
-    if len(drills) != 1 or joined.count(drills[0]) != 1:
-        raise RuntimeError(f"tap callout has no single drill size: {definitions!r}")
-    if DRILL_PROCESS in joined:
-        raise RuntimeError(f"tap callout already carries its rows: {definitions!r}")
-    (drill,) = drills
-    updated = {
-        key: text.replace(drill, f"{drill} {DRILL_PROCESS}", 1)
-        for key, text in definitions.items()
-    }
-    thread_parts = [
-        key for key, text in updated.items() if "<hw-threadclass>" in text.lower()
-    ]
-    if len(thread_parts) != 1:
-        raise RuntimeError(f"tap thread line is not in one callout part: {updated!r}")
-    key = thread_parts[0]
-    updated[key] = re.sub(r" {2,}", " ", _THREAD_CLASS.sub(" ", updated[key])).rstrip()
-    owners = [key for key, text in updated.items() if _NATIVE_COUNT.search(text)]
-    if len(owners) > 1:
-        raise RuntimeError(f"tap callout carries more than one count: {updated!r}")
-    for owner in owners:
-        updated[owner] = _NATIVE_COUNT.sub("", updated[owner], count=1)
-    if count:
-        first = next(key for key in (5, 6, 7, 8) if updated[key].strip())
-        updated[first] = f"{count} {updated[first].lstrip()}"
-    if last_row:
-        below = updated[8].rstrip()
-        updated[8] = f"{below}\n{last_row}" if below else last_row
-    return updated
-
-
-def clamp_tap_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    return tap_callout_definitions(definitions, count=spec.CLAMP_TAP_COUNT)
-
-
-def ref_relief_definitions(definitions: dict[int, str]) -> dict[int, str]:
-    """The reliefs' native blind callout with DRILL after its Ø and the depth
-    on its own row; its count, Ø and depth stay native."""
-    size, depth = "<hw-diam>", "<HOLE-DEPTH>"
-    joined = "\n".join(definitions.values())
-    if (joined.count(size), joined.count(depth)) != (1, 1) or DRILL_PROCESS in joined:
-        raise RuntimeError(f"unexpected relief callout layout: {definitions!r}")
-    return {
-        key: text.replace(size, f"{size} {DRILL_PROCESS}").replace(depth, f"\n{depth}")
-        for key, text in definitions.items()
-    }
 
 
 def hub_hole_definitions(definitions: dict[int, str]) -> dict[int, str]:
@@ -461,7 +469,7 @@ _TOP = (_SELF, "TOP_KEEP")
 _SEC_A = (_SELF, "SECTION_A_KEEP")
 _SEC_B = (_SELF, "SECTION_B_KEEP")
 _HUB_CALLOUT = (_SELF, "HUB_TAP_CALLOUT_XY")
-_RELIEF_CALLOUT = (_SELF, "REF_RELIEF_CALLOUT_XY")
+_TABLE = (_SELF, "HOLE_TABLE_ANCHOR")
 _BAND = (spec.POCKET_BACK_WALL_TOL, -spec.POCKET_BACK_WALL_TOL)
 
 
@@ -475,7 +483,12 @@ part_metadata(
         "volume_mm3": (spec.V_FINISHED, ("V_FINISHED",)),
     },
     model_sources=("FENCE_HEIGHT", "UNDERSIDE_Z", "LEFT_END_X", "BACK_EDGE_Y"),
-    precision_sources=("DRAWING_PRECISION", "DRAWING_PRECISION_BY_NAME"),
+    precision_sources=(
+        "DRAWING_PRECISION",
+        "DRAWING_PRECISION_BY_NAME",
+        "HOLE_TABLE_PLACES",
+        ("draw_ch_rocker_strap_tl_sub_plate", "HOLE_TABLE_SIZE_PLACES"),
+    ),
 )
 
 requirement(
@@ -650,7 +663,10 @@ for _index, _station in enumerate(_STATIONS, 1):
             "corner_radius_max",
         ),
         fields={
-            "centre_x": (_station, ("CLAMP_STATIONS", _TOP)),
+            "centre_x": (
+                _station,
+                ("CLAMP_STATIONS", _TABLE, (_SELF, "POCKET_CENTERING_XY")),
+            ),
             "y_walls": (
                 [spec.POCKET_BACK_WALL_Y, spec.POCKET_NEAR_WALL_Y],
                 ("POCKET_BACK_WALL_Y", "POCKET_NEAR_WALL_Y"),
@@ -692,7 +708,7 @@ for _index, _station in enumerate(_STATIONS, 1):
         fields={
             "at": (
                 [_station, spec.CLAMP_SCREW_Y, spec.POCKET_FLOOR_Z],
-                ("CLAMP_STATIONS", "CLAMP_SCREW_Y", "POCKET_FLOOR_Z", _TOP),
+                ("CLAMP_STATIONS", "CLAMP_SCREW_Y", "POCKET_FLOOR_Z", _TABLE),
             ),
             "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
             "thread": (spec.CLAMP_TAP_THREAD, ("CLAMP_TAP_THREAD",)),
@@ -747,7 +763,7 @@ requirement(
 requirement(
     "hub_tap",
     kind="hole",
-    faces=(CylinderFace(spec.HUB_TAP_DRILL),),
+    faces=(CylinderFace(spec.HUB_TAP_DRILL, contains_x_mm=spec.HUB_X),),
     requirements=("at", "thread", "thru", "engagement_min"),
     fields={
         "at": (
@@ -765,7 +781,10 @@ requirement(
         ),
     },
 )
-for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
+# The reliefs under the strap's #47 holes (owner ruling 2026-12-21, #4725),
+# each located from X0/Y0 at .XX in the hole table, the title block's band.
+_RELIEF_SOURCES = ("RELIEF_CENTRES", "HOLE_TABLE_HOLES", "HOLE_TABLE_PLACES", _TABLE)
+for _index, (_x, _y) in enumerate(spec.RELIEF_CENTRES, 1):
     requirement(
         f"relief_hole_{_index}",
         kind="hole",
@@ -773,20 +792,17 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
         requirements=("at", "x", "y", "dia", "depth"),
         fields={
             "at": (
-                [_x, spec.REF_RELIEF_Y, spec.PLATE_TOP_Z],
-                ("REF_RELIEF_X", "REF_RELIEF_Y", _TOP),
+                [_x, _y, spec.PLATE_TOP_Z],
+                ("RELIEF_CENTRES", "PLATE_TOP_Z", _TABLE),
             ),
             "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
             "x": (
-                [
-                    round(_x + side * (spec.HUB_LOCATION_TOL + spec.XXX), 12)
-                    for side in (-1, 1)
-                ],
-                ("REF_RELIEF_X", "HUB_LOCATION_TOL", "XXX", _TOP),
+                limits(_x, spec.HOLE_TABLE_PLACES, unit=UNIT),
+                _RELIEF_SOURCES,
             ),
             "y": (
-                limits(-spec.REF_RELIEF_Y, _P["RefReliefY"], unit=UNIT),
-                ("REF_RELIEF_Y", _TOP),
+                limits(-_y, spec.HOLE_TABLE_PLACES, unit=UNIT),
+                _RELIEF_SOURCES,
             ),
             "dia": (
                 limits(
@@ -795,13 +811,13 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
                     spec.REF_RELIEF_DIA_BAND,
                     unit=UNIT,
                 ),
-                ("REF_RELIEF_DIA", "REF_RELIEF_DIA_BAND", _RELIEF_CALLOUT),
+                ("REF_RELIEF_DIA", "REF_RELIEF_DIA_BAND", _TABLE),
             ),
             "depth": (
                 limits(
                     spec.REF_RELIEF_DEPTH, spec.REF_RELIEF_DEPTH_PLACES, unit=UNIT
                 ),
-                ("REF_RELIEF_DEPTH", _RELIEF_CALLOUT),
+                ("REF_RELIEF_DEPTH", _TABLE),
             ),
             "floor_z": (
                 spec.PLATE_TOP_Z - spec.REF_RELIEF_DEPTH,
@@ -810,8 +826,8 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
             "thru": (False, ("REF_RELIEF_SPEC",)),
         },
         precision={
-            "x": _P["RefReliefX"],
-            "y": _P["RefReliefY"],
+            "x": spec.HOLE_TABLE_PLACES,
+            "y": spec.HOLE_TABLE_PLACES,
             "dia": spec.REF_RELIEF_DIA_PLACES,
             "depth": spec.REF_RELIEF_DEPTH_PLACES,
         },
@@ -1119,55 +1135,346 @@ def _hole_callout(
     return display, _rewrite_callout_definitions(display, rewrite)
 
 
-def _clamp_tap_callout(adapter: Any, top: Any) -> str:
-    """The clamp taps' callout on clamp 4's drill: its count first, the drill
-    at three places."""
-    label = "clamp taps"
-    display, resolved = _hole_callout(
-        adapter,
-        top,
-        CLAMP_TAP_CENTRE_MM,
-        spec.CLAMP_TAP_DRILL,
-        CLAMP_TAP_CALLOUT_XY,
-        clamp_tap_definitions,
-        label=label,
+def _table_axes(top: Any) -> tuple[Any, Any]:
+    """The hole table's two axis edges: the fence face's longest visible
+    straight edge (along X at Y0) and the stop face's (along Y at X0). They
+    give the native table its directions only; its origin is the theoretical
+    point where they meet (draw_fr_top_frame._hole_table_axes)."""
+    edges = scan_view_edges(top, label="hole-table axes")
+
+    def longest(axis: int, across: int, face: str) -> Any:
+        runs = [
+            item
+            for item in edges.lines
+            if all(
+                abs(item.line[0][k] - item.line[1][k]) < 1e-6
+                for k in (0, 1, 2)
+                if k != axis
+            )
+            and abs(item.line[0][across]) < 1e-3
+        ]
+        if not runs:
+            raise RuntimeError(f"top view shows no straight edge of the {face}")
+        return max(
+            runs, key=lambda item: abs(item.line[0][axis] - item.line[1][axis])
+        ).edge
+
+    return longest(0, 1, "fence face"), longest(1, 0, "stop face")
+
+
+def _set_hole_precision(adapter: Any) -> None:
+    """The drawing's hole precision at HOLE_TABLE_SIZE_PLACES, which the
+    written SIZE column prints its diameters at (_drawing_tables)."""
+    extension = _early_bound(adapter.currentModel.Extension, "IModelDocExtension")
+    preference = _sw_type_info.constant("swDetailingLinearDimPrecision")
+    option = _sw_type_info.constant("swDetailingHoleDimension")
+    extension.SetUserPreferenceInteger(preference, option, HOLE_TABLE_SIZE_PLACES)
+    actual = int(extension.GetUserPreferenceInteger(preference, option))
+    if actual != HOLE_TABLE_SIZE_PLACES:
+        raise RuntimeError(f"drawing hole precision reads {actual}, not {HOLE_TABLE_SIZE_PLACES}")
+
+
+def _table_cells(table: Any) -> tuple[tuple[str, ...], ...]:
+    return tuple(
+        tuple(
+            " ".join(str(table.DisplayedText2(row, column, False) or "").split())
+            for column in range(int(table.ColumnCount))
+        )
+        for row in range(int(table.RowCount))
     )
+
+
+def _bind_table_rows(table: Any) -> dict[int, int]:
+    """Each data row's HOLE_TABLE_HOLES index, matched on its LOC cells'
+    magnitudes: which way each native axis counts follows the edges that set
+    it (draw_fr_top_frame.bind_hole_table_rows), so every row must share one
+    sign per axis. No cell keeps a leading zero."""
+    scale = LENGTH_UNITS[UNIT]
+    cells = _table_cells(table)
+    bound: dict[int, int] = {}
+    negative: tuple[set[bool], set[bool]] = (set(), set())
+    for row, values in enumerate(cells[1:], 1):
+        x_text, y_text = values[1], values[2]
+        if any(text.startswith(("0.", "-0.")) for text in (x_text, y_text)):
+            raise RuntimeError(f"hole-table row {row} kept a leading zero: {values!r}")
+        x, y = float(x_text) * scale, float(y_text) * scale
+        matches = [
+            index
+            for index, (hx, hy, _mate) in enumerate(spec.HOLE_TABLE_HOLES)
+            if abs(abs(x) - abs(hx)) <= 0.02 and abs(abs(y) - abs(hy)) <= 0.02
+        ]
+        if len(matches) != 1 or matches[0] in bound.values():
+            raise RuntimeError(f"hole-table row {row} binds no one hole: {values!r}")
+        bound[row] = matches[0]
+        negative[0].add(x < 0.0)
+        negative[1].add(y < 0.0)
+    if len(bound) != len(spec.HOLE_TABLE_HOLES) or any(len(s) != 1 for s in negative):
+        raise RuntimeError(f"hole table does not locate each hole once from one corner: {cells!r}")
+    _telemetry.info(f"hole-table rows bound to holes: {bound!r}; cells {cells!r}")
+    return bound
+
+
+def _group_runs(rows: dict[int, int]) -> dict[str, tuple[int, int]]:
+    """Each mate's first and last row: its tag group, contiguous in the
+    table (tags letter by size, swHoleTable_AlphaNumericTags)."""
+    runs: dict[str, tuple[int, int]] = {}
+    for row in sorted(rows):
+        mate = spec.HOLE_TABLE_HOLES[rows[row]][2]
+        first, last = runs.get(mate, (row, row - 1))
+        if last != row - 1:
+            raise RuntimeError(f"hole-table group {mate} is not contiguous: {rows!r}")
+        runs[mate] = (first, row)
+    return runs
+
+
+def _add_mate_column(adapter: Any, table: Any, rows: dict[int, int]) -> None:
+    """Append the MATE column naming each hole's mate, size the columns and
+    merge each group's SIZE again if the inserted column split it
+    (draw_pd_platen_guide._restore_size_merge)."""
     if (
-        resolved.count(DRILL_PROCESS) != 1
-        or "2B" in resolved
-        or "<NUM_INST>" in resolved
-        or not resolved.lstrip().startswith(f"{spec.CLAMP_TAP_COUNT} ")
+        table.InsertColumn2(
+            _INSERT_COLUMN_AFTER, _SIZE_COLUMN, HOLE_TABLE_MATE_HEADING, 0
+        )
+        is not True
     ):
-        raise RuntimeError(f"{label} callout text did not resolve: {resolved!r}")
-    definition = "\n".join(_callout_definitions(display).values())
-    names = [token.strip("<>") for token in _DRILL_TOKENS if token in definition]
-    set_hole_callout_precision(display, {names[0]: TAP_PRECISION_PLACES}, label=label)
-    return resolved
+        raise RuntimeError("sub-plate hole table refused its MATE column")
+    if table.SetColumnTitle2(_MATE_COLUMN, HOLE_TABLE_MATE_HEADING, False) is not True:
+        raise RuntimeError("sub-plate MATE column title did not set")
+    for row, index in rows.items():
+        if table.IsCellTextEditable(row, _MATE_COLUMN) is not True:
+            raise RuntimeError(f"sub-plate MATE cell at row {row} is not editable")
+        table.SetText2(row, _MATE_COLUMN, False, spec.HOLE_TABLE_HOLES[index][2])
+    for column, width in HOLE_TABLE_COLUMN_WIDTHS.items():
+        actual = float(table.SetColumnWidth(column, width, _TABLE_SIZE_CAN_CHANGE))
+        if abs(actual - width) > 1e-6:
+            raise RuntimeError(f"hole-table column {column} width did not persist: {actual!r}")
+    for mate, (first, last) in _group_runs(rows).items():
+        followers = set(range(first + 1, last + 1))
+        if followers and not followers <= merged_rows(table, _SIZE_COLUMN):
+            if not table.MergeCells(first, _SIZE_COLUMN, last, _SIZE_COLUMN):
+                raise RuntimeError(f"hole-table {mate} SIZE rows did not merge again")
+    rebuild_drawing(adapter, label="sub-plate hole-table mate")
 
 
-def _ref_relief_callout(adapter: Any, top: Any) -> str:
-    """The two reference-hole reliefs' native 2X callout, on the right one."""
-    label = "reference-hole reliefs"
-    display, resolved = _hole_callout(
+def _set_origin_arrows(adapter: Any, table: Any, corner_xy: tuple[float, float]) -> None:
+    """Set the hole table's origin mark's arrow tips (HOLE_TABLE_ORIGIN_*)
+    about the corner and read the mark back (draw_fr_top_frame
+    _set_table_origin_arrows): the mark on the corner, the X arrow level
+    under it running right from its ordinate, the Y arrow plumb left of it
+    running up from its ordinate."""
+    feature = _early_bound(_early_bound(table, "IHoleTableAnnotation").HoleTable, "IHoleTable")
+    origin = _early_bound(feature.DatumOrigin, "IDatumOrigin")
+    annotation = _early_bound(origin.GetAnnotation(), "IAnnotation")
+    position = tuple(float(value) for value in annotation.GetPosition() or ())
+    if len(position) < 2 or math.dist(position[:2], corner_xy) > 0.0001:
+        raise RuntimeError(f"sub-plate origin mark stands at {position!r}, not on {corner_xy!r}")
+    ox, oy = corner_xy
+    (x_length, x_offset), (y_length, y_offset) = (
+        HOLE_TABLE_ORIGIN_X_ARROW,
+        HOLE_TABLE_ORIGIN_Y_ARROW,
+    )
+    tips = [ox + x_length, oy - x_offset, ox - y_offset, oy + y_length]
+    if origin.SetAxisPoints(double_array(tips)) is not True:
+        raise RuntimeError(f"sub-plate origin mark refused its arrow tips {tips!r}")
+    rebuild_drawing(adapter, label="sub-plate origin arrows")
+    axis = [float(value) for value in origin.GetAxisPoints2() or ()]
+    _telemetry.info(f"sub-plate origin mark axis points: {axis!r}")
+    if len(axis) != 8:
+        raise RuntimeError(f"sub-plate origin mark reads {axis!r}")
+    x_start, x_tip, y_start, y_tip = axis[0:2], axis[2:4], axis[4:6], axis[6:8]
+    expected = {
+        "X tip": (x_tip, (ox + x_length, oy - x_offset)),
+        "Y tip": (y_tip, (ox - y_offset, oy + y_length)),
+        "X start": ((x_start[1],), (oy - x_offset,)),
+        "Y start": ((y_start[0],), (ox - y_offset,)),
+    }
+    for name, (got, want) in expected.items():
+        if any(abs(g - w) > 0.0001 for g, w in zip(got, want)):
+            raise RuntimeError(f"sub-plate origin {name} reads {got!r}, not {want!r}")
+    if not (
+        ox - 0.001 <= x_start[0] < ox + x_length / 2.0
+        and oy - 0.001 <= y_start[1] < oy + y_length / 2.0
+    ):
+        raise RuntimeError(f"sub-plate origin arrows do not start at the corner: {axis!r}")
+
+
+def _even_rows(adapter: Any, table: Any) -> None:
+    """Every row at the lowest height the table holds for all of them: each
+    set to the shortest native row's, read back (a merged SIZE block's first
+    row keeps its two lines' height: farm run r5, 6.73 of 5.75 mm), then
+    all set to the tallest readback and read back again, no taller than the
+    layout's HOLE_TABLE_ROW_MAX."""
+    count = int(table.RowCount)
+    native = [float(table.GetRowHeight(row)) for row in range(count)]
+    for row in range(count):
+        table.SetRowHeight(row, min(native), _TABLE_SIZE_CAN_CHANGE)
+    rebuild_drawing(adapter, label="sub-plate hole-table rows")
+    held = [float(table.GetRowHeight(row)) for row in range(count)]
+    height = max(held)
+    for row in range(count):
+        table.SetRowHeight(row, height, _TABLE_SIZE_CAN_CHANGE)
+    rebuild_drawing(adapter, label="sub-plate hole-table rows even")
+    actual = [float(table.GetRowHeight(row)) for row in range(count)]
+    if any(abs(value - height) > 1e-6 for value in actual) or height > HOLE_TABLE_ROW_MAX + 1e-6:
+        raise RuntimeError(
+            f"sub-plate hole-table rows {[round(v * 1000.0, 2) for v in actual]!r} mm, "
+            f"not all {height * 1000.0:.2f} within {HOLE_TABLE_ROW_MAX * 1000.0:.2f}"
+        )
+    _telemetry.info(
+        f"sub-plate hole-table rows {[round(v * 1000.0, 2) for v in native]!r} mm native, "
+        f"{[round(v * 1000.0, 2) for v in held]!r} at the shortest, all set to {height * 1000.0:.2f}"
+    )
+
+
+_THREAD_CLASS = re.compile(r"\s*-\s*(\d[AB])(?=\s|$)")
+
+
+def size_text(text: str) -> str:
+    """A SIZE cell's text as the sheet prints it, without its thread's class:
+    the title block's
+    THREADS CLASS 2B says it once for the sheet ([dwg.spec.title-block]; the
+    clamp taps' callout dropped it the same way before the table). Any other
+    class is not the default and stays a failure, not a deletion."""
+    classes = _THREAD_CLASS.findall(text)
+    if any(thread_class != "2B" for thread_class in classes):
+        raise RuntimeError(f"hole-table SIZE {text!r} names a class other than 2B")
+    return _THREAD_CLASS.sub("", text)
+
+
+def _tidy_sizes(adapter: Any, table: Any, rows: dict[int, int]) -> None:
+    """Each group's SIZE cell rewritten as size_text prints it."""
+    for mate, (first, _last) in _group_runs(rows).items():
+        text = str(table.Text2(first, _SIZE_COLUMN, False) or "")
+        printed = size_text(text)
+        if printed == text:
+            continue
+        if table.IsCellTextEditable(first, _SIZE_COLUMN) is not True:
+            raise RuntimeError(f"hole-table {mate} SIZE cell is not editable")
+        table.SetText2(first, _SIZE_COLUMN, False, printed)
+    rebuild_drawing(adapter, label="sub-plate hole-table sizes")
+
+
+def _check_hole_table(table: Any, rows: dict[int, int]) -> None:
+    """After the rebuild, every printed cell read back: the header; each
+    group's tags on one letter, its one SIZE naming its size and no thread
+    class, every row its mate; the rows still bound to their holes."""
+    cells = _table_cells(table)
+    if tuple(cell.upper() for cell in cells[0]) != HOLE_TABLE_HEADER:
+        raise RuntimeError(f"sub-plate hole-table header reads {cells[0]!r}")
+    if _bind_table_rows(table) != rows:
+        raise RuntimeError(f"sub-plate hole-table rows moved: {cells!r}")
+    for mate, (first, last) in _group_runs(rows).items():
+        group = cells[first : last + 1]
+        letters = {row[0].rstrip("0123456789") for row in group}
+        sizes = {row[_SIZE_COLUMN] for row in group} - {""}
+        if (
+            len(letters) != 1
+            or len(sizes) != 1
+            or HOLE_TABLE_SIZES[mate] not in next(iter(sizes))
+            or "2B" in next(iter(sizes))
+            or (mate == spec.STRAP_NUMBER and not RELIEF_DEPTH.search(next(iter(sizes))))
+            or {row[_MATE_COLUMN] for row in group} != {mate}
+        ):
+            raise RuntimeError(f"sub-plate hole-table group {mate} reads {group!r}")
+    _telemetry.info(f"sub-plate hole-table cells: {cells!r}")
+
+
+def _place_hole_tags(top: Any, table: Any, rows: dict[int, int]) -> None:
+    """Move each native hole tag to hole_tag_xy on a leader to its hole
+    (draw_pd_platen_guide._place_hole_tags)."""
+    cells = _table_cells(table)
+    holes = {cells[row][0]: index for row, index in rows.items()}
+    moved: set[str] = set()
+    for raw in _early_bound(top, "IView").GetAnnotations() or ():
+        annotation = _early_bound(raw, "IAnnotation")
+        if int(annotation.GetType()) != 6:  # swNote
+            continue
+        note = _early_bound(annotation.GetSpecificAnnotation(), "INote")
+        tag = str(note.GetText()).strip()
+        if tag not in holes:
+            continue
+        if tag in moved:
+            raise RuntimeError(f"duplicate native hole tag {tag}")
+        index = holes[tag]
+        x, y, _mate = spec.HOLE_TABLE_HOLES[index]
+        hole = top_xy(x, y)
+        if annotation.SetLeader3(1, 0, True, False, False, False) != 0:
+            raise RuntimeError(f"failed to give native hole tag {tag} a leader")
+        if not annotation.SetPosition2(*hole_tag_xy(index), 0.0):
+            raise RuntimeError(f"failed to reposition native hole tag {tag}")
+        points = tuple(float(v) for v in annotation.GetLeaderPointsAtIndex(0) or ())
+        if len(points) < 6 or math.dist(points[-3:-1], hole) > (
+            HOLE_TABLE_DIAS[index] / 2.0 * _T + 0.0005
+        ):
+            raise RuntimeError(f"native hole tag {tag} leader misses its hole: {points!r}")
+        moved.add(tag)
+    if moved != set(holes):
+        raise RuntimeError(f"hole tags not found on the top view: {sorted(set(holes) - moved)}")
+    _telemetry.info(f"hole tags placed beside their holes: {sorted(moved)}")
+
+
+def _hole_table(adapter: Any, top: Any) -> Any:
+    """The tagged hole table for HOLE_TABLE_HOLES from the stop and fence
+    faces' corner (a view-owned theoretical point, draw_fr_top_frame), each
+    hole picked by its rim, the MATE column added and every cell read back,
+    the tags beside their holes."""
+    label = "sub-plate holes"
+    # The model's origin (X0 Y0) projected through the view, not its
+    # placement's nominal: a view placed within _place_point's 0.1 mm would
+    # shift every LOC from it (draw_fr_top_frame._socket_hole_table).
+    corner = model_point_in_view(adapter, top, (0.0, 0.0, 0.0), label="hole-table origin")
+    (corner_sketch,) = sheet_to_sketch(adapter, top, [corner])
+    origin = create_view_theoretical_datum(
         adapter,
         top,
-        REF_RELIEF_CENTRE_MM,
-        spec.REF_RELIEF_DIA,
-        REF_RELIEF_CALLOUT_XY,
-        ref_relief_definitions,
-        label=label,
+        point_xy=(corner_sketch[0], corner_sketch[1]),
+        label="stop and fence faces' corner",
     )
-    if resolved.count(DRILL_PROCESS) != 1:
-        raise RuntimeError(f"{label} callout text did not resolve: {resolved!r}")
-    set_hole_callout_precision(
-        display,
-        {
-            "hw-diam": spec.REF_RELIEF_DIA_PLACES,
-            "hw-depth": spec.REF_RELIEF_DEPTH_PLACES,
-        },
+    rims = []
+    points = []
+    for (x, y, _mate), dia in zip(spec.HOLE_TABLE_HOLES, HOLE_TABLE_DIAS, strict=True):
+        rims.append(_drill_rim(top, (x, y), dia, label=f"hole-table hole at X {x:g}"))
+        cx, cy = top_xy(x, y)
+        points.append((cx + dia / 2.0 * _T, cy))
+    _set_hole_precision(adapter)
+    drop_hole_table_leading_zeros(adapter)
+    table = insert_hole_table(
+        adapter,
+        top,
+        datum_xy=corner,
+        hole_points=tuple(points),
+        hole_entities=tuple(rims),
+        datum_point=origin,
+        datum_axes=_table_axes(top),
+        anchor_xy=HOLE_TABLE_ANCHOR,
+        basic_locations=False,
         label=label,
+        unit=UNIT,
+        location_places=spec.HOLE_TABLE_PLACES,
+        combine_same_size=True,
     )
-    return resolved
+    table = _early_bound(table, "ITableAnnotation")
+    rows = _bind_table_rows(table)
+    _set_origin_arrows(adapter, table, corner)
+    _add_mate_column(adapter, table, rows)
+    _tidy_sizes(adapter, table, rows)
+    _even_rows(adapter, table)
+    _check_hole_table(table, rows)
+    _place_hole_tags(top, table, rows)
+    rebuild_drawing(adapter, label="sub-plate hole tags")
+    return table
+
+
+def _arrows_inside(raw: Any, label: str) -> None:
+    """Put a dimension's arrows inside its extension lines and read it back.
+    Outside, the hub's Y drew its upper arrow's tail up to the back edge's
+    extension line, and three of three reviewers read the 1.000 from the back
+    edge, not the fence face (farm run 20261222T061451396Z)."""
+    annotation = _early_bound(raw, "IAnnotation")
+    display = _early_bound(annotation.GetSpecificAnnotation(), "IDisplayDimension")
+    display.ArrowSide = _ARROWS_INSIDE
+    if int(display.ArrowSide) != _ARROWS_INSIDE:
+        raise RuntimeError(f"{label} refused its arrows inside")
 
 
 def _hub_hole_callout(adapter: Any, top: Any) -> str:
@@ -1341,12 +1648,13 @@ def build(adapter: Any) -> dict[str, str]:
         )
     assert_imported_precision(adapter, annotations, spec.DRAWING_PRECISION_BY_NAME)
     set_dimension_callouts(adapter, annotations, spec.DIMENSION_CALLOUTS)
+    (hub_y,) = (a for a in annotations if dimension_name(adapter, a) == "HubY")
+    _arrows_inside(hub_y, "HubY")
 
     adapter.currentModel.GraphicsRedraw2()
-    _clamp_tap_callout(adapter, top)
     _hub_hole_callout(adapter, top)
-    _ref_relief_callout(adapter, top)
     _add_pocket_centering_dimension(adapter, top)
+    _hole_table(adapter, top)
     add_leader_note(
         adapter, spec.FENCE_ROOT_NOTE, text_xy=FENCE_ROOT_NOTE_XY,
         attach_xy=FENCE_ROOT_TIP, view=section_a, label="fence root limit",
