@@ -840,7 +840,7 @@ machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. As {{setup.side-a-rough-finish}}, A up again: the end blocks on the same two 1-2-3 blocks, the step clamps over them, the four jacks under side B's stock as there, each run up until it just bears and locked."
-zero = { offset = "`G54`", x = "the middle rib's centre, as {{setup.side-a-rough-finish}}", y = "the pivot axis, as {{setup.side-a-rough-finish}}", z = "A, the uncut top of E's end block; for -39 and -40, each slot's own, placed so the file's floor lands h less .064 under C beside it" }
+zero = { offset = "`G54`", x = "the middle rib's centre, as {{setup.side-a-rough-finish}}", y = "the pivot axis, as {{setup.side-a-rough-finish}}", z = "A, the uncut top of E's end block; for -39 and -40, each slot's own, placed so the file's floor lands h less .064 under C beside it; -11 to -30 on the one -40 leaves (the guide is jogged down)" }
 datum = "Programs sm-summing-lever-39 (the slot at E), -40 (the far one) and -11 to -30 (the tap guide over each spring hole). X0 picked up from E's block end and Y0 from P ({{op.load-side-a-again}}); for -39 and -40, Z set from C beside each slot for its own insert."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
 vise_hold = "other"
