@@ -694,6 +694,7 @@ settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas-slot"
 milling_cuts = [
   { name = "high side", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 0.938, radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
   { name = "notch", kind = "side", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.notch_level_mm}}", radial_woc_mm = "{{process.notch_step_mm}}", traverse_mm = ["{{cad.foot_underside_thickness_mm}}", "{{process.notch_end_mm}}"] },
+  { name = "notch first pass", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.notch_level_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = ["{{cad.foot_underside_thickness_mm}}", "{{process.notch_end_mm}}"] },
   { name = "foot wall", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 5.627, radial_woc_mm = "{{process.foot_wall_woc_mm}}", stations_mm = "{{cad.foot_underside_thickness_mm}}" },
 ]
 
@@ -779,6 +780,7 @@ gauge_checks = [
 milling_cuts = [
   { name = "low side", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.low_skim_mm}}", radial_woc_mm = "{{process.face_stepover_max_mm}}", traverse_mm = [0, "{{process.blank_length_max_mm}}"] },
   { name = "notch through", kind = "side", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.notch_level_mm}}", radial_woc_mm = "{{process.notch_step_mm}}", traverse_mm = ["{{cad.foot_underside_thickness_mm}}", "{{process.notch_end_mm}}"] },
+  { name = "notch through first pass", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.notch_level_mm}}", radial_woc_mm = "{{process.face_cutter_dia_mm}}", traverse_mm = ["{{cad.foot_underside_thickness_mm}}", "{{process.notch_end_mm}}"] },
   { name = "foot wall through", kind = "side", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = 5.627, radial_woc_mm = "{{process.foot_wall_woc_mm}}", stations_mm = "{{cad.foot_underside_thickness_mm}}" },
 ]
 
