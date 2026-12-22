@@ -337,3 +337,48 @@ def test_the_foot_wall_pass_climbs(ctx, tmp_path, key, start, end, program) -> N
     assert any(
         "cuts conventional under M3, declared climb" in f.detail for f in found
     ), found
+
+
+def _undeclared(ctx: dict, plan: dict, out: Path) -> list[str]:
+    """Each feed move of the notch's two files, on the longest and thickest
+    blank the plan takes, that meets more stock than every cut its operation
+    declares."""
+    p = plan["parameters"]
+    wide = FEATURES["features"]["outer_face"]["length"][1]
+    found = []
+    for name, x, top in (
+        ("03-notch", (0.0, wide), p["bar_thickness_max_mm"]),
+        ("04-low", (-wide, 0.0), p["high_level_mm"]),
+    ):
+        operation = next(
+            o for setup in plan["setups"] for o in setup.get("operations", [])
+            if f"Run mg-magnifying-bracket-{name} (" in o.get("instruction", "")
+        )
+        cuts = [
+            tuple(RECIPE._cut(plan, c["name"], key) for key in ("axial_doc_mm", "radial_woc_mm"))
+            for c in operation["milling_cuts"]
+        ]
+        program = _gcode.read_program(out / f"mg-magnifying-bracket-{name}.nc")
+        stock = (x, (-p["blank_length_max_mm"], 0.0), (0.0, top))
+        for e in _gcode.engagements(program, stock, p["face_cutter_dia_mm"] / 2, 0.2):
+            # A ramp a few tenths long can read wider than the cutter.
+            wide_mm = min(e.radial, p["face_cutter_dia_mm"])
+            if e.axial and not any(e.axial <= a + 0.05 and wide_mm <= w + 0.3 for a, w in cuts):
+                found.append(f"{name} Z{e.move.end[2]:.2f}: {e.axial:.2f} x {e.radial:.2f}")
+    return found
+
+
+def test_the_notch_files_meet_no_more_than_their_cuts_declare(ctx, tmp_path) -> None:
+    _post(ctx, tmp_path)
+    assert _undeclared(ctx, PLAN, tmp_path) == []
+    # The first pass of a level runs full width; the stepover alone, which the
+    # plan once declared, does not cover it.
+    stepover_only = copy.deepcopy(PLAN)
+    for setup in stepover_only["setups"]:
+        for operation in setup.get("operations", []):
+            if "milling_cuts" in operation:
+                operation["milling_cuts"] = [
+                    c for c in operation["milling_cuts"] if not c["name"].endswith("first pass")
+                ]
+    found = _undeclared(ctx, stepover_only, tmp_path)
+    assert {f.split()[0] for f in found} == {"03-notch", "04-low"}, found
