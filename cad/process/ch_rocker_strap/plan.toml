@@ -284,17 +284,17 @@ tape_seam_plate_mm = 35.814
 # settings.endmill-carbide-3fl-1-8-1018-cf-tru-edge); its 30° helix (shop
 # tools.endmill-carbide-3fl-1-8.helix_deg) lifts with tan 30° of the
 # tangential force. The slot is roughed .2 mm outside the edge and the wall
-# finished down to a skin left under the slot (owner-adopted, about .010 in);
-# only then is the skin cut through at the finished size, into the stack and
-# short of the plate. The file works on the nominal stack, so the skin is
-# .25 ± .05 mm (.008–.012) over the band. outline_breakthrough_mm is below
+# finished down to a skin left under the slot; only then is the skin cut
+# through at the finished size, into the stack and short of the plate. The
+# file works on the nominal stack, so the skin is .53 ± .05 mm (.019–.023)
+# over the band. outline_breakthrough_mm is below
 # the nominal underside: the through cut runs at Z .115 mm over the plate,
 # inside the plate's own tape (.137 thick), .115 under the strap's underside
 # at the thinnest stack (.23) and .215 at the thickest (.33), and .115 above
 # the plate at either (cam.py checks both ends of the band).
 outline_cutter_dia_mm = 3.175
 outline_finish_stock_mm = 0.2
-outline_skin_mm = 0.25
+outline_skin_mm = 0.5292
 outline_breakthrough_mm = 0.165
 # Tool-length check (owner ruling 2026-12-07, Pedro: "Tool-length check"):
 # the through cut stops 0.115 mm above the plate top, so ch-rocker-strap-06-outline
@@ -328,19 +328,22 @@ length_check_no_go_mm = 0.1524
 #   (2.654 mm): the precedent binds, 3 levels of .885 (was 4 of .642 at the
 #   old .75 mm bond limit);
 # - outline rough, judged on the strap alone (16 mm wide), top to the skin
-#   (the 2.239 mm wall): the bond cap binds, 4 levels of .560, a lift of
-#   0.46 MPa; the next coarser, 3 levels of .746, would ask 0.61 MPa (prechips:
-#   1.185 mm levels ask 0.972). Was 14 of .160 at the old .17 mm bond limit;
+#   (the 1.960 mm wall): the bond cap binds, three laps (#4730): .580, then
+#   two of .690, a lift of 0.58 MPa with the #47 reliefs' tape off the bond.
+#   The first is the shallower because it alone meets the stock where it
+#   really stands: a stack .05 and a strap .025 over nominal and a tool
+#   length .025 low put it .681 deep, still under .690 (cam.py checks). Three
+#   equal laps to a .25 mm skin, .746 each, would ask 0.61 MPa;
 # - finish pass, one level over the wall depth (cad.outline_wall_depth_mm),
 #   unchanged;
 # - through cut, the skin and the breakthrough (cad.outline_through_depth_mm,
-#   .415 mm): one level (about 0.34 MPa; was 2 of .165 at the old .17 mm bond
-#   limit), outline_through_step_mm that whole depth. The skin itself stays:
-#   it is the thin-part limit that keeps the freed pieces joined until the
-#   last pass.
+#   .694 mm): one level (0.59 MPa, the reliefs' tape off the bond),
+#   outline_through_step_mm that whole depth. The skin keeps the freed pieces
+#   joined until this last pass.
 fence_sliver_step_mm = 1.185
-outline_rough_step_mm = 0.56
-outline_through_step_mm = 0.415
+outline_first_step_mm = 0.58
+outline_rough_step_mm = 0.69
+outline_through_step_mm = 0.6942
 # The fence-side strip is milled away before the outline where it is under
 # sliver_width_min_mm (owner-adopted: no free strip of that order; the value,
 # as wide as the strap is thick, is the author's). That is 133.5 to 148.0 mm
@@ -1018,7 +1021,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, no stop. Outline: rough slot {{process.outline_finish_stock_mm:in.3dot}} outside edge (levels ≤ {{process.outline_rough_step_mm:in.3dot}}) down to {{process.outline_skin_mm:in.3dot}} skin, finish wall at size, then cut skin through into tape stack above the plate. First blank: watch the first level pass outside the washer."
+instruction = "Same file, no stop. Outline: rough slot {{process.outline_finish_stock_mm:in.3dot}} outside edge, three laps ({{process.outline_first_step_mm:in.3dot}}, then {{process.outline_rough_step_mm:in.3dot}} twice), down to {{process.outline_skin_mm:in.3dot}} skin, finish wall at size, then cut skin through into tape stack above the plate. First blank: watch the first level pass outside the washer."
 settings = "endmill-carbide-3fl-1-8-1018-cf-tru-edge"
 fluid = "mill"
 beam = { axis = "x", hold = "plate", extent_mm = [0, "{{cad.blank_length_mm}}"], seat = "faced sub-plate", seat_mm = "{{cad.plate_x_mm}}", vise_left = "start", plate_material = "aluminum_6061", supports = [{ kind = "jack_screw", station_mm = "{{process.jack_screw_x_mm}}", rests_on = "block" }, { kind = "jack", station_mm = "{{process.jack_x_mm}}", rests_on = "table" }], bond = { shear_mpa = "{{process.bond_accepted_shear_mpa}}", tensile_mpa = "{{process.bond_accepted_tensile_mpa}}", accepted_by = "the shop", pieces = [{ name = "strap", kind = "part", area_mm2 = "{{cad.strap_bond_area_mm2}}", width_mm = "{{cad.strap_lift_width_mm}}" }, { name = "fence-side waste", kind = "waste", area_mm2 = "{{cad.fence_waste_area_mm2}}" }, { name = "front waste (each half)", kind = "waste", area_mm2 = "{{process.front_waste_half_area_mm2}}" }] } }

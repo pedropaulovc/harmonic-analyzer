@@ -87,6 +87,8 @@ def test_front_sliver_splits_the_front_ligament_before_outline_rough() -> None:
             {"blank_length_min_in": 11.97, "blank_length_min_mm": 304.038},
             "sliver_width_min_mm",
         ),
+        # The first lap over the thickest stack and strap, the tool .001 low.
+        ({"outline_first_step_mm": 0.6}, "the first lap may cut 0.701 deep"),
         (
             {"blank_length_max_in": 12.15, "blank_length_max_mm": 308.61},
             "Tri Fly plunge",
