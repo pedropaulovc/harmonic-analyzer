@@ -466,9 +466,11 @@ instruction = "Lift the strap and hub off, degrease land and hub hole and let dr
 
 [[setups.operations]]
 id = "cure-bond"
-instruction = "Leave untouched on the saddle for 30 min, then lift by the strap, peel paper off the lathe-faced end, wipe the saddle with alcohol, and cure 24 h at room temperature before Setups {{setup.first-hub-end-height:d}}–{{setup.second-hub-end-f:d}}."
-inspection = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends or in bore. Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from {{op.bond-hub}}."
-gauge_checks = "other"
+steps = [
+  { kind = "action", text = "Leave untouched on the saddle for 30 min, then lift by the strap, peel paper off the lathe-faced end, wipe the saddle with alcohol, and cure 24 h at room temperature before Setups {{setup.first-hub-end-height:d}}–{{setup.second-hub-end-f:d}}." },
+  { kind = "check", text = "At 24 h: hub does not turn or shift when twisted hard by hand; no 638 on ends or in bore." },
+  { kind = "stop", text = "Moves: push out cold, clean land and hole to bare metal, and rebond the same pair from {{op.bond-hub}}." },
+]
 
 # Setup 3: the first hub end. Strap face 1 (the face toward datum G's end,
 # the hub's -Z end) up. Model to work: X = -x, Y = y - pivot, Z = -z - t/2
@@ -514,14 +516,16 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. First arm: {{op.check-end-g-height}}. Unclamp; repeat from {{op.clamp-arm-face-1}} for all arms."
+steps = [
+  { kind = "action", text = "Run ch-rocker-arm-01-first-end (`M6 T1`, 1/2 in end mill in Weldon holder, {{process.half_mill_projection_mm:in.2dot}} out; set 2800): two passes along X at Z {{cad.hub_end_height_in:.3dot}}, cutting {{cad.face_depth_min_in:.3dot}}–{{cad.face_depth_max_in:.3dot}}. First arm: {{op.check-end-g-height}}. Unclamp; repeat from {{op.clamp-arm-face-1}} for all arms." },
+  { kind = "check", text = "The whole end is faced: no unfaced patch on it." },
+  { kind = "stop", text = "An unfaced patch: do not face deeper, the arm is scrap." },
+]
 settings = "endmill-ferrous-1-2-var-4fl-1018-cf-haas"
 fluid = "mill"
 milling_cuts = [
   { name = "first end", kind = "end", phase = "finish", cutter_dia_mm = "{{process.face_cutter_dia_mm}}", axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", traverse_mm = [-14.0, 14.0] },
 ]
-inspection = "The whole end is faced: no unfaced patch on it. An unfaced patch: the strap sits further off the hub's middle than the end's stock allows; do not face deeper: the arm is scrap."
-gauge_checks = "other"
 
 [[setups.operations]]
 id = "check-end-g-height"
@@ -635,7 +639,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "probe-f-bore"
 steps = [
-  { kind = "action", text = "First arm only, still clamped: 3D probe .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
+  { kind = "action", text = "First arm only, still clamped: probe in (console `M6 T99`, Measure tool), .10 down the F bore for its four walls, ±X and ±Y (Reading a size; X0 Y0 kept)." },
   { kind = "check", text = "Offset √(dX² + dY²) ≤ {{process.bore_offset_max_mm:in.4dot}} (Ø.004 position, A); Ø (X places apart) {{process.bore_dro_min_mm:in.4dot}}–{{process.bore_dro_max_mm:in.4dot}}." },
   { kind = "stop", text = "Out: re-find X0 Y0 on hub and reread; Ø under alone, hand-turn F drill and reread; else the arm is scrap." },
   { kind = "action", text = "Pass: unclamp, then {{op.check-pin-radius}}. Arms 2–20: unclamp after the #47." },

@@ -276,7 +276,8 @@ _CLAMP_REMEDY = _CLAMP_CHECK + 1
 _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
     f"FACE BOTH SIDES (MHA-CH-13 TRAVELER), CLAMPED BY STEPS {_FIRST}-"
-    f"{_CLAMP_REMEDY} EACH TIME; NEXT BLANK FROM STEP {_FIRST}.",
+    f"{_CLAMP_REMEDY} EACH TIME.",
+    f"NEXT BLANK FROM STEP {_FIRST}.",
 )
 # Every blank faced, each is clamped again, the face milled last (the
 # traveler's face 2) up, against the fence and the end stop for its holes by
@@ -286,8 +287,8 @@ _HUB_FIRST = _FIRST + len(_CLAMPED)
 _CLAMPED += (
     f"EVERY BLANK FACED: CLAMP ONE BY STEPS {_FIRST}-{_CLAMP_REMEDY}, THE FACE "
     "MILLED LAST UP.",
-    f"MAKE ITS HUB HOLE AND TWO #47 HOLES (MHA-CH-13 TRAVELER); REPEAT STEPS "
-    f"{_HUB_FIRST}-{_HUB_FIRST + 1} FOR EACH OTHER BLANK.",
+    "MAKE ITS HUB HOLE AND TWO #47 HOLES (MHA-CH-13 TRAVELER).",
+    f"NEXT FACED BLANK FROM STEP {_HUB_FIRST}.",
 )
 # Measurable assembly settings and acceptances (rule 22): printed in the
 # setting table on sheet 1 and marked S1-S3 on sheet 1's top view.

@@ -39,6 +39,8 @@
 <g class="leader">
 <polyline points="158.1 53 55.62 87.16 55.62 189.01" />
 <circle cx="55.62" cy="189.01" r="1.8" class="leader-dot" />
+<polyline points="560 53 560 120 648 184" />
+<circle cx="648" cy="184" r="1.8" class="leader-dot" />
 <line x1="674" y1="278.85" x2="674" y2="201.32" />
 <circle cx="674" cy="201.32" r="1.8" class="leader-dot" />
 <polyline points="530 312 630.77 245 630.77 211" />
@@ -49,7 +51,8 @@
 <g class="label">
 <text x="680" y="99.16" text-anchor="end" class="datum-label">Y0: fence face</text>
 <text x="68.62" y="99.16" text-anchor="start" class="datum-label">X0: end stop</text>
-<text x="158.1" y="48" text-anchor="middle">jack screw and jack under the plate</text>
+<text x="158.1" y="48" text-anchor="middle">jack screw on a 1-2-3 block laid flat</text>
+<text x="560" y="48" text-anchor="middle">jack on the table</text>
 <text x="80" y="307.85" text-anchor="start">+X</text>
 <text x="46" y="286.85" text-anchor="start">+Y</text>
 <text x="360" y="168.7" text-anchor="middle">cutter path</text>
