@@ -24,8 +24,8 @@ model dimension located from X0, Y0 or Z0:
   ``HubThread``: the #10-32 cosmetic thread on its drill, THRU.
 * ``ClampTaps``: one native #4-40 THRU wizard feature, four instances on the
   pocket floors.
-* ``RefReliefs``: the two blind flat-bottomed reliefs under the strap's #47
-  reference holes, one native wizard feature; ``RefReliefReference`` owns
+* ``RefReliefs``: the three blind flat-bottomed reliefs under the strap's #47
+  holes, one native wizard feature; ``RefReliefReference`` owns
   their printed coordinates (X from the hub hole, Y from Y0).
 * ``SectionAPlane`` / ``SectionAReference`` and ``SectionBPlane`` /
   ``SectionBReference``: hidden construction-only sketches in the two
@@ -123,6 +123,8 @@ GLOBALS: dict[str, float] = {
     "HubY": -spec.HUB_Y,
     "RefReliefX": spec.REF_RELIEF_OFFSET_X,
     "RefReliefY": -spec.REF_RELIEF_Y,
+    "RodReliefX": spec.ROD_RELIEF_X,
+    "RodReliefY": -spec.ROD_RELIEF_Y,
 }
 _RIGHT_OF_X0 = '"PlateLength" - "LeftEnd" + "CutOverrun"'
 _FRONT_OF_Y0 = '"PlateWidth" - "FenceWidth" + "CutOverrun"'
@@ -619,16 +621,17 @@ def _taps(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> flo
 
 
 def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> float:
-    """The two blind reliefs under the strap's #47 reference holes, down from
-    Z0, and the hidden construction sketch that owns their printed
-    coordinates: X from the hub hole they flank, Y from Y0."""
+    """The three blind reliefs under the strap's #47 holes, down from Z0, and
+    the hidden construction sketch that owns their printed coordinates: the
+    reference holes', X from the hub hole they flank and Y from Y0; the
+    rod-pin hole's, from X0 and Y0."""
     left, _right = spec.REF_RELIEF_X
     reliefs = wizard_holes(
         adapter,
         spec.REF_RELIEF_SPEC,
-        [[x, spec.REF_RELIEF_Y, spec.PLATE_TOP_Z] for x in spec.REF_RELIEF_X],
+        [[x, y, spec.PLATE_TOP_Z] for x, y in spec.RELIEF_CENTRES],
         (0.0, 0.0, 1.0),
-        "reference-hole reliefs (Ø.125 blind)",
+        "#47 reliefs (Ø.125 blind)",
         name="RefReliefs",
         expect_dia_mm=spec.REF_RELIEF_DIA,
         placement_dims=[
@@ -640,11 +643,12 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
                 ("RefReliefRightCutX", '"HubX" + "RefReliefX"'),
                 SharedCoordinate(0),
             ),
+            (("RodReliefCutX", '"RodReliefX"'), ("RodReliefCutY", '"RodReliefY"')),
         ],
     )
     drive_jobs += reliefs.placement_drive_jobs
     volume -= spec.V_REF_RELIEFS
-    volume = volume_check(adapter, "reference-hole reliefs", volume, _V_TOL)
+    volume = volume_check(adapter, "#47 reliefs", volume, _V_TOL)
 
     dims = SketchDims()
     check("create_sketch relief reference", adapter.create_sketch("Front"))
@@ -653,15 +657,22 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
         "relief reference line",
         adapter.add_line(spec.HUB_X, spec.REF_RELIEF_Y, left, spec.REF_RELIEF_Y),
     )
-    set_sketch_direct_db(adapter, False)
-    segment = _early_bound(adapter._sketch_entities[line], "ISketchSegment")
-    segment.ConstructionGeometry = True
-    if not bool(segment.ConstructionGeometry):
-        raise RuntimeError("relief reference did not take the construction flag")
-    check(
-        "relief reference horizontal",
-        adapter.add_sketch_constraint(line, None, "horizontal"),
+    drop = check(
+        "rod relief reference line",
+        adapter.add_line(
+            spec.ROD_RELIEF_X, 0.0, spec.ROD_RELIEF_X, spec.ROD_RELIEF_Y
+        ),
     )
+    set_sketch_direct_db(adapter, False)
+    for entity, direction in ((line, "horizontal"), (drop, "vertical")):
+        segment = _early_bound(adapter._sketch_entities[entity], "ISketchSegment")
+        segment.ConstructionGeometry = True
+        if not bool(segment.ConstructionGeometry):
+            raise RuntimeError("relief reference did not take the construction flag")
+        check(
+            f"relief reference {direction}",
+            adapter.add_sketch_constraint(entity, None, direction),
+        )
     anchor_point_to_origin(
         adapter, f"{line}.start", spec.HUB_X, spec.REF_RELIEF_Y, "relief reference"
     )
@@ -670,6 +681,19 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
     _length(
         adapter, dims, line, spec.REF_RELIEF_OFFSET_X, "RefReliefX", '"RefReliefX"'
     )
+    anchor_point_to_origin(
+        adapter, f"{drop}.start", spec.ROD_RELIEF_X, 0.0, "rod relief reference"
+    )
+    dims.record("RodReliefX", '"RodReliefX"')
+    dimension_between(
+        adapter,
+        f"{drop}.start",
+        f"{drop}.end",
+        "vertical_distance",
+        -spec.ROD_RELIEF_Y,
+        "rod relief from Y0",
+    )
+    dims.record("RodReliefY", '"RodReliefY"')
     ensure_fully_defined(adapter, "relief reference sketch")
     check("exit_sketch relief reference", adapter.exit_sketch())
     name_last_feature(adapter, spec.REF_RELIEF_REFERENCE)

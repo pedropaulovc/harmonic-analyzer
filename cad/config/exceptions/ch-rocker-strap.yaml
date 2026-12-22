@@ -4,3 +4,8 @@ machinist_exceptions:
     where: "the hub hole, \u00d8.400 REAM THRU / MHA-CH-12 IS TURNED TO THIS HOLE"
     finding: "a reamed hole whose mate is bonded and turned to fit it, with no machine failure of its own named (rule 4)"
     reason: "Owner ruling 2026-11-24, fit audit question 2, APPROVED as recommended (option A): \"Rocker hub bonded into its strap instead of pressed, 20 joints; the hole reamed with no band\". The audit kept the ream for its strap fixture: \"The outline fixture's plug locates each strap by this hole and needs the 20 alike\" (MHA-CH-13-TL-02, ch_rocker_strap_tl_hub_plug_spec). Accepts the REAM only; the hole prints no band and the hub is made to it"
+  - id: "RV-02"
+    kind: "accept"
+    where: "the rod-pin #47 hole's places from the hub hole, 5.239 \u00b1.002 and .333 \u00b1.002"
+    finding: "a drilled hole located \u00b1.002, narrower than the shop table's \u00b1.005 row for a drilled hole's location, with no fit route named at the feature ([dwg.scope.shop-capability])"
+    reason: "Owner ruling 2026-12-21 (Pedro, #4725): all three #47 holes are drilled in the strap, in the reamed hub hole's own clamping, before MHA-CH-12 is bonded. The \u00b1.002 is what the stack to MHA-CH-06's rod-pin \u00d8.014 position leaves this hole (.0028 at its corner, with .0015 hub clearance and .002 hub O.D. to bore: .0063 of .007); at the drilled-hole row's \u00b1.005 the hole alone spends it. The CNC places the hole from the hub hole in one clamping and the traveler's first-blank check reads both coordinates. Scoped to this one hole's two coordinates."

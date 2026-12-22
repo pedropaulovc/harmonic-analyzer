@@ -155,6 +155,15 @@ def _is_adapter_derived_band_field(feat: dict[str, Any], field: str, suffix: str
         k in feat for k in ("at", "plane", "station", "center", "centre", "rise", "height", "x_from_pivot", "z_from_pivot")
     ):
         return True
+    # arc_strap's hole offsets from the hub hole (rod_hole_from_hub_x_band_mm):
+    # derived from a hole located from hub_hole by its x_from_pivot and its
+    # height above or below the pivot.
+    if (
+        field in ("from_hub_x", "from_hub_y")
+        and ("y_above_pivot" in feat or "y_below_pivot" in feat)
+        and "x_from_pivot" in feat
+    ):
+        return True
     # clamp_half's outside-face distance from the bore axis (a front's depth,
     # a back's depth plus its grip offset): alike for both halves, so a family
     # plan's shared outside-face op binds it (sh_column_clamp, owner ruling

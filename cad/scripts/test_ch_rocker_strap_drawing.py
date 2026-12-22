@@ -92,6 +92,8 @@ def test_every_band_is_native_and_names_its_mate() -> None:
         # audit question 2): MHA-CH-12 is turned to it.
         ("StrapProfile", "TopAbovePivot"): "*deviations(TOP_EDGE_BAND)",
         ("StrapProfile", "BottomBelowPivot"): "*deviations(BOTTOM_EDGE_BAND)",
+        ("HoleReference", "RodHoleX"): "rod_upper",
+        ("HoleReference", "RodHoleAboveHub"): "rod_upper",
     }
     assert spec.ARM_THICKNESS_BAND == rocker.ARM_THICKNESS_BAND == (0.0254, -0.0254)
     assert spec.TOP_EDGE_BAND == rocker.TOP_EDGE_BAND
@@ -106,9 +108,8 @@ def test_every_band_is_native_and_names_its_mate() -> None:
     assert notes.DIMENSION_CALLOUTS["StrapThickness"] == rocker_notes.STRAP_FIT_CALLOUT
 
 
-def test_no_rod_pin_hole_and_no_finished_bore_on_the_strap() -> None:
+def test_no_finished_bore_on_the_strap() -> None:
     printed = " ".join(notes.DIMENSION_CALLOUTS.values())
-    assert "#47" not in printed
     assert f"{rocker.PIVOT_HOLE_DIA / 25.4:.3f}".removeprefix("0") not in printed
 
 
@@ -159,6 +160,7 @@ _FEATURE_KINDS = {
     "hub_hole": "hole",
     "ref_hole_neg_x": "hole",
     "ref_hole_pos_x": "hole",
+    "rod_hole": "hole",
     "broad_face_pos_z": "face",
     "broad_face_neg_z": "face",
     "top_arc": "profile",
@@ -181,11 +183,11 @@ def _cylinder(radius_mm: float, centre_y_mm: float):
     return FaceGeometry(None, 4002, (*axis, radius_mm / 1000), None, ())
 
 
-def _reference_hole(x_mm: float):
+def _hole_47(x_mm: float, y_mm: float):
     radius = rocker.REF_HOLE_DIA / 2.0
-    low = (x_mm - radius, rocker.REF_HOLE_Y - radius, -rocker.ARM_THICKNESS / 2.0)
-    high = (x_mm + radius, rocker.REF_HOLE_Y + radius, rocker.ARM_THICKNESS / 2.0)
-    axis = (x_mm / 1000, rocker.REF_HOLE_Y / 1000, 0.0, 0.0, 0.0, 1.0)
+    low = (x_mm - radius, y_mm - radius, -rocker.ARM_THICKNESS / 2.0)
+    high = (x_mm + radius, y_mm + radius, rocker.ARM_THICKNESS / 2.0)
+    axis = (x_mm / 1000, y_mm / 1000, 0.0, 0.0, 0.0, 1.0)
     box = tuple(value / 1000 for value in (*low, *high))
     return FaceGeometry(None, 4002, (*axis, radius / 1000), None, box)
 
@@ -215,8 +217,9 @@ def test_the_strap_is_a_feature_export_part_with_one_feature_per_face() -> None:
         "broad_face_pos_z": _plane((0.0, 0.0, 1.0), (0.0, 0.0, t)),
         "broad_face_neg_z": _plane((0.0, 0.0, -1.0), (0.0, 0.0, -t)),
         "hub_hole": _cylinder(spec.HOLE_DIA / 2.0, spec.PIVOT_MID_Y),
-        "ref_hole_neg_x": _reference_hole(-rocker.REF_HOLE_X),
-        "ref_hole_pos_x": _reference_hole(rocker.REF_HOLE_X),
+        "ref_hole_neg_x": _hole_47(-rocker.REF_HOLE_X, rocker.REF_HOLE_Y),
+        "ref_hole_pos_x": _hole_47(rocker.REF_HOLE_X, rocker.REF_HOLE_Y),
+        "rod_hole": _hole_47(spec.ROD_HOLE_X, spec.ROD_HOLE_Y),
         "top_arc": _cylinder(spec.R_TOP, spec.CENTER_Y),
         "bottom_arc": _cylinder(spec.R_BOTTOM, spec.CENTER_Y),
     }
@@ -239,6 +242,12 @@ def test_feature_bands_are_the_printed_ones() -> None:
     assert hole["dia"] == [spec.HOLE_DIA, spec.HOLE_DIA + fit.STRAP_HOLE_BAND[0]]
     assert hole["at"] == [0.0, spec.PIVOT_MID_Y, 0.0] and hole["thru"] is True
     assert hole["precision"] == {"dia": notes.DRAWING_PRECISION_BY_NAME["HoleDia"]}
+    # The rod pin's place is the strap's own band, 5.239 and .333 ±.002, not
+    # the title block's; its drill is the reference holes'.
+    rod = features["rod_hole"]
+    assert rod["x_from_pivot"] == pytest.approx([133.0166, 133.1182], abs=1e-4)
+    assert rod["y_above_pivot"] == pytest.approx([8.4053, 8.5069], abs=1e-4)
+    assert rod["dia"] == features["ref_hole_pos_x"]["dia"]
     for side in ("pos_z", "neg_z"):
         face = features[f"broad_face_{side}"]
         assert face["thickness"] == pytest.approx(

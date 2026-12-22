@@ -221,7 +221,7 @@ def test_finished_volume_is_the_blank_less_every_cut() -> None:
         - math.pi / 4.0 * 12.7**2 * 4.699
         - 4 * math.pi / 4.0 * 2.261**2 * (10.5664 - 3.556)
         - math.pi / 4.0 * 4.0386**2 * (10.5664 - 4.699)
-        - 2 * math.pi / 4.0 * 3.175**2 * 3.048
+        - 3 * math.pi / 4.0 * 3.175**2 * 3.048
     )
     assert spec.V_FINISHED == pytest.approx(expected)
     # Owner ruling 2026-11-30 (#3730): the wall .002 past C.
@@ -273,7 +273,7 @@ def test_explicit_bands_are_the_only_model_tolerances() -> None:
     explained = (
         set(spec.DIMENSION_CALLOUTS)
         | {name for _f, name in spec.SYMMETRIC_BANDS}
-        | {"HubX", "HubY", "RefReliefX", "RefReliefY"}
+        | {"HubX", "HubY", "RefReliefX", "RefReliefY", "RodReliefX", "RodReliefY"}
     )
     assert three_place <= explained
     for name in ("ClampTapY", *spec.CLAMP_TAP_X_NAMES):
@@ -744,8 +744,9 @@ def _sheet() -> _Sheet:
             ],
         )
     sheet.geometry += _circle(_top(s.HUB_X, s.HUB_Y), s.HUB_CBORE_DIA / 4.0)
-    for x in s.REF_RELIEF_X:
-        sheet.geometry += _circle(_top(x, s.REF_RELIEF_Y), s.REF_RELIEF_DIA / 4.0)
+    for x, y in s.RELIEF_CENTRES:
+        sheet.geometry += _circle(_top(x, y), s.REF_RELIEF_DIA / 4.0)
+    rod = (s.ROD_RELIEF_X, s.ROD_RELIEF_Y)
     origin = (0.0, 0.0)
     tap1 = (s.CLAMP_STATIONS[0], s.CLAMP_SCREW_Y)
     hub = (s.HUB_X, s.HUB_Y)
@@ -762,6 +763,8 @@ def _sheet() -> _Sheet:
         ("HubY", origin, hub, "y"),
         ("RefReliefX", hub, (s.REF_RELIEF_X[0], s.REF_RELIEF_Y), "x"),
         ("RefReliefY", origin, (s.REF_RELIEF_X[1], s.REF_RELIEF_Y), "y"),
+        ("RodReliefX", origin, (s.ROD_RELIEF_X, 0.0), "x"),
+        ("RodReliefY", (s.ROD_RELIEF_X, 0.0), rod, "y"),
         ("ClampTapY", origin, tap1, "y"),
         ("NotchDepth", origin, (0.0, nd), "y"),
         ("FenceWidth", origin, (left, back), "y"),
@@ -782,7 +785,6 @@ def _sheet() -> _Sheet:
         (s.CLAMP_STATIONS[1], s.CLAMP_SCREW_Y),
         "x",
     )
-    sheet.leader("NotchCornerR", _top(nrs + r, nd - r), top["NotchCornerR"])
     sheet.leader(
         "PocketCornerR",
         _top(s.CLAMP_STATIONS[-1] + half, s.POCKET_BACK_WALL_Y),
@@ -1186,11 +1188,10 @@ def test_counterbore_and_radii_print_their_symbols_on_model_dimensions() -> None
     prints on its wizard callout's native row (⌴Ø.500 ↧.185, mr7: drill,
     counterbore and depth on one callout); each radius is the model's own
     dimension (PR #1388), its symbol a native prefix and the MAX limit word
-    a suffix: "3X R.07 MAX"."""
+    a suffix: "19X R.07 MAX"."""
     prefixes = {name: p for (_f, name), p in spec.DIMENSION_PREFIXES.items()}
     assert _hub_callout_rows()[2].startswith("⌴Ø.500 ↧.185")
-    assert _rows("NotchCornerR")[0] == "3X R.07 MAX"
-    assert _rows("PocketCornerR")[0] == "16X R.07 MAX"
+    assert _rows("PocketCornerR")[0] == "19X R.07 MAX"
     for _feature, name in spec.MAX_RADII:
         assert prefixes[name].endswith("X R"), name
     source = Path(part.__file__).read_text(encoding="utf-8")
@@ -1282,7 +1283,7 @@ def test_top_view_keeps_six_y_lanes_and_the_sections_carry_the_rest() -> None:
     # The left end under the plate (machinist review r26: the notch depth's
     # 2X text took its room over the back corner).
     assert top["LeftEnd"][1] < front
-    for name in ("NotchLeftEnd", "NotchRightStart", "PlateLength"):
+    for name in ("NotchLeftEnd", "NotchRightStart", "RodReliefX", "PlateLength"):
         assert top[name][1] > back, name
     below = ("ClampTapX1", "ClampTapX2", "HubX", "ClampTapX3", "ClampTapX4")
     rows = [top[name][1] for name in below]
@@ -1396,6 +1397,7 @@ def test_feature_export_names_every_requirement_the_plate_program_reads() -> Non
         *(f"clamp_tap_{i}" for i in range(1, 5)),
         "relief_hole_1",
         "relief_hole_2",
+        "relief_hole_3",
     }
     assert set(features) == expected
     assert manifest["material"]["thickness"] == spec.PLATE_THICKNESS
@@ -1512,9 +1514,9 @@ def test_each_feature_face_has_one_owner() -> None:
             (station, spec.CLAMP_SCREW_Y, spec.POCKET_FLOOR_Z),
             spec.CLAMP_THREAD_LENGTH,
         )
-    for index, x in enumerate(spec.REF_RELIEF_X, 1):
+    for index, (x, y) in enumerate(spec.RELIEF_CENTRES, 1):
         faces[f"relief_hole_{index}"] = _cylinder(
-            spec.REF_RELIEF_DIA, (x, spec.REF_RELIEF_Y, 0.0), spec.REF_RELIEF_DEPTH
+            spec.REF_RELIEF_DIA, (x, y, 0.0), spec.REF_RELIEF_DEPTH
         )
     for name, geometry in faces.items():
         assert _owners(geometry) == [name], name

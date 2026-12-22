@@ -49,7 +49,7 @@ necessity:
     reason: "MHA-CH-13-TL-VN-50 .0075 throw takes up wall band and blank"
     source: "MHA-CH-13-TL-VN-50 (ch_rocker_strap_tl_vn_edge_clamp_spec) catalogue C (.375) and the Pitbull 26000's .0075 total throw: a .004 band at +/-.002, .010 at the title block's +/-.005; ch_rocker_strap_tl_sub_plate_spec.CLAMP_GAP_MIN (0 at the wall's low limit on a 1.500 bar)"
   - id: N-05
-    feature: "sheet 1, top view, the 2X Ø.125 holes' locations 1.000 and 1.110 at three places (the .XXX row, ±.005)"
+    feature: "sheet 1, top view, the 3X Ø.125 holes' locations 1.000 and 1.110, 11.239 and .667 at three places (the .XXX row, ±.005)"
     kind: gap
     reason: "keeps MHA-CH-13 #47 drill off the relief wall"
     source: "ch_rocker_strap_tl_sub_plate_spec.REF_RELIEF_LOCATION_SPARE"

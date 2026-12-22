@@ -13,14 +13,14 @@
   <rect class="paper" x="0" y="0" width="760" height="470"/>
   <text class="title" x="20" y="18">{{setup.first-hub-end-height}}: face the hub's top end (datum G's) to {{cad.hub_end_height_in:.3dot}} over the strap (plan 1 in = 55 px; section 1 in = 200 px)</text>
   <text class="label" x="20" y="38">Plan</text>
-  <!-- Gap blocks (2 in up, 3 in along X, inner ends .500 apart) and the tip block. -->
+  <!-- Gap blocks (2 in up, 3 in along X, inner ends .500 apart). -->
   <rect class="fixture-support" x="201.3" y="102.5" width="164.95" height="55"/>
   <rect class="fixture-support" x="393.75" y="102.5" width="164.95" height="55"/>
-  <path class="fixture-support" d="M675.6 73L747 73L750 82.2L744 91.3L750 100.5L744 109.7L750 118.8L747 128L675.6 128Z"/>
   <!-- Strap MHA-CH-13 (arc, tips up toward +Y), hub, bore. -->
   <path class="part-kept" d="M63.9 83.0 A1731.5 1731.5 0 0 0 696.1 83.0 L696.1 118.2 A1766.2 1766.2 0 0 1 63.9 118.2 Z"/>
   <circle class="holes" cx="325" cy="136.1" r="2.2"/>
   <circle class="holes" cx="435" cy="136.1" r="2.2"/>
+  <circle class="holes" cx="91.9" cy="111.7" r="2.2"/>
   <circle class="part-kept" cx="380" cy="130" r="11"/>
   <circle class="hidden" cx="380" cy="130" r="6.8"/>
   <!-- Step clamps from the back, toes on the strap over each gap block. -->
@@ -38,7 +38,8 @@
   <text class="label" x="534" y="62">step clamp, X +2.50</text>
   <text class="label" x="205" y="172">gap block</text>
   <text class="label" x="470" y="172">gap block</text>
-  <text class="label" x="632" y="148">tip block</text>
+  <line class="leader" x1="80" y1="150" x2="91.4" y2="114.5"/>
+  <text class="label" x="20" y="164">#47 rod-pin hole at the left</text>
   <!-- The two passes along X at Y +r and -r. -->
   <circle class="cutter" cx="380" cy="119" r="13.75"/>
   <line class="arrow" x1="364" y1="119" x2="336" y2="119"/>

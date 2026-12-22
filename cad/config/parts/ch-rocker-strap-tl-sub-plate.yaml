@@ -15,4 +15,4 @@ ch-rocker-strap-tl-sub-plate:
   quantity: 1
   tolerance_class: machined_block
   drawing_unit: in
-  process: "a 13 in length of 1/2 x 3-1/2 in 6061-T6511 flat, cut to length by the supplier; CNC: mill both long edges to the 3.00 in width on the table for the vise jaws, then in one vise setup face the fence and stop tops, mill the plate top (Z0) down around the integral fence and end stop, their faces (Y0, X0), the fence notches, the clamp pockets and the hub counterbore; spot, drill and hand-tap the 4-40 and 10-32 holes; break edges"
+  process: "a 13 in length of 1/2 x 3-1/2 in 6061-T6511 flat, cut to length by the supplier; CNC: mill both long edges to the 3.00 in width on the table for the vise jaws, then in one vise setup face the fence and stop tops, mill the plate top (Z0) down around the integral fence and end stop, their faces (Y0, X0), the fence notches, the clamp pockets, the hub counterbore and the three blind Ø.125 reliefs under the strap's #47 holes; spot, drill and hand-tap the 4-40 and 10-32 holes; break edges"

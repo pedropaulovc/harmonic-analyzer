@@ -3,9 +3,9 @@ r"""Rocker strap (MHA-CH-13): the flat strap of the built-up rocker arm.
 PURE DATA, no SolidWorks/COM imports. MHA-CH-06 may be built up
 (``ch_rocker_arm_notes.BUILT_UP_PERMISSION_NOTE``): the turned hub MHA-CH-12
 is bonded into this strap's Ø.400 reamed hole (``ch_rocker_hub_fit``). The
-strap's outline, faces, thickness and two #47 reference holes are FINISHED
-here and never cut again; only the #47 rod-pin hole is added after joining (it
-is located from the joined part's F-drilled bore, so it is not on this detail).
+strap's outline, faces, thickness and three #47 holes (the rod-pin hole and
+the two reference holes) are FINISHED here and never cut again (owner ruling
+2026-12-21, #4725): joining adds only the hub and its bore.
 
 Frame: the MHA-CH-06 frame, so every value below is the finished part's own
 (``ch_rocker_arm_spec``): origin on the mirror axis at the book bottom edge
@@ -18,13 +18,23 @@ from __future__ import annotations
 
 import math
 
-from _rocker_interface import ARM_DEPTH, CENTER_Y, CURVE_RADIUS, PIVOT_MID_Y, R_BOTTOM
+from _rocker_interface import (
+    ARM_DEPTH,
+    CENTER_Y,
+    CURVE_RADIUS,
+    PIVOT_MID_Y,
+    R_BOTTOM,
+    ROD_HOLE_X,
+    ROD_HOLE_Y,
+)
 from ch_rocker_arm_spec import (
     ARM_THICKNESS,
     ARM_THICKNESS_BAND,
     BOT_END_X,
     BOTTOM_EDGE_BAND,
     BOTTOM_EDGE_BELOW_PIVOT,
+    GEOMETRIC_TOLERANCES_MM,
+    HUB_COAXIALITY_DIA,
     HUB_DIA,
     R_TOP,
     ROD_TIP_X,
@@ -36,6 +46,7 @@ from ch_rocker_arm_spec import (
     _ALPHA_BOT,
     _ALPHA_TOP,
 )
+from ch_rocker_hub_fit import BOND_CLEARANCE
 
 __all__ = [
     "ARM_DEPTH",
@@ -55,6 +66,10 @@ __all__ = [
     "R_BOTTOM",
     "R_TOP",
     "ROCKER_NUMBER",
+    "ROD_HOLE_ABOVE_PIVOT",
+    "ROD_HOLE_LOCATION_BAND",
+    "ROD_HOLE_X",
+    "ROD_HOLE_Y",
     "ROD_TIP_X",
     "ROD_TIP_Y",
     "TIP_FACE",
@@ -75,6 +90,35 @@ UNIT = "in"
 
 # The hub hole: the finished hub O.D.'s nominal, reamed (ch_rocker_hub_fit).
 HOLE_DIA = HUB_DIA
+
+# The rod-pin hole's place from the hub hole (the reference holes' is
+# ch_rocker_arm_spec's), each axis to its own +/-.002: MHA-CH-06 allows the
+# pin .007 from its bore, half its Ø.014 zone, and the bonded hub takes part
+# of it first, half its greatest play in this hole and half its O.D.'s own
+# zone about the bore.
+ROD_HOLE_ABOVE_PIVOT = ROD_HOLE_Y - PIVOT_MID_Y  # 8.456, .333
+ROD_HOLE_LOCATION_BAND = (0.0508, -0.0508)  # (upper, lower) deviations, +/-.002
+# How far the hub's bore may lie from the hub hole's centre once bonded.
+BORE_OFF_HUB_HOLE = BOND_CLEARANCE[1] / 2.0 + HUB_COAXIALITY_DIA / 2.0
+ROD_PIN_ZONE_SPARE = (
+    GEOMETRIC_TOLERANCES_MM["rod-pin hole position"] / 2.0
+    - math.hypot(ROD_HOLE_LOCATION_BAND[0], ROD_HOLE_LOCATION_BAND[0])
+    - BORE_OFF_HUB_HOLE
+)
+if ROD_PIN_ZONE_SPARE < 0.0:
+    raise AssertionError("the strap's rod-pin hole can leave MHA-CH-06's zone")
+# MHA-CH-06 holds its arcs to a profile zone read from the bore (A) and the
+# rod pin (C). With both off across the strap by the most above, that line
+# turns, and the outline seen from it stands off furthest at the tip away
+# from the pin. This is what half the zone then leaves the outline's own
+# error there (it is .0005: the first arm's arcs are checked from both holes).
+ARC_ZONE_LEFT_FOR_OUTLINE = (
+    GEOMETRIC_TOLERANCES_MM["top edge surface profile"] / 2.0
+    - BORE_OFF_HUB_HOLE
+    - (BORE_OFF_HUB_HOLE + ROD_HOLE_LOCATION_BAND[0]) * ROD_TIP_X / ROD_HOLE_X
+)
+if ARC_ZONE_LEFT_FOR_OUTLINE < 0.0:
+    raise AssertionError("the strap's holes alone can turn MHA-CH-06's arcs out of their zone")
 
 # The bottom edge's depth under the hole, on the mirror axis -- the
 # finished part's lower profile (draw_ch_rocker_arm: the arc-system zone,

@@ -10,29 +10,28 @@ the strap's thickness, the pivot bore's band, the #47 rod-pin hole's place
 and band, the strap's arcs and tips); the hold, the passes, the drill runs
 past the hub and strap and the feeds from ``plan.toml`` ``[parameters]`` and
 ``milling_cuts``; the face speed from the shop setting the face operations
-name and the drills' diameters from the shop (``shop/``). Every path is
+name and the drill's diameter from the shop (``shop/``). Every path is
 written here (``rt.custom``): straight lines a recipe can state exactly.
-Typed here, because neither record carries them: the #2 centre drill's
-catalogue geometry (it sets the spot depth), the twist drills' 118° point,
-the safe height and the blocks' and clamps' keep-out boxes.
+Typed here, because neither record carries them: the twist drill's 118°
+point, the safe height and the blocks' and clamps' keep-out boxes.
 
 Route (plan text in ``plan.toml``): after the bond's 24 h cure the arm lies
 on two 1-2-3 blocks, 2 in up, the hub's lower end in the .500 gap between
-them, a step clamp over each block, the strap's right tip on a third block.
+them, a step clamp over each block.
 
 - ch-rocker-arm-01-first-end (strap face 1 up): face the hub's top end (datum G's) to the hub end
   height over the strap's top face in two X passes, the cutter's centre at
   Y +r then -r.
-- ch-rocker-arm-02-second-end-holes (turned over, strap face 2 up, trammed on the strap's top edge): face
-  the other end the same way; the F drill through the hub down its letter-D
-  pilot bore; spot and drill #47 through the strap at the rod-pin hole's
-  BASIC place.
+- ch-rocker-arm-02-second-end-bore (turned over, strap face 2 up): face the
+  other end the same way; the F drill through the hub down its letter-D
+  pilot bore.
 
-The strap arrives with its two #47 reference holes: ch-rocker-strap-05-hub drills
-them in the hub hole's clamping (#4725).
+The strap arrives with its three #47 holes: ch-rocker-strap-05-hub drills them
+in the hub hole's clamping (#4725). Both programs cut about the hub's axis
+only, so neither asks how the arm is turned about it.
 
 Work frame (G54, both programs): X0 Y0 the hub's axis, Z0 the strap's top
-face. ch-rocker-arm-02-second-end-holes is the model frame moved to the hub's axis and the strap's +Z
+face. ch-rocker-arm-02-second-end-bore is the model frame moved to the hub's axis and the strap's +Z
 face; ch-rocker-arm-01-first-end is that turned over about Y (the hub's -Z end up).
 
 Toolpath rules (owner rulings 2026-11-16): faces zigzag (ball screws),
@@ -55,8 +54,8 @@ ENFORCE_GRIP = True
 PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ("ch-rocker-arm-01-first-end", (("face_first",),)),
     (
-        "ch-rocker-arm-02-second-end-holes",
-        (("face_second",), ("bore",), ("rod_spot",), ("rod_drill",)),
+        "ch-rocker-arm-02-second-end-bore",
+        (("face_second",), ("bore",)),
     ),
 )
 # Every program loads its own first tool (M6, the tool setter).
@@ -64,18 +63,9 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS)
 # The plan's tools the mill runs, numbered by their places in the plan's tool
 # list among these (the gauge blocks, the deburring set, the files and the
 # sanding roll are not).
-CAM_TOOLS = ("em-half", "drill-f", "spot", "drill-47")
+CAM_TOOLS = ("em-half", "drill-f")
 IN = 25.4
-# ANSI #2 combined drill and countersink, 60° included, its pilot ground
-# with a 118° point: the shop record names the tool, not its geometry.
-CENTRE_DRILL = {
-    "body_mm": 3 / 16 * IN,
-    "pilot_mm": 5 / 64 * IN,
-    "pilot_length_mm": 5 / 64 * IN,
-    "point_deg": 60.0,
-    "pilot_point_deg": 118.0,
-}
-# Jobber drills' point (the shop records give the diameter only).
+# A jobber drill's point (the shop record gives the diameter only).
 DRILL_POINT_DEG = 118.0
 # Plunges, face entries and drill R planes start this far above the surface
 # they cut: real G0 brings the tool down to it.
@@ -85,8 +75,7 @@ SAFE_MM = 1.0
 FACE_OVERHANG_MM = 0.5
 # A 1-2-3 block's width across the strap and length along it (shop-equipment
 # fixtures.blocks-123: 1 x 2 x 3 in); each stands on its 1 x 3 face. The
-# gap blocks are centred on the hub's axis in Y; the tip block on the
-# strap's tip, the arc's middle between the tip's ends.
+# gap blocks are centred on the hub's axis in Y.
 BLOCK_WIDTH_MM = 1 * IN
 BLOCK_LENGTH_MM = 3 * IN
 # A step clamp's keep-out: its toe either side of its station along X, and
@@ -174,21 +163,6 @@ def _agree(plan: dict[str, Any], key: str, value: float) -> None:
     if not math.isclose(stated, value, abs_tol=PLAN_TOL_MM):
         raise ValueError(f"process.{key} {stated:g}, the recipe computes {value:.4f}")
 
-
-def _spot_depth(dia: float) -> float:
-    """Depth below the surface at which the #2 centre drill reaches ``dia``:
-    on its pilot's 118° point under the pilot's diameter, on its 60°
-    countersink between the pilot and the body."""
-    pilot, body = CENTRE_DRILL["pilot_mm"], CENTRE_DRILL["body_mm"]
-    if not 0 < dia <= body or math.isclose(dia, pilot, abs_tol=1e-6):
-        raise ValueError(
-            f"spot Ø{dia:.3f} is not a point spot under the pilot Ø{pilot:.3f} "
-            f"nor between the pilot and the body Ø{body:.3f}"
-        )
-    if dia < pilot:
-        return dia / 2 / math.tan(math.radians(CENTRE_DRILL["pilot_point_deg"] / 2))
-    half = math.radians(CENTRE_DRILL["point_deg"] / 2)
-    return CENTRE_DRILL["pilot_length_mm"] + (dia - pilot) / 2 / math.tan(half)
 
 
 def _point(dia: float) -> float:
@@ -361,8 +335,7 @@ def context(
         raise ValueError("the two ends' face settings differ")
 
     # The hold: the hub's lower end and the F drill hang in the gap between
-    # the blocks; the clamps stand under the traverse height; the #47 lies
-    # between the right block and the tip block, the strap's tip on it.
+    # the blocks; the clamps stand under the traverse height.
     gap = p["block_inner_x_mm"]
     if g["hub_band"][1] / 2 >= gap:
         raise ValueError("the hub's lower end does not clear the gap blocks")
@@ -374,19 +347,10 @@ def context(
         raise ValueError("process.traverse_z_mm is not above the clamps")
     _agree(plan, "strap_tip_x_mm", g["tip"])
     _agree(plan, "strap_depth_mm", g["depth"])
-    tip_block = p["tip_block_x_mm"]
-    if not p["block_outer_x_mm"] < rod[0] < tip_block < g["tip"]:
-        raise ValueError("the #47 is not between the right block and the tip block")
-    # The facing and the holes are on beams this recipe states: the plan's
+    # The facing and the bore are on beams this recipe states: the plan's
     # spans must be the same numbers. The bond saddles' slot (Setup 1) is
     # cut on its own vise hold, not on the arm.
-    arm_cuts = {
-        "first end",
-        "second end",
-        "bore",
-        "rod spot",
-        "rod drill",
-    }
+    arm_cuts = {"first end", "second end", "bore"}
     beams = [
         (op.get("beam") or setup.get("beam"), op)
         for setup in plan["setups"]
@@ -400,37 +364,38 @@ def context(
         ]:
             raise ValueError("a beam's extent_mm is not ±process.strap_tip_x_mm")
         supports = [_resolve(plan, v, "beam") for v in beam["supports_mm"]]
-        cut_name = op["milling_cuts"][0]["name"]
-        if cut_name.startswith("rod"):
-            want = [p["block_outer_x_mm"], tip_block]
-        else:
-            want = [-gap, gap]
-        if supports != want:
+        if supports != [-gap, gap]:
+            cut_name = op["milling_cuts"][0]["name"]
             raise ValueError(
-                f"beam supports {supports} for '{cut_name}', expected {want}"
+                f"beam supports {supports} for '{cut_name}', expected {[-gap, gap]}"
             )
 
     # The F drill: through the faced hub, its full diameter past the lower
-    # end; the #47 through the strap likewise.
+    # end.
     dF = _shop_tool(plan, shop, "drill-f")["diameter_mm"]
     low, high = g["bore_band"]
     if not low - DRILL_TABLE_ROUNDING_MM <= dF <= high:
         raise ValueError(f"F Ø{dF} outside the bore band {g['bore_band']}")
     if dF / 2 >= gap:
         raise ValueError("the F drill reaches the gap blocks")
-    d47 = _shop_tool(plan, shop, "drill-47")["diameter_mm"]
-    low, high = g["rod_band"]
-    if not low - DRILL_TABLE_ROUNDING_MM <= d47 <= high:
-        raise ValueError(f"#47 Ø{d47} outside the hole band {g['rod_band']}")
-    for name, tool in (("bore", dF), ("rod drill", d47)):
-        if not math.isclose(_cut(plan, name, "cutter_dia_mm"), tool, abs_tol=1e-6):
-            raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{tool}")
+    if not math.isclose(_cut(plan, "bore", "cutter_dia_mm"), dF, abs_tol=1e-6):
+        raise ValueError(f"'bore' cutter_dia_mm is not its tool's Ø{dF}")
     bore_tip = -(thick + height + p["bore_drill_past_mm"] + _point(dF))
     _agree(plan, "bore_tip_z_mm", bore_tip)
-    rod_tip = -(thick + p["rod_drill_past_mm"] + _point(d47))
-    _agree(plan, "rod_tip_z_mm", rod_tip)
-    if rod[0] + d47 / 2 >= tip_block:
-        raise ValueError("the #47 reaches the tip block")
+    # The first arm's top edge read at ±arc_station_in from the bore, squared
+    # by the rod-pin hole (plan check-arc): the edge's height over the bore
+    # there, and the share of the pin's height error the station takes.
+    station = p["arc_station_in"]
+    edge = _arc_y(g, g["top_r"], station * IN) / IN
+    for key, value, tol in (
+        ("arc_height_min_in", edge - p["arc_first_arm_in"], 6e-4),
+        ("arc_height_max_in", edge + p["arc_first_arm_in"], 6e-4),
+        ("arc_scrap_min_in", edge - p["arc_limit_in"], 6e-4),
+        ("arc_scrap_max_in", edge + p["arc_limit_in"], 6e-4),
+        ("arc_tilt_share", station * IN / rod[0], 6e-4),
+    ):
+        if not math.isclose(p[key], value, abs_tol=tol):
+            raise ValueError(f"process.{key} {p[key]:g}, the recipe computes {value:.4f}")
     # The strap's two reference holes, made before the hub is bonded: the first
     # arm reads each from the bore, against the drawing's .010.
     for ref in refs:
@@ -440,22 +405,9 @@ def context(
                 raise ValueError(
                     f"process.ref_hole_centres_{key}_in {p[f'ref_hole_centres_{key}_in']:.3f}, the recipe computes {value:.4f}"
                 )
-    if not math.isclose(_cut(plan, "rod spot", "cutter_dia_mm"), p["spot_dia_mm"], abs_tol=1e-6):
-        raise ValueError("'rod spot' cutter_dia_mm is not process.spot_dia_mm")
-    if p["spot_dia_mm"] >= d47:
-        raise ValueError("the spot is not under the #47")
-    spot = _spot_depth(p["spot_dia_mm"])
-    speeds = {
-        name: _speed(plan, name)
-        for name in ("bore", "rod spot", "rod drill")
-    }
-    for name, key in (
-        ("bore", "bore_feed_per_min_mm"),
-        ("rod spot", "spot_feed_per_min_mm"),
-        ("rod drill", "rod_feed_per_min_mm"),
-    ):
-        if not math.isclose(speeds[name][1], p[key], abs_tol=1e-6):
-            raise ValueError(f"'{name}' feed_mm_min is not process.{key}")
+    bore_speed = _speed(plan, "bore")
+    if not math.isclose(bore_speed[1], p["bore_feed_per_min_mm"], abs_tol=1e-6):
+        raise ValueError("'bore' feed_mm_min is not process.bore_feed_per_min_mm")
 
     names = {t["id"]: t["name"] for t in plan["tools"]}
     numbers = {
@@ -469,9 +421,7 @@ def context(
     def section(
         tool: str, dia_: float, rpm: float, feed: float, shape: str
     ) -> dict[str, Any]:
-        tip_angle = None
-        if shape == "drill":
-            tip_angle = CENTRE_DRILL["point_deg"] if tool == "spot" else DRILL_POINT_DEG
+        tip_angle = DRILL_POINT_DEG if shape == "drill" else None
         return {
             "tool": tool,
             "dia": dia_,
@@ -504,7 +454,7 @@ def context(
     )
     clear = p["traverse_z_mm"]
     origin = (0.0, 0.0)
-    rod_xy = (_r(rod[0]), _r(rod[1]))
+
     face_section = section("em-half", dia, face_rpm, face_feed, "endmill")
     jobs = [
         {
@@ -534,7 +484,7 @@ def context(
             ],
         },
         {
-            **section("drill-f", dF, *speeds["bore"], "drill"),
+            **section("drill-f", dF, *bore_speed, "drill"),
             "frame": "second",
             "label": "bore",
             "stock": stock,
@@ -542,34 +492,14 @@ def context(
                 ["bore", "F through the hub", _plunge(origin, height, bore_tip, clear)]
             ],
         },
-        {
-            **section("spot", CENTRE_DRILL["body_mm"], *speeds["rod spot"], "drill"),
-            "frame": "second",
-            "label": "rod spot",
-            "stock": stock,
-            "ops": [["rod_spot", "spot the #47", _plunge(rod_xy, 0.0, -spot, clear)]],
-        },
-        {
-            **section("drill-47", d47, *speeds["rod drill"], "drill"),
-            "frame": "second",
-            "label": "rod drill",
-            "stock": stock,
-            "ops": [
-                [
-                    "rod_drill",
-                    "#47 through the strap",
-                    _plunge(rod_xy, 0.0, rod_tip, clear),
-                ]
-            ],
-        },
+
     ]
 
     # Keep-outs: the blocks' tops at the strap's underside; the clamps up to
     # the plan's least clamp top, over the gap blocks either side.
     under = -thick
     block_y = (-BLOCK_WIDTH_MM / 2, BLOCK_WIDTH_MM / 2)
-    tip_mid = (_arc_y(g, g["top_r"], half) + _arc_y(g, g["bottom_r"], half)) / 2
-    tip_y = (tip_mid - BLOCK_WIDTH_MM / 2, tip_mid + BLOCK_WIDTH_MM / 2)
+
     toe, cx = p["clamp_toe_mm"], p["clamp_x_mm"]
     clamp_boxes = [
         _box(
@@ -588,7 +518,7 @@ def context(
     boxes = [
         _box("left gap block", (-p["block_outer_x_mm"], -gap), block_y, under),
         _box("right gap block", (gap, p["block_outer_x_mm"]), block_y, under),
-        _box("tip block", (tip_block, tip_block + BLOCK_LENGTH_MM), tip_y, under),
+
         *clamp_boxes,
     ]
 
@@ -655,36 +585,24 @@ def context(
             "tool_changes",
             {
                 "z_top": supply_top,
-                "tools": [t["em-half"], t["drill-f"], t["spot"], t["drill-47"]],
+                "tools": [t["em-half"], t["drill-f"]],
                 "loads_first": True,
             },
         ],
         [
             second,
             "spindle",
-            {
-                "rpm": [
-                    [face_rpm],
-                    [speeds["bore"][0]],
-                    [speeds["rod spot"][0]],
-                    [speeds["rod drill"][0]],
-                ]
-            },
+            {"rpm": [[face_rpm], [bore_speed[0]]]},
         ],
         [second, "pauses", {"z_top": supply_top, "count": 0}],
         [second, "depth", {"z_min": _r(bore_tip)}],
     ]
     expect += [[f"{first}@0", check, kwargs] for check, kwargs in face_checks()]
     expect += [[f"{second}@0", check, kwargs] for check, kwargs in face_checks()]
-    for k, checks in enumerate(
-        (
-            hole_checks([origin], height, bore_tip, dF / 2),
-            hole_checks([rod_xy], 0.0, -spot, p["spot_dia_mm"] / 2),
-            hole_checks([rod_xy], 0.0, rod_tip, d47 / 2),
-        ),
-        1,
-    ):
-        expect += [[f"{second}@{k}", check, kwargs] for check, kwargs in checks]
+    expect += [
+        [f"{second}@1", check, kwargs]
+        for check, kwargs in hole_checks([origin], height, bore_tip, dF / 2)
+    ]
 
     import _cam_fixtures
 

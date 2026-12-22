@@ -36,6 +36,7 @@ from _printed_tolerance import (
     edge_break_radius_mm,
     printed_band_mm,
 )
+from _rocker_interface import PIVOT_MID_Y, ROD_HOLE_X, ROD_HOLE_Y
 from _wizard_pocket_band import WIZARD_POCKET_BAND_MM
 
 PART_NAME = "ch-rocker-strap-tl-sub-plate"
@@ -188,10 +189,11 @@ HUB_THREAD_ROW = f"{HUB_TAP_THREAD.removeprefix('#')} UNF"
 # the clamp taps'.
 HUB_THREAD_LABEL = f"{HUB_TAP_THREAD} Tapped Hole"
 
-# --- Reference-hole reliefs (owner ruling 2026-12-21, #4725) ------------------------
-# Blind, flat-bottomed, one under each of the strap's two #47 reference holes
-# as the blank lies on the plate: 1.00 either side of the hub hole and .11
-# past it from the fence. The drill leaves the strap into air, so it neither
+# --- Reliefs under the strap's #47 holes (owner ruling 2026-12-21, #4725) -----------
+# Blind, flat-bottomed, one under each of the strap's three #47 holes as the
+# blank lies on the plate: its reference holes 1.00 either side of the hub
+# hole and .11 past it from the fence, and its rod-pin hole near the blank's
+# right end. The drill leaves the strap into air, so it neither
 # marks the plate nor drags tape into the hole. Ø.125, no larger: the tape
 # the relief takes from under the strap is tape the last outline cut needs.
 REF_RELIEF_OFFSET_X = 25.4  # 1.00 either side of the hub hole
@@ -200,6 +202,12 @@ REF_RELIEF_X: tuple[float, ...] = (
     HUB_X + REF_RELIEF_OFFSET_X,
 )
 REF_RELIEF_Y = -28.194  # 1.11 from Y0
+ROD_RELIEF_X = 285.4706  # 11.239 from X0
+ROD_RELIEF_Y = -16.9418  # .667 from Y0
+RELIEF_CENTRES: tuple[tuple[float, float], ...] = (
+    *((x, REF_RELIEF_Y) for x in REF_RELIEF_X),
+    (ROD_RELIEF_X, ROD_RELIEF_Y),
+)
 REF_RELIEF_DEPTH = 3.048  # .12
 REF_RELIEF_SPEC = HoleSpec(
     "drilled_fractional",
@@ -226,6 +234,8 @@ PLAN_FENCE_NOTCH_DEPTH = 4.0
 PLAN_DRILL_TIP_Z = -4.0
 PLAN_REAM_TIP_Z = -4.0
 PLAN_REF_DRILL_TIP_Z = -1.1
+# The strap's rod-pin hole from the hub hole: along it, and toward the fence.
+PLAN_ROD_HOLE_FROM_HUB = (ROD_HOLE_X, ROD_HOLE_Y - PIVOT_MID_Y)
 PLAN_X_STOP_TOLERANCE = 0.5
 PLAN_REF_HOLE_DIA_MAX = 2.0955  # #47 at the drilled-hole row's largest
 PLAN_RELIEF_FLOOR_CLEARANCE = 0.5
@@ -416,9 +426,16 @@ if REF_RELIEF_WALL_CLEARANCE_MIN < PLAN_X_STOP_TOLERANCE:
     raise AssertionError("a blank off its stop puts the #47 drill into the plate")
 # The same walls by the printed locations: across, the hub's .XXX from X0 and
 # the relief's from the hub; from the fence, the relief's own; and the strap
-# hole's .XXX each way on MHA-CH-13.
-REF_RELIEF_LOCATION_SPARE = REF_RELIEF_WALL_CLEARANCE_MIN - math.hypot(
-    3.0 * XXX, 2.0 * XXX
+# hole's .XXX each way on MHA-CH-13. The rod-pin hole's relief, printed from
+# X0 and Y0, spends less, but stands off the hole by its own rounding.
+ROD_RELIEF_OFF_HOLE = math.dist(
+    (ROD_RELIEF_X, ROD_RELIEF_Y),
+    (HUB_X + PLAN_ROD_HOLE_FROM_HUB[0], HUB_Y + PLAN_ROD_HOLE_FROM_HUB[1]),
+)
+REF_RELIEF_LOCATION_SPARE = (
+    REF_RELIEF_WALL_CLEARANCE_MIN
+    - math.hypot(3.0 * XXX, 2.0 * XXX)
+    - ROD_RELIEF_OFF_HOLE
 )
 if REF_RELIEF_LOCATION_SPARE < 0.0:
     raise AssertionError("the printed locations put the #47 drill into the plate")
@@ -426,8 +443,8 @@ if REF_RELIEF_LOCATION_SPARE < 0.0:
 # counterbore or a clamp pocket, all at their printed limits.
 REF_RELIEF_WALL_MIN = (
     min(
-        math.dist((x, REF_RELIEF_Y), centre) - half
-        for x in REF_RELIEF_X
+        math.dist(relief, centre) - half
+        for relief in RELIEF_CENTRES
         for centre, half in (
             ((HUB_X, HUB_Y), (HUB_CBORE_DIA + HUB_CBORE_BAND[0]) / 2.0),
             *(
@@ -464,6 +481,8 @@ PRINTED_PLACES: tuple[tuple[float, int], ...] = (
     (-HUB_Y, 3),
     (REF_RELIEF_OFFSET_X, 3),
     (-REF_RELIEF_Y, 3),
+    (ROD_RELIEF_X, 3),
+    (-ROD_RELIEF_Y, 3),
     (REF_RELIEF_DIA, REF_RELIEF_DIA_PLACES),
     (REF_RELIEF_DEPTH, REF_RELIEF_DEPTH_PLACES),
     (HUB_CBORE_DIA, 3),
@@ -495,7 +514,7 @@ V_CLAMP_TAPS = (
 )
 V_HUB_TAP = math.pi / 4.0 * HUB_TAP_DRILL**2 * HUB_THREAD_LENGTH
 V_REF_RELIEFS = (
-    len(REF_RELIEF_X) * math.pi / 4.0 * REF_RELIEF_DIA**2 * REF_RELIEF_DEPTH
+    len(RELIEF_CENTRES) * math.pi / 4.0 * REF_RELIEF_DIA**2 * REF_RELIEF_DEPTH
 )
 V_FINISHED = (
     V_PLATE
@@ -557,7 +576,8 @@ if not (
     < POCKET_LENGTH / 2.0 - CORNER_RADIUS
 ):
     raise AssertionError("section A-A cuts pocket 3's tap or a corner radius")
-# The reliefs' coordinates: X from the hub's hole they flank, Y from Y0.
+# The reliefs' coordinates: the two under the reference holes, X from the
+# hub's hole they flank, Y from Y0; the rod-pin hole's, from X0 and Y0.
 REF_RELIEF_REFERENCE = "RefReliefReference"
 CLAMP_TAP_X_NAMES: tuple[str, ...] = tuple(
     f"ClampTapX{index}" for index in range(1, len(CLAMP_STATIONS) + 1)
@@ -565,11 +585,11 @@ CLAMP_TAP_X_NAMES: tuple[str, ...] = tuple(
 DRAWING_DIMENSIONS: dict[str, set[str]] = {
     "PlateProfile": {"LeftEnd", "PlateLength", "FenceWidth", "PlateWidth"},
     "NotchProfile": {"NotchLeftEnd", "NotchRightStart", "NotchDepth"},
-    "NotchCorners": {"NotchCornerR"},
+
     "PocketProfile": {"PocketLength"},
     "PocketCorners": {"PocketCornerR"},
     "HubHole": {"HubX", "HubY"},
-    REF_RELIEF_REFERENCE: {"RefReliefX", "RefReliefY"},
+    REF_RELIEF_REFERENCE: {"RefReliefX", "RefReliefY", "RodReliefX", "RodReliefY"},
     "ClampTaps": {*CLAMP_TAP_X_NAMES, "ClampTapY"},
     SECTION_A_REFERENCE: {
         "PocketNearWallY",
@@ -582,11 +602,16 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "PlateProfile": {"LeftEnd": 1, "PlateLength": 1, "FenceWidth": 2, "PlateWidth": 2},
     "NotchProfile": {"NotchLeftEnd": 2, "NotchRightStart": 2, "NotchDepth": 2},
-    "NotchCorners": {"NotchCornerR": 2},
+
     "PocketProfile": {"PocketLength": 2},
     "PocketCorners": {"PocketCornerR": 2},
     "HubHole": {"HubX": 3, "HubY": 3},
-    REF_RELIEF_REFERENCE: {"RefReliefX": 3, "RefReliefY": 3},
+    REF_RELIEF_REFERENCE: {
+        "RefReliefX": 3,
+        "RefReliefY": 3,
+        "RodReliefX": 3,
+        "RodReliefY": 3,
+    },
     # Routine tap locations at two places (rule 3; machinist review r24:
     # three places with no band or function were over-specification).
     "ClampTaps": {**{name: 2 for name in CLAMP_TAP_X_NAMES}, "ClampTapY": 2},
@@ -617,7 +642,7 @@ DIMENSION_VALUES: dict[str, float] = {
     "NotchLeftEnd": NOTCH_LEFT_END,
     "NotchRightStart": NOTCH_RIGHT_START,
     "NotchDepth": NOTCH_DEPTH,
-    "NotchCornerR": CORNER_RADIUS,
+
     "PocketLength": POCKET_LENGTH,
     "PocketNearWallY": -POCKET_NEAR_WALL_Y,
     "PocketBackWallY": -POCKET_BACK_WALL_Y,
@@ -627,6 +652,8 @@ DIMENSION_VALUES: dict[str, float] = {
     "HubY": -HUB_Y,
     "RefReliefX": REF_RELIEF_OFFSET_X,
     "RefReliefY": -REF_RELIEF_Y,
+    "RodReliefX": ROD_RELIEF_X,
+    "RodReliefY": -ROD_RELIEF_Y,
     **dict(zip(CLAMP_TAP_X_NAMES, CLAMP_STATIONS, strict=True)),
     "ClampTapY": -CLAMP_SCREW_Y,
 }
@@ -643,7 +670,7 @@ SYMMETRIC_BANDS: dict[tuple[str, str], float] = {
 # limit word the value's suffix with no native tolerance, since swTolMAX
 # prints a lowercase "max." (machinist review mr5: "3X .07 max.").
 MAX_RADII: tuple[tuple[str, str], ...] = (
-    ("NotchCorners", "NotchCornerR"),
+
     ("PocketCorners", "PocketCornerR"),
 )
 MAX_SUFFIX = " MAX"
@@ -667,8 +694,8 @@ DIMENSION_PREFIXES: dict[tuple[str, str], str] = {
     (SECTION_A_REFERENCE, "PocketNearWallY"): f"{POCKET_COUNT}X ",
     (SECTION_A_REFERENCE, "PocketBackWallY"): f"{POCKET_COUNT}X ",
     (SECTION_A_REFERENCE, "PocketDepth"): f"{POCKET_COUNT}X ",
-    ("PocketCorners", "PocketCornerR"): f"{4 * POCKET_COUNT}X R",
-    ("NotchCorners", "NotchCornerR"): f"{NOTCH_CORNER_COUNT}X R",
+    # One callout for every inside corner, the notches' with the pockets'.
+    ("PocketCorners", "PocketCornerR"): f"{4 * POCKET_COUNT + NOTCH_CORNER_COUNT}X R",
     ("NotchProfile", "NotchDepth"): f"{NOTCH_COUNT}X ",
     (REF_RELIEF_REFERENCE, "RefReliefX"): f"{len(REF_RELIEF_X)}X ",
     (REF_RELIEF_REFERENCE, "RefReliefY"): f"{len(REF_RELIEF_X)}X ",

@@ -47,8 +47,8 @@ relief.
 - ch-rocker-strap-05-hub (every blank faced, each clamped again face 2 up
   against the fence and end stop on one probe Z0): spot, drill and ream the
   hub hole into the relief, the tips above the relief's floor; in the same
-  clamping spot and drill the two #47 reference holes into their own blind
-  reliefs (#4725).
+  clamping spot and drill the three #47 holes, the arm's two reference holes
+  and its rod-pin hole, into their own blind reliefs (#4725).
 - ch-rocker-strap-06-outline (edge clamps off): the blank bonded on blue painter's tape on both
   faces with CA glue between, so Z is the plate top with the tape stack
   under the part; the fence and end stop locate it, a #10-32 screw and
@@ -1040,10 +1040,12 @@ def context(
         raise ValueError(
             f"drill tip Z {drill_tip:.3f} / reamer tip Z {ream_tip:.3f} below Z {lowest_tip:.3f}, the relief floor {relief_floor:.3f} plus its clearance"
         )
-    # The two #47 reference holes, in the hub hole's clamping: spotted by the
-    # same centre drill on its pilot's point, drilled into the plate's blind
-    # reliefs under them.
+    # The three #47 holes, in the hub hole's clamping: spotted by the same
+    # centre drill on its pilot's point, drilled into the plate's blind
+    # reliefs under them. The two reference holes, then the rod-pin hole.
     refs = [xy(f[f"ref_hole_{side}_x"]["at"]) for side in ("neg", "pos")]
+    rod = xy(f["rod_hole"]["at"])
+    holes_47 = [*refs, rod]
     ref_band = f["ref_hole_pos_x"]["dia"]
     ref_dia = _shop_tool(plan, shop, "drill-47")["diameter_mm"]
     if not ref_band[0] - DRILL_TABLE_ROUNDING_MM <= ref_dia <= ref_band[1]:
@@ -1053,7 +1055,12 @@ def context(
         raise ValueError(
             f"ref_spot_dia_mm {ref_spot_dia:.3f} is not a point spot under the centre drill's pilot and the #47"
         )
-    for name, dia in (("ref spot", ref_spot_dia), ("ref drill", ref_dia)):
+    for name, dia in (
+        ("ref spot", ref_spot_dia),
+        ("rod spot", ref_spot_dia),
+        ("ref drill", ref_dia),
+        ("rod drill", ref_dia),
+    ):
         if not math.isclose(_cut(plan, name, "cutter_dia_mm"), dia, abs_tol=1e-6):
             raise ValueError(f"'{name}' cutter_dia_mm is not its tool's Ø{dia}")
     ref_spot_depth = ref_spot_dia / 2 / math.tan(math.radians(CENTRE_DRILL["pilot_point_deg"] / 2))
@@ -1075,10 +1082,26 @@ def context(
             raise ValueError(
                 f"process.ref_pins_over_{key}_in {p[f'ref_pins_over_{key}_in']:.3f}, the recipe computes {value:.4f}"
             )
+    # The rod-pin hole's (plan check-rod-pin): its height over the hub hole is
+    # read on the surface plate, so the calipers' centre distance carries the
+    # rest, the drawing's band along the strap.
+    apart = math.dist(rod, (hub_x, hub_y)) / IN
+    rod_band = f["rod_hole"]["x_from_pivot"]
+    for key, value in (
+        ("min", apart - (rod_band[1] - rod_band[0]) / 2 / IN),
+        ("max", apart + (rod_band[1] - rod_band[0]) / 2 / IN),
+    ):
+        if not math.isclose(p[f"rod_centres_{key}_in"], value, abs_tol=1e-4):
+            raise ValueError(
+                f"process.rod_centres_{key}_in {p[f'rod_centres_{key}_in']:.4f}, the recipe computes {value:.4f}"
+            )
     spot_rpm, spot_feed = _cut_feed(plan, "hub spot")
-    if _cut_feed(plan, "ref spot") != (spot_rpm, spot_feed):
-        raise ValueError("'ref spot' runs at another speed or feed than 'hub spot': one tool, one section")
+    for name in ("ref spot", "rod spot"):
+        if _cut_feed(plan, name) != (spot_rpm, spot_feed):
+            raise ValueError(f"{name!r} runs at another speed or feed than 'hub spot': one tool, one section")
     ref_rpm, ref_feed = _cut_feed(plan, "ref drill")
+    if _cut_feed(plan, "rod drill") != (ref_rpm, ref_feed):
+        raise ValueError("'rod drill' runs at another speed or feed than 'ref drill': one tool, one section")
     drill_rpm, drill_feed = _cut_feed(plan, "hub drill")
     ream_rpm, ream_feed = _cut_feed(plan, "hub ream")
     face_rpm, face_feed, face_flutes = _setting(plan, shop, "face rough")
@@ -1140,7 +1163,7 @@ def context(
         raise ValueError(
             f"the Tri Fly's insert at X {insert[0]:.2f} Y {insert[1]:.2f} is not {FACE_CLEAR_MM} mm clear of the counterbore"
         )
-    if min(math.dist(insert, ref) for ref in refs) < p["ref_relief_dia_mm"] / 2 + FACE_CLEAR_MM:
+    if min(math.dist(insert, hole) for hole in holes_47) < p["ref_relief_dia_mm"] / 2 + FACE_CLEAR_MM:
         raise ValueError(
             f"the Tri Fly's insert at X {insert[0]:.2f} Y {insert[1]:.2f} is not {FACE_CLEAR_MM} mm clear of a #47 relief"
         )
@@ -1317,7 +1340,7 @@ def context(
         "blank": list(blank),
         "hub": [hub_x, hub_y],
         "hub_dia": hub["nominal_dia"],
-        "refs": refs,
+        "holes_47": holes_47,
         "ref_dia": f["ref_hole_pos_x"]["nominal_dia"],
         "names": names,
         "numbers": numbers,
@@ -1480,7 +1503,7 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
         ]
     hub = [tuple(ctx["hub"])]
 
-    refs = [tuple(xy) for xy in ctx["refs"]]
+    holes_47 = [tuple(xy) for xy in ctx["holes_47"]]
 
     def hole(key, centres=hub, feed_out=False):
         return [
@@ -1492,10 +1515,10 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
         ]
 
     sections = [
-        ([ctx["spot"]["rpm"]], hole("spot", hub + [(*xy, ctx["spot"]["ref_z"]) for xy in refs])),
+        ([ctx["spot"]["rpm"]], hole("spot", hub + [(*xy, ctx["spot"]["ref_z"]) for xy in holes_47])),
         ([ctx["drill"]["rpm"]], hole("drill")),
         ([ctx["ream"]["rpm"]], hole("ream", feed_out=True)),
-        ([ctx["ref_drill"]["rpm"]], hole("ref_drill", refs)),
+        ([ctx["ref_drill"]["rpm"]], hole("ref_drill", holes_47)),
     ]
     out += [
         (
@@ -1631,7 +1654,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
             "face-mill", fc["rpm"], fc["feed"], fc["feed"], fc["dia"], flutes=fc["flutes"]
         )
         ops[key] = rt.custom(target, tc, label, gcode)
-    # Hub hole, then the #47 reference holes, the faced strap in its frame: one
+    # Hub hole, then the three #47 holes, the faced strap in its frame: one
     # job per tool.
     stock = ((0, bl), (-bw, 0), (0, T))
     hub = [tuple(ctx["hub"])]
@@ -1655,12 +1678,12 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         sp["z"],
         T + SAFE_MM,
     )
-    refs = [tuple(xy) for xy in ctx["refs"]]
+    holes_47 = [tuple(xy) for xy in ctx["holes_47"]]
     ops["ref_spot"] = rt.drill(
         spot_job,
         spot_tc,
-        "spot reference holes",
-        rt.holes(rt.model(spot_job), ctx["ref_dia"], refs),
+        "spot #47 holes",
+        rt.holes(rt.model(spot_job), ctx["ref_dia"], holes_47),
         T,
         sp["ref_z"],
         T + SAFE_MM,
@@ -1691,7 +1714,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         ream_job, ream_tc, "ream hub", hub, re_["z"], T + SAFE_MM, T + CLEAR_MM
     )
     rd = ctx["ref_drill"]
-    ref_job = rt.job(doc, "drill reference holes", [strap], stock)
+    ref_job = rt.job(doc, "drill #47 holes", [strap], stock)
     ref_tc = tool(
         "drill-47",
         rd["rpm"],
@@ -1704,8 +1727,8 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
     ops["ref_drill"] = rt.drill(
         ref_job,
         ref_tc,
-        "drill reference holes",
-        rt.holes(rt.model(ref_job), ctx["ref_dia"], refs),
+        "drill #47 holes",
+        rt.holes(rt.model(ref_job), ctx["ref_dia"], holes_47),
         T,
         rd["z"],
         T + SAFE_MM,

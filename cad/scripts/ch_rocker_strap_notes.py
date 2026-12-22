@@ -62,9 +62,15 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
         "TipLandAngle",
     },
     "Strap": {"StrapThickness"},
-    # The two #47 reference holes, from the hub hole (build_ch_rocker_arm's
-    # RefHoleReference sketch): the finished MHA-CH-06's own two holes.
-    "RefHoleReference": {"RefHoleLeftX", "RefHoleRightX", "RefHoleBelowHub"},
+    # The three #47 holes, from the hub hole (the HoleReference sketch): the
+    # finished MHA-CH-06's own rod-pin hole and two reference holes.
+    "HoleReference": {
+        "RefHoleLeftX",
+        "RefHoleRightX",
+        "RefHoleBelowHub",
+        "RodHoleX",
+        "RodHoleAboveHub",
+    },
 }
 # The hole at three places, the .400 reamer's size, no band (drawing-guidelines
 # rule 3: a fourth place would read as a .0001 requirement); the thickness at three with
@@ -77,7 +83,8 @@ DRAWING_DIMENSIONS: dict[str, set[str]] = {
 # one, under the title block's angular +/-1 deg. The reference holes at three:
 # drilled from the hub hole, whose place against the hub's bore the bond and
 # the hub's own position zone move by up to .0035, they must still land in
-# MHA-CH-06's .XX (REF_HOLE_ARM_SPARE below).
+# MHA-CH-06's .XX (REF_HOLE_ARM_SPARE below). The rod-pin hole at three with
+# its own +/-.002 (ch_rocker_strap_spec.ROD_HOLE_LOCATION_BAND).
 DRAWING_PRECISION: dict[str, dict[str, int]] = {
     "StrapProfile": {
         "HoleDia": 3,
@@ -93,10 +100,12 @@ DRAWING_PRECISION: dict[str, dict[str, int]] = {
         "TipLandAngle": 1,
     },
     "Strap": {"StrapThickness": 3},
-    "RefHoleReference": {
+    "HoleReference": {
         "RefHoleLeftX": 3,
         "RefHoleRightX": 3,
         "RefHoleBelowHub": 3,
+        "RodHoleX": 3,
+        "RodHoleAboveHub": 3,
     },
 }
 DRAWING_PRECISION_BY_NAME: dict[str, int] = {

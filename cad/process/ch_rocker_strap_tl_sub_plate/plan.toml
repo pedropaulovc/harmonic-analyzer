@@ -24,8 +24,8 @@
 # grips them. ch-rocker-strap-tl-sub-plate-02-top then cuts everything on the top in one vise
 # clamping: the fence and stop tops faced, the plate top (Z0) milled down
 # round them, its walls (the fence face Y0, the stop face X0), the hub
-# counterbore, the fence notches, clamp pockets and the two blind reliefs
-# under the strap's #47 reference holes (1/8 in end mill), and
+# counterbore, the fence notches, clamp pockets and the three blind reliefs
+# under the strap's #47 holes (1/8 in end mill, a file of their own), and
 # the holes, then taps them by hand in the same clamping under the spring
 # tap guide in the spindle: one short file per hole that ends Idle (M30)
 # over it.
@@ -530,8 +530,7 @@ milling_cuts = [
 
 # T2's straight plunges: each pocket level starts with one on the pocket's
 # first lane, each right-notch level at the notch's closed end, and the hub
-# tap's spot and the two reference-hole reliefs (#4725) are one each; half the
-# setting's chip load.
+# tap's spot is one; half the setting's chip load.
 [[setups.operations]]
 id = "plunge-clamp-pockets"
 fluid = "mill"
@@ -546,7 +545,7 @@ feed = "4.6 in/min plunge"
 milling_cuts = [
   { name = "pocket plunges", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.pocket_beam_x_mm}}" },
   { name = "hub tap spot", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.hub_beam_x_mm}}" },
-  { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.relief_beam_x_mm}}" },
+
   { name = "notch plunge", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = 295.72 },
 ]
 
@@ -556,7 +555,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.000 either side of the hub, 1.110 in front of the fence."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },
@@ -645,6 +644,23 @@ diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
 
+# The blind reliefs the strap's three #47 holes drill into (owner ruling
+# 2026-12-21, #4725), a file of their own: a plate made before them takes the
+# same file at the start of the strap's job, on the zeros set there.
+[[setups.operations]]
+id = "plunge-reliefs"
+fluid = "mill"
+speed_kind = "spindle"
+tool = "em-eighth"
+drilling = "none"
+sizing = "other"
+instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three straight plunges make the blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep: 1.000 either side of the hub, 1.110 in front of the fence, and 11.239 from the stop, .667 in front of the fence."
+rpm = 2800
+feed = "4.6 in/min plunge"
+milling_cuts = [
+  { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.relief_beam_x_mm}}" },
+]
+
 # X0 and Y0 picked up again with the 3D probe low beside the cut stop and
 # fence faces (owner ruling 2026-12-11: the probe sets every zero). Their tops stand
 # .069-.079 over the plate (this setup's Inspection), their top edges filed
@@ -668,7 +684,7 @@ fluid = "tap"
 [[setups.operations]]
 id = "probe-xy-walls"
 instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.2500 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.2500` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
+instruction_detailed = "Before unclamping: end mill out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.2500 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.2500` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
 
 [[setups.operations]]
 id = "probe-pocket-walls"
@@ -697,7 +713,7 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished plate: fence alon
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
+inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The three blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.relief_depth_band_mm}}" },

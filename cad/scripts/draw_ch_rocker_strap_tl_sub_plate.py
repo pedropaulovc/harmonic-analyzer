@@ -194,10 +194,14 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
     # callout, and the callout and the two long rows rise over it.
     "LeftEnd": (_LEFT_X - 0.008, _FRONT_Y - 0.005),
     "NotchLeftEnd": (top_xy(spec.NOTCH_LEFT_END / 2.0, 0.0)[0], _BACK_Y + 0.0122),
-    "NotchRightStart": (top_xy(spec.NOTCH_RIGHT_START / 2.0, 0.0)[0], _BACK_Y + 0.039),
+    # Its text stands right of the hub hole's callout under this row.
+    "NotchRightStart": (top_xy(0.72 * spec.NOTCH_RIGHT_START, 0.0)[0], _BACK_Y + 0.038),
+    # The rod-pin relief's X from the stop, just past the right notch's start,
+    # so its row lies over that one's and under the overall length's.
+    "RodReliefX": (top_xy(spec.ROD_RELIEF_X / 2.0, 0.0)[0], _BACK_Y + 0.0452),
     "PlateLength": (
         top_xy(spec.LEFT_END_X + spec.PLATE_LENGTH / 2.0, 0.0)[0],
-        _BACK_Y + 0.047,
+        _BACK_Y + 0.0524,
     ),
     "ClampTapX1": (top_xy(_STATIONS[0], 0.0)[0] + 0.008, _FRONT_Y - 0.013),
     "ClampTapX2": (top_xy(_STATIONS[1] / 2.0, 0.0)[0], _FRONT_Y - 0.021),
@@ -221,7 +225,9 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
         top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
         _BACK_Y + 0.0055,
     ),
-    "NotchCornerR": (_RIGHT_X + 0.022, top_xy(0.0, spec.NOTCH_DEPTH / 2.0)[1]),
+    # The rod-pin relief's Y from the fence face, right of the plate: too short
+    # a span for its text and arrows, so the text stands over it.
+    "RodReliefY": (_RIGHT_X + 0.010, _BACK_Y + 0.0105),
     "PocketCornerR": (
         _RIGHT_X + 0.022,
         top_xy(0.0, spec.POCKET_BACK_WALL_Y)[1] - 0.0012,
@@ -765,7 +771,17 @@ requirement(
         ),
     },
 )
-for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
+_FROM_HUB_X = spec.HUB_LOCATION_TOL + spec.XXX
+for _index, ((_x, _y), _x_band, _x_dimension, _y_dimension) in enumerate(
+    zip(
+        spec.RELIEF_CENTRES,
+        (_FROM_HUB_X, _FROM_HUB_X, spec.XXX),
+        ("RefReliefX", "RefReliefX", "RodReliefX"),
+        ("RefReliefY", "RefReliefY", "RodReliefY"),
+        strict=True,
+    ),
+    1,
+):
     requirement(
         f"relief_hole_{_index}",
         kind="hole",
@@ -773,20 +789,17 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
         requirements=("at", "x", "y", "dia", "depth"),
         fields={
             "at": (
-                [_x, spec.REF_RELIEF_Y, spec.PLATE_TOP_Z],
-                ("REF_RELIEF_X", "REF_RELIEF_Y", _TOP),
+                [_x, _y, spec.PLATE_TOP_Z],
+                ("RELIEF_CENTRES", _TOP),
             ),
             "axis": ((0.0, 0.0, 1.0), ("__frame__",)),
             "x": (
-                [
-                    round(_x + side * (spec.HUB_LOCATION_TOL + spec.XXX), 12)
-                    for side in (-1, 1)
-                ],
-                ("REF_RELIEF_X", "HUB_LOCATION_TOL", "XXX", _TOP),
+                [round(_x + side * _x_band, 12) for side in (-1, 1)],
+                ("RELIEF_CENTRES", "HUB_LOCATION_TOL", "XXX", _TOP),
             ),
             "y": (
-                limits(-spec.REF_RELIEF_Y, _P["RefReliefY"], unit=UNIT),
-                ("REF_RELIEF_Y", _TOP),
+                limits(-_y, _P[_y_dimension], unit=UNIT),
+                ("RELIEF_CENTRES", _TOP),
             ),
             "dia": (
                 limits(
@@ -810,8 +823,8 @@ for _index, _x in enumerate(spec.REF_RELIEF_X, 1):
             "thru": (False, ("REF_RELIEF_SPEC",)),
         },
         precision={
-            "x": _P["RefReliefX"],
-            "y": _P["RefReliefY"],
+            "x": _P[_x_dimension],
+            "y": _P[_y_dimension],
             "dia": spec.REF_RELIEF_DIA_PLACES,
             "depth": spec.REF_RELIEF_DEPTH_PLACES,
         },
@@ -1146,8 +1159,8 @@ def _clamp_tap_callout(adapter: Any, top: Any) -> str:
 
 
 def _ref_relief_callout(adapter: Any, top: Any) -> str:
-    """The two reference-hole reliefs' native 2X callout, on the right one."""
-    label = "reference-hole reliefs"
+    """The three #47 reliefs' native 3X callout, on the one right of the hub."""
+    label = "#47 reliefs"
     display, resolved = _hole_callout(
         adapter,
         top,
