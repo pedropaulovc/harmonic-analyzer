@@ -371,6 +371,12 @@ def _tip_runs(
     """The outline round each tip, in the cutter's way, where its centre is
     ``reach`` or more along X from the hub: the +X tip, then the -X one."""
     bottom, face_pos, land_pos, top, land_neg, face_neg = elements
+    ends = [abs(a[k][0] - hub_x) for a in (bottom, top) for k in ("start", "end")]
+    # A cutter radius short of the arcs' ends, so both ends lie on the arcs.
+    if not 0 < reach < min(ends) - offset:
+        raise ValueError(
+            f"the tip passes start {reach:g} from the hub, off the outline's arcs"
+        )
 
     def cut_at(element: dict[str, Any], x: float, grow: float) -> list[float]:
         """The arc's point whose offset cutter centre stands at ``x``."""
@@ -646,7 +652,13 @@ def context(
         )
 
     outline_rpm, outline_feed, outline_flutes = _setting(plan, shop, "outline rough")
-    for name in ("outline finish", "outline through", "fence sliver", "front sliver"):
+    for name in (
+        "outline tips",
+        "outline finish",
+        "outline through",
+        "fence sliver",
+        "front sliver",
+    ):
         if _setting(plan, shop, name) != (outline_rpm, outline_feed, outline_flutes):
             raise ValueError(
                 f"'{name}' runs at another setting than 'outline rough': one job, one speed"
@@ -690,7 +702,8 @@ def context(
         (rough_levels[0], skin, r + finish_stock),
         (skin, through, r),
     ]
-    over_bushing = top4_max + p["bushing_stack_height_mm"] + SAFE_MM
+    flange_top = top4_max + p["bushing_stack_height_mm"]
+    clear4 = flange_top + SAFE_MM
     tips = []
     for start, final, offset in laps:
         z = (start + final) / 2
@@ -698,13 +711,13 @@ def context(
         for run in _tip_runs(elements, hub_x, tips_from, offset):
             begin, *feeds = _offset_run(run, offset)
             gcode += [
-                f"G0 Z{over_bushing:.4f}",
+                f"G0 Z{clear4:.4f}",
                 f"G0 {begin}",
                 f"G0 Z{top4 + SAFE_MM:.4f}",
                 f"G1 Z{z:.4f} F{{plunge}}",
                 *feeds,
             ]
-        gcode.append(f"G0 Z{over_bushing:.4f}")
+        gcode.append(f"G0 Z{clear4:.4f}")
         tips.append({"z": z, "offset": offset, "gcode": gcode})
     tip_max = _cut(plan, "outline tips", "axial_doc_mm")
     deepest_tip = max(
@@ -753,8 +766,6 @@ def context(
         raise ValueError(
             f"the outline passes {nearest:.3f} from the hub, inside the bushing flange's {keep:.3f}"
         )
-    flange_top = top4_max + p["bushing_stack_height_mm"]
-    clear4 = flange_top + SAFE_MM
 
     # Fence sliver: under each tip the rough slot leaves a strip of blank
     # against the fence narrower than the plan's sliver_width_min_mm. In each

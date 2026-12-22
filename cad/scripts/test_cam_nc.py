@@ -1106,13 +1106,19 @@ def test_a_pass_with_an_x_range_runs_round_that_end_only_and_before_its_lap(tmp_
         {"offset": 1.0, "levels": [-1.0]},
     ]
 
-    def found(text: str) -> list[str]:
+    def found(text: str, tol: float | None = None) -> list[str]:
         program = _program(tmp_path, "G0 X5 Y-1 Z5\n" + text)
-        return [
-            f.detail for f in _gcode.check_outline(program, _OUTLINE, passes, 0.0)
-        ]
+        outline = [e | {"tol": tol or e["tol"]} for e in _OUTLINE]
+        return [f.detail for f in _gcode.check_outline(program, outline, passes, 0.0)]
 
     assert found(end + lap) == []
+    # A tight band: the entry point itself is cut, and the arc's part under
+    # the last cutter centre is the pass's end; a late entry leaves a patch.
+    assert found(end + lap, 0.02) == []
+    assert any(
+        "bottom at X" in d
+        for d in found(end.replace("G0 X8 Y-1", "G0 X9.5 Y-1") + lap, 0.02)
+    )
     # The end pass left out, cut after its lap, or run round the whole part.
     assert any("uncut at Z-0.500" in d for d in found(lap))
     assert any("after a later pass" in d for d in found(lap + end))

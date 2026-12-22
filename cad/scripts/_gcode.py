@@ -1863,8 +1863,26 @@ def check_outline(
     # What a declared cut finds, by kind, each with its points.
     wrong: dict[str, list[str]] = {}
     cell = farthest + max(e["tol"] for e in elements) + _SAMPLE_MM
+    run_end: Point | None = None
     for m in moves:
         previous = m.start
+        # A run's first point is cut too, though _xy_points leaves it out.
+        if run_end is None or math.dist(run_end, m.start) > _TOL_MM:
+            distance, _tangent, element = min(
+                ((*_element_distance(e, m.start), e) for e in elements),
+                key=lambda item: item[0],
+            )
+            level = next((z for z in levels if _close(m.start[2], z)), None)
+            key = (int(m.start[0] // cell), int(m.start[1] // cell))
+            for k, p in enumerate(passes):
+                if (
+                    level is not None
+                    and at(level, p["levels"])
+                    and abs(distance - p["offset"]) <= element["tol"]
+                    and spans(p, m.start[0])
+                ):
+                    grids.setdefault((k, level), {}).setdefault(key, []).append(m.start[:2])
+        run_end = m.end
         for point in _xy_points(m):
             nearest = [(*_element_distance(e, point), e) for e in elements]
             distance, tangent, element = min(nearest, key=lambda item: item[0])
@@ -1944,6 +1962,17 @@ def check_outline(
         _report(findings, name, what, items, check="cut")
     _report(findings, name, "points of a pass cut after a later pass", late)
     samples = [(e, s) for e in elements for s in _element_samples(e, 1.0)]
+
+    def reached(p: dict, element: dict, s: Point) -> bool:
+        """Whether pass ``p`` cuts outline point ``s``: its ``x`` ranges limit
+        the cutter's centre, which stands the offset off ``s`` along the
+        normal."""
+        _distance, tangent = _element_distance(element, s)
+        if tangent is None:
+            return spans(p, s[0])
+        along = p["offset"] * tangent[1] / math.hypot(*tangent)
+        return spans(p, s[0] - along) and spans(p, s[0] + along)
+
     for k, p in enumerate(passes):
         reach = p["offset"]
         for z in p["levels"]:
@@ -1951,7 +1980,7 @@ def check_outline(
             excused = [t for t in tabs if z < t["top"] - _TOL_MM]
             uncovered = []
             for element, s in samples:
-                if not spans(p, s[0]) or any(inside(t, s) for t in excused):
+                if not reached(p, element, s) or any(inside(t, s) for t in excused):
                     continue
                 limit = reach + element["tol"]
                 cx, cy = int(s[0] // cell), int(s[1] // cell)
