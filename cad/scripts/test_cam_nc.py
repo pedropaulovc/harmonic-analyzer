@@ -1092,6 +1092,51 @@ def test_outline_passes_hold_their_offset_direction_levels_and_coverage(tmp_path
     assert any("uncut at Z-2.000" in d for d in stray)
 
 
+def test_a_pass_with_an_x_range_runs_round_that_end_only_and_before_its_lap(tmp_path):
+    nx, ny = _N
+    end_y = -20 + math.sqrt((math.hypot(5.0, 30.0) + 1) ** 2 - 9)
+    end = (
+        "G0 X8 Y-1\nG1 Z-0.5 F100\nG1 X10 Y-1\nG3 X11 Y0 I0 J1\nG1 X11 Y10\n"
+        f"G3 X{10 + nx:.4f} Y{10 + ny:.4f} I-1 J0\n"
+        f"G3 X8 Y{end_y:.4f} I{-5 - nx:.4f} J{-30 - ny:.4f}\nG0 Z5\n"
+    )
+    lap = "G0 X5 Y-1\n" + _loop(-1.0) + "G0 Z5\n"
+    passes = [
+        {"offset": 1.0, "levels": [-0.5], "x": [(8.0, math.inf)]},
+        {"offset": 1.0, "levels": [-1.0]},
+    ]
+
+    def found(text: str, tol: float | None = None) -> list[str]:
+        program = _program(tmp_path, "G0 X5 Y-1 Z5\n" + text)
+        outline = [e | {"tol": tol or e["tol"]} for e in _OUTLINE]
+        return [f.detail for f in _gcode.check_outline(program, outline, passes, 0.0)]
+
+    assert found(end + lap) == []
+    # A tight band: the entry point itself is cut, and the arc's part under
+    # the last cutter centre is the pass's end; a late entry leaves a patch.
+    assert found(end + lap, 0.02) == []
+    assert any(
+        "bottom at X" in d
+        for d in found(end.replace("G0 X8 Y-1", "G0 X9.5 Y-1") + lap, 0.02)
+    )
+    # An entry before the range starts, by less than a sampling step.
+    assert any(
+        "off every pass offset" in d
+        for d in found(end.replace("G0 X8 Y-1", "G0 X7.9 Y-1") + lap)
+    )
+    # The end wall, the cutter's centre within the range beside it, left out.
+    skip = end.replace("G1 X11 Y10\n", "G0 Z5\nG0 X11 Y10\nG1 Z-0.5\n")
+    assert skip != end
+    assert any("right at X10.000" in d for d in found(skip + lap))
+    # The end pass left out, cut after its lap, or run round the whole part.
+    assert any("uncut at Z-0.500" in d for d in found(lap))
+    assert any("after a later pass" in d for d in found(lap + end))
+    assert any(
+        "off every pass offset" in d
+        for d in found("G0 X5 Y-1\n" + _loop(-0.5) + "G0 Z5\n" + lap)
+    )
+
+
 def test_an_outline_within_circles_skips_other_work_in_its_tool_section(tmp_path):
     good = "G0 X5 Y-1 Z5\n" + _loop(-1.0) + _loop(-2.0) + "G0 Z5\n"
     # A face pass along -X at a level of its own, 30 mm off, before the
