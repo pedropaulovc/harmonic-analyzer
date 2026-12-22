@@ -1,5 +1,6 @@
 """Zigzag face passes across a stock's Y extent, laid out for the end mill's
-flat end.
+flat end (:func:`stations`), and the lanes of a step beside a wall
+(:func:`wall_lanes`).
 
 An end mill's end is flat only inside its corner: a .020 in × 45° chamfer
 (the 1/2 in Haas 03-0060 most recipes face with) stops it .508 mm in from
@@ -126,3 +127,17 @@ def stations(
             cs = layout(n, high)
         return [round(c, 3) + 0.0 for c in cs]
     raise ValueError(f"no face layout for Y{list(y)}, radius {radius}, corner {corner}, step {max_step}")
+
+
+def wall_lanes(raw: float, last: float, radius: float, max_step: float) -> list[float]:
+    """Cutter-centre Xs of a step's zigzag passes along Y, from the stock's
+    raw end ``raw`` to the lane ``last`` beside the wall, evenly spaced, no
+    bite over ``max_step``. Passes parallel to the wall turn off both ends of
+    it, in air; passes run up to the wall step over along it, the cutter
+    turning in the corner. Their number is even, so a level ends on the side
+    it began and the first and last passes run opposite ways."""
+    toward = math.copysign(1.0, last - raw)
+    start = raw - toward * radius
+    count = math.ceil(abs(last - start) / max_step - 1e-9)
+    count += count % 2
+    return [round(start + (last - start) * k / count, 3) + 0.0 for k in range(1, count + 1)]

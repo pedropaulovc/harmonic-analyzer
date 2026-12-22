@@ -1,43 +1,45 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 400" font-family="sans-serif" font-size="13">
-  <!-- Setup 7. Hand picture at 8 px/mm, looking at the moving jaw (its outline only: the jaw tops, 6.845 mm over the parallels, lying_grip_mm). The part I down on the 1-1/2 in parallels, the seat at X0 on the left, the arch to the right (apex 1.380 from the seat), 18.542 I to O (inboard_level_mm), the arch and the bore cut in Setup 6. ch-pivot-bracket-06-step's first cut: the foot end faced down to Z 17.780 (the foot end, .7000) on the pass at Y -6.223 (W to E 0 to -16.256), fed +X; drawn at X 20.0. The passes at Y +2.159, -2.032 and -17.407 (the end mill's flat end 8.001 past W and 6.993 past E) and the step's levels after it (step_level_mm 1.2065 each, to the outboard face Z 8.128, the last pass's edge on the foot top X 6.096) are not drawn; the step's waste is hatched. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
+  <!-- Setup 7. Hand picture at 8 px/mm, looking at the moving jaw (its outline only: the jaw tops, 6.845 mm over the parallels, lying_grip_mm). The part I down on the 1-1/2 in parallels, the seat at X0 on the right, the arch to the left (apex 1.380 from the seat), 18.542 I to O (inboard_level_mm), the arch and the bore cut in Setup 6. ch-pivot-bracket-06-step's first cut: the foot end faced down to Z 17.780 (the foot end, .7000) on the pass at Y -6.223 (E to W 0 to -16.256), fed -X; drawn at X -20.0. The other foot-end passes and the step's levels after it (step_level_mm 1.2065 each, to the outboard face Z 8.128, passes across the jaws, the wall pass's edge on the foot top X -6.096) are not drawn; the step's waste is hatched. The 1/2 in end mill to scale (face_cutter_dia_mm 12.7), its square end drawn as the near half of the end face, 12 % deep; drawn short to a break line, 1.43 in out of the Weldon holder (half_mill_projection_mm 36.32; the holder is not drawn). -->
   <rect class="paper" x="0" y="0" width="760" height="400"/>
   <text class="title" x="20" y="24">{{setup.foot-end-l-step}}, ch-pivot-bracket-06-step faces the foot end, from the front (8 px/mm)</text>
-  <rect class="fixture-support" x="106" y="330" width="344.42" height="5"/>
-  <path class="part-kept" d="M130 330L345.39 330L345.39 330L410.42 330L410.42 264.98L178.77 264.98L178.77 187.76L130 187.76Z"/>
-  <rect class="part-removed" x="130" y="181.66" width="280.42" height="6.10"/>
-  <rect class="part-removed" x="178.77" y="187.76" width="231.65" height="77.22"/>
-  <rect class="holes" x="305.49" y="264.98" width="52.22" height="65.02"/>
-  <rect class="holes" x="130" y="210.11" width="48.77" height="36.58"/>
-  <line class="active-face" x1="130" y1="187.76" x2="178.77" y2="187.76"/>
-  <line class="active-face" x1="178.77" y1="187.76" x2="178.77" y2="264.98"/>
-  <line class="active-face" x1="178.77" y1="264.98" x2="410.42" y2="264.98"/>
-  <line class="hidden" x1="106" y1="275.24" x2="450.42" y2="275.24"/>
-  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 76.2 px at 8 px/mm) from the left, between the jaws behind the moving jaw, its top 10.35 over the parallels (inside stop_rod_top_min/max_mm 9.525-11.176), its end on the seat at X0; drawn short to a break line. -->
-  <path class="stop-rod" d="M60 247.2L121 247.2A9 38.1 0 0 1 121 323.4L60 323.4L55 310.7L65 298L55 285.3L65 272.6L55 259.9Z"/>
-  <line class="leader" x1="70" y1="360" x2="88" y2="320"/>
-  <circle class="leader-dot" cx="88" cy="320" r="2"/>
-  <text class="label" x="20" y="374">work stop rod, moved back</text>
-  <text class="label" x="20" y="390">to the seat (left end)</text>
-  <path class="cutter" d="M340.8 175.57L340.8 44L336.89 47L332.98 44L329.08 47L325.17 44L321.26 47L317.35 44L313.45 47L309.54 44L305.63 47L301.72 44L297.82 47L293.91 44L290 47L286.09 44L282.18 47L278.28 44L274.37 47L270.46 44L266.55 47L262.65 44L258.74 47L254.83 44L250.92 47L247.02 44L243.11 47L239.2 44L239.2 175.57A50.8 12.19 0 0 0 340.8 175.57Z"/>
-  <line class="arrow" x1="350" y1="70" x2="390" y2="70"/>
-  <circle class="datum" cx="130" cy="330" r="3.5"/>
-  <text class="label" x="398" y="74">the 1/2 in end mill on the foot end's level, fed +X:</text>
-  <text class="label" x="398" y="90">first the foot end across the whole part, then the step</text>
-  <text class="label" x="398" y="106">in levels of {{process.step_level_mm:in.3dot}} down to the ear</text>
-  <text class="label" x="426.42" y="191.76">foot end Z {{cad.foot_end_length_mm:in.4dot}}</text>
-  <text class="label" x="426.42" y="268.98">outboard face Z {{cad.outboard_face_thickness_mm:in.4dot}}</text>
-  <text class="label" x="426.42" y="287.24">jaw tops (the moving jaw, in front)</text>
-  <line class="leader" x1="422.42" y1="242" x2="178.77" y2="242"/>
-  <circle class="leader-dot" cx="178.77" cy="242" r="2"/>
-  <text class="label" x="426.42" y="246">foot top X {{cad.foot_top_height_mm:in.3dot}}: the step's wall</text>
-  <line class="leader" x1="422.42" y1="306" x2="337.6" y2="306"/>
-  <circle class="leader-dot" cx="337.6" cy="306" r="2"/>
-  <text class="label" x="426.42" y="310">bore ({{setup.arch-bore}})</text>
-  <line class="leader" x1="110" y1="228.4" x2="154" y2="228.4"/>
-  <circle class="leader-dot" cx="154" cy="228.4" r="2"/>
-  <text class="label" x="106" y="232.4" text-anchor="end">hold-down hole</text>
-  <text class="datum-label" x="138" y="352">X0 the seat; Z0 the parallels' top (I); parallels as in {{setup.arch-bore}}</text>
-  <line class="leader" x1="395" y1="318" x2="456" y2="328"/>
-  <circle class="leader-dot" cx="395" cy="318" r="2"/>
-  <text class="datum-label" x="460" y="334">Y0 (W, the fixed jaw, behind)</text>
+  <rect class="fixture-support" x="149.58" y="330" width="344.42" height="5"/>
+  <path class="part-kept" d="M470 330L189.58 330L189.58 264.98L421.23 264.98L421.23 187.76L470 187.76Z"/>
+  <rect class="part-removed" x="189.58" y="181.66" width="280.42" height="6.10"/>
+  <rect class="part-removed" x="189.58" y="187.76" width="231.65" height="77.22"/>
+  <rect class="holes" x="242.29" y="264.98" width="52.22" height="65.02"/>
+  <rect class="holes" x="421.23" y="210.11" width="48.77" height="36.58"/>
+  <line class="active-face" x1="421.23" y1="187.76" x2="470" y2="187.76"/>
+  <line class="active-face" x1="421.23" y1="187.76" x2="421.23" y2="264.98"/>
+  <line class="active-face" x1="189.58" y1="264.98" x2="421.23" y2="264.98"/>
+  <line class="hidden" x1="149.58" y1="275.24" x2="494" y2="275.24"/>
+  <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 76.2 px at 8 px/mm) from the right, between the jaws behind the moving jaw, its top 10.35 over the parallels (inside stop_rod_top_min/max_mm 9.525-11.176), its end on the seat at X0; drawn short to a break line. -->
+  <path class="stop-rod" d="M540 247.2L479 247.2A9 38.1 0 0 0 479 323.4L540 323.4L545 310.7L535 298L545 285.3L535 272.6L545 259.9Z"/>
+  <line class="leader" x1="552" y1="348" x2="520" y2="312"/>
+  <circle class="leader-dot" cx="520" cy="312" r="2"/>
+  <text class="label" x="556" y="348">work stop rod, left on the</text>
+  <text class="label" x="556" y="364">seat from {{setup.arch-bore}}</text>
+  <path class="cutter" d="M360.8 175.57L360.8 44L356.89 47L352.98 44L349.08 47L345.17 44L341.26 47L337.35 44L333.45 47L329.54 44L325.63 47L321.72 44L317.82 47L313.91 44L310 47L306.09 44L302.18 47L298.28 44L294.37 47L290.46 44L286.55 47L282.65 44L278.74 47L274.83 44L270.92 47L267.02 44L263.11 47L259.2 44L259.2 175.57A50.8 12.19 0 0 0 360.8 175.57Z"/>
+  <line class="arrow" x1="250" y1="70" x2="210" y2="70"/>
+  <circle class="datum" cx="470" cy="330" r="3.5"/>
+  <text class="label" x="378" y="74">the 1/2 in end mill on the foot end's level, fed −X:</text>
+  <text class="label" x="378" y="90">first the foot end across the whole part, then the step</text>
+  <text class="label" x="378" y="106">in levels of {{process.step_level_mm:in.3dot}} down to the ear, passes across the jaws</text>
+  <text class="label" x="486" y="191.76">foot end Z {{cad.foot_end_length_mm:in.4dot}}</text>
+  <text class="label" x="173" y="268.98" text-anchor="end">outboard face Z {{cad.outboard_face_thickness_mm:in.4dot}}</text>
+  <text class="label" x="142" y="287.24" text-anchor="end">jaw tops (in front)</text>
+  <line class="leader" x1="552" y1="242" x2="421.23" y2="242"/>
+  <circle class="leader-dot" cx="421.23" cy="242" r="2"/>
+  <text class="label" x="556" y="248">foot top X −{{cad.foot_top_height_mm:in.3dot}}:</text>
+  <text class="label" x="556" y="264">the step's wall</text>
+  <line class="leader" x1="177" y1="306" x2="262" y2="306"/>
+  <circle class="leader-dot" cx="262" cy="306" r="2"/>
+  <text class="label" x="173" y="310" text-anchor="end">bore ({{setup.arch-bore}})</text>
+  <line class="leader" x1="552" y1="224" x2="446" y2="228.4"/>
+  <circle class="leader-dot" cx="446" cy="228.4" r="2"/>
+  <text class="label" x="556" y="228">hold-down hole</text>
+  <text class="datum-label" x="462" y="372" text-anchor="end">X0 the seat; Z0 the parallels' top (I); parallels as in {{setup.arch-bore}}</text>
+  <line class="leader" x1="122" y1="332" x2="205" y2="318"/>
+  <circle class="leader-dot" cx="205" cy="318" r="2"/>
+  <text class="datum-label" x="20" y="336">Y0 (E, the fixed</text>
+  <text class="datum-label" x="20" y="352">jaw, behind)</text>
 </svg>

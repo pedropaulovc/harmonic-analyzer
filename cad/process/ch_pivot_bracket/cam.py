@@ -43,8 +43,8 @@ the bore; ch-pivot-bracket-08-apex-tap is the hand-tap stop.
 Work stop (owner ruling 2026-11-24, on the sh_column_clamp sheet: "Yes,
 use the work stop for X0"): in every cutting setup the owned work stop's rod
 lies between the jaws against the face X0 names (the blank's left end in
-Setups 2-4, I on the left in Setup 5, the seat on the right in Setup 6 and
-on the left in Setup 7, I on the right in Setup 8), so the second blank
+Setups 2-4, I on the left in Setup 5, the seat on the right in Setups 6-7,
+I on the right in Setup 8), so the second blank
 takes no X0 touch-off. The rod is a keep-out of every cutting program, with
 the plan's clearance above its highest top (``_stop_rod``).
 
@@ -54,7 +54,8 @@ Work frames (G54), each set in its setup:
 - ch-pivot-bracket-03-width: X0 the blank's left end, Y0 the fixed jaw (I), Z0 the parallels (W).
 - ch-pivot-bracket-04-seat: X0 I, Y0 the fixed jaw (W), Z0 the faced seat.
 - ch-pivot-bracket-05-arch-bore: X0 the seat (the right end, the part to -X), Y0 W, Z0 the parallels.
-- ch-pivot-bracket-06-step: X0 the seat (the left end), Y0 W, Z0 the parallels (I).
+- ch-pivot-bracket-06-step: X0 the seat (the right end, the part to -X), Y0 the fixed jaw (E), Z0 the
+  parallels (I).
 - ch-pivot-bracket-07-apex to ch-pivot-bracket-08-apex-tap: X0 I (the right side, the part to -X), Y0 W, Z0 the
   parallels (the seat).
 
@@ -370,9 +371,7 @@ def _face(
     """Zigzag faces at ``levels``: at each, one X pass per Y in ``ys``
     from the cutter-centre end ``x[0]`` (beside the part: every plunge, level
     change and return is there) to ``x[1]`` and back, alternating direction.
-    With ``x[1]`` inside the part (a step's wall) each stepover there cuts
-    along the wall; the passes are even in number, so every level ends back
-    at ``x[0]``."""
+    ``x[1]`` is beyond the part's other end, so every stepover is in air."""
     clear = _r(top + CLEAR_MM)
     x0, x1 = _r(x[0]), _r(x[1])
     lines = [
@@ -829,7 +828,7 @@ def context(
         "width": _frame([west, top_max, inboard], [0, 0, -1], [1, 0, 0]),
         "seat": _frame([west, 0.0, inboard], [-1, 0, 0], [0, -1, 0]),
         "arch": _frame([west, 0.0, raw_foot], [-1, 0, 0], [0, 0, -1]),
-        "step": _frame([west, 0.0, inboard], [-1, 0, 0], [0, 0, 1]),
+        "step": _frame([-west, 0.0, inboard], [1, 0, 0], [0, 0, 1]),
         "apex": _frame([west, 0.0, inboard], [-1, 0, 0], [0, 1, 0]),
     }
     stocks = {
@@ -838,7 +837,7 @@ def context(
         "width": ((0.0, blank_max), (-inboard_level, 0.0), (0.0, west_level)),
         "seat": ((0.0, inboard_level), (-width, 0.0), (-top_max, seat_skim)),
         "arch": ((-top_max, 0.0), (-width, 0.0), (0.0, inboard_level)),
-        "step": ((0.0, top_max), (-width, 0.0), (0.0, inboard_level)),
+        "step": ((-top_max, 0.0), (-width, 0.0), (0.0, inboard_level)),
         "apex": ((-length, 0.0), (-width, 0.0), (0.0, height)),
     }
 
@@ -855,7 +854,7 @@ def context(
         ("inboard", [west, top_max, inboard], [0.0, 0.0, inboard_level]),
         ("seat", [west, 0.0, inboard], [0.0, 0.0, 0.0]),
         ("arch", [west, 0.0, inboard], [0.0, 0.0, inboard_level]),
-        ("step", [-west, foot_top, inboard + length], [foot_top, -width, length]),
+        ("step", [west, foot_top, inboard + length], [-foot_top, -width, length]),
         ("apex", [west, height, inboard], [0.0, 0.0, height]),
     ):
         if not all(_close(a, b) for a, b in zip(_to(frames[key], point), want)):
@@ -905,41 +904,32 @@ def context(
     _agree(plan, "seat_stepover_mm", _bite((-width, 0.0), seat_ys, r))
     width_ys = stations((-width, 0.0), step_max)
     blank_x = run((0.0, blank_max))
-    # The step: X passes from beside the far end to the foot top's station
-    # (the cutter's edge on it) and back; their stepovers at the wall sweep
-    # it between pairs of stations. The facing stations, the last moved onto
-    # E's line: the first pair's stepover starts beyond W and the last
-    # pair's ends on E, so the stepovers sweep the wall to both edges and
-    # leave only scallops between the pairs, which one full-depth wall pass
-    # along -Y (climb) takes off.
-    wall_x = foot_top + r
-    far_x = top_max + r + APPROACH_MM
-    step_ys = [*width_ys[:-1], _r(-width)]
-    if len(step_ys) % 2:
-        raise ValueError("an odd number of step passes ends a level at the wall")
-    if step_ys[0] < 0 or step_ys[-2] - r + width > step_max + 1e-9:
-        raise ValueError("the step's stations leave W unswept or overload the E pass")
-    gap = max(step_ys[k] - step_ys[k + 1] for k in range(1, len(step_ys) - 1, 2))
-    scallop = r - math.sqrt(r**2 - (gap / 2) ** 2)
-    _agree(plan, "wall_finish_woc_mm", scallop)
+    # The step: zigzag passes along Y, parallel to the foot top's wall, from
+    # the far end to wall_finish_woc_mm off it; every turn is in air beside
+    # the part. One full-depth pass along +Y (climb) then takes the wall.
+    wall_x = -(foot_top + r)
+    far_x = -(top_max + r + APPROACH_MM)
+    step_xs = _cam_face.wall_lanes(
+        -top_max, wall_x - p["wall_finish_woc_mm"], r, step_max
+    )
     for name, axial, woc in (("step wall", length - ear, p["wall_finish_woc_mm"]),):
         if not (
             math.isclose(_cut(plan, name, "axial_doc_mm"), axial, abs_tol=1e-3)
             and math.isclose(_cut(plan, name, "radial_woc_mm"), woc, abs_tol=1e-6)
         ):
             raise ValueError(f"'{name}' depth or width is not the recipe's")
-    wall_y = (_r(r + APPROACH_MM), _r(-width - r - APPROACH_MM))
+    side_y = (_r(-width - r - APPROACH_MM), _r(r + APPROACH_MM))
     step_lines = _step_lines(
         length,
         inboard_level,
         ear,
         step_levels,
         width_ys,
-        step_ys,
+        step_xs,
         r,
         far_x,
         wall_x,
-        wall_y,
+        side_y,
     )
 
     # Arch outline (machine XY of the arch frame, climb: round the outside
@@ -1220,8 +1210,8 @@ def context(
         + parallels(-(blank_min - seat_skim), (0.0, inboard_level), (-width, 0.0)),
         "arch": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
         + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
-        "step": jaws(lying_grip, lying, (-width, 0.0))
-        + parallels(0.0, lying, (-width, 0.0)),
+        "step": jaws(lying_grip, (-blank_max, 0.0), (-width, 0.0))
+        + parallels(0.0, (-blank_max, 0.0), (-width, 0.0)),
         "apex": jaws(upright_grip, (-length, 0.0), (-width, 0.0))
         + parallels(0.0, (-length, 0.0), (-width, 0.0)),
     }
@@ -1233,7 +1223,7 @@ def context(
     keep["width"].append(_stop_rod(p, -1, (-inboard_level, 0.0), -width_step))
     keep["seat"].append(_stop_rod(p, -1, (-width, 0.0), -(blank_min - seat_skim)))
     keep["arch"].append(_stop_rod(p, 1, (-width, 0.0)))
-    keep["step"].append(_stop_rod(p, -1, (-width, 0.0)))
+    keep["step"].append(_stop_rod(p, 1, (-width, 0.0)))
     keep["apex"].append(_stop_rod(p, 1, (-width, 0.0)))
 
     tn = numbers
@@ -1400,7 +1390,7 @@ def context(
     name = "ch-pivot-bracket-06-step"
     floor_points = [
         [_r(x), _r(y)]
-        for x in (foot_top + 0.1, (foot_top + top_max) / 2, top_max)
+        for x in (-foot_top - 0.1, -(foot_top + top_max) / 2, -top_max)
         for y in (-width, -width / 2, 0.0)
     ]
     expect += [
@@ -1415,13 +1405,40 @@ def context(
         *[
             [name, check, kwargs]
             for check, kwargs in face_checks(
-                [length, *step_levels],
+                [length],
                 inboard_level,
                 (-width, 0.0),
-                top_max - foot_top - r,
+                top_max,
                 "step",
                 step_max,
             )
+        ],
+        # The step's passes, and nothing but air at their turns.
+        [
+            name,
+            "engagement",
+            {
+                "stock": stocks["step"],
+                "radius": r,
+                "max_radial": step_max,
+                "max_axial": p["step_level_mm"],
+                "z": [_r(z) for z in step_levels],
+                "window": [[step_xs[0], step_xs[-1]], list(side_y)],
+            },
+        ],
+        *[
+            [
+                name,
+                "engagement",
+                {
+                    "stock": stocks["step"],
+                    "radius": r,
+                    "max_radial": 0.0,
+                    "z": [_r(z) for z in step_levels],
+                    "window": [[step_xs[0], step_xs[-1]], [y, y]],
+                },
+            ]
+            for y in side_y
         ],
         [name, "cleared", {"points": floor_points, "radius": r, "z": _r(ear)}],
         [
@@ -1430,15 +1447,14 @@ def context(
             {
                 "axis": "X",
                 "final": _r(wall_x),
-                "raw": _r(wall_x + p["wall_finish_woc_mm"]),
+                "raw": _r(wall_x - p["wall_finish_woc_mm"]),
                 "max_step": p["wall_finish_woc_mm"],
-                "direction": -1.0,
+                "direction": 1.0,
                 "span": width,
                 "below_z": length,
             },
         ],
-        # What the wall pass really meets: the scallops only, climb, E's and
-        # W's edges included (stations alone cannot show the edges).
+        # What the wall pass really meets: the stock left on the wall, climb.
         [
             name,
             "engagement",
@@ -1447,7 +1463,7 @@ def context(
                 "radius": r,
                 "max_radial": p["wall_finish_woc_mm"],
                 "z": _r(ear),
-                "window": [[_r(wall_x), _r(wall_x)], [wall_y[1], wall_y[0]]],
+                "window": [[_r(wall_x), _r(wall_x)], list(side_y)],
                 "min_length": width,
                 "cut": "climb",
             },
@@ -1526,29 +1542,41 @@ def _step_lines(
     ear: float,
     levels: list[float],
     ys: list[float],
-    step_ys: list[float],
+    step_xs: list[float],
     radius: float,
     far_x: float,
     wall_x: float,
-    wall_y: tuple[float, float],
+    side_y: tuple[float, float],
 ) -> list[str]:
     """ch-pivot-bracket-06-step: the foot end faced at ``length`` across the whole part (X passes
     from beside the seat at the facing stations ``ys``), then the step's
-    ``levels``, each in X passes at ``step_ys`` from beside the far end to the
-    wall station and back, then one full-depth wall pass from beside W along
-    -Y (climb: the wall on the cutter's right) to beside E. Every plunge and
-    level change is beside the part; the moves between them are G0 above the
-    stock top ``section``."""
-    foot = _face([length], section, (-radius - APPROACH_MM, far_x), ys)
-    step = _face(levels, section, (far_x, wall_x), step_ys)
+    ``levels``, each in Y passes at ``step_xs`` from the far end to beside the
+    wall, then one full-depth wall pass along +Y (climb: the wall on the
+    cutter's right). Every plunge, turn and level change is beside the part;
+    the moves between them are G0 above the stock top ``section``."""
     clear = _r(section + CLEAR_MM)
+    safe = _r(section + SAFE_MM)
+    near, far = side_y
+    lines = [
+        *_face([length], section, (radius + APPROACH_MM, far_x), ys),
+        f"G0 X{step_xs[0]:.3f} Y{far:.3f}",
+        f"G0 Z{safe:.3f}",
+    ]
+    for n, z in enumerate(levels):
+        if n:
+            lines.append(f"G1 X{step_xs[0]:.3f} F{{feed}}")
+        lines.append(f"G1 Z{_r(z):.3f} F{{feed}}")
+        for k, x in enumerate(step_xs):
+            if k:
+                lines.append(f"G1 X{x:.3f} F{{feed}}")
+            lines.append(f"G1 Y{far if k % 2 else near:.3f} F{{feed}}")
     return [
-        *foot,
-        *step[1:],
-        f"G0 X{_r(wall_x):.3f} Y{wall_y[0]:.3f}",
-        f"G0 Z{_r(section + SAFE_MM):.3f}",
+        *lines,
+        f"G0 Z{clear:.3f}",
+        f"G0 X{_r(wall_x):.3f} Y{near:.3f}",
+        f"G0 Z{safe:.3f}",
         f"G1 Z{_r(ear):.3f} F{{feed}}",
-        f"G1 Y{wall_y[1]:.3f} F{{feed}}",
+        f"G1 Y{far:.3f} F{{feed}}",
         f"G0 Z{clear:.3f}",
     ]
 
