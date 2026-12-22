@@ -33,6 +33,6 @@
   <text class="label" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
   <circle class="leader-dot" cx="331.75" cy="104.75" r="2.2"/>
   <line class="leader" x1="331.75" y1="104.75" x2="538.8" y2="60"/>
-  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
-  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8</text>
+  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8</text>
 </svg>

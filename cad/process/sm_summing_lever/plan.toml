@@ -410,11 +410,12 @@ beam = "other"
 
 [[setups.operations]]
 id = "check-blank"
-instruction = "Calipers the blank's thickness at both ends and the middle, its width at both ends and its length; write w, the average of the two widths, and the length L on the sheet ({{setup.side-a-rough-finish}} zeroes from them). Mark A on the flatter wide face, P on the straighter long edge and E on one end, marking fluid."
-inspection = "Thickness {{process.gate_thickness_min_mm:in.2f}}–{{process.gate_thickness_max_mm:in.2f}} and width {{process.gate_width_min_mm:in.2f}}–{{process.gate_width_max_mm:in.2f}} at every reading. If any reading is outside: the body cannot clean up or the vise cannot hold the blank; it goes back to the supplier unused."
+instruction = "Calipers the blank's thickness at both ends and the middle, its width at both ends; steel rule, its length; write w, the average of the two widths, and the length L on the sheet ({{setup.side-a-rough-finish}} zeroes from them). Mark A on the flatter wide face, P on the straighter long edge and E on one end, marking fluid."
+inspection = "Thickness {{process.gate_thickness_min_mm:in.2f}}–{{process.gate_thickness_max_mm:in.2f}} and width {{process.gate_width_min_mm:in.2f}}–{{process.gate_width_max_mm:in.2f}} at every reading; L {{process.blank_length_mm:in.2f}}–{{process.blank_length_max_mm:in.3f}}. If any reading is outside: the body or the X reference cannot clean up, or the vise cannot hold the blank; it goes back to the supplier unused."
 gauge_checks = [
   { gauge = "calipers", band_mm = ["{{process.gate_thickness_min_mm}}", "{{process.gate_thickness_max_mm}}"] },
   { gauge = "calipers", band_mm = ["{{process.gate_width_min_mm}}", "{{process.gate_width_max_mm}}"] },
+  { gauge = "combination-square-starrett-c11h-12", band_mm = ["{{process.blank_length_mm}}", "{{process.blank_length_max_mm}}"] },
 ]
 
 [[setups]]
@@ -495,7 +496,7 @@ uses = ["probe"]
 machine = "PM-30MV CNC, vise off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.70 from the middle rib at E, 3.90 at the far end, the strap running out past the blank's end, each stud at least {{process.clamp_stud_past_toe_min_mm:in.2f}} past its toe. Under the blank, each run up until it just bears, then locked: a small screw jack (.91 to 1.18 in) on a 1-2-3 block 2 in up under the middle and the other under the boss (3.00 from the axis away from P); under the plate near P, 1.10 toward P from the axis, the machinist's jack (3–4 in) 1.50 toward E from the middle and a jack screw (2-1/4 to 3-3/8 in) 1.50 toward the far end." # LMS 1268, HHIP 3901-0076, HHIP 3900-0070, HHIP 3900-0266
+holding = "Vise off. Two 1-2-3 blocks on the table, 3 in up, 1 in along X and 2 in along Y: one under each end block, its outer face .20 inside the blank's end, from .20 toward P to 1.80 away from the pivot axis. The blank on them A up, P toward the column. A step clamp (clamping kit: 3/8-16 stud in the T-slot, step blocks under the heel, the shortest stud that fills its nut) on each end block, its toe over the 1-2-3 block: centred 1.30 from the pivot axis away from P (on the end block's waste, clear of the body and of every cut), its inner edge 3.70 from the middle rib at E, 3.90 at the far end, the strap running out past the blank's end, each stud at least {{process.clamp_stud_past_toe_min_mm:in.2f}} past its toe. Under the blank, each run up until it just bears, then locked: a small screw jack (.91 to 1.18 in) on a 1-2-3 block 2 in up under the middle and the other under the boss (3.00 from the axis away from P); under the plate near P, 1.10 toward P from the axis, the machinist's jack (3–4 in) 1.50 toward E from the middle and a jack screw (2-1/4 to 3-3/8 in) 1.50 toward the far end." # LMS 1268, HHIP 3901-0076, HHIP 3900-0070, HHIP 3900-0266
 zero = { offset = "`G54`", x = "the middle rib's centre, +X toward E", y = "the pivot axis, +Y toward P", z = "A, .60 above the axis" }
 datum = "Programs sm-summing-lever-03 to -07."
 envelope = { x_span_mm = ["{{process.blank_length_max_mm}}", 12.7, 12.7], y_span_mm = ["{{process.gate_width_max_mm}}", 12.7, 12.7], work_top_mm = ["{{process.block_height_mm}}", "{{process.faced_thickness_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -0.254], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 63.5], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", 19.05] }
@@ -881,7 +882,7 @@ tool = "tap-6-32"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Blue-tape flag .44 from the #6-32 tap's point. Run sm-summing-lever-11-tap-01: `M6 T8`, the tap guide in the 1/2 in collet, spindle off; it ends Idle over spring hole 1 (E's end); -12 to -30 stand over holes 2 to 20. At each: tap in its hole, Z jogged down until the guide's point seats in the wrench; tap by hand, a half turn back each turn, until the flag meets the plate (full threads through it, side B's stock solid under it); jog up, back out, next file."
+instruction = "Blue-tape flag .44 from the #6-32 tap's point. Run sm-summing-lever-11-tap-01: `M6 T8`, the tap guide in the 1/2 in collet; it ends Idle over spring hole 1 (E's end); -12 to -30 stand over holes 2 to 20. At each: tap in its hole, Z jogged down until the guide's point seats in the wrench; tap by hand, a half turn back each turn, until the flag meets the plate (full threads through it, side B's stock solid under it); jog up, back out, next file."
 diagram = { file = "diagrams/tap.svg", alt = "To scale across, a section through a spring hole, A up: the plate on side B's stock, the #6-32 tap in the T-handle wrench with its tape flag, the tap guide in the 1/2 in collet, its point in the wrench's centre hole, spindle off." }
 feed = "by hand, T-handle tap wrench"
 
@@ -951,7 +952,7 @@ tool = "tap-10-24"
 drilling = "none"
 sizing = "other"
 fluid = "tap"
-instruction = "Run sm-summing-lever-31-tap-21: `M6 T8`, the tap guide, spindle off; it ends Idle over the boss's hole. Tap the boss #10-24 through by hand under the guide as {{op.tap-spring-holes}}, until full threads show below the boss; the jack beside it stays locked."
+instruction = "Run sm-summing-lever-31-tap-21: `M6 T8`, the tap guide; it ends Idle over the boss's hole. Tap the boss #10-24 through by hand under the guide as {{op.tap-spring-holes}}, until full threads show below the boss; the jack beside it stays locked."
 diagram = { file = "diagrams/tap-boss.svg", alt = "To scale across, a section through the boss, B up: the #10-24 tap in the T-handle wrench under the tap guide, the machinist's jack under the web beside the boss, clear of the hole's exit." }
 feed = "by hand, T-handle tap wrench"
 
