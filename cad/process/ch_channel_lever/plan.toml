@@ -471,6 +471,12 @@ id = "swabs"
 name = "Cotton swabs"
 ref = "cotton-swabs"
 
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges, 2 in long (.061-.500 minus sets)"
+ref = "pin-gauges-minus"
+description = "The first load's hole places: the largest that enters the bore, the pin hole and the spring hole"
+
 [[setups]]
 id = "saw-mic-blanks-spoil"
 machine_kind = "other"
@@ -515,7 +521,7 @@ feed = "saw arm lowered by hand"
 id = "side-b-face-pocket"
 machine_kind = "other"
 title = "Side B: face, pocket, bore and holes"
-uses = ["stone", "feeler", "probe", "work-stop"]
+uses = ["stone", "feeler", "probe", "work-stop", "pin-gauges"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -762,18 +768,24 @@ milling_cuts = [
 ]
 
 [[setups.operations]]
-id = "check-hole-places"
-instruction = "First load only, still clamped: each hole's place, a shank standing in it. Drill chuck out; the 3D probe in (console `M6 T99`)."
-inspection = "Pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}} and spring hole {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}} from the bore, on the blank against the fixed jaw: the #47 and #21 drills' shanks standing in the holes and the F drill's shank in the bore; the 3D probe touches each shank's left and right sides; each centre is the mean of its two X readings. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
-gauge_checks = [
-  { gauge = "mill-x-dro", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
-  { gauge = "mill-x-dro", band_mm = "{{cad.spring_hole_location_band_mm}}" },
-]
-[[setups.operations]]
 id = "deburr-face-b"
 instruction = "Every load, before the next: unclamp and lift the four out. Deburr face B with the two-grit stone (320 face) laid flat on it: both long edges and the pocket's and rings' edges, never rounding the faced hub. Keep the four together, in their order, for {{setup.side-a-pocket}}."
 inspection = "Each blank lies B down on the surface plate without rocking. Rocks: stone the burr again and recheck."
 gauge_checks = "other"
+
+# On the bench, not in the vise: the 3D probe's body meets a standing drill
+# before its ball reaches the shank, the spring hole has no floor there (it is
+# past the plate and the jaws), and the ball's 2 mm backoff does not fit in it.
+# The mean of outside and inside readings is the centre distance whatever the
+# pins' sizes. The spring hole is 6.892 from the bore, over the 6 in calipers'
+# range: it is read from the pin hole and the two distances added.
+[[setups.operations]]
+id = "check-hole-places"
+instruction = "First load only, the blank that was against the fixed jaw: stone the drills' burrs off face A, lay it B down on the surface plate and stand the largest 2 in gauge pin that enters in the bore, the pin hole and the spring hole. Calipers low on the pins, bore to pin hole, then pin hole to spring hole: read over the two pins, then between them with the inside jaws. The mean of the two readings is the distance between centres."
+inspection = "Bore to pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}}. Both distances added, the spring hole from the bore: {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}}. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
+]
 
 
 [[setups.operations]]
