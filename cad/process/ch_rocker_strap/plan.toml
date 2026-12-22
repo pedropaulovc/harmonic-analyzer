@@ -224,15 +224,15 @@ x_stop_tolerance_mm = 0.5
 drill_tip_z_mm = -4.0
 ream_tip_z_mm = -4.0
 # Under each of the three #47 holes the plate has a blind relief (MHA-CH-13-TL-01,
-# Ø.125 × .12): the drill leaves the blank into air, its point stopping in it.
+# Ø.125 × .120): the drill leaves the blank into air, its point stopping in it.
 # Here the relief is the drawing's largest Ø (.125 +.004), which takes the most
-# tape from under the strap, and its shallowest depth (.12 -.01);
+# tape from under the strap, and its shallowest depth (.120 -.005);
 # ch_rocker_strap_tl_sub_plate_spec holds its smallest Ø to
 # x_stop_tolerance_mm round the drill, and to both sheets' .XXX locations.
 # The tip: the #47's full diameter .5 mm
 # past the underside and its 118° point, .6.
 ref_relief_dia_mm = 3.2766
-ref_relief_depth_mm = 2.794
+ref_relief_depth_mm = 2.921
 ref_drill_tip_z_mm = -1.1
 # The reliefs' depth as the sub-plate's drawing has it.
 relief_plunge_depth_mm = 3.048
@@ -700,10 +700,10 @@ sizing = "other"
 fluid = "mill"
 steps = [
   { kind = "action", text = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three plunges. Stone the plate top, wipe." },
-  { kind = "check", text = "A .120 minus pin's length less its height over the plate: .11–.13, each hole. No burr." },
+  { kind = "check", text = "A .120 minus pin's length less its height over the plate: .115–.125, each hole. No burr." },
   { kind = "stop", text = "Shallow: Z0 again ({{op.probe-z-plate}}), run it again. Deep: go on." },
 ]
-diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .12 into the plate top." }
+diagram = { file = "diagrams/relieve-plate.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .120 into the plate top." }
 rpm = 2800
 feed = "4.6 in/min plunge"
 milling_cuts = [

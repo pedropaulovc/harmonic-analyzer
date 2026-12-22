@@ -1327,21 +1327,18 @@ def _even_rows(adapter: Any, table: Any) -> None:
 
 
 _THREAD_CLASS = re.compile(r"\s*-\s*(\d[AB])(?=\s|$)")
-_DEPTH_THIRD_ZERO = re.compile(r"(<HOLE-DEPTH>\s*\d*\.\d\d)0(?!\d)")
 
 
 def size_text(text: str) -> str:
-    """A SIZE cell's text as the sheet prints it: a depth at two places (the
-    reliefs' .12: the table's one hole precision would print .120, a band
-    nothing needs), and without its thread's class: the title block's
+    """A SIZE cell's text as the sheet prints it, without its thread's class:
+    the title block's
     THREADS CLASS 2B says it once for the sheet ([dwg.spec.title-block]; the
     clamp taps' callout dropped it the same way before the table). Any other
     class is not the default and stays a failure, not a deletion."""
     classes = _THREAD_CLASS.findall(text)
     if any(thread_class != "2B" for thread_class in classes):
         raise RuntimeError(f"hole-table SIZE {text!r} names a class other than 2B")
-    text = _THREAD_CLASS.sub("", text)
-    return _DEPTH_THIRD_ZERO.sub(r"\1", text)
+    return _THREAD_CLASS.sub("", text)
 
 
 def _tidy_sizes(adapter: Any, table: Any, rows: dict[int, int]) -> None:

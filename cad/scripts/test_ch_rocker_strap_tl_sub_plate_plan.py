@@ -65,7 +65,7 @@ def test_reference_reliefs_are_the_strap_plans() -> None:
     assert PLAN["ref_relief_dia_mm"] == pytest.approx(
         spec.REF_RELIEF_DIA + spec.REF_RELIEF_DIA_BAND[0]
     )
-    assert PLAN["ref_relief_depth_mm"] == pytest.approx(spec.REF_RELIEF_DEPTH - spec.XX)
+    assert PLAN["ref_relief_depth_mm"] == pytest.approx(spec.REF_RELIEF_DEPTH - spec.XXX)
 
 
 def test_blank_chamfer_mirrors_are_the_plans() -> None:

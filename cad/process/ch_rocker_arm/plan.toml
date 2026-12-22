@@ -633,9 +633,10 @@ steps = [
 [[setups.operations]]
 id = "check-arc"
 steps = [
-  { kind = "action", text = "T = P − M − .333. Over .130 either way: straighten the arm, clamp, read M, P, L and R again." },
-  { kind = "check", text = "L − M + {{process.arc_tilt_share:.3dot}} T and R − M − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}} (top edge over the bore)." },
-  { kind = "stop", text = "Either out, but both {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}}: this arm is good; read arms 2–20 the same way, each good within that band. Beyond it: read again; still out, scrap: find the cause in the strap's outline or holes before the second arm." },
+  { kind = "action", text = "T = P − M − .333. Over ±.130: unclamp, turn the right end by T, clamp, X0 Y0 on the hub again ({{op.reprobe-hub-top}}), then read all four again." },
+  { kind = "check", text = "L − M + {{process.arc_tilt_share:.3dot}} T and R − M − {{process.arc_tilt_share:.3dot}} T, each {{process.arc_scrap_min_in:.3dot}}–{{process.arc_scrap_max_in:.3dot}} (top edge over the bore)." },
+  { kind = "stop", text = "Out: read again. Still out: scrap; before the next arm, find the cause in the strap's outline or holes." },
+  { kind = "action", text = "First arm good but one outside {{process.arc_height_min_in:.3dot}}–{{process.arc_height_max_in:.3dot}}: read and check every arm this way." },
   { kind = "action", text = "Unclamp, pin and tape off, then {{op.check-pin-radius}}." },
 ]
 

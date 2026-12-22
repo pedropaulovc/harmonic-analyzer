@@ -20,7 +20,7 @@
   <text class="label" x="185" y="232">Z0, the plate top</text>
   <line class="leader" x1="225" y1="236" x2="240" y2="250"/>
   <circle class="leader-dot" cx="240" cy="250" r="2"/>
-  <text class="label" x="215" y="345">blind relief Ø.125 × .12</text>
+  <text class="label" x="215" y="345">blind relief Ø.125 × .120</text>
   <line class="leader" x1="290" y1="333" x2="350.6" y2="262"/>
   <circle class="leader-dot" cx="350.6" cy="262" r="2"/>
 </svg>

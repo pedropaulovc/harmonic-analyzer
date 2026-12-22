@@ -1353,7 +1353,7 @@ def test_the_hole_table_binds_each_row_to_its_hole_by_its_corner_distances() -> 
     with pytest.raises(RuntimeError, match="binds no one hole"):
         drawing._bind_table_rows(_Table(shifted))
 
-def test_the_size_cells_drop_the_title_blocks_class_and_a_depths_third_place() -> None:
+def test_the_size_cells_drop_the_title_blocks_class() -> None:
     """SOLIDWORKS writes the taps' SIZE as '... 4-40 UNC - 2B THRU ALL'
     (farm run r3); the title block owns 2B, so the cell prints without it,
     the thread kept; another class is refused, never deleted."""
@@ -1361,9 +1361,8 @@ def test_the_size_cells_drop_the_title_blocks_class_and_a_depths_third_place() -
     assert (
         drawing.size_text(native) == "<MOD-DIAM> .089 THRU ALL\r\n4-40 UNC THRU ALL"
     )
-    # A depth prints at two places, the diameter beside it at three.
     relief = "<MOD-DIAM>.125 <HOLE-DEPTH> .120"
-    assert drawing.size_text(relief) == "<MOD-DIAM>.125 <HOLE-DEPTH> .12"
+    assert drawing.size_text(relief) == relief
     with pytest.raises(RuntimeError, match="other than 2B"):
         drawing.size_text("4-40 UNC - 3B THRU ALL")
 

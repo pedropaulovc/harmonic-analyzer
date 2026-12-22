@@ -36,7 +36,7 @@ checks:
     check: "REF_RELIEF_TIP_CLEARANCE_MIN"
     kind: gap
     reason: "the #47 drill through the strap reaches the relief's floor"
-    source: "the strap plan's ref_drill_tip_z_mm -1.1 against the relief's .12 depth at .XX; held over the plan's relief_floor_clearance_mm .5"
+    source: "the strap plan's ref_drill_tip_z_mm -1.1 against the relief's .120 depth at .XXX; held over the plan's relief_floor_clearance_mm .5"
     basis: worst_case
   - id: C-07
     check: "REF_RELIEF_WALL_CLEARANCE_MIN"

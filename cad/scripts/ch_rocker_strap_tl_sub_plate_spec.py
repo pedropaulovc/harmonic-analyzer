@@ -208,7 +208,7 @@ RELIEF_CENTRES: tuple[tuple[float, float], ...] = (
     *((x, REF_RELIEF_Y) for x in REF_RELIEF_X),
     (ROD_RELIEF_X, ROD_RELIEF_Y),
 )
-REF_RELIEF_DEPTH = 3.048  # .12
+REF_RELIEF_DEPTH = 3.048  # .120
 REF_RELIEF_SPEC = HoleSpec(
     "drilled_fractional",
     "1/8",
@@ -218,7 +218,7 @@ REF_RELIEF_SPEC = HoleSpec(
 )
 REF_RELIEF_DIA = 3.175  # .125, the 1/8 end mill plunged
 REF_RELIEF_DIA_PLACES = 3
-REF_RELIEF_DEPTH_PLACES = 2
+REF_RELIEF_DEPTH_PLACES = 3  # the hole table prints one hole precision
 # The title block's drilled-hole row.
 REF_RELIEF_DIA_BAND = (
     drilled_oversize_mm(unit=UNIT),
@@ -416,7 +416,7 @@ if HUB_CBORE_TIP_CLEARANCE_MIN <= TIP_FLOOR_READING:
 # The reliefs' floors, at their shallowest, against the #47 drill's tip by the
 # plan's own floor clearance, and their walls against the drill, by the most
 # the blank may lie off the end stop.
-REF_RELIEF_TIP_CLEARANCE_MIN = REF_RELIEF_DEPTH - XX + PLAN_REF_DRILL_TIP_Z
+REF_RELIEF_TIP_CLEARANCE_MIN = REF_RELIEF_DEPTH - XXX + PLAN_REF_DRILL_TIP_Z
 if REF_RELIEF_TIP_CLEARANCE_MIN < PLAN_RELIEF_FLOOR_CLEARANCE:
     raise AssertionError("the #47 drill's tip can reach a reference relief's floor")
 REF_RELIEF_WALL_CLEARANCE_MIN = (

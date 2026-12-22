@@ -654,8 +654,8 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three straight plunges make the blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep: 1.00 either side of the hub, 1.11 in front of the fence, and 11.24 from the stop, .67 in front of the fence."
-diagram = { file = "diagrams/reliefs.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .12 into the plate top." }
+instruction = "Run ch-rocker-strap-tl-sub-plate-08-reliefs (`M6 T2`; set 2800): three straight plunges make the blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.3dot}}–{{cad.relief_depth_max_in:.3dot}} deep: 1.00 either side of the hub, 1.11 in front of the fence, and 11.24 from the stop, .67 in front of the fence."
+diagram = { file = "diagrams/reliefs.svg", alt = "Plan of the plate: the three reliefs, two either side of the hub counterbore and one near the right end. Section: the 1/8 in end mill plunged .120 into the plate top." }
 rpm = 2800
 feed = "4.6 in/min plunge"
 milling_cuts = [
@@ -714,7 +714,7 @@ diagram = { file = "diagrams/inspect.svg", alt = "The finished plate: fence alon
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The three blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
+inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The three blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.3dot}}–{{cad.relief_depth_max_in:.3dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.relief_depth_band_mm}}" },

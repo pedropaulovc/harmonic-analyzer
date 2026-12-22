@@ -42,7 +42,7 @@
   <line class="dims" x1="236" y1="350" x2="236" y2="380.5"/>
   <line class="dims" x1="228" y1="350" x2="248" y2="350"/>
   <line class="dims" x1="228" y1="380.5" x2="364" y2="380.5"/>
-  <text class="label" x="176" y="370">.12 deep</text>
+  <text class="label" x="176" y="370">.120 deep</text>
   <text class="label" x="404" y="318">T2, the 1/8 in end mill (broken)</text>
   <text class="label" x="250" y="478">the plate, .42 thick, cut off either side of the relief</text>
 </svg>
