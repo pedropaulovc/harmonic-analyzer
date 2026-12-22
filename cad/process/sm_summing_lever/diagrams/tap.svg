@@ -21,8 +21,8 @@
   <text class="label" x="560" y="124" text-anchor="start">T-handle tap wrench</text>
   <circle class="leader-dot" cx="418.1" cy="58.0" r="2.2"/>
   <line class="leader" x1="418.1" y1="58.0" x2="538.8" y2="60"/>
-  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
-  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8 (spindle off)</text>
+  <text class="label-halo" x="544.8" y="64" text-anchor="start">tap guide, T8</text>
+  <text class="label" x="544.8" y="64" text-anchor="start">tap guide, T8</text>
   <circle class="leader-dot" cx="260.0" cy="271.0" r="2.2"/>
   <line class="leader" x1="260.0" y1="271.0" x2="126" y2="250"/>
   <text class="label-halo" x="120" y="254" text-anchor="end">plate</text>
