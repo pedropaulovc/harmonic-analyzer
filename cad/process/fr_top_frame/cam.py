@@ -681,12 +681,16 @@ def _bores(
     top: float,
     clear: float,
     plunge: bool = False,
+    lead: float | None = None,
 ) -> list[str]:
     """Interpolated bores: at each centre, each level, each path radius in
     turn, a counterclockwise full circle (climb inside the bore), out from
     and back to the centre. ``plunge``: the centre is solid (or a pre-bore
     the welding may have moved off it), each level is plunged a level deep
-    at the plunge feed; otherwise the cutter feeds down in a hole."""
+    at the plunge feed; otherwise the cutter feeds down in a hole. ``lead``:
+    a point posted on the way out at this path radius, where the floor a
+    rougher bore left ends and its wall begins, so the engagement check
+    reads the two apart."""
     lines = [f"G0 Z{_f(clear)}"]
     for cx, cy in centres:
         lines += [f"G0 X{_f(cx)} Y{_f(cy)}", f"G0 Z{_f(top + SAFE_MM)}"]
@@ -698,6 +702,7 @@ def _bores(
                 lines.append(f"G1 Z{_f(z)} F{{feed}}")
             for rho in radii:
                 lines += [
+                    *([f"G1 X{_f(cx + lead)} Y{_f(cy)} F{{feed}}"] if lead is not None else []),
                     f"G1 X{_f(cx + rho)} Y{_f(cy)} F{{feed}}",
                     f"G3 X{_f(cx + rho)} Y{_f(cy)} I{_f(-rho)} J0.000",
                     f"G1 X{_f(cx)} Y{_f(cy)}",
@@ -1754,7 +1759,7 @@ def context(
                 recess_floor = z_of(recess_floor_y + (fa if rough else 0.0))
                 lines += _bores(socket_centres, [recess_path_rough if rough else recess_path],
                                 _levels(boss_z, recess_floor, bore_level if rough else p["bore_finish_level_mm"]),
-                                top, top + TABLE_CLEAR_MM, plunge=rough)
+                                top, top + TABLE_CLEAR_MM, plunge=rough, lead=None if rough else recess_path_rough)
                 lines += _bores(socket_centres, [socket_path_rough if rough else socket_path],
                                 _levels(recess_floor, z_of(top_half_end_y), bore_level if rough else p["bore_finish_level_mm"]),
                                 top, top + TABLE_CLEAR_MM, plunge=rough)

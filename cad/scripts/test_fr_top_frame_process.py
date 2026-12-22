@@ -272,14 +272,17 @@ def test_file_11_levels_deeper_than_the_plan_declares_are_caught(ctx, tmp_path) 
 
 def test_a_finish_facing_row_as_deep_as_the_sockets_is_caught(ctx, tmp_path) -> None:
     """File 22 faces at .020 and finishes the sockets .25 deep in one
-    operation: the sockets' depth does not cover a facing row."""
+    operation: the sockets' depth does not cover a facing row, a level's
+    first full-width one or a later one."""
     seeded = copy.deepcopy(ctx)
     lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if job["label"] == "top rear")
     face = next(line for line in lines if line.startswith("G1 Z")).split()[1]  # the first row's plunge
     lines[:] = [line.replace(face, f"Z{float(face[1:]) - 2.0:.3f}") for line in lines]
     _post(seeded, tmp_path)
     found = [f.detail for f in _findings(seeded, tmp_path, "fr-top-frame-22-top-rear") if f.check == "engagement"]
-    assert any("over every declared cut" in d for d in found), found[:3]
+    widths = [float(d.split(" deep x ")[1].split()[0]) for d in found if "over every declared cut" in d]
+    assert max(widths, default=0.0) > 12.0, found[:3]
+    assert any(4.0 < w < 6.0 for w in widths), widths
 
 
 @pytest.mark.parametrize("program", [
