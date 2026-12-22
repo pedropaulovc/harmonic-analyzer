@@ -629,7 +629,7 @@ def context(
             f"corners' band {root_band}"
         )
     e8_rpm, e8_feed = _setting(plan, shop, "rings b")
-    for name in ("rings a", "outline", "outline hub", "tabs off"):
+    for name in ("rings a", "hub above web", "waste beside bar", "outline", "outline hub", "tabs off"):
         if _setting(plan, shop, name) != (e8_rpm, e8_feed):
             raise ValueError(f"'{name}' runs at another setting than 'rings b'")
     plunge8 = p["eighth_plunge_feed_per_min_mm"]

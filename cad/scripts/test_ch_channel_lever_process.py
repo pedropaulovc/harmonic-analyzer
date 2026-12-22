@@ -177,12 +177,13 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
 
 
-def _depths_met(ctx: dict, out: Path) -> dict[str, float]:
-    """The deepest stock each side-A program's 1/8 in cuts meet, replayed in
-    their order on one load: the blanks at the hubs' height, less the slot
-    exactly as 05's 1/2 in end mill leaves it. After 05 a program's first
-    level is what meets anything left standing; each later one follows its own
-    lap one step down (the outline check proves the laps cover the path), and
+def _stock_met(ctx: dict, out: Path) -> dict[str, tuple[float, float]]:
+    """The deepest stock (mm) and the widest that each of side A's declared
+    1/8 in cuts meets, by its plan name: 05 to 08 replayed in their order on
+    one load, the blanks at the hubs' height less the slot exactly as 05's
+    1/2 in end mill leaves it. In 06 to 08 a program's first level is what
+    meets anything left standing; each later one follows its own lap one step
+    down (the outline check proves the laps cover the path, tabs hopped), and
     a grid would only add the posted thousandths' slivers between two laps."""
     _post(ctx, out)
     p = PLAN["parameters"]
@@ -210,34 +211,57 @@ def _depths_met(ctx: dict, out: Path) -> dict[str, float]:
     stock = [[0.013, length], [-4 * width - 0.017, 0.0], [-p["outline_through_mm"], p["hub_thickness_mm"]]]
     found = _gcode.engagements(dataclasses.replace(clearing, moves=moves), stock, r8, 0.1, tops)
     ends = [sum(len(q.moves) for q in programs[: k + 1]) for k in range(len(programs))]
-    met = dict.fromkeys((q.path.stem for q in programs), 0.0)
-    levels = [sorted({m.end[2] for m in q.cutting if m.start[2] == m.end[2]}, reverse=True) for q in programs]
+    names = ("outline", "outline hub", "tabs off")
+    levels = [
+        next(kw for q, c, kw in ctx["expect"] if q == program.path.stem and c == "outline")["passes"][0]["levels"]
+        for program in programs[1:]
+    ]
+    met: dict[str, tuple[float, float]] = {}
+    ring_top = None
+    clearing_from = math.inf
     for e in found:
+        z = e.move.end[2]
+        if abs(e.move.start[2] - z) > 1e-6:
+            continue
         k = next(k for k, end in enumerate(ends) if e.index < end)
-        if e.move.start[2] == e.move.end[2] and (k == 0 or e.move.end[2] == levels[k][0]):
-            met[programs[k].path.stem] = max(met[programs[k].path.stem], e.axial)
-    for q, zs in list(zip(programs, levels))[1:]:
-        met[q.path.stem] = max([met[q.path.stem], *(a - b for a, b in zip(zs, zs[1:]))])
+        if k == 0:
+            ring_top = z if ring_top is None else ring_top
+            if z > ring_top + 1e-3:
+                # The hubs' own laps start over the rings' first level.
+                clearing_from = min(clearing_from, e.index)
+            round_hub = e.move.centre is not None and any(
+                math.hypot(e.move.centre[0] - p["hub_from_end_mm"], e.move.centre[1] + width * (h + 0.5)) < 0.05
+                for h in range(4)
+            )
+            name = "rings a" if e.index < clearing_from else "hub above web" if round_hub else "waste beside bar"
+        elif abs(z - levels[k - 1][0]) < 5e-3:
+            name = names[k - 1]
+        else:
+            continue
+        deep, wide = met.get(name, (0.0, 0.0))
+        # The bar's .02 mm corner arcs are too short for a width on this grid.
+        met[name] = (max(deep, e.axial), max(wide, e.radial) if e.move.length > 1.0 else wide)
+    for name, zs in zip(names, levels):
+        deep, wide = met[name]
+        met[name] = (max(deep, *(a - b for a, b in zip(zs, zs[1:]))), wide)
     return met
 
 
-def test_each_1_8_pass_meets_no_more_than_its_declared_depth(ctx, tmp_path) -> None:
-    def depth(value: float | str) -> float:
+def test_each_1_8_pass_meets_no_more_than_its_declared_cut(ctx, tmp_path) -> None:
+    def mm(value: float | str) -> float:
         return PLAN["parameters"][value.strip("{}").removeprefix("process.")] if isinstance(value, str) else value
 
-    cuts = {
-        cut["name"]: depth(cut["axial_doc_mm"])
-        for setup in PLAN["setups"] for op in setup.get("operations", []) for cut in op.get("milling_cuts", [])
-        if cut["name"] in ("waste beside bar", "outline", "outline hub", "tabs off")
-    }
-    met = _depths_met(ctx, tmp_path)
-    for name, cut in (
-        ("ch-channel-lever-05-pocket-a", "waste beside bar"),
-        ("ch-channel-lever-06-outline", "outline"),
-        ("ch-channel-lever-07-hub", "outline hub"),
-        ("ch-channel-lever-08-tabs", "tabs off"),
-    ):
-        assert 0 < met[name] <= cuts[cut] + 0.001, name
+    met = _stock_met(ctx, tmp_path)
+    assert set(met) == {"rings a", "hub above web", "waste beside bar", "outline", "outline hub", "tabs off"}
+    for setup in PLAN["setups"]:
+        for op in setup.get("operations", []):
+            for cut in op.get("milling_cuts", []):
+                if cut["name"] in met:
+                    deep, wide = met[cut["name"]]
+                    # The posted four decimals of an inch, two at a time.
+                    assert 0 < deep <= mm(cut["axial_doc_mm"]) + 0.004, cut["name"]
+                    # A width is measured to within one 0.1 mm cell.
+                    assert wide <= mm(cut["radial_woc_mm"]) + 0.1, cut["name"]
 
 
 def test_waste_left_beside_the_bar_is_met_by_the_outline_and_caught(ctx, tmp_path) -> None:
@@ -249,7 +273,7 @@ def test_waste_left_beside_the_bar_is_met_by_the_outline_and_caught(ctx, tmp_pat
     # The clearing starts over the rings' first level, after their last.
     first = next(i for i, z in plunges if z > plunges[0][1])
     del lines[first - 3 :]
-    assert _depths_met(seeded, tmp_path)["ch-channel-lever-06-outline"] > 3.3
+    assert _stock_met(seeded, tmp_path)["outline"][0] > 3.3
     assert "cleared" in {f.check for f in _findings(seeded, tmp_path)}
 
 

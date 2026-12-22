@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Setup 3: the load turned over as one stack, A up; pocket A (slot, arc) and the rings. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Styles: prechips.palette. -->
+<!-- Setup 3: the load turned over as one stack, A up; pocket A (slot, arc), the rings and the lap round hub and bar. The outline is not cut yet. Geometry from plan.toml/cam.py (2.6 px/mm; detail 6.5 px/mm). Styles: prechips.palette. -->
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 710 625" width="710" height="625" font-family="sans-serif" font-size="12">
 <rect class="paper" width="710" height="625"/>
 <text class="label" x="20" y="20">Side A up: pocket and rings (top view)</text>
@@ -74,6 +74,19 @@
 <circle class="holes" cx="400.9" cy="291.1" r="2.6"/>
 <circle class="holes" cx="525.8" cy="291.1" r="5.3"/>
 <line class="centre-line" x1="34" y1="291.1" x2="557.8" y2="291.1"/>
+<!-- The rings' 1/8 in end mill, last: right round each hub, then one lap round its bar (cam.py's clear_waste), its band one cutter wide outside the lever's edge. -->
+<path class="part-removed" d="M84.5 73.3 A24.1 24.1 0 1 0 84.5 112.7 L79.8 106.0 A15.8 15.8 0 1 1 79.8 80.0 Z"/>
+<rect class="part-removed" x="114" y="72.5" width="412" height="4"/>
+<rect class="part-removed" x="114" y="109.5" width="412" height="4"/>
+<path class="part-removed" d="M84.5 139.3 A24.1 24.1 0 1 0 84.5 178.7 L79.8 172.0 A15.8 15.8 0 1 1 79.8 146.0 Z"/>
+<rect class="part-removed" x="114" y="138.5" width="412" height="4"/>
+<rect class="part-removed" x="114" y="175.5" width="412" height="4"/>
+<path class="part-removed" d="M84.5 205.4 A24.1 24.1 0 1 0 84.5 244.8 L79.8 238.1 A15.8 15.8 0 1 1 79.8 212.1 Z"/>
+<rect class="part-removed" x="114" y="204.6" width="412" height="4"/>
+<rect class="part-removed" x="114" y="241.6" width="412" height="4"/>
+<path class="part-removed" d="M84.5 271.4 A24.1 24.1 0 1 0 84.5 310.8 L79.8 304.1 A15.8 15.8 0 1 1 79.8 278.1 Z"/>
+<rect class="part-removed" x="114" y="270.6" width="412" height="4"/>
+<rect class="part-removed" x="114" y="307.6" width="412" height="4"/>
 <!-- T1 (face_cutter_dia_mm, 33.0 px) on a slot level in blank 2, fed along the slot toward the hub (cam.py: each level runs in from past the right end to the hub's arc). -->
 <circle class="cutter" cx="300" cy="159.0" r="16.51"/>
 <line class="arrow" x1="280" y1="159.0" x2="225" y2="159.0"/>
@@ -107,6 +120,9 @@
 <circle class="part-removed" cx="144.9" cy="547.8" r="10.3"/>
 <circle class="part-removed" cx="154.1" cy="454.3" r="10.3"/>
 <circle class="part-removed" cx="154.1" cy="560.8" r="10.3"/>
+<path class="part-removed" d="M151.4 458.1 A60.3 60.3 0 1 0 151.4 556.9 L139.5 539.9 A39.6 39.6 0 1 1 139.5 475.1 Z"/>
+<rect class="part-removed" x="226" y="456.3" width="178" height="10"/>
+<rect class="part-removed" x="226" y="548.7" width="178" height="10"/>
 <circle class="holes" cx="116.8" cy="507.5" r="21.2"/>
 <line class="centre-line" x1="34" y1="507.5" x2="410.0" y2="507.5"/>
 <text class="label" x="254.0" y="606.1">the slot runs on past the right end</text>
@@ -119,9 +135,12 @@
 <path class="leader" d="M426.0 471.0 L350.8 474.3"/>
 <circle class="leader-dot" cx="350.8" cy="474.3" r="2"/>
 <text class="label" x="430.0" y="475.0">1/2 in slot on the centre line</text>
-<text class="label" x="430" y="505">slot, arc and rings all to</text>
-<text class="label" x="430" y="521">the web's far face; the hub</text>
-<text class="label" x="430" y="537">inside them stays full height</text>
+<path class="leader" d="M426.0 489.0 L388.0 553.7"/>
+<circle class="leader-dot" cx="388.0" cy="553.7" r="2"/>
+<text class="label" x="430.0" y="493.0">last, 1/8 in round hub and bar</text>
+<text class="label" x="430" y="517">every cut goes down to</text>
+<text class="label" x="430" y="533">the web's far face; the hub</text>
+<text class="label" x="430" y="549">inside them stays full height</text>
 <path class="leader" d="M426.0 582.1 L131.6 522.4"/>
 <circle class="leader-dot" cx="131.6" cy="522.4" r="2"/>
 <text class="label" x="430.0" y="586.1">bore (from {{setup.side-b-face-pocket}})</text>
