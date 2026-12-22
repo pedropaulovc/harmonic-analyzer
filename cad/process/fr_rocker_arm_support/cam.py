@@ -175,6 +175,11 @@ PECK_REENTRY_MM = 0.5
 # Path sampling: the passes are computed at this spacing, every sample a
 # path node (_nodes).
 SAMPLE_MM = 0.5
+# The rough passes along the walls stand this far off their allowance.
+WALL_GAP_MM = 0.01
+# How far past its allowance the rough may leave stock on a wall (the gap, the
+# corners' chords and the posted digits).
+STOCK_TOL_MM = 0.05
 # Cutter-footprint sampling: its rim every RIM_STEP_DEG, an interior grid at
 # DISC_GRID_MM, and CHORD_POINTS along each chord the footprint cuts on the
 # rim's lower edges (the foot edge, the pocket's +Y wall): the slant falls
@@ -592,6 +597,33 @@ def _samples(a: float, b: float) -> list[float]:
     return [a + (b - a) * i / n for i in range(n + 1)]
 
 
+def _wall_path(hx: float, hy: float, corner: float, near: float, s: int, toward: int):
+    """Cutter centres along the three walls of a half (the ``s`` side in Y) of
+    a ``hx`` × ``hy`` half-size rectangle with ``corner`` radii, from ``near`` on
+    -X round to ``near`` on +X, and each one's unit vector to its wall
+    (``toward`` 1: the walls lie outside the path)."""
+    points, inward = [], []
+
+    def run(a, b, normal):
+        for t in _samples(0.0, math.dist(a, b)):
+            f = t / math.dist(a, b)
+            points.append((a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f))
+            inward.append((toward * normal[0], toward * normal[1]))
+
+    run((-hx, near), (-hx, s * (hy - corner)), (-1.0, 0.0))
+    for side in (-1, 1):
+        if corner > 0:
+            for arc in _samples(0.0, corner * math.pi / 2)[1:]:
+                angle = arc / corner if side < 0 else math.pi / 2 - arc / corner
+                normal = (side * math.cos(angle), s * math.sin(angle))
+                points.append((side * (hx - corner) + corner * normal[0], s * (hy - corner) + corner * normal[1]))
+                inward.append((toward * normal[0], toward * normal[1]))
+        if side < 0:
+            run((-hx + corner, s * hy), (hx - corner, s * hy), (0.0, s))
+    run((hx, s * (hy - corner)), (hx, near), (1.0, 0.0))
+    return points, inward
+
+
 def _nodes(
     points: list[tuple[float, float]], zs: list[float], grade: float
 ) -> list[tuple[float, float, float]]:
@@ -685,19 +717,24 @@ def _leave(top: float, clear: float) -> list[str]:
 
 def _raster(
     field: _Field,
-    passes: list[tuple[str, float, tuple[float, float]]],
+    passes: list[tuple[str, Any, Any]],
     levels: list[float],
     first_above: float,
     top: float,
     clear: float,
     link_max: float,
     rim_only: bool = False,
+    outside: tuple[float, float] | None = None,
 ) -> tuple[list[str], int]:
     """Passes, each ``(axis, station, (start, end))`` along ``axis``, at each
     of ``levels`` in turn (the first under ``first_above``): the cutter at the
     level or on the field, whichever is higher, only where the field is below
     the level above (there is stock to cut); ``rim_only`` keeps only where the
-    cutter meets the rim. Each level's runs are taken nearest end first (a
+    cutter meets the rim. A pass ``("wall", points, inward)`` follows a wall:
+    through ``points``, at a level only where the wall, along each point's
+    unit vector in ``inward``, stands above it. Beside the X ends of a wall path
+    at the half sizes ``outside``, the straight passes skip the strip that path
+    clears at the same level. Each level's runs are taken nearest end first (a
     zigzag where the runs allow); a run links to the next at the level when
     the link is at most ``link_max`` long and stays on the field below the
     stock top, else the cutter leaves and re-enters from above. Returns the
@@ -706,16 +743,29 @@ def _raster(
     lines: list[str] = []
     entries = 0
     sampled = []
-    for axis, station, (a, b) in passes:
-        along = _samples(a, b)
-        pts = [(s, station) if axis == "x" else (station, s) for s in along]
+    for axis, station, reach in passes:
+        if axis == "wall":
+            pts = station
+            wall_top = field.drop(
+                [(x + i * SAFE_MM, y + j * SAFE_MM) for (x, y), (i, j) in zip(pts, reach)]
+            )
+        else:
+            pts = [(s, station) if axis == "x" else (station, s) for s in _samples(*reach)]
+            wall_top = np.full(len(pts), np.inf)
         mask = field.touches_rim(pts) if rim_only else np.ones(len(pts), dtype=bool)
-        sampled.append((pts, field.drop(pts), mask))
+        skip = np.full(len(pts), -np.inf)
+        if outside and axis == "x":
+            beside = np.array([abs(x) >= outside[0] and abs(y) <= outside[1] for x, y in pts])
+            if beside.any():
+                skip[beside] = field.drop(
+                    [(math.copysign(outside[0] - SAFE_MM, x), y) for (x, y), out in zip(pts, beside) if out]
+                )
+        sampled.append((pts, field.drop(pts), mask, wall_top, skip))
     previous = first_above
     for level in levels:
         runs = []
-        for pts, drops, mask in sampled:
-            cut = (drops < previous - 1e-6) & mask
+        for pts, drops, mask, wall_top, skip in sampled:
+            cut = (drops < previous - 1e-6) & mask & (wall_top > level + 1e-6) & (skip <= level + 1e-6)
             i = 0
             while i < len(pts):
                 if not cut[i]:
@@ -1203,13 +1253,32 @@ def context(
         passes = [
             ("x", y, x_run if i % 2 == 0 else x_run[::-1]) for i, y in enumerate(half_ys)
         ]
-        rough[half], entries = _raster(rough_field, passes, levels, top, top, clear, rough_link)
+        # The stations stop where the next would cut a wall, and the passes'
+        # ends leave scallops on the walls they stop at. So each level also
+        # runs along every wall at its allowance, and the finish passes meet
+        # only the stock their cuts declare.
+        s = 1 if half == "top" else -1
+        near = rough_ys[split] if half == "top" else joint
+        gap = WALL_GAP_MM
+        margin = (xe + a + r + gap, yt + a + r + gap)
+        if xs > margin[0] + r:
+            raise ValueError("a pass beside the outline does not clear the bar's sawn end")
+        for hx, hy, corner, toward in (
+            (g["pocket_x"] - a - r - gap, g["pocket_y"] - a - r - gap, g["pocket_r"] - a - r - gap, 1),
+            (*margin, 0.0, -1),
+        ):
+            passes.append(("wall", *_wall_path(hx, hy, corner, near, s, toward)))
+        rough[half], entries = _raster(rough_field, passes, levels, top, top, clear, rough_link, outside=margin)
         rough_entries += entries
 
     # Floor finish: the web, the walls' allowance kept, passes along X, each
     # half its stations, the foot half's from the joint outward.
+    # The passes stop short of the boss, whose sides the rough left stepped:
+    # the ring they leave an allowance high lies inside the cavity slot (file
+    # 15), which clears the boss by the boss margin.
     floor_field = _Field(
-        np, g, wall=a, slant=a, floor=web, bottom=bottom, boss=boss, radius=r
+        np, g, wall=a, slant=a, floor=web, bottom=bottom,
+        boss=boss + p["boss_margin_mm"] - 1.0, radius=r,
     )
     fy = g["pocket_y"] - a - r
     fx = g["pocket_x"] - a - r
@@ -2020,6 +2089,44 @@ def context(
                 ring_points["top"].append([_r(x), _r(y)])
             else:
                 ring_points["foot"].append(_turn_xy((x, y)))
+    # The finish passes meet only the stock their cuts declare: the rough's
+    # last level has swept every point an allowance (and STOCK_TOL_MM) off the
+    # pocket walls and the outline, and each floor pass, over stock standing as
+    # the program leaves it, meets the allowance's depth and no wall.
+    m_ = a + STOCK_TOL_MM
+    allowance_lines: dict[str, dict[str, list[list[float]]]] = {}
+    for half, s in (("top", 1), ("foot", -1)):
+        allowance_lines[half] = {
+            name: [
+                [_r(x), _r(y)] if half == "top" else _turn_xy((x, y))
+                for x, y in _wall_path(hx, hy, corner, joint, s, 1)[0]
+            ]
+            for name, hx, hy, corner in (
+                ("pocket", g["pocket_x"] - m_, g["pocket_y"] - m_, g["pocket_r"] - m_),
+                ("outline", xe + m_, yt + m_, 0.0),
+            )
+        }
+    floor_stock = {
+        "stock": [[-xs, xs], [-ys, ys], [bottom, top]],
+        "radius": r,
+        "max_radial": None,
+        "max_axial": a,
+        "z": _r(web),
+        "cell": 0.1,
+    }
+    # The foot half starts with the pocket as the top half's clamping left it:
+    # roughed as far as its last station's cutter reached, the web finished as
+    # far as its last floor pass's, the boss standing.
+    pocket_span = [a - g["pocket_x"], g["pocket_x"] - a]
+    last_floor = min(y for y in floor_ys if y >= joint)
+    floor_tops = {
+        "top": [],
+        "foot": [
+            {"x": pocket_span, "y": [a - g["pocket_y"], r - rough_ys[split]], "z_top": floor_rough},
+            {"x": pocket_span, "y": [a - g["pocket_y"], r - last_floor], "z_top": web},
+            {"x": [-boss, boss], "y": [-boss, boss], "z_top": top},
+        ],
+    }
     expect: list[list[Any]] = []
     program_names = [name for name, _ops in PROGRAMS]
     fr_foot, fr01, fr_cavity = program_names[0], program_names[1], program_names[-1]
@@ -2099,6 +2206,9 @@ def context(
                 [mill, "depth", {"z_min": _r(bottom)}],
                 *([mill, check, kwargs] for check, kwargs in common),
                 [mill, "cleared", {"points": ring_points[half], "radius": r, "z": _r(web)}],
+                [mill, "cleared", {"points": allowance_lines[half]["pocket"], "radius": r, "z": _r(floor_rough)}],
+                [mill, "cleared", {"points": allowance_lines[half]["outline"], "radius": r, "z": _r(bottom)}],
+                [mill, "engagement", {**floor_stock, "tops": floor_tops[half]}],
                 [
                     walls_name,
                     "tool_changes",

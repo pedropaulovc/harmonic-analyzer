@@ -362,3 +362,25 @@ def test_nodes_climb_before_a_wall_and_descend_after_it(zs) -> None:
                 assert z >= max(z0, z1) - 1e-9, (i, t, z)
             else:
                 assert z >= min(z0, z1) - 1e-9, (i, t, z)
+
+
+@pytest.mark.parametrize(
+    ("program", "key"),
+    [("fr-rocker-arm-support-06-a-foot-mill", "a2_rough"), ("fr-rocker-arm-support-12-b-foot-mill", "b2_rough")],
+)
+def test_a_strip_left_at_the_foot_wall_is_caught(ctx, tmp_path, program, key) -> None:
+    """#4739: with the rough stopping at its last station, 2.2 mm short of the
+    foot wall's allowance, the first floor pass takes the strip there about
+    25 mm deep where its cut declares the finish allowance."""
+    seeded = copy.deepcopy(ctx)
+    lines = next(op[2] for job in seeded["jobs"] for op in job["ops"] if op[0] == key)
+    wall_y = f"Y{82.55 - PLAN["parameters"]['finish_stock_mm'] - PLAN["parameters"]['em_dia_mm'] / 2 - RECIPE.WALL_GAP_MM:.3f}"
+    station = PLAN["parameters"]["bar_width_max_mm"] / 2 - 7 * PLAN["parameters"]["rough_station_mm"]
+    moved = [line.replace(wall_y, f"Y{station:.3f}") for line in lines]
+    assert moved != lines
+    lines[:] = moved
+    _post(seeded, tmp_path)
+    found = _findings(seeded, tmp_path, program)
+    depths = [float(m.group(1)) for f in found if f.check == "engagement" and (m := re.search(r"meets ([\d.]+) deep", f.detail))]
+    assert max(depths) > 20
+    assert "cleared" in {f.check for f in found}
