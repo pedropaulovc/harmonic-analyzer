@@ -471,6 +471,12 @@ id = "swabs"
 name = "Cotton swabs"
 ref = "cotton-swabs"
 
+[[tools]]
+id = "pin-gauges"
+name = "Pin gauges, 2 in long (.061-.500 minus sets)"
+ref = "pin-gauges-minus"
+description = "The first load's hole places: the largest that enters the bore, the pin hole and the spring hole"
+
 [[setups]]
 id = "saw-mic-blanks-spoil"
 machine_kind = "other"
@@ -515,7 +521,7 @@ feed = "saw arm lowered by hand"
 id = "side-b-face-pocket"
 machine_kind = "other"
 title = "Side B: face, pocket, bore and holes"
-uses = ["stone", "feeler", "probe", "work-stop"]
+uses = ["stone", "feeler", "probe", "work-stop", "pin-gauges"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
@@ -775,7 +781,7 @@ gauge_checks = "other"
 # range: it is read from the pin hole and the two distances added.
 [[setups.operations]]
 id = "check-hole-places"
-instruction = "First load only, the blank that was against the fixed jaw, B up on the surface plate: stand the largest 2 in gauge pin that enters in the bore, the pin hole and the spring hole. Calipers low on the pins, bore to pin hole, then pin hole to spring hole: read over the two pins, then between them with the inside jaws. The mean of the two readings is the distance between centres."
+instruction = "First load only, the blank that was against the fixed jaw: stone the drills' burrs off face A, lay it B down on the surface plate and stand the largest 2 in gauge pin that enters in the bore, the pin hole and the spring hole. Calipers low on the pins, bore to pin hole, then pin hole to spring hole: read over the two pins, then between them with the inside jaws. The mean of the two readings is the distance between centres."
 inspection = "Bore to pin hole {{cad.bar_pin_hole_location_min_in:.3f}}–{{cad.bar_pin_hole_location_max_in:.3f}}. Both distances added, the spring hole from the bore: {{cad.spring_hole_location_min_in:.3f}}–{{cad.spring_hole_location_max_in:.3f}}. Outside: this load's four are scrap; check the plate on the rod and X0 ({{op.probe-x-side-b}}) before the next load."
 gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.bar_pin_hole_location_band_mm}}" },
