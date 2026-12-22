@@ -150,6 +150,7 @@ def test_a_move_off_the_cutters_plane_is_caught(context, tmp_path) -> None:
         ("x_end_in", -0.01),
         ("width_aim_in", 0.30),
         ("y_touch_set_in", 0.004),
+        ("y_finish_fast_in", 0.0145),  # the fast entry too near the rough's floor
         ("cutter_feed_c360_mm_min", 76.2),
         ("cutter_rpm_c675", 215),
     ],
@@ -270,12 +271,6 @@ def test_the_keyed_finish_entrys_fast_part_stays_in_the_rough_passs_slot(context
 def test_only_the_keyed_program_enters_faster(context) -> None:
     for prog in context["programs"][:2]:
         assert [m[3] for m in _moves(prog) if m[0] == "G1"] == ["plunge", "feed"] * 2
-
-
-def test_a_fast_entry_too_near_the_roughs_floor_is_refused(monkeypatch) -> None:
-    monkeypatch.setattr(RECIPE, "FINISH_FAST_TO_IN", 0.0145)
-    with pytest.raises(ValueError, match="rough pass's floor"):
-        _context()
 
 
 def test_the_rough_floor_allowance_covers_its_terms() -> None:

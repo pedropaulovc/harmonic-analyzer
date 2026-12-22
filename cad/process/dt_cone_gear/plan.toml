@@ -93,8 +93,8 @@
 #   keyed arbor's at -1.553.
 # - The keyed gears' finish pass enters by Y at the cutting feed to Y.0100,
 #   .0133 short of the rough's floor, then at .5 in/min (#4732, owner ruling
-#   2026-12-21; 84 min over the 1,200 spaces): cam.py FINISH_FAST_TO_IN and
-#   ROUGH_CLEAR_IN say why it is clear, swept on every keyed gear by
+#   2026-12-21; 84 min over the 1,200 spaces): y_finish_fast_in; cam.py's
+#   ROUGH_CLEAR_IN says why it is clear, swept on every keyed gear by
 #   test_dt_cone_gear_process.py. T012-T024 keep .5 in/min throughout.
 # - T012 and T018 separated by a junior hacksaw in the bench vise, not by
 #   the lathe's blade: prechips refuses a lathe cut through the Ø.18 neck
@@ -415,6 +415,7 @@ leaf_in = 0.002
 first_run_shallow_in = 0.004
 y_touch_set_in = 0.002
 y_index_in = -0.2
+y_finish_fast_in = 0.01
 pins_gain = 0.5
 cutter_side_tir_in = 0.001
 cutter_side_tir_mm = 0.0254
@@ -1529,7 +1530,7 @@ machine_ref = "pm-30mv"
 indexing = "none"
 holding = "The keyed arbor MHA-DT-03-TL-03 by its Ø.61 grip in the dividing head's 3-jaw, its shoulder {{process.standoff_min_in:.2dot}}–{{process.standoff_max_in:.2dot}} from the jaw faces, by the kit sheet MHA-DT-03-TL-05's steps 10–13. Each blank by its steps 14–36: on the key to the shoulder, its collar (table 'Gears'), the 1/4-28 nut at {{process.nut_torque_in_lb:g}} in-lb dry, the tail centre in the arbor's end. Indexing: each blank's own plate and circle, by the table 'Gears'. The dividing head's spindle locked for every cut. For the probe: a 1-2-3 block standing 3 in tall under the axis's line, 2 to 4 in past the tailstock."
 zero = { offset = "`G55`", x = "the blank's parted face; +X away from the dividing head ({{op.probe-x-keyed}})", y = "the tooth tip {{process.first_run_shallow_in:.3dot}} short of each blank's outside ({{op.touch-off-y-keyed}})", z = "the cutter's central plane on the arbor's axis ({{op.touch-off-z-keyed}})" }
-datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as {{setup.cnc-mill-dividing-head-2}}, the mill's setup before this one, ran in `G55` too. Program dt-cone-gear-03-keyed (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-keyed}}). The first pass enters by Y at .5 in/min; the second at 4 in/min as far as Y.0100, in the slot the first cut, then at .5 in/min. Z0 touched on the 1-2-3 block at each cutter range."
+datum = "Runs in `G55` (A zero off the vise); the 3D probe goes in with no Measure tool, as {{setup.cnc-mill-dividing-head-2}}, the mill's setup before this one, ran in `G55` too. Program dt-cone-gear-03-keyed (selects `G55`); it loads no tool and runs on the cutter's own touch-offs, made with no tool length offset (`G49`, {{op.probe-x-keyed}}). The first pass enters by Y at .5 in/min; the second at 4 in/min as far as Y{{process.y_finish_fast_in:.4dot}}, in the slot the first cut, then at .5 in/min. Z0 touched on the 1-2-3 block at each cutter range."
 diagram = { file = "diagrams/teeth-keyed.svg", alt = "dt-cone-gear-03-keyed, to scale, from above: the keyed arbor between the dividing head's 3-jaw and the tail centre, T120 on it with the Ø1.75 collar and nut; the #2 cutter on the operator's side, its centre .05 behind the blank's first face, the Y entry into the blank's corner and the +X feed arrowed." }
 envelope = { x_span_mm = 80.0, y_span_mm = 100.0, work_top_mm = ["{{process.head_centre_height_mm}}", 33.0], deepest_cut_mm = "{{process.head_centre_height_mm}}", longest_tool_mm = "{{process.stub_arbor_out_mm}}", shortest_tool_mm = "{{process.stub_arbor_out_mm}}" }
 vise_hold = "other"

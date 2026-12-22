@@ -45,7 +45,7 @@ cutter, in the same plane, along the same X through the whole face, the head
 locked, so at any Y short of the rough's the finish cutter stands inside the
 slot it has cut, whatever the blank's outside or the G55 depth correction
 (both passes of a run share them). Its entry therefore runs at the cutting
-feed as far as ``FINISH_FAST_TO_IN`` and at the entry feed from there. The
+feed as far as the plan's ``y_finish_fast_in`` and at the entry feed from there. The
 floor is ``ROUGH_CLEAR_IN`` or more away there; a tooth's sides stand off the
 slot's by less (test_dt_cone_gear_process.py sweeps it on every keyed gear),
 so the move is a feed, not a rapid: a side that rubs meets the feed that cut
@@ -89,9 +89,8 @@ CUTTER_R_IN = 0.875
 ROUGH_SHORT_IN = 0.02
 # The Y entry's feed (in/min).
 ENTRY_FEED_IN_MIN = 0.5
-# The keyed finish entry runs at the cutting feed to this Y.
-FINISH_FAST_TO_IN = 0.01
-# What it must keep off the rough pass's floor there: the axis's
+# What the keyed finish entry's fast part (to the plan's y_finish_fast_in)
+# must keep off the rough pass's floor: the axis's
 # repeatability, ±.0008 (cnc.toml cnc.pm-30mv repeatability_mm), in opposite
 # senses on the two passes, .0016; the arbor's runout, .0005; the outside's
 # band, .002; and two allowances, not measurements: the rough cut's spring,
@@ -169,7 +168,7 @@ def _check_group(name: str, p: dict[str, Any], width_in: float) -> None:
     rim_at_face = x_start + math.sqrt(CUTTER_R_IN**2 - (CUTTER_R_IN - plunge) ** 2)
     if not (x_start < -width_in < rim_at_face):
         raise ValueError(f"{name}: the entry must stand behind the face, its rim in the blank's corner")
-    if name == "keyed" and plunge - ROUGH_SHORT_IN - FINISH_FAST_TO_IN < ROUGH_CLEAR_IN:
+    if name == "keyed" and plunge - ROUGH_SHORT_IN - float(p["y_finish_fast_in"]) < ROUGH_CLEAR_IN:
         raise ValueError("keyed: the finish's fast entry ends too near the rough pass's floor")
     if name == "bar":
         # The neck from the gear's turned end, the bar's Ø.625 step at the
@@ -254,7 +253,7 @@ def context(features: dict[str, Any], plan: dict[str, Any], shop: dict[str, Any]
         plunges = [_mm(plunge - ROUGH_SHORT_IN), _mm(plunge)]
         x_start = _mm(p[g["x_start"]])
         lines = _space(
-            x_start, x_end, plunges, y_near, y_clear, _mm(FINISH_FAST_TO_IN) if key == "keyed" else None
+            x_start, x_end, plunges, y_near, y_clear, _mm(p["y_finish_fast_in"]) if key == "keyed" else None
         )
         programs.append(
             {
