@@ -14,7 +14,7 @@
   <path class="cutter" d="M317.43 200.16L317.43 30L313.46 33L309.49 30L305.52 33L301.55 30L297.59 33L293.62 30L289.65 33L285.68 30L281.71 33L277.74 30L273.77 33L269.8 30L265.84 33L261.87 30L257.9 33L253.93 30L253.93 200.16A31.75 7.62 0 0 0 317.43 200.16Z"/>
   <path class="cutter" d="M273.77 206.78L297.59 206.78L297.59 237.78L285.68 252.78L273.77 237.78Z"/>
   <text class="label" x="350.95" y="50">Fisher tap guide, its 1/2 in shank in</text>
-  <text class="label" x="350.95" y="66">the 1/2 in collet, spindle OFF</text>
+  <text class="label" x="350.95" y="66">the 1/2 in collet</text>
   <line class="leader" x1="346.95" y1="56" x2="317.43" y2="56"/>
   <circle class="leader-dot" cx="317.43" cy="56" r="2"/>
   <text class="label" x="350.95" y="219.78">its 3/16 spring point in the</text>
@@ -29,8 +29,6 @@
   <text class="label" x="20" y="278.83">its point drawn at the underside</text>
   <line class="leader" x1="60" y1="282.83" x2="278.57" y2="378.83"/>
   <circle class="leader-dot" cx="278.57" cy="378.83" r="2"/>
-  <text class="label" x="135" y="468.83">moving jaw</text>
-  <text class="label" x="560" y="468.83">fixed jaw</text>
   <text class="label" x="20" y="60">Drawn at hole 2 (X 4.2500),</text>
   <text class="label" x="20" y="76">inside the jaws. The first tap file</text>
   <text class="label" x="20" y="92">taps hole 1 first: X 1.0000, in the</text>

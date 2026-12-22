@@ -41,9 +41,7 @@ Supersedes the 2026-11-28 Oxpho-Blue finish ruling for `ch-rocker-arm`,
       `2.38 mm` from top edge vs. `11.45 mm` hole depth below top edge).
     - Rod-pin hole distance `> 107 mm`; zero interference across the 20-channel
       bank.
-  - Manufactured in `cad/process/ch_rocker_arm/plan.toml` Setup 5
-    (`drill-ref-holes`, program `ch-rocker-arm-03-ref-holes`) with the two
-    1-2-3 gap blocks slid apart to `2.500 in` (`±1.250 in`) once for the lot of
-    20, leaving `ch-rocker-strap` and sub-plate `MHA-CH-13-TL-01` untouched and
-    preserving the `.500 in` gap stiffness for hub facing and `F`-bore drilling
-    in Setups 3–4.
+  - Manufactured in the strap `MHA-CH-13`, in the hub hole's own clamping
+    (`cad/process/ch_rocker_strap/plan.toml`, program
+    `ch-rocker-strap-05-hub`), over two blind reliefs in the sub-plate
+    `MHA-CH-13-TL-01` (owner ruling 2026-12-21, #4725).

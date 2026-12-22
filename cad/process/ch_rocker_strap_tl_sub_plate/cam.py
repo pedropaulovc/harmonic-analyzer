@@ -75,7 +75,7 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         (
             ("tops", "floor", "walls"),
             ("counterbore",),
-            ("notches", "pockets", "hub_spot"),
+            ("notches", "pockets", "hub_spot", "reliefs"),
             ("spot",),
             ("drill_43",),
             ("drill_21",),
@@ -625,8 +625,11 @@ def context(
             tops.append(f"G1 X{x:.3f}")
         tops.append(f"G1 Y{(y_stop_end if k % 2 == 0 else y_lo2):.3f}")
     tops.append(f"G0 Z{clear_b:.3f}")
-    # The plate top: zigzag from the front edge back, the first pass -X in
-    # from the right end; the last must run -X so the fence wall's +X pass
+    # The plate top: one lane along the stop face, in from the front edge and
+    # lifted out short of the fence, then a zigzag from the front edge back.
+    # Its turns at the stop end stand in that lane, not in a corner of stock
+    # ([trv.setup.rigidity]). The first pass runs -X in from the right end;
+    # the last must run -X so the fence wall's +X pass
     # after it alternates.
     floor_woc = _cut(plan, "plate top", "radial_woc_mm")
     n_fl, s_fl = _layout(y0 - y_front + oh - wall_fin, floor_woc, "plate top")
@@ -638,6 +641,11 @@ def context(
     floor_ys = [_r(last_floor - s_fl * (n_fl - 1 - k)) for k in range(n_fl)]
     x_floor = _r(x0 + wall_fin + r1)
     floor = [
+        f"G0 Z{clear_b:.3f}",
+        f"G0 X{x_floor:.3f} Y{y_lo2:.3f}",
+        f"G0 Z{safe_b:.3f}",
+        f"G1 Z{z0:.3f} F{{feed}}",
+        f"G1 Y{floor_ys[-1]:.3f}",
         f"G0 Z{clear_b:.3f}",
         f"G0 X{x_hi:.3f} Y{floor_ys[0]:.3f}",
         f"G0 Z{safe_b:.3f}",
@@ -724,7 +732,7 @@ def context(
     # evenly at no more than the cutter's diameter apart (the 1.877 wall,
     # .377 wide, needs two; a pocket of exactly C, one).
     pocket_lines = [f"G0 Z{clear_b:.3f}"]
-    pocket_rects, pocket_points = [], []
+    pocket_rects, pocket_points, pocket_entries = [], [], []
     pocket_floor = _r(pockets[0]["floor_z"])
     pocket_levels = [
         _r(z)
@@ -742,6 +750,7 @@ def context(
                 f"pocket at X {s}: no lane fits between its wall passes"
             )
         lanes = [_r(yb_p + (yn_p - yb_p) * k / gaps) for k in range(1, gaps)]
+        pocket_entries.append([_r(s), lanes[0], pocket_floor])
         pocket_lines += [f"G0 X{_r(s):.3f} Y{lanes[0]:.3f}", f"G0 Z{safe_b:.3f}"]
         for z in pocket_levels:
             pocket_lines.append(f"G1 Z{z:.3f} F{{plunge}}")
@@ -771,6 +780,23 @@ def context(
         f"G1 Z{hub_spot_z:.3f} F{{plunge}}",
         f"G0 Z{clear_b:.3f}",
     ]
+
+    # The blind reliefs under the strap's #47 reference holes: T2 plunged once
+    # at each, its own Ø the relief's.
+    reliefs = [f[key] for key in sorted(k for k in f if k.startswith("relief_hole_"))]
+    if not reliefs:
+        raise ValueError("the export carries no relief_hole_N under the strap's reference holes")
+    relief_lines = [f"G0 Z{clear_b:.3f}"]
+    for relief in reliefs:
+        if not relief["dia"][0] <= d8 <= relief["dia"][1]:
+            raise ValueError(f"relief band {relief['dia']}: the plunged {d8} mm end mill is outside it")
+        relief_lines += [
+            f"G0 X{_r(relief['at'][0]):.3f} Y{_r(relief['at'][1]):.3f}",
+            f"G0 Z{safe_b:.3f}",
+            f"G1 Z{_r(relief['floor_z']):.3f} F{{plunge}}",
+            f"G0 Z{clear_b:.3f}",
+        ]
+    relief_xy = [(_r(q["at"][0]), _r(q["at"][1])) for q in reliefs]
 
     # Holes: R plane SAFE_MM over the plate top, moves at the faced top's
     # clearance; tips past the underside by the plan's breakthrough.
@@ -906,6 +932,7 @@ def context(
                 ["notches", "fence notches", notches],
                 ["pockets", "clamp pockets", pocket_lines],
                 ["hub_spot", "hub tap spot", hub_spot],
+                ["reliefs", "reference-hole reliefs", relief_lines],
             ],
         },
         {
@@ -962,6 +989,9 @@ def context(
         (hub[0] - d1 / 2, hub[0] + d1 / 2),
         (hub[1] - d1 / 2, hub[1] + d1 / 2),
     )
+    relief_squares = [
+        ((x - d8 / 2, x + d8 / 2), (y - d8 / 2, y + d8 / 2)) for x, y in relief_xy
+    ]
     t2_boxes = [
         _box("fence", (nl_end, nr_start), (y0, y_back), z_face),
         _box("fence behind the left notch", (x0, nl_end), (notch_back, y_back), z_face),
@@ -973,7 +1003,7 @@ def context(
         ),
         _box("end stop", (x_left, x0), (y_front, y_back), z_face),
         *_complement(
-            "plate top", (x0, x_right), (y_front, y0), [*pocket_rects, hub_square], z0
+            "plate top", (x0, x_right), (y_front, y0), [*pocket_rects, hub_square, *relief_squares], z0
         ),
         *jaws,
     ]
@@ -1081,6 +1111,20 @@ def context(
             ["air_feed", {"z_top": bar_top}],
             ["cleared", {"points": notch_points, "radius": d8 / 2, "z": z0}],
             ["cleared", {"points": pocket_points, "radius": d8 / 2, "z": pocket_floor}],
+            [
+                "holes",
+                {
+                    "centres": [
+                        hub,
+                        [xw, y_start, z0],
+                        [xw, yi, z0],
+                        [xs, yi, z0],
+                        *pocket_entries,
+                        *([*xy, _r(q["floor_z"])] for q, xy in zip(reliefs, relief_xy, strict=True)),
+                    ],
+                    "z_bottom": hub_spot_z,
+                },
+            ],
             ["keep_out", {"radius": d8 / 2, "boxes": t2_boxes}],
         ],
         hole_checks(tap_xy, spot_z, body / 2),

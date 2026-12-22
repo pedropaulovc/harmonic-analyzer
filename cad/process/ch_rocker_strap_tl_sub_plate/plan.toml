@@ -24,7 +24,8 @@
 # grips them. ch-rocker-strap-tl-sub-plate-02-top then cuts everything on the top in one vise
 # clamping: the fence and stop tops faced, the plate top (Z0) milled down
 # round them, its walls (the fence face Y0, the stop face X0), the hub
-# counterbore, the fence notches and clamp pockets (1/8 in end mill), and
+# counterbore, the fence notches, clamp pockets and the two blind reliefs
+# under the strap's #47 reference holes (1/8 in end mill), and
 # the holes, then taps them by hand in the same clamping under the spring
 # tap guide in the spindle: one short file per hole that ends Idle (M30)
 # over it.
@@ -331,6 +332,10 @@ name = "Two-grit sharpening stone (320 face)"
 ref = "sharpening-stone-two-grit"
 
 [[tools]]
+id = "pin-gauges"
+name = "Pin gauge .120 minus"
+ref = "pin-gauges-minus"
+[[tools]]
 id = "air-chamfer"
 name = "Air chamfer tool"
 ref = "air-chamfer-tool"
@@ -373,7 +378,7 @@ indexing = "none"
 machine_ref = "pm-30mv"
 holding = "Vise off. The bar broad face down on three 1-2-3 blocks (the two Taytools blocks plus one makerspace block) lying flat (1 in up, 3 in along X), centred under the plate's 3 in (their front ends .54 behind the bar's front edge), 1/2 in clear of both edges it mills: one 1 in in from each end, one under the middle. The plate's middle, 1.54 in behind the bar's front edge, over the table's middle T-slot (the front or back slot puts an edge's passes past the Y travel). Two step clamps along X from studs in that slot beyond the bar's ends, one over the middle of each end block (2-1/2 in in from the end); no step clamp over an edge the cutter runs along." # LMS 1268 kit
 zero = { offset = "`G54`", x = "{{cad.stop_width_mm:in.3dot}} in in from the bar's left end", y = "2.540 in behind the bar's as-received front edge (the plate's fence face, cut in {{setup.top-faces-plate-walls}}); +Y toward the back of the table", z = "{{cad.plate_top_height_mm:in.3dot}} above the underside" }
-datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: clamp it again, repeat the first operation, but on a finished edge the Y entry is `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>` (front edge at −2.5000), and run the file again."
+datum = "Program ch-rocker-strap-tl-sub-plate-01-edges, in the plate's frame. The bar moved: repeat {{op.square-bar}} and {{op.probe-z-table}}, but on a finished edge the Y entry is `G10 L20 P1 Y<the DRO Y − {{process.sp01_front_finished_mm:in.4dot}}>` (front edge at −2.5000), and run the file again."
 diagram = { file = "diagrams/edges.svg", alt = "Plan of the bar on the table: three 1-2-3 blocks under the plate's 3 in, the third under its middle, and two step clamps along X over the end blocks; the 1/2 in end mill, to scale, on the front edge's first pass, fed +X; then the back edge's .46 in, fed −X." }
 envelope = { x_span_mm = ["{{cad.length_mm}}", "{{process.half_cutter_dia_mm}}", 5.08], y_span_mm = [88.9, "{{process.half_cutter_dia_mm}}"], work_top_mm = ["{{process.block_height_mm}}", "{{process.bar_top_max_mm}}"], deepest_cut_mm = ["{{process.block_height_mm}}", -1.016], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.half_mill_projection_mm}}"] }
 vise_hold = "other"
@@ -383,6 +388,16 @@ vise_hold = "other"
 # hold has two supports, so the screen takes the two clamps alone, an upper
 # bound.
 beam = { axis = "x", hold = "between", extent_mm = [0, "{{cad.length_mm}}"], supports_mm = ["{{process.strap_inset_mm}}", "{{process.strap_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.thickness_mm}}" } }
+
+# Nothing under the clamps squares the bar: .0400 to come off the front edge
+# (edge_stock_mm) must not run out toward one end of the 13 in.
+[[setups.operations]]
+id = "square-bar"
+steps = [
+  { kind = "action", text = "Bar on the blocks, both step clamps finger tight. DTI in the spindle, on the bar's front edge: jog along X from 1 in inside one end to 1 in inside the other." },
+  { kind = "check", text = "The front edge reads within .010 end to end; tighten both clamps and sweep it again." },
+  { kind = "stop", text = "Over: loosen the clamps, tap one end of the bar toward the lower reading, sweep again." },
+]
 
 [[setups.operations]]
 id = "probe-z-table"
@@ -428,7 +443,7 @@ uses = ["probe", "blocks-123", "jack", "jack-screw", "files", "stone"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "Vise indicated <.001 along X. The 1-1/2 in parallels of the 6 in set, one under each jaw, against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
+holding = "The 1-1/2 in parallels of the 6 in set, one under each jaw, against the jaws, clear of the holes (the nearest is .85 in in from an edge). The plate on them, underside down, FRONT edge at the moving jaw, gripped on its two milled long edges (.27 in the jaws), centred on the jaws (LEFT end at the left); its top (Z0) stands .146 above the jaw tops and 3.38 in past each jaw, a jack under each end. Nothing to the right of or in front of the plate stands above the jaws: the end mill runs out past the right end and the front edge."
 zero = { offset = "`G54`", x = "the end-stop face it cuts, {{cad.stop_width_mm:in.3dot}} in in from the LEFT end", y = "the fence face it cuts, {{cad.fence_width_in:.3dot}} in in front of the back edge (fixed jaw); +Y toward it", z = "the sub-plate top it cuts, {{cad.plate_top_height_mm:in.3dot}} above the underside" }
 datum = "Program ch-rocker-strap-tl-sub-plate-02-top, the plate's frame (the `G54` of the MHA-CH-13 programs). The plate moved or lifted: unclamp, run the first operation again and the file from its start."
 diagram = { file = "diagrams/top.svg", alt = "Plan of the plate in the vise, the fence along the back edge at the fixed jaw, the end stop at the left end, a jack under each end, the fence and end-stop tops this first cut faces hatched; the 1/2 in end mill, to scale, on the fence top's pass that stays off the fixed jaw, fed +X. Section across the jaws: the parallels, the plate above the jaws, the end mill's tip at the fence height." }
@@ -437,17 +452,16 @@ vise_hold = { vise = "vise-pm-6", across_jaws_mm = "{{cad.width_mm}}", along_jaw
 # The cantilever from the jaws leaves the jacks out (they only push up, and
 # prechips' cantilever hold has no prop): the screen is an upper bound.
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{cad.length_mm}}"], clamp_mm = ["{{process.plate_overhang_mm}}", "{{process.jaw_right_x_mm}}"], section_mm = { y = "{{cad.width_mm}}", z = "{{cad.plate_top_height_mm}}" }, vise_left = "start" }
-inspection = ["After the file, before unclamping (ops {{op.probe-xy-walls:d}}–{{op.check-counterbore-centre:d}}), X0 and Y0 picked up again on the cut stop and fence faces ({{op.probe-xy-walls}}): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); the counterbore's centre at X {{cad.hub_x_min_in:.4dot}}–{{cad.hub_x_max_in:.4dot}}, Y −{{cad.hub_y_min_in:.4dot}} to −{{cad.hub_y_max_in:.4dot}} in (DTI, DRO). Out of band: stop, the plate is scrap."]
+inspection = ["After the file, before unclamping (ops {{op.probe-xy-walls:d}}–{{op.probe-pocket-walls:d}}), X0 and Y0 picked up again on the cut stop and fence faces ({{op.probe-xy-walls}}): the pockets' far walls at Y −{{cad.pocket_back_wall_min_in:.4dot}} to −{{cad.pocket_back_wall_max_in:.4dot}} in, each wall's place (3D probe, Reading a size); each pocket's floor {{cad.pocket_depth_min_in:.3dot}}–{{cad.pocket_depth_max_in:.3dot}} below the plate top (calipers' depth rod). Out of band: stop, the plate is scrap."]
 gauge_checks = [
   { gauge = "mill-y-dro", band_mm = "{{cad.pocket_back_wall_band_mm}}" },
-  { gauge = "mill-x-dro", band_mm = "{{cad.hub_x_band_mm}}" },
-  { gauge = "mill-y-dro", band_mm = "{{cad.hub_y_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.pocket_depth_band_mm}}" },
 ]
 
 [[setups.operations]]
 id = "probe-vise"
-instruction = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (the plate's underside, which sits on it) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
-instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (the plate's underside, which sits on it) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face, from the front; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end, from the left; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
+instruction = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (parallel top: − plate top over the underside {{process.sp02_parallel_z_mm:in.4dot}}) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
+instruction_detailed = "Once per vise setup, no plate in. 3D probe, ball over the top parallel: Z zero + setter reference, then `G10 L20 P1 Z<the DRO Z − {{process.sp02_parallel_z_mm:in.4dot}}>` (parallel top: − plate top over the underside {{process.sp02_parallel_z_mm:in.4dot}}) and Setter reference with current tool. Zero tab Y, corner BL: on the fixed jaw's face, from the front; then `G10 L20 P1 Y<the DRO Y + {{process.sp02_back_edge_mm:in.4dot}}>` (back edge at .5000). Clamp the plate; Zero tab X, corner BL: on its LEFT end, from the left; then `G10 L20 P1 X<the DRO X − {{process.sp_left_end_mm:in.4dot}}>` (left end at −.5000). Console `M6 T1` (1/2 in end mill, {{process.half_mill_projection_mm:in.2f}} out)."
 
 [[setups.operations]]
 id = "clamp-plate"
@@ -459,10 +473,11 @@ speed_kind = "spindle"
 tool = "em-half"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-02-top (`M6 T1`, 1/2 in end mill; set 2250): face fence and stop tops to {{cad.fence_height_in:.3dot}} above Z0, then mill plate top to Z0 in one level (fifteen zigzag passes to {{process.wall_finish_mm:in.3dot}} off stop face)."
+instruction = "Run ch-rocker-strap-tl-sub-plate-02-top (`M6 T1`, 1/2 in end mill; set 2250): face fence and stop tops to {{cad.fence_height_in:.3dot}} above Z0, then the plate top to Z0 in one level: a lane along the stop face, {{process.wall_finish_mm:in.3dot}} off it, then fifteen zigzag passes along X that turn in that lane."
 settings = "em-half-hss-6061-v11-wide"
 milling_cuts = [
   { name = "fence and stop tops", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.face_depth_max_mm}}", radial_woc_mm = "{{process.face_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.length_mm}}"] },
+  { name = "lane along the stop face", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.floor_depth_max_mm}}", radial_woc_mm = "{{process.half_cutter_dia_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [0, "{{cad.stop_width_mm}}"] },
   { name = "plate top", kind = "end", phase = "finish", cutter_dia_mm = "{{process.half_cutter_dia_mm}}", flutes = 2, axial_doc_mm = "{{process.floor_depth_max_mm}}", radial_woc_mm = "{{process.floor_woc_mm}}", rpm = 2250, feed_mm_min = 400.05, traverse_mm = [12.7, "{{cad.length_mm}}"] },
 ]
 
@@ -505,7 +520,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the stop face over the left notch, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max)."
+instruction = "Same file, `M6 T2` (1/8 in carbide end mill, {{process.eighth_mill_projection_min_mm:in.2dot}}–{{process.eighth_mill_projection_max_mm:in.2dot}} out; set 2800): both fence notches {{cad.notch_depth_in:.2dot}} back from Y0 down to Z0, inner ends at X {{cad.notch_left_end_x_in:.2f}} and X {{cad.notch_right_end_x_in:.2f}}, and the corner where stop and fence meet, levels ≤ {{process.eighth_step_mm:in.3dot}}; corners R.0625, the cutter's (R{{cad.corner_radius_max_in:.2dot}} max)."
 diagram = { file = "diagrams/top-notch.svg", alt = "The left end from above and from the front: the 1/8 in end mill, to scale, at its first level in the left fence notch, against the stop face, fed +X." }
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
@@ -515,7 +530,8 @@ milling_cuts = [
 
 # T2's straight plunges: each pocket level starts with one on the pocket's
 # first lane, each right-notch level at the notch's closed end, and the hub
-# tap's spot is one; half the setting's chip load.
+# tap's spot and the two reference-hole reliefs (#4725) are one each; half the
+# setting's chip load.
 [[setups.operations]]
 id = "plunge-clamp-pockets"
 fluid = "mill"
@@ -530,6 +546,7 @@ feed = "4.6 in/min plunge"
 milling_cuts = [
   { name = "pocket plunges", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.pocket_beam_x_mm}}" },
   { name = "hub tap spot", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.hub_beam_x_mm}}" },
+  { name = "relief plunges", kind = "plunge", phase = "finish", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = "{{cad.relief_beam_x_mm}}" },
   { name = "notch plunge", kind = "plunge", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, feed_per_tooth_mm = "{{process.eighth_plunge_chip_mm}}", stations_mm = 295.72 },
 ]
 
@@ -539,7 +556,7 @@ speed_kind = "spindle"
 tool = "em-eighth"
 drilling = "none"
 sizing = "other"
-instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor."
+instruction = "Same file, T2: after each plunge the pocket's middle in two lanes along X, each both ways, then its walls round it (conventional), levels ≤ {{process.eighth_step_mm:in.3dot}}. Last, T2 plunges the hub tap's spot {{process.hub_spot_depth_mm:in.3dot}} into the counterbore floor, then the two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}} deep, 1.000 either side of the hub, 1.110 in front of the fence."
 settings = "endmill-carbide-3fl-1-8-6061"
 milling_cuts = [
   { name = "pocket centre lines", kind = "slot", phase = "rough", cutter_dia_mm = "{{process.eighth_cutter_dia_mm}}", flutes = 3, axial_doc_mm = "{{process.eighth_step_mm}}", radial_woc_mm = "{{process.eighth_cutter_dia_mm}}", stations_mm = [32.5755, 43.6245, 115.1255, 126.1745, 204.0255, 215.0745, 286.5755, 297.6245] },
@@ -603,7 +620,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 through -06-tap-clamp-4 in turn, each with the tap step below. Each loads T6 (tap guide in 1/2 in collet, pointed end out, spindle off) and parks at Z top over its hole."
+instruction = "Run ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 through -06-tap-clamp-4 in turn, each with the tap step below. Each loads T6 (tap guide in 1/2 in collet, pointed end out) and parks at Z top over its hole."
 feed = "by hand, T-handle tap wrench"
 
 [[setups.operations]]
@@ -612,7 +629,7 @@ speed_kind = "other"
 tool = "tap-4-40"
 drilling = "none"
 sizing = "other"
-instruction = "Set the 4-40 tap in the T-handle wrench in the hole, jog Z down until the tap guide's point is pushed fully home in the wrench's centre hole, and tap through by hand (spindle off, backing off to clear chips; jog Z down if the spring runs out). Back tap out and jog Z clear before the next file."
+instruction = "Set the 4-40 tap in the T-handle wrench in the hole, the tap guide's point in the wrench's centre hole, and tap through by hand, backing off to clear chips. Back tap out and jog Z clear before the next file."
 diagram = { file = "diagrams/top-tap-clamp.svg", alt = "Section across the jaws at clamp hole 2, inside the jaws: the 4-40 tap, to scale across, in the T-handle wrench in the hole, the tap guide's 1/2 in shank in the collet, its spring point in the wrench's centre hole, all in the tool colour. ch-rocker-strap-tl-sub-plate-03-tap-clamp-1 taps hole 1 first, at X 1.0000 in the overhang past the left jaw." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -623,7 +640,7 @@ speed_kind = "other"
 tool = "tap-10-32"
 drilling = "none"
 sizing = "other"
-instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide, its point pushed fully home in the wrench. Jog Z up clear of the wrench at the end."
+instruction = "Load and run ch-rocker-strap-tl-sub-plate-07-tap-hub: the same, the #10-32 tap in the hub hole from the counterbore floor, under the tap guide. Jog Z up clear of the wrench at the end."
 diagram = { file = "diagrams/top-tap-hub.svg", alt = "Section across the jaws at the hub hole: the #10-32 tap, to scale across, in the T-handle wrench from the counterbore floor, under the tap guide, its spring point in the wrench's centre hole, all in the tool colour." }
 feed = "by hand, T-handle tap wrench"
 fluid = "tap"
@@ -651,17 +668,12 @@ fluid = "tap"
 [[setups.operations]]
 id = "probe-xy-walls"
 instruction = "Before unclamping: X0 and Y0 picked up again with the 3D probe on the cut stop face and on the cut fence face at its middle, the ball's bottom .005 over the plate, its centre under their tops: the drawing dimensions the walls and hub from them."
-instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.3000 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.3000` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
+instruction_detailed = "Before unclamping: tap guide out, 3D probe in (console `M6 T99`, Measure tool: Z0 stays the plate top). File the burr off the stop's and fence's top edges (break ≤ .010); wipe the plate in front. They stand .069–.079: touch each with the ball's bottom .005 over the plate. MDI `G0 X.2500 Y-.7500`, `G0 Z.0050`; Zero tab X, corner BR: on the stop face, from the right. Raise: `G0 Z.2500`, `G0 X{{cad.hub_x_in:.4f}} Y-.2500` (fence middle), `G0 Z.0050`; Zero tab Y, corner BR: on the fence face."
 
 [[setups.operations]]
 id = "probe-pocket-walls"
-instruction = "The pockets' far walls (3D probe), against this setup's Inspection."
-instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Band: this setup's Inspection."
-
-[[setups.operations]]
-id = "check-counterbore-centre"
-instruction = "Before unclamping: the counterbore's centre (DTI), against this setup's Inspection."
-instruction_detailed = "Probe out, DTI in. Sweep it round the counterbore, turning the spindle by hand, and jog until it reads even: DRO X and Y are its centre. Band: this setup's Inspection."
+instruction = "The pockets' far walls (3D probe) and depths (calipers), against this setup's Inspection."
+instruction_detailed = "The 3D probe still in. Each pocket in turn: Z up clear; MDI `G0 X<its station> Y-1.6900` (its middle; stations X {{cad.pocket_stations_in}}); `G0 Z-.1000` (the ball's bottom .100 below the plate top, its centre about .04 below); its far wall's place (the one farthest from the fence), touching toward −Y (Reading a size, a face's place; `G54` kept). Then each pocket's depth, calipers' depth rod. Bands: this setup's Inspection."
 
 # Datum-corner pad check (#3937): T2's (1/8 in) left-notch passes end at
 # nominal Z0; if T2's setter length sits high of T1's floor, the X 0-.25,
@@ -669,23 +681,27 @@ instruction_detailed = "Probe out, DTI in. Sweep it round the counterbore, turni
 # corner.
 [[setups.operations]]
 id = "check-datum-corner"
-instruction = "Before unclamping (DTI still in): zero DTI on T1's plate top near X .4000, Y −.4000, then sweep T2's datum corner (X 0–.2500, Y −.2500–0) up to the X0 stop root and Y0 left-notch opening."
-instruction_detailed = "Before unclamping, DTI still in the spindle. Zero the DTI on T1's milled plate top beside the corner (near X .4000, Y −.4000), then jog across T2's datum corner (X 0–.2500, Y −.2500–0) up to the X0 stop root and the Y0 left-notch opening."
-inspection = "Datum corner flush with or below plate top (never proud). Proud: stone or scrape flush with the surrounding plate top using the 320 stone, wipe clean, and re-sweep with the DTI."
+instruction = "Before unclamping, DTI in: zero it on the plate top near X .4000, Y −.4000, then sweep the corner where stop and fence meet, cut by T2 (X 0–.2500, Y −.2500–0) up to the X0 stop root and Y0 left-notch opening."
+instruction_detailed = "Before unclamping, probe out, DTI in. Zero it on the plate top near X .4000, Y −.4000, then jog it across the corner where stop and fence meet, which T2 cut (X 0–.2500, Y −.2500–0) up to the X0 stop root and the Y0 left-notch opening."
+inspection = "That corner flush with or below plate top (never proud). Proud: stone or scrape flush with the surrounding plate top using the 320 stone, wipe clean, and re-sweep with the DTI."
 gauge_checks = "other"
 
 [[setups]]
 id = "deburr-inspect"
 machine_kind = "other"
 title = "Deburr, inspect"
+uses = ["pin-gauges"]
 machine = "Bench"
 indexing = "none"
 diagram = { file = "diagrams/inspect.svg", alt = "The finished plate: fence along the back, end stop at the left, both fence notches, four clamp pockets with tapped holes, the hub counterbore; the overall thickness over the fence marked." }
 envelope = "other"
 vise_hold = "other"
 beam = "other"
-inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
-gauge_checks = [{ gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" }]
+inspection = ["Overall thickness {{cad.thickness_min_in:.3dot}}–{{cad.thickness_max_in:.3dot}} (calipers) over the fence at both ends. The two blind Ø{{process.eighth_cutter_dia_mm:in.3dot}} holes: a .120 minus pin stands in each; its length less its height over the plate top (calipers' depth rod beside it) is the depth, {{cad.relief_depth_min_in:.2dot}}–{{cad.relief_depth_max_in:.2dot}}. Threads: a {{cad.clamp_thread}} and a {{cad.hub_thread}} screw run in by hand through each tapped hole."]
+gauge_checks = [
+  { gauge = "calipers", band_mm = "{{cad.thickness_band_mm}}" },
+  { gauge = "calipers", band_mm = "{{cad.relief_depth_band_mm}}" },
+]
 
 [[setups.operations]]
 id = "deburr"

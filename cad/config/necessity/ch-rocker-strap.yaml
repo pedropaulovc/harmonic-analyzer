@@ -9,3 +9,8 @@ necessity:
     kind: gap
     reason: "a smaller chamfer rides the MHA-CH-01 foot-notch roots"
     source: "owner audit 2026-11-29 (inside-corner seats, R040SeatAudit); ch_rocker_arm_notes.TOP_EDGE_CHAMFER (least .010 at .XX) against ch_amplitude_bar_notes.FOOT_ROOT_R_MAX .005 (test_rocker_bank_layout)"
+  - id: N-04
+    feature: "2X #47 holes at 1.000 and .110 from the hub hole, POSITION SETS MHA-CH-06 HOLES"
+    kind: gap
+    reason: "at .XX a hole can leave MHA-CH-06's band"
+    source: "ch_rocker_strap_notes.REF_HOLE_ARM_SPARE: MHA-CH-06 prints the holes at .XX (±.010) from its bore; this sheet's ±.005, half the greatest BOND_CLEARANCE and half the hub O.D.'s .004 position zone leave .0015, and ±.010 here overruns by .0035"

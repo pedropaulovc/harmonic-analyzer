@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 380.31" width="720" height="380.31" font-family="Arial, Helvetica, sans-serif" font-size="14">
+<!-- Setup 2, the first face file. Plan, 49.23 px/in, the plate's left end at x 40, X0 the end stop at x 64.62, Y0 the fence face at y 139.78: the sub-plate 13.00 x 3.00, the 12.00 x 1.50 blank, the 2 in Tri Fly on its pass at X 8, feeding -X, the edge clamps at the plate's stations, the jacks under its ends. The end mark is the nick 1/2 in from one end in the edge opposite FENCE. Drawn from prechips 0.11.97's plate-strap hub layout (strap_diagrams), less the hub hole, which is cut after every blank is faced. -->
+<rect class="paper" width="720" height="380.31" />
+<g class="fixture-plate">
+<rect x="40" y="115.16" width="640" height="147.69" />
+<rect x="40" y="115.16" width="640" height="24.62" />
+<rect x="40" y="139.78" width="24.62" height="73.85" />
+</g>
+<g class="part-kept">
+<rect x="64.62" y="139.78" width="590.77" height="73.85" />
+</g>
+<g class="paper"><path d="M625.77 213.63L630.77 204L635.77 213.63Z"/></g>
+<g class="fixture-support">
+<circle cx="64.62" cy="189.01" r="9" />
+<circle cx="655.38" cy="189.01" r="9" />
+</g>
+<g class="clamp">
+<rect x="206.23" y="105.16" width="307.54" height="10" />
+<rect x="206.23" y="262.85" width="307.54" height="10" />
+<rect x="105.85" y="213.62" width="16" height="16" />
+<rect x="265.85" y="213.62" width="16" height="16" />
+<rect x="438.15" y="213.62" width="16" height="16" />
+<rect x="598.15" y="213.62" width="16" height="16" />
+</g>
+<g class="cutter">
+<circle cx="458.46" cy="176.7" r="49.23" />
+</g>
+<g class="datum">
+<line x1="40" y1="139.78" x2="680" y2="139.78" />
+<line x1="64.62" y1="139.78" x2="64.62" y2="213.62" />
+</g>
+<g class="arrow">
+<line x1="405" y1="176.7" x2="72" y2="176.7" />
+</g>
+<g class="axis">
+<line x1="40" y1="302.85" x2="76" y2="302.85" />
+<line x1="40" y1="302.85" x2="40" y2="274.85" />
+</g>
+<g class="leader">
+<polyline points="158.1 53 55.62 87.16 55.62 189.01" />
+<circle cx="55.62" cy="189.01" r="1.8" class="leader-dot" />
+<polyline points="560 53 560 120 648 184" />
+<circle cx="648" cy="184" r="1.8" class="leader-dot" />
+<line x1="674" y1="278.85" x2="674" y2="201.32" />
+<circle cx="674" cy="201.32" r="1.8" class="leader-dot" />
+<polyline points="530 312 630.77 245 630.77 211" />
+<circle cx="630.77" cy="211" r="1.8" class="leader-dot" />
+<polyline points="360 318 360 200" />
+<circle cx="360" cy="200" r="1.8" class="leader-dot" />
+</g>
+<g class="label">
+<text x="680" y="99.16" text-anchor="end" class="datum-label">Y0: fence face</text>
+<text x="68.62" y="99.16" text-anchor="start" class="datum-label">X0: end stop</text>
+<text x="158.1" y="48" text-anchor="middle">jack screw on a 1-2-3 block laid flat</text>
+<text x="560" y="48" text-anchor="middle">jack on the table</text>
+<text x="80" y="307.85" text-anchor="start">+X</text>
+<text x="46" y="286.85" text-anchor="start">+Y</text>
+<text x="240" y="168.7" text-anchor="middle">cutter path</text>
+<text x="680" y="292.85" text-anchor="end" class="datum-label">Z0: plate top</text>
+<text x="530" y="328" text-anchor="middle">end mark at the right</text>
+<text x="360" y="334" text-anchor="middle">blank on fence and end stop,</text>
+<text x="360" y="350" text-anchor="middle">face 1 up, faced in one pass</text>
+</g>
+<g class="title">
+<text x="40" y="24">Plan: the first pass, ch-rocker-strap-01-face-1-rough, the Tri Fly partway, feeding −X</text>
+</g>
+</svg>

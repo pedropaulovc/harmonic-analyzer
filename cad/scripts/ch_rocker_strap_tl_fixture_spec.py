@@ -275,17 +275,20 @@ _CLAMP_CHECK = _FIRST + len(_CLAMPED) - 1
 _CLAMP_REMEDY = _CLAMP_CHECK + 1
 _CLAMPED += (
     f"IF STEP {_CLAMP_CHECK} FAILS, RESEAT THE BLANK; REPEAT FROM STEP {_FIRST}.",
-    f"FACE IT (MHA-CH-13 TRAVELER); NEXT BLANK FROM STEP {_FIRST}.",
+    f"FACE BOTH SIDES (MHA-CH-13 TRAVELER), CLAMPED BY STEPS {_FIRST}-"
+    f"{_CLAMP_REMEDY} EACH TIME.",
+    f"NEXT BLANK FROM STEP {_FIRST}.",
 )
-# Every blank faced, each is clamped again face 2 up against the fence and
-# the end stop for its hub hole by the same steps; the traveler's
-# clamp-blank-hub carries the seat's leaf check before it drills.
+# Every blank faced, each is clamped again, the face milled last (the
+# traveler's face 2) up, against the fence and the end stop for its holes by
+# the same steps; the traveler's clamp-blank-hub carries the seat's leaf check
+# before it drills.
 _HUB_FIRST = _FIRST + len(_CLAMPED)
 _CLAMPED += (
-    f"EVERY BLANK FACED, CLAMP EACH AGAIN, FACE 2 UP, BY STEPS {_FIRST}-"
-    f"{_CLAMP_REMEDY}.",
-    f"MAKE ITS HUB HOLE (MHA-CH-13 TRAVELER); NEXT FACED BLANK FROM STEP "
-    f"{_HUB_FIRST}.",
+    f"EVERY BLANK FACED: CLAMP ONE BY STEPS {_FIRST}-{_CLAMP_REMEDY}, THE FACE "
+    "MILLED LAST UP.",
+    "MAKE ITS HUB HOLE AND TWO #47 HOLES (MHA-CH-13 TRAVELER).",
+    f"NEXT FACED BLANK FROM STEP {_HUB_FIRST}.",
 )
 # Measurable assembly settings and acceptances (rule 22): printed in the
 # setting table on sheet 1 and marked S1-S3 on sheet 1's top view.
@@ -379,7 +382,7 @@ _AFTER: tuple[str, ...] = (
 )
 BLANK_STEPS = "\n".join(
     (
-        f"SETUP 2, UNDER ITEM {_C}, EVERY BLANK FACED, THEN EVERY HUB HOLE:",
+        f"SETUP 2, UNDER ITEM {_C}, EVERY BLANK FACED, THEN EACH DRILLED:",
         *numbered(_CLAMPED, start=_FIRST),
         f"SETUP 3 (OUTLINE), EACH BLANK ON {TAPE_NAME}:",
         *numbered(_TAPED, start=_TAPE_FIRST),

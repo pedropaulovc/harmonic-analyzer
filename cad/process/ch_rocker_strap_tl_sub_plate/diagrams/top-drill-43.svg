@@ -20,8 +20,6 @@
   <line class="leader" x1="606" y1="250" x2="471.5" y2="250"/>
   <circle class="leader-dot" cx="471.5" cy="250" r="2"/>
   <text class="label" x="610" y="226.6">fence</text>
-  <text class="label" x="135" y="394.83">moving jaw</text>
-  <text class="label" x="560" y="394.83">fixed jaw</text>
   <text class="label" x="20" y="60">Drawn at hole 2 (X 4.2500), inside the jaws.</text>
   <text class="label" x="20" y="76">The NC drills hole 1 first: X 1.0000, in the</text>
   <text class="label" x="20" y="92">overhang, 1.88 in past the left jaw; then</text>
