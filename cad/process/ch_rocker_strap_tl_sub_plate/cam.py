@@ -625,8 +625,11 @@ def context(
             tops.append(f"G1 X{x:.3f}")
         tops.append(f"G1 Y{(y_stop_end if k % 2 == 0 else y_lo2):.3f}")
     tops.append(f"G0 Z{clear_b:.3f}")
-    # The plate top: zigzag from the front edge back, the first pass -X in
-    # from the right end; the last must run -X so the fence wall's +X pass
+    # The plate top: one lane along the stop face, in from the front edge and
+    # lifted out short of the fence, then a zigzag from the front edge back.
+    # Its turns at the stop end stand in that lane, not in a corner of stock
+    # ([trv.setup.rigidity]). The first pass runs -X in from the right end;
+    # the last must run -X so the fence wall's +X pass
     # after it alternates.
     floor_woc = _cut(plan, "plate top", "radial_woc_mm")
     n_fl, s_fl = _layout(y0 - y_front + oh - wall_fin, floor_woc, "plate top")
@@ -638,6 +641,11 @@ def context(
     floor_ys = [_r(last_floor - s_fl * (n_fl - 1 - k)) for k in range(n_fl)]
     x_floor = _r(x0 + wall_fin + r1)
     floor = [
+        f"G0 Z{clear_b:.3f}",
+        f"G0 X{x_floor:.3f} Y{y_lo2:.3f}",
+        f"G0 Z{safe_b:.3f}",
+        f"G1 Z{z0:.3f} F{{feed}}",
+        f"G1 Y{floor_ys[-1]:.3f}",
         f"G0 Z{clear_b:.3f}",
         f"G0 X{x_hi:.3f} Y{floor_ys[0]:.3f}",
         f"G0 Z{safe_b:.3f}",
