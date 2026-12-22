@@ -622,7 +622,7 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
     """The two blind reliefs under the strap's #47 reference holes, down from
     Z0, and the hidden construction sketch that owns their printed
     coordinates: X from the hub hole they flank, Y from Y0."""
-    _left, right = spec.REF_RELIEF_X
+    left, _right = spec.REF_RELIEF_X
     reliefs = wizard_holes(
         adapter,
         spec.REF_RELIEF_SPEC,
@@ -651,7 +651,7 @@ def _reliefs(adapter: Any, drive_jobs: list[tuple[str, str]], volume: float) -> 
     set_sketch_direct_db(adapter, True)
     line = check(
         "relief reference line",
-        adapter.add_line(spec.HUB_X, spec.REF_RELIEF_Y, right, spec.REF_RELIEF_Y),
+        adapter.add_line(spec.HUB_X, spec.REF_RELIEF_Y, left, spec.REF_RELIEF_Y),
     )
     set_sketch_direct_db(adapter, False)
     segment = _early_bound(adapter._sketch_entities[line], "ISketchSegment")

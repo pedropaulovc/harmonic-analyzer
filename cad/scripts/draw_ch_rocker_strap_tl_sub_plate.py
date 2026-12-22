@@ -215,7 +215,7 @@ TOP_KEEP: dict[str, tuple[float, float]] = {
     # its text past the hub's extension line, short of clamp 3's (left of the
     # relief it would strike clamp 2's; off the right relief its extension
     # line runs into B-B's letter).
-    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] - 0.0110, _FRONT_Y - 0.013),
+    "RefReliefX": (top_xy(spec.HUB_X, 0.0)[0] + 0.0110, _FRONT_Y - 0.013),
     "PlateWidth": (_LEFT_X - 0.0625, _FRONT_Y + 0.00675),
     "PocketLength": (
         top_xy(_STATIONS[1] - spec.POCKET_LENGTH / 2.0, 0.0)[0] - 0.0113,
