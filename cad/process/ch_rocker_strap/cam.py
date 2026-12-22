@@ -59,7 +59,10 @@ relief.
   outline and the fence under both tips (the fence is notched there) and at
   the front edge under the hub, rough the outline at the finish stock down to
   the onion skin, finish the wall at size down to the skin, then cut through
-  the skin at size into the stack. Every move keeps the cutter off the
+  the skin at size into the stack. Before each full-width lap and before the
+  through cut, a short pass round both tips takes half of its depth there:
+  the slanted ends leave less tape under the lift, which the context checks
+  at every station along the strap. Every move keeps the cutter off the
   un-notched fence and the bushing.
 
 Toolpath rules (owner rulings 2026-11-16, 2026-12-11): each face one pass
@@ -109,7 +112,19 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
         "ch-rocker-strap-06-outline",
         (
             ("length_check",),
-            ("fence_sliver", "front_sliver", "outline_first", "outline_rough", "outline_finish", "outline_through"),
+            (
+                "fence_sliver",
+                "front_sliver",
+                "outline_tips_1",
+                "outline_lap_1",
+                "outline_tips_2",
+                "outline_lap_2",
+                "outline_tips_3",
+                "outline_lap_3",
+                "outline_finish",
+                "outline_tips_through",
+                "outline_through",
+            ),
         ),
     ),
 )
@@ -124,6 +139,13 @@ LOAD_FIRST_TOOL = tuple(name for name, _ops in PROGRAMS if name not in FACE_PROG
 # list among these (tools off the mill, the saw and the files, are not).
 CAM_TOOLS = ("face-mill", "em-eighth", "spot", "hub-drill", "hub-reamer", "drill-47")
 IN = 25.4
+# prechips' own cutting force for 1018 (its turning.toml, from Machinery's
+# Handbook): unit power 0.78 hp·min/in³, feed factor 1.60 at .001 in/tooth
+# (Table 4's first row, where a lighter chip is also judged), wear 1.10. The
+# outline's lift is that force times the tangent of the cutter's helix.
+CUT_POWER_1018 = 0.78
+CUT_FEED_FACTOR = 1.60
+CUT_WEAR = 1.10
 # ANSI #2 combined drill and countersink, 60° included, its pilot ground with
 # a 118° point: the shop record names the tool, not its geometry.
 CENTRE_DRILL = {
@@ -214,6 +236,164 @@ def _steps(lo: float, hi: float, step: float) -> list[float]:
     """``lo`` to ``hi``, both included, in equal steps no longer than ``step``."""
     n = max(1, math.ceil((hi - lo) / step))
     return [lo + (hi - lo) * k / n for k in range(n + 1)]
+
+
+def _lift_n_per_mm(
+    woc_mm: float, tooth_mm: float, flutes: int, dia_mm: float, helix_deg: float
+) -> float:
+    """Lift (N) of a side or slot cut on the strap per mm of its depth: prechips'
+    own cutting force (milling.milling_force_n) times the helix's tangent."""
+    chip_in2 = woc_mm * tooth_mm * flutes / (math.pi * dia_mm) / IN / IN
+    tangential_lb = 396000 * CUT_POWER_1018 * CUT_FEED_FACTOR * CUT_WEAR * chip_in2
+    return tangential_lb * 4.4482216 * math.tan(math.radians(helix_deg))
+
+
+def _patch_areas(
+    elements: list[dict[str, Any]], relief_mm2: float
+) -> tuple[float, list[tuple[float, float]]]:
+    """(strap width, [(station, area)]) along the +X half (the strap is
+    symmetric about its hub hole). The station is the distance along the
+    strap's middle arc from the hub; the area (mm²) is the tape under the
+    patch that takes an edge cut's lift there, as long as the strap is wide
+    (prechips' lift patch), run up against the end at the tip. The slanted
+    end takes its corner off the patch, and each patch is charged one drill
+    relief: the reliefs stand more than a patch apart, so none holds two."""
+    by_name = {e["name"]: e for e in elements}
+    top, bottom = by_name["top_arc"], by_name["bottom_arc"]
+    face, land = by_name["end_face_pos_x"], by_name["tip_land_pos_x"]
+    cx, cy = top["centre"]
+    inner, outer = (math.dist(e["centre"], e["start"]) for e in (top, bottom))
+    width, middle = outer - inner, (inner + outer) / 2
+    x, y = land["start"]
+    end = math.atan2(x - cx, cy - y) * middle
+    (x0, y0), (x1, y1) = face["start"], face["end"]
+    cell = 0.1
+    rows = round(width / cell)
+
+    def taped(station: float) -> float:
+        """Tape under one ``cell`` of the strap's length."""
+        angle, inside = station / middle, 0
+        for j in range(rows):
+            rho = inner + (j + 0.5) * width / rows
+            px, py = cx + rho * math.sin(angle), cy - rho * math.cos(angle)
+            inside += (x1 - x0) * (py - y0) - (y1 - y0) * (px - x0) >= 0
+        return inside * width / rows * cell
+
+    columns = [taped((i + 0.5) * cell) for i in range(int(end / cell))]
+    half = round(width / 2 / cell)
+    full = [width * cell] * half + columns  # the strap runs on past the hub
+    areas = []
+    for i in range(len(columns) + 1):
+        middle_at = min(i, len(columns) - half) + half
+        patch = sum(full[middle_at - half : middle_at + half])
+        areas.append((i * cell, patch - relief_mm2))
+    return width, areas
+
+
+def _check_tip_bond(
+    areas: list[tuple[float, float]],
+    clamped_to: float,
+    tips_from: float,
+    lift_n_per_mm: float,
+    accepted_mpa: float,
+    cuts: list[tuple[str, float, float]],
+) -> list[tuple[str, float, float, float]]:
+    """(cut, highest stress in MPa, its station, highest stress inside the tip
+    passes) for each of ``cuts`` (name, depth between the tips, depth in
+    them); refuses one over ``accepted_mpa`` anywhere. The stress is
+    prechips' (milling._bonded_cut), four times the lift over the patch's
+    tape, taken at every station instead of on a full-width patch. Out to
+    ``clamped_to`` the patch reaches under the hub's screw and washer, which
+    hold it."""
+    out = []
+    for name, body, tip in cuts:
+        stress = [
+            (4 * lift_n_per_mm * (tip if s >= tips_from else body) / area, s)
+            for s, area in areas
+            if s >= clamped_to
+        ]
+        worst, at = max(stress)
+        if worst > accepted_mpa:
+            raise ValueError(
+                f"'{name}' lifts the strap with {worst:.3f} MPa {at:.1f} mm along it from the hub, over the bond's accepted {accepted_mpa:g} MPa"
+            )
+        out.append((name, worst, at, max(v for v, s in stress if s >= tips_from)))
+    return out
+
+
+def _offset_run(run: list[dict[str, Any]], offset: float) -> list[str]:
+    """G-code at the feed along ``run`` (joined outline elements in the
+    cutter's running order, the part on its left), the cutter centre
+    ``offset`` outside them and rolling round each corner; first its start as
+    a bare ``X.. Y..`` for the rapid there."""
+
+    def shifted(element: dict[str, Any], point) -> tuple[float, float]:
+        (x0, y0), (x1, y1) = element["start"], element["end"]
+        centre = element.get("centre")
+        if centre is None:
+            length = math.dist((x0, y0), (x1, y1))
+            return (
+                point[0] + offset * (y1 - y0) / length,
+                point[1] - offset * (x1 - x0) / length,
+            )
+        grow = offset if turns_left(element) else -offset
+        scale = 1 + grow / math.dist(centre, point)
+        return tuple(c + (q - c) * scale for c, q in zip(centre, point))
+
+    def turns_left(element: dict[str, Any]) -> bool:
+        (cx, cy), (x0, y0), (x1, y1) = (element[k] for k in ("centre", "start", "end"))
+        return (x0 - cx) * (y1 - cy) - (y0 - cy) * (x1 - cx) > 0
+
+    def arc(code: str, start, end, centre) -> str:
+        return (
+            f"{code} X{end[0]:.4f} Y{end[1]:.4f} "
+            f"I{centre[0] - start[0]:.4f} J{centre[1] - start[1]:.4f} F{{feed}}"
+        )
+
+    at = shifted(run[0], run[0]["start"])
+    lines = [f"X{at[0]:.4f} Y{at[1]:.4f}"]
+    for element in run:
+        begin = shifted(element, element["start"])
+        if math.dist(at, begin) > 1e-3:
+            lines.append(arc("G3", at, begin, element["start"]))
+        at = shifted(element, element["end"])
+        if element.get("centre") is None:
+            lines.append(f"G1 X{at[0]:.4f} Y{at[1]:.4f} F{{feed}}")
+        else:
+            code = "G3" if turns_left(element) else "G2"
+            lines.append(arc(code, begin, at, element["centre"]))
+    return lines
+
+
+def _tip_runs(
+    elements: list[dict[str, Any]], hub_x: float, reach: float, offset: float
+) -> list[list[dict[str, Any]]]:
+    """The outline round each tip, in the cutter's way, where its centre is
+    ``reach`` or more along X from the hub: the +X tip, then the -X one."""
+    bottom, face_pos, land_pos, top, land_neg, face_neg = elements
+
+    def cut_at(element: dict[str, Any], x: float, grow: float) -> list[float]:
+        """The arc's point whose offset cutter centre stands at ``x``."""
+        cx, cy = element["centre"]
+        rho = math.dist(element["centre"], element["start"])
+        part_x = cx + (x - cx) * rho / (rho + grow)
+        return [part_x, cy - math.sqrt(rho**2 - (part_x - cx) ** 2)]
+
+    right, left = hub_x + reach, hub_x - reach
+    return [
+        [
+            bottom | {"start": cut_at(bottom, right, offset)},
+            face_pos,
+            land_pos,
+            top | {"end": cut_at(top, right, -offset)},
+        ],
+        [
+            top | {"start": cut_at(top, left, -offset)},
+            land_neg,
+            face_neg,
+            bottom | {"end": cut_at(bottom, left, offset)},
+        ],
+    ]
 
 
 def _inside(point: tuple[float, float], poly: list[tuple[float, float]]) -> bool:
@@ -495,6 +675,73 @@ def context(
     finish_step, finish_levels = top4 - skin, [skin]
     through_step, through_levels = _levels(
         skin, through, _cut(plan, "outline through", "axial_doc_mm")
+    )
+    if len(rough_levels) != 2 or len(through_levels) != 1:
+        raise ValueError(
+            f"the outline takes {len(rough_levels)} laps after the first and {len(through_levels)} through cuts: PROGRAMS names two and one"
+        )
+    # Round each tip the strap's slanted end leaves less tape under the lift,
+    # so every full-width cut goes down there in two halves: a pass round both
+    # tips to half its depth, then the lap itself.
+    tips_from = p["outline_tips_from_mm"]
+    laps = [
+        (top4, first_z, r + finish_stock),
+        (first_z, rough_levels[0], r + finish_stock),
+        (rough_levels[0], skin, r + finish_stock),
+        (skin, through, r),
+    ]
+    over_bushing = top4_max + p["bushing_stack_height_mm"] + SAFE_MM
+    tips = []
+    for start, final, offset in laps:
+        z = (start + final) / 2
+        gcode = []
+        for run in _tip_runs(elements, hub_x, tips_from, offset):
+            begin, *feeds = _offset_run(run, offset)
+            gcode += [
+                f"G0 Z{over_bushing:.4f}",
+                f"G0 {begin}",
+                f"G0 Z{top4 + SAFE_MM:.4f}",
+                f"G1 Z{z:.4f} F{{plunge}}",
+                *feeds,
+            ]
+        gcode.append(f"G0 Z{over_bushing:.4f}")
+        tips.append({"z": z, "offset": offset, "gcode": gcode})
+    tip_max = _cut(plan, "outline tips", "axial_doc_mm")
+    deepest_tip = max(
+        first_deepest - first_step / 2, *((a - b) / 2 for a, b, _o in laps[1:])
+    )
+    if deepest_tip > tip_max:
+        raise ValueError(
+            f"'outline tips' axial_doc_mm {tip_max:g}: a tip pass may cut {deepest_tip:.3f} deep"
+        )
+    relief_mm2 = math.pi * p["ref_relief_dia_mm"] ** 2 / 4
+    strap_width, areas = _patch_areas(elements, relief_mm2)
+    middle = math.dist(top["arc_centre"], top["ends"][0]) + strap_width / 2
+    inner_centre = middle - strap_width / 2 - r - finish_stock
+    lift = _lift_n_per_mm(
+        em_eighth,
+        outline_feed / outline_rpm / outline_flutes,
+        outline_flutes,
+        em_eighth,
+        _shop_tool(plan, shop, "em-eighth")["helix_deg"],
+    )
+    tip_bond = _check_tip_bond(
+        areas,
+        # A patch centred nearer the hub than this reaches under the washer.
+        strap_width / 2 + p["hub_relief_dia_mm"] / 2,
+        # The top arc's side, where a lap's full depth comes nearest the end.
+        math.asin(tips_from / inner_centre) * middle,
+        lift,
+        p["bond_accepted_tensile_mpa"],
+        [
+            ("lap 1", first_deepest, first_deepest - first_step / 2),
+            *(
+                (name, a - b, (a - b) / 2)
+                for name, (a, b, _o) in zip(("lap 2", "lap 3", "through cut"), laps[1:])
+            ),
+            # A side cut: its lift goes with its width as well as its depth.
+            ("finish pass", *[finish_step * finish_stock / em_eighth] * 2),
+        ],
     )
 
     # The bushing's flange stands on the part round the hub: the cutter's
@@ -1120,8 +1367,12 @@ def context(
             "skin": skin,
             "bottom": through,
             "clearance": clear4,
-            "first": {"step": first_step, "levels": [first_z]},
-            "rough": {"step": rough_step, "levels": rough_levels},
+            "lap_1": {"step": first_step, "levels": [first_z]},
+            "lap_2": {"step": rough_step, "levels": rough_levels[:1]},
+            "lap_3": {"step": rough_step, "levels": rough_levels[1:]},
+            "tips": tips,
+            "tips_x": [[-math.inf, hub_x - tips_from], [hub_x + tips_from, math.inf]],
+            "tip_bond": tip_bond,
             "finish": {"step": finish_step, "levels": finish_levels},
             "through": {"step": through_step, "levels": through_levels},
             "sliver": {"gcode": sliver_gcode, "front_gcode": front_gcode, "clearing": clearing, "cleared": cleared},
@@ -1278,8 +1529,16 @@ def expectations(ctx: dict[str, Any]) -> list[tuple[str, str, dict[str, Any]]]:
                 "elements": ol["elements"],
                 "z_top": top4,
                 "passes": [
-                    {"offset": r + ol["stock"], "levels": ol["first"]["levels"] + ol["rough"]["levels"]},
+                    *(
+                        one
+                        for tip, lap in zip(ol["tips"], ("lap_1", "lap_2", "lap_3"))
+                        for one in (
+                            {"offset": tip["offset"], "levels": [tip["z"]], "x": ol["tips_x"]},
+                            {"offset": r + ol["stock"], "levels": ol[lap]["levels"]},
+                        )
+                    ),
                     {"offset": r, "levels": ol["finish"]["levels"]},
+                    {"offset": r, "levels": [ol["tips"][-1]["z"]], "x": ol["tips_x"]},
                     {"offset": r, "levels": ol["through"]["levels"]},
                 ],
                 "clearing": ol["sliver"]["clearing"],
@@ -1468,12 +1727,25 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
         "safe": top4 + SAFE_MM,
         "start_point": ol["start"],
     }
+    # Created in the order the program lists them: a job posts that way.
+    tips = {
+        "lap_1": ("tips_1", ol["tips"][0]),
+        "lap_2": ("tips_2", ol["tips"][1]),
+        "lap_3": ("tips_3", ol["tips"][2]),
+        "through": ("tips_through", ol["tips"][3]),
+    }
     for key, start, final, offset in (
-        ("first", top4, ol["first"]["levels"][0], ol["stock"]),
-        ("rough", ol["first"]["levels"][0], ol["skin"], ol["stock"]),
+        ("lap_1", top4, ol["lap_1"]["levels"][0], ol["stock"]),
+        ("lap_2", ol["lap_1"]["levels"][0], ol["lap_2"]["levels"][0], ol["stock"]),
+        ("lap_3", ol["lap_2"]["levels"][0], ol["skin"], ol["stock"]),
         ("finish", top4, ol["skin"], 0.0),
         ("through", ol["skin"], ol["bottom"], 0.0),
     ):
+        if key in tips:
+            name, tip = tips[key]
+            ops[f"outline_{name}"] = rt.custom(
+                outline_job, otc, f"outline {name}", tip["gcode"]
+            )
         ops[f"outline_{key}"] = rt.profile(
             outline_job,
             otc,
@@ -1487,6 +1759,7 @@ def build(ctx: dict[str, Any], rt: Any) -> dict[str, Any]:
             offset=offset,
             **heights,
         )
+
     # The manual section, its G-code written by context(): the outline's
     # tool-length check.
     ops["length_check"] = ctx["length_check"]

@@ -1729,7 +1729,9 @@ def check_outline(
     element at one of that pass's levels (no gouge, no stray), no pass's
     point comes after a later pass's, and every point runs the element's way
     (anticlockwise elements: conventional outside the part with a clockwise
-    spindle). Each pass covers the whole outline at each of its levels.
+    spindle). Each pass covers the whole outline at each of its levels; one
+    with an ``x``, a list of X ranges, runs round only the outline there and
+    has no point outside them.
 
     Each of ``clearing`` is waste cleared before the passes, an ``x`` range
     and its ``levels``: there a point farther from the outline than every
@@ -1836,6 +1838,11 @@ def check_outline(
     def at(z: float, zs: Iterable[float]) -> bool:
         return any(_close(z, v) for v in zs)
 
+    def spans(p: dict, x: float) -> bool:
+        return "x" not in p or any(
+            lo - _TOL_MM <= x <= hi + _TOL_MM for lo, hi in p["x"]
+        )
+
     # (pass index, level) -> grid cell -> that pass's cutter-centre points
     grids: dict[tuple[int, float], dict[tuple[int, int], list[Point]]] = {}
     stray: list[str] = []
@@ -1913,6 +1920,7 @@ def check_outline(
                     for k, p in enumerate(passes)
                     if abs(distance - p["offset"]) <= element["tol"]
                     and at(point[2], p["levels"])
+                    and spans(p, point[0])
                 ]
                 if not stages:
                     where = f"{_where(point)} is {distance:.3f}"
@@ -1943,7 +1951,7 @@ def check_outline(
             excused = [t for t in tabs if z < t["top"] - _TOL_MM]
             uncovered = []
             for element, s in samples:
-                if any(inside(t, s) for t in excused):
+                if not spans(p, s[0]) or any(inside(t, s) for t in excused):
                     continue
                 limit = reach + element["tol"]
                 cx, cy = int(s[0] // cell), int(s[1] // cell)
