@@ -1196,7 +1196,7 @@ speed_kind = "other"
 tool = "tap-guide"
 drilling = "none"
 sizing = "other"
-instruction = "Run fr-top-frame-10-east-set-tap: `M6 T8`, the tap guide in the 1/2 in collet, pointed end out, spindle off; the file parks it over the #7 hole at the machine top."
+instruction = "Run fr-top-frame-10-east-set-tap: `M6 T8`, the tap guide in the 1/2 in collet, pointed end out; the file parks it over the #7 hole at the machine top."
 diagram = { file = "diagrams/p10.svg", alt = "File 10: EAST on its inner side in the vise; the 1/4-20 tap in the T-handle wrench in the #7 hole, the tap guide's spring point in the wrench's centre hole; the tap down to the gooseneck's axis (the gooseneck marked, drilled after welding)." }
 
 [[setups.operations]]
@@ -1465,7 +1465,7 @@ tool = "drill-21"
 drilling = "twist_drill"
 sizing = "other"
 fluid = "drill"
-instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2f}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from {{op.probe-side-cope-pin}}."
+instruction = "Same file, `M6 T16` (the #21 drill in the ER16 chuck, its ER16 collet 4.5 mm, {{process.pin_drill_projection_mm:in.2f}} out; set 1100): the pin hole {{process.pin_hole_depth_mm:in.2dot}} deep at full Ø, pecked .15. When the file ends: console `M6 T99`, the 3D probe: the ball down the hole onto its bottom; probe out. Unclamp; the next cope from {{op.probe-side-cope-pin}}."
 inspection = "The hole's bottom's place on Z (3D probe, Reading a size, a face's place): −.5274 to −.5474 (.49–.51 deep at full Ø: the ball rests .0374 below where full Ø ends). Short: run the file again; over: stop, note it in the logbook."
 gauge_checks = [{ gauge = "mill-z-dro", band_mm = [13.396, 13.904] }]
 rpm = 1100
