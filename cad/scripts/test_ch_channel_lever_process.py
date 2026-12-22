@@ -12,6 +12,8 @@ them, and seeded faults show each check catches what it guards.
 from __future__ import annotations
 
 import copy
+import dataclasses
+import math
 import tomllib
 from pathlib import Path
 
@@ -119,14 +121,17 @@ def test_context_numbers_the_tools_and_places_the_cuts(ctx) -> None:
     # audit question 1, owner ruling 2026-11-24: F drilled, no reamer).
     assert holes["ch-channel-lever-03-bore@2"][1] == -2.461
     assert holes["ch-channel-lever-03-bore@1"][1] == -2.377
-    # Seven tabs per lever, each .050 thick on the plate's near face.
+    # Six bar tabs per lever, .050 thick on the plate's near face, and the
+    # hub's, as thick, on the spoil plate the hub reaches.
     outline = next(
         kw for p, c, kw in ctx["expect"] if p == "ch-channel-lever-06-outline" and c == "outline"
     )
-    assert len(outline["tabs"]) == 28
+    assert len(outline["tabs"]) == 24
     assert {(t["top"], t["floor"], t["thickness"]) for t in outline["tabs"]} == {
         (3.5814, 2.3114, 1.27)
     }
+    hub = next(kw for p, c, kw in ctx["expect"] if p == "ch-channel-lever-07-hub" and c == "outline")
+    assert [(t["top"], t["floor"], t["thickness"]) for t in hub["tabs"]] == [(1.27, 0.0, 1.27)] * 4
 
 
 def test_two_tabs_are_milled_off_and_the_beam_hangs_on_the_other_five(ctx) -> None:
@@ -170,6 +175,119 @@ def test_the_recipes_programs_pass_every_check_they_declare(ctx, tmp_path) -> No
     assert _findings(ctx, tmp_path) == []
     times = cam_nc.cycle_times(RECIPE.expectations(ctx), tmp_path)
     assert set(times) == {name for name, _ops in RECIPE.PROGRAMS}
+
+
+def _stock_met(ctx: dict, out: Path) -> dict[str, tuple[float, float]]:
+    """The deepest stock (mm) and the widest that each of side A's declared
+    1/8 in cuts meets, by its plan name: 05 to 08 replayed in their order on
+    one load, the blanks at the hubs' height less the slot exactly as 05's
+    1/2 in end mill leaves it. In 06 to 08 a program's first level is what
+    meets anything left standing; each later one follows its own lap one step
+    down (the outline check proves the laps cover the path, tabs hopped), and
+    a grid would only add the posted thousandths' slivers between two laps."""
+    _post(ctx, out)
+    p = PLAN["parameters"]
+    r, r8 = p["face_cutter_dia_mm"] / 2, p["eighth_cutter_dia_mm"] / 2
+    slot, clearing = _gcode.read_program(out / "ch-channel-lever-05-pocket-a.nc").tool_sections()
+    floor = min(m.end[2] for m in slot.moves)
+    path = [
+        q for m in slot.cutting if m.start[2] == m.end[2] == floor
+        for q in (m.start[:2], *(q[:2] for q in _gcode._xy_points(m, 0.25)))
+    ]
+    length, width, step = p["blank_length_max_mm"], p["blank_width_in"] * 25.4, 0.25
+    tops = []
+    for hub_y in (-width * (k + 0.5) for k in range(4)):
+        near = [q for q in path if abs(q[1] - hub_y) < width / 2]
+        for x0 in (k * step for k in range(int(length / step))):
+            reach = [(max(abs(x - x0), abs(x - x0 - step)), abs(y - hub_y)) for x, y in near]
+            half = max((dy + math.sqrt(r * r - dx * dx) for dx, dy in reach if dx < r), default=0.0)
+            if half:
+                tops.append({"x": [x0, x0 + step], "y": [hub_y - half, hub_y + half], "z_top": floor})
+    programs = [clearing] + [
+        _gcode.read_program(out / f"ch-channel-lever-{name}.nc") for name in ("06-outline", "07-hub", "08-tabs")
+    ]
+    moves = tuple(m for program in programs for m in program.moves)
+    # A grid off the paths' own thousandths: no cell centre on a cut's edge.
+    stock = [[0.013, length], [-4 * width - 0.017, 0.0], [-p["outline_through_mm"], p["hub_thickness_mm"]]]
+    found = _gcode.engagements(dataclasses.replace(clearing, moves=moves), stock, r8, 0.1, tops)
+    ends = [sum(len(q.moves) for q in programs[: k + 1]) for k in range(len(programs))]
+    names = ("outline", "outline hub", "tabs off")
+    levels = [
+        next(kw for q, c, kw in ctx["expect"] if q == program.path.stem and c == "outline")["passes"][0]["levels"]
+        for program in programs[1:]
+    ]
+    met: dict[str, tuple[float, float]] = {}
+    ring_top = None
+    clearing_from = math.inf
+    for e in found:
+        z = e.move.end[2]
+        if abs(e.move.start[2] - z) > 1e-6:
+            continue
+        k = next(k for k, end in enumerate(ends) if e.index < end)
+        if k == 0:
+            ring_top = z if ring_top is None else ring_top
+            if z > ring_top + 1e-3:
+                # The hubs' own laps start over the rings' first level.
+                clearing_from = min(clearing_from, e.index)
+            round_hub = e.move.centre is not None and any(
+                math.hypot(e.move.centre[0] - p["hub_from_end_mm"], e.move.centre[1] + width * (h + 0.5)) < 0.05
+                for h in range(4)
+            )
+            name = "rings a" if e.index < clearing_from else "hub above web" if round_hub else "waste beside bar"
+        elif abs(z - levels[k - 1][0]) < 5e-3:
+            name = names[k - 1]
+        else:
+            continue
+        deep, wide = met.get(name, (0.0, 0.0))
+        # The bar's .02 mm corner arcs are too short for a width on this grid.
+        met[name] = (max(deep, e.axial), max(wide, e.radial) if e.move.length > 1.0 else wide)
+    for name, zs in zip(names, levels):
+        deep, wide = met[name]
+        met[name] = (max(deep, *(a - b for a, b in zip(zs, zs[1:]))), wide)
+    return met
+
+
+def test_each_1_8_pass_meets_no_more_than_its_declared_cut(ctx, tmp_path) -> None:
+    def mm(value: float | str) -> float:
+        return PLAN["parameters"][value.strip("{}").removeprefix("process.")] if isinstance(value, str) else value
+
+    met = _stock_met(ctx, tmp_path)
+    assert set(met) == {"rings a", "hub above web", "waste beside bar", "outline", "outline hub", "tabs off"}
+    for setup in PLAN["setups"]:
+        for op in setup.get("operations", []):
+            for cut in op.get("milling_cuts", []):
+                if cut["name"] in met:
+                    deep, wide = met[cut["name"]]
+                    # The posted four decimals of an inch, two at a time.
+                    assert 0 < deep <= mm(cut["axial_doc_mm"]) + 0.004, cut["name"]
+                    # A width is measured to within one 0.1 mm cell.
+                    assert wide <= mm(cut["radial_woc_mm"]) + 0.1, cut["name"]
+
+
+def test_waste_left_beside_the_bar_is_met_by_the_outline_and_caught(ctx, tmp_path) -> None:
+    """#4750: with 05 stopping at the rings, as it did, 06's first level met
+    the waste at the blanks' full height, .135 deep at a .043 declared cut."""
+    seeded = copy.deepcopy(ctx)
+    lines = _lines(seeded, "rings_a")
+    plunges = [(i, float(line.split()[1][1:])) for i, line in enumerate(lines) if line.startswith("G1 Z")]
+    # The clearing starts over the rings' first level, after their last.
+    first = next(i for i, z in plunges if z > plunges[0][1])
+    del lines[first - 3 :]
+    assert _stock_met(seeded, tmp_path)["outline"][0] > 3.3
+    assert "cleared" in {f.check for f in _findings(seeded, tmp_path)}
+
+
+def test_a_hub_lap_through_the_hubs_tab_is_caught(ctx, tmp_path) -> None:
+    """07 once ran every lap full circle: the hub's tab was cut away and the
+    lever's end hung free."""
+    seeded = copy.deepcopy(ctx)
+    lines = _lines(seeded, "outline_hub")
+    top = f"G1 Z{PLAN['parameters']['tab_thickness_mm']:.3f} F{{feed}}"
+    for i, line in enumerate(lines):
+        if line == top:
+            lines[i] = next(q for q in reversed(lines[:i]) if q.startswith("G1 Z"))
+    _post(seeded, tmp_path)
+    assert "outline" in {f.check for f in _findings(seeded, tmp_path)}
 
 
 def test_rule_t_grip_report_keeps_only_side_bs_thin_flat_exception(ctx, tmp_path) -> None:
