@@ -737,7 +737,7 @@ settings = "endmill-carbide-3fl-1-4-4140-ht"
 instruction = "E alone, flat 1 down: `G10 L20 P1 Z<the DRO Z − wE + .4375>` (− slot wE + nominal .4375), then Setter reference with current tool; run sm-summing-lever-34-shank-flat-2; back, `G10 L20 P1 Z<the DRO Z + wE − .4375>` (+ slot wE − nominal .4375), then Setter reference with current tool. F the same with wF. Then each alone, a quarter turn, on flats 1 and 2: run sm-summing-lever-35-shank-flat-3; S on flat 3."
 diagram = { file = "diagrams/flat3.svg", alt = "To scale, end view: a blank a quarter turn on, gripped on flats 1 and 2 on the vise bed, the 1/4 in end mill on flat 3's first pass, the pass into the page." }
 beam = { axis = "x", hold = "cantilever", extent_mm = [0, "{{process.insert_length_mm}}"], clamp_mm = [0, "{{process.insert_length_mm}}"], section_mm = { y = "{{process.insert_shank_mm}}", z = "{{process.insert_shank_mm}}" }, vise_left = "start", vise_hold = 3 }
-milling_cuts = [{ name = "flats 3 and 4", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
+milling_cuts = [{ name = "flats 2 and 3", kind = "side", phase = "finish", cutter_dia_mm = 6.35, flutes = 3, axial_doc_mm = 0.8128, radial_woc_mm = 6.35, stations_mm = [0.0] }]
 
 [[setups.operations]]
 id = "mill-last-flats"
@@ -766,7 +766,7 @@ uses = ["probe", "loupe", "deburr", "feelers"]
 machine = "PM-30MV CNC / vise, swivel off"
 indexing = "none"
 machine_ref = "pm-30mv"
-holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end {{process.stub_overhang_mm:in.2dot}} past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). The other insert lies mirrored on the parallels at the jaws' right end, gripped on its shank, to balance the jaws: if the two shanks' sW readings ({{op.mill-shank-flats}}) differ by .0015 or more, the feeler leaf nearest the difference beside the thinner shank, against the moving jaw. Tug both shanks by hand: neither moves. For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end, and the balance insert mirrored at the jaws' left end."
+holding = "One insert at a time on a pair of 1/2 in parallels set back inside the jaws, S down, gripped on its shank (the marked end in the jaws), its other end {{process.stub_overhang_mm:in.2dot}} past the jaws' left end (the program's {{cad.knife_stubs_length_nominal_in:.3dot}} stub and 1/16 in, steel rule), the stub overhanging: insert F with W against the fixed jaw, insert E with W against the moving jaw (so the two come out mirror images, each for its own slot). The other insert lies mirrored on the parallels at the jaws' right end, gripped on its shank, to balance the jaws: if the two shanks' sW readings ({{op.mill-last-flats}}) differ by .0015 or more, the feeler leaf nearest the difference beside the thinner shank, against the moving jaw. Tug both shanks by hand: neither moves. For -38 the insert turned end for end, S up, W on the same jaw, the shoulder 1/16 in past the jaws' right end, and the balance insert mirrored at the jaws' left end."
 zero = { offset = "`G54`", x = "the stub's end", y = "for F W (on the fixed jaw), for E .4375 from W toward the fixed jaw (the ridge midway, .21875 from either)", z = "for -37 .4360 over S (on the parallels), for -38 S (then up)" }
 datum = "Programs sm-summing-lever-37 and -38, one insert at a time."
 envelope = { x_span_mm = ["{{process.insert_length_max_mm}}", 12.7], y_span_mm = [12.7, 12.7], work_top_mm = ["{{process.vise_bed_height_mm}}", "{{process.vise_jaw_height_mm}}"], deepest_cut_mm = ["{{process.vise_bed_height_mm}}", "{{process.stub_parallel_mm}}", -0.508], longest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.quarter_mill_insert_projection_mm}}"], shortest_tool_mm = ["{{process.r8_collet_gauge_mm}}", "{{process.ball_insert_projection_mm}}"] }
@@ -859,13 +859,13 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 
 [[setups.operations]]
 id = "lower-ridge"
-instruction = "If h is over: that insert in {{setup.knife-stubs}} again, S down. Z zero + setter reference on the jaw's top: `G10 L20 P1 Z<the DRO Z + .8335 + h − {{process.h_sharp_mm:in.4dot}}>` (jaw 1.7695 − parallel .5000 − shank .4360 + height h − sharp ridge's {{process.h_sharp_mm:in.4dot}}), then Setter reference with current tool. Run -37, then {{op.inspect-ridges}} onward."
+instruction = "If h is over: hold that insert as in {{setup.knife-stubs}}, S down, X and Y as in {{op.probe-stub}}. Z zero + setter reference on the jaw's top: `G10 L20 P1 Z<the DRO Z + .8335 + h − {{process.h_sharp_mm:in.4dot}}>` (jaw 1.7695 − parallel .5000 − shank .4360 + height h − sharp ridge's {{process.h_sharp_mm:in.4dot}}), then Setter reference with current tool. Run -37, then {{op.inspect-ridges}} onward."
 
 [[setups.operations]]
 id = "fit-shanks"
-instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides to the floor by hand, no force, no rock; the .002 leaf does not enter. If tight: {{op.ease-shank}}. The leaf enters: scrap; the job stops for a new bar."
-gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
+instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .0025 leaf tried beside the face opposite W."
+inspection = "The shank slides to the floor by hand, no force, no rock; the .0025 leaf does not enter (.002 is the most the shank's own check leaves). If tight: {{op.ease-shank}}. The leaf enters: scrap; the job stops for a new bar."
+gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0635 }]
 
 [[setups.operations]]
 id = "ease-shank"

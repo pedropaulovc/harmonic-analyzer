@@ -513,7 +513,7 @@ def _overfed(ctx: dict, out: Path, side: str) -> list[str]:
             what = None
             if length == 0.0 and deep > ctx["s"]["allowance"] + 0.05:
                 what = f"{deep:.2f} straight down"
-            elif area * min(1.0, feeds[index] / full) > section * 1.1:
+            elif area * feeds[index] / full > section * 1.1:
                 what = f"{area:.1f} mm2 at F{feeds[index]:.0f}, over {section:.1f} at F{full:.0f}"
             elif key == "rough" and deep > RECIPE.LIGHT_MM and wide > width + 0.5 and feeds[index] > wide_feed + 0.5:
                 what = f"{wide:.1f} wide at F{feeds[index]:.0f}"
