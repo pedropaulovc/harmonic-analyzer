@@ -385,6 +385,11 @@ slot_floor_x_mm = 172.087
 # over the slot's depth, from its floor to the crown: its force acts about
 # halfway (the bending screen's station).
 pin_x_mm = 181.866
+# The pin hole's centre from the bore's: the drawing's basic distance and
+# half its position zone each way (cam.py checks both), read once, on the
+# batch's first rod; the same clamping and file hold it on the rest.
+pin_distance_min_mm = 158.1884
+pin_distance_max_mm = 158.544
 slot_mid_x_mm = 179.453
 saw_dia_mm = 69.85
 saw_thickness_mm = 1.6256
@@ -806,7 +811,7 @@ diagram = { file = "diagrams/plate-edge.svg", alt = "Section across the jaws fro
 
 [[setups.operations]]
 id = "mill-plate-edge"
-instruction = "Console `M6 T1` (1/2 in end mill, Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Spindle stopped, touch T1 on the plate's top edge at LEFT over a .002 feeler leaf (note Z); lift, pull leaf, jog past RIGHT. Set 2800, start spindle, lower Z to noted Z − (.002 + P − 3.950), and mill the edge to 3.950 by hand jog at ≤10 in/min in three conventional passes (table moving right, .250 stepover back to front, returning past RIGHT). Lift Z clear and stop the spindle."
+instruction = "Console `M6 T1` (1/2 in end mill, Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Touch T1 on the plate's top edge at LEFT over a .002 feeler leaf (note Z); lift, pull leaf, jog past RIGHT. Set 2800, start spindle, lower Z to noted Z − (.002 + P − 3.950), and mill the edge to 3.950 by hand jog at ≤10 in/min in three conventional passes (table moving right, .250 stepover back to front, returning past RIGHT). Lift Z clear."
 
 [[setups.operations]]
 id = "check-plate-width"
@@ -816,7 +821,7 @@ gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.support_plate_width_
 
 [[setups.operations]]
 id = "face-plate-top"
-instruction = "Once per batch, before the Y pick-up: face the support plate's top on the 1-1/2 in pair of the 6 in set, its top above the jaws: the plate clamped alone, LEFT edge to the left, milled edge to the moving jaw. Spindle stopped, T1's tip on its top over a .002 feeler leaf: note Z; lift, pull the leaf, jog clear past the RIGHT end, set 2800 and start the spindle; at the noted Z less (.002 + {{process.support_plate_face_mm:in.3dot}}) face the top by hand jog in overlapping passes from that end, the cutter running off both long edges. Lift Z clear and stop the spindle; take the plate and the 1-1/2 in pair out, then set a 1 in pair of the 6 in set and the plate, faced side up, as in the Holding."
+instruction = "Once per batch, before the Y pick-up: face the support plate's top on the 1-1/2 in pair of the 6 in set, its top above the jaws: the plate clamped alone, LEFT edge to the left, milled edge to the moving jaw. T1's tip on its top over a .002 feeler leaf: note Z; lift, pull the leaf, jog clear past the RIGHT end, set 2800 and start the spindle; at the noted Z less (.002 + {{process.support_plate_face_mm:in.3dot}}) face the top by hand jog in overlapping passes from that end, the cutter running off both long edges. Lift Z clear; take the plate and the 1-1/2 in pair out, then set a 1 in pair of the 6 in set and the plate, faced side up, as in the Holding."
 diagram = { file = "diagrams/plate-face.svg", alt = "Section across the jaws from the LEFT end: the support plate flat on the 1-1/2 in pair of the 6 in set, one against each jaw, the jaws gripping the plate, its top about .23 above them; T1, to scale, on a facing pass along X." }
 
 [[setups.operations]]
@@ -837,7 +842,7 @@ speed_kind = "other"
 tool = "work-stop"
 drilling = "none"
 sizing = "other"
-instruction = "First load, after X0: work stop, its base bolted to the table off the vise's LEFT end, its rod between the jaws: its end on both blanks' left ends, centred on the seam between them, low (top under the blanks' top). Lock it; it stays through {{setup.face-f-outline-tabs}} for every load, the stack turned over and each reseat."
+instruction = "First load, after X0: work stop, its base bolted to the table off the vise's LEFT end, its rod between the jaws: its end on both blanks' left ends, centred on the seam between them, low (top under the blanks' top). Lock it; it stays through {{setup.face-f-tabs-off}} for every load, the stack turned over and each reseat."
 inspection = "Rod's top {{process.stop_rod_under_top_min_mm:in.3dot}}–{{process.stop_rod_under_top_max_mm:in.3dot}} under the blanks' top (the calipers' end on blank 1's top at its left end, the depth rod down onto the rod's top), its end on the seam within 1/16 by eye: the zones' floors pass over it. Outside: loosen the rod, set it again and re-check."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.stop_rod_under_top_min_mm}}", "{{process.stop_rod_under_top_max_mm}}"] }]
 
@@ -1161,7 +1166,7 @@ gauge_checks = [{ gauge = "dial-indicators", offset_band_mm = [-0.4064, 0.4064] 
 
 [[setups.operations]]
 id = "zero-saw-z"
-instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `05-finish-2`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): spindle stopped, LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
+instruction = "Set `G54` Z0 from saw lower face (Only after homing (`$H`) since `05-finish-2`, MDI `G0 X{{process.saw_touch_x_mm:in.4dot}} Y{{process.saw_touch_y_mm:in.4dot}}` from the homed Z first): LOW tooth over fixed-jaw fork (.118 in over crown), jog Z down (.001 steps) until a .002 feeler leaf just drags under the saw on the fork's F face; `G10 L20 P1 Z{{process.fork_touch_z_mm:in.4dot}}` (the fork's {{process.fork_thickness_mm:in.4dot}} plus the leaf)."
 
 [[setups.operations]]
 id = "saw-slot-light-pass"
@@ -1173,7 +1178,7 @@ instruction = "Run ch-connecting-rod-06-slot (saw; set 100): one light pass alon
 rpm = 100
 feed = "{{process.saw_feed_per_min_mm:in.1f}} in/min"
 fluid = "saw"
-inspection = "At `M0`: both witness lines unbroken -> hands clear, spindle on at its switch (100 still set), Cycle Start. Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
+inspection = "At `M0`: both witness lines unbroken: Cycle Start (100 still set). Line broken: Reset, redo first-load saw ops and Z0 touch-off, rerun from start."
 gauge_checks = "other"
 milling_cuts = [
   { name = "fork slot light", kind = "side", phase = "rough", cutter_dia_mm = "{{process.saw_dia_mm}}", flutes = 72, rpm = 100, feed_mm_min = "{{process.saw_feed_per_min_mm}}", axial_doc_mm = "{{process.saw_thickness_mm}}", radial_woc_mm = "{{process.slot_light_mm}}", stations_mm = "{{process.slot_mid_x_mm}}" },
@@ -1195,18 +1200,26 @@ milling_cuts = [
 
 [[setups.operations]]
 id = "check-slot"
-steps = [
-  { kind = "action", text = "Every load, ch-connecting-rod-06-slot ended, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw." },
-  { kind = "check", text = "Lines unbroken; width {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}}: the .105 pin enters, the .108 does not." },
-  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin + .001; rerun ch-connecting-rod-06-slot; recheck. Line broken: redo first-load saw ops before next load." },
-]
-inspection = "Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} (jaw tips); depth {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} (depth rod). Shallow: `G10 L20 P1 X<the DRO X + the shortfall>`, rerun, then `G10 L20 P1 X<the DRO X − the shortfall>`. Over/tine out/deep: REJECT."
+instruction = "Every load, ch-connecting-rod-06-slot ended with the saw raised clear past the fixed jaw, still clamped: brush burrs from the slot; check witness lines and the fork against the fixed jaw."
+inspection = "Witness lines unbroken. Slot {{cad.fork_slot_width_min_in:.4dot}}–{{cad.fork_slot_width_max_in:.4dot}} wide: the .104 pin enters, the .108 does not. Near tine {{cad.fork_slot_near_tine_min_in:.4dot}}–{{cad.fork_slot_near_tine_max_in:.4dot}}, far {{cad.fork_slot_far_tine_min_in:.4dot}}–{{cad.fork_slot_far_tine_max_in:.4dot}} thick (calipers' jaw tips). Slot {{cad.fork_slot_depth_min_in:.3dot}}–{{cad.fork_slot_depth_max_in:.3dot}} deep (depth rod)."
 gauge_checks = [
   { gauge = "pin-gauges-minus", band_mm = "{{cad.fork_slot_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_depth_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_near_tine_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_slot_far_tine_band_mm}}" },
 ]
+
+[[setups.operations]]
+id = "correct-slot"
+steps = [
+  { kind = "action", text = "Only if {{op.check-slot}} finds the slot tight or shallow: rerun ch-connecting-rod-06-slot as below, then recheck." },
+  { kind = "stop", text = "Width tight, near tine in band: `G10 L20 P1 Z<the DRO Z − s>`, s = .105 − largest entering pin; then rerun." },
+  { kind = "stop", text = "Shallow by u: first `G10 L20 P1 X<the DRO X + u>`; after the rerun `G10 L20 P1 X<the DRO X − u>`." },
+]
+
+[[setups.operations]]
+id = "reject-slot"
+instruction = "Only if {{op.check-slot}} finds anything else out. Witness line broken: redo the first-load saw ops before the next load. Slot too wide or too deep, or a tine out: mark that rod REJECT, finish the load through {{setup.face-f-tabs-off}}, then scrap it and make another from a new blank."
 
 [[setups.operations]]
 id = "probe-z-fork"
@@ -1261,7 +1274,7 @@ milling_cuts = [
 [[setups.operations]]
 id = "check-pin-fit"
 instruction = "Every load, before the next: try an MHA-SH-VN-58 pin by hand in each hole, chamfered end first, and take it out again."
-inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so {{setup.face-f-outline-tabs}} finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
+inspection = "The pin does not enter past its chamfer by hand (note 1: press fit; pressed in only at assembly, MHA-CH-00). It enters: mark that rod REJECT and leave the load clamped so {{setup.face-f-tabs-off}} finishes the other; scrap it once unclamped and make a new rod from a new blank. Both rods enter: mic the reamer; worn or oversize, change it before the next load."
 gauge_checks = "other"
 
 [[setups]]
@@ -1309,7 +1322,7 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.rod_start_mm}}", "{
 
 [[setups.operations]]
 id = "clear-tab-cuts"
-instruction = "Vise still closed, T2 still in the spindle, spindle off: blow the chips out of the cut round each rod, mostly at the first and third tabs along the shank."
+instruction = "Vise still closed, T2 still in the spindle: blow the chips out of the cut round each rod, mostly at the first and third tabs along the shank."
 inspection = "All seven tabs on both rods are whole. One is cracked or broken: do not run ch-connecting-rod-09-tabs; go on to {{op.unload-next-pair}} and saw every tab of this load."
 gauge_checks = "other"
 
@@ -1368,7 +1381,7 @@ drilling = "none"
 sizing = "other"
 feed = "by hand, T-handle tap wrench"
 fluid = "ream"
-instruction = "Clear the slot's burrs inside the pin hole: turn the .0775 reamer through it by hand, forward only. Then try an MHA-SH-VN-58 pin by hand in it, chamfered end first (the reamer may have opened it), and take it out again."
+instruction = "Clear the slot's burrs inside the pin hole: turn the .0775 reamer through it by hand. Then try an MHA-SH-VN-58 pin by hand in it, chamfered end first (the reamer may have opened it), and take it out again."
 inspection = "Each rod: the edges, the slot's and the pin hole's mouths broken, no burr left in the slot or the pin hole. The pin does not enter past its chamfer by hand. It enters: the rod is rejected: mark REJECT on it and scrap it; a new rod from a new blank replaces it."
 gauge_checks = "other"
 
@@ -1398,12 +1411,8 @@ gauge_checks = "other"
 
 [[setups.operations]]
 id = "inspect-rod"
-steps = [
-  { kind = "action", text = "Inspect each rod; the first rod of the batch in full." },
-  { kind = "check", text = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud." },
-  { kind = "check", text = "First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick, {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from crown (calipers)." },
-]
-inspection = "Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too. Otherwise outside: that rod is scrap; make another."
+instruction = "Inspect each rod; the first rod of the batch in full."
+inspection = "Each rod: ring {{cad.ring_far_face_thickness_min_in:.4dot}}–{{cad.ring_far_face_thickness_max_in:.4dot}} thick (micrometers; its near face and bore were checked on the mill); no tab stub standing proud. First rod also (later rods hold these on the program's path): ring Ø{{cad.ring_dia_min_in:.2f}}–{{cad.ring_dia_max_in:.2f}}; shank {{cad.shank_far_face_thickness_min_in:.3dot}}–{{cad.shank_far_face_thickness_max_in:.3dot}} thick, {{cad.shank_right_flank_width_min_in:.2dot}}–{{cad.shank_right_flank_width_max_in:.2dot}} wide; fork {{cad.fork_width_min_in:.2dot}}–{{cad.fork_width_max_in:.2dot}} wide, step {{cad.fork_boss_length_min_in:.2dot}}–{{cad.fork_boss_length_max_in:.2dot}} from crown (calipers)."
 gauge_checks = [
   { gauge = "micrometers", band_mm = "{{cad.ring_far_face_thickness_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.ring_dia_band_mm}}" },
@@ -1411,6 +1420,22 @@ gauge_checks = [
   { gauge = "calipers", band_mm = "{{cad.shank_right_flank_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_width_band_mm}}" },
   { gauge = "calipers", band_mm = "{{cad.fork_boss_length_band_mm}}" },
+]
+
+[[setups.operations]]
+id = "check-pin-distance"
+instruction = "First rod of the batch: stand the .077 pin gauge in the pin hole and measure, with the calipers, from the bore's wall nearest the shank to the pin's far side. Add half the bore's Ø (calipers) and take off .0385: the distance between the two centres."
+inspection = "{{process.pin_distance_min_mm:in.3dot}}–{{process.pin_distance_max_mm:in.3dot}} between centres, along the rod. Across the shank, and on later rods, the hole is held by the outline's own clamping and zeros."
+# The calipers' own reading on a mid-band bore: the distance less half of
+# Ø1.2155 plus .0385.
+gauge_checks = [{ gauge = "calipers", band_mm = [143.729, 144.085] }]
+
+[[setups.operations]]
+id = "correct-rod"
+steps = [
+  { kind = "action", text = "Only if {{op.inspect-rod}} or {{op.check-pin-distance}} finds something out:" },
+  { kind = "stop", text = "Ring over: rub its F face flat on the stone's 320 face and mic again. Ring Ø or shank width over: file it back evenly into its band, measure again, and the batch's other rods too." },
+  { kind = "stop", text = "Pin hole outside: measure every rod's; scrap each one outside. Anything else outside: that rod is scrap; make another." },
 ]
 
 [[setups.operations]]

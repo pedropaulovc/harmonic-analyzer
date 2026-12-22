@@ -541,11 +541,11 @@ instruction = "Every lot: caliper the new plate's width at its LEFT end (W). Set
 
 [[setups.operations]]
 id = "touch-off-plate-edge"
-instruction = "Console `M6 T1` (1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Spindle stopped, touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
+instruction = "Console `M6 T1` (1/2 in end mill, in the Weldon holder, {{process.half_mill_projection_mm:in.2dot}} in out). Touch the T1 tip on the plate's top edge at the LEFT end over a .002 feeler leaf and note Z. Lift, pull the leaf and jog clear past the plate's RIGHT end."
 
 [[setups.operations]]
 id = "mill-plate-edge"
-instruction = "Mill one long edge: set 2800, start the spindle and bring Z to the noted Z less (.002 + W − 3.950). By hand jog, at most 10 in/min, three passes along X with the table moving right (conventional), each running off both ends: first with the cutter's centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. Lift Z clear and stop the spindle."
+instruction = "Mill one long edge: set 2800, start the spindle and bring Z to the noted Z less (.002 + W − 3.950). By hand jog, at most 10 in/min, three passes along X with the table moving right (conventional), each running off both ends: first with the cutter's centre over the edge's back face, then .250 nearer you, then .250 nearer again; lift and return past the RIGHT end between passes. Lift Z clear."
 diagram = { file = "diagrams/plate_edge.svg", alt = "Section across the jaws from the LEFT end: the spoil plate on one long edge on the vise bed between two 1-2-3 blocks standing on end, each jaw's blocks on a 1/2 in pair of parallels, one parallel under each long edge of a block; the jaws closed on the blocks and parallels, the blocks clamping the plate from about .5 to 3.5 in up; the milled edge 3.95 up, .45 over the blocks' tops; T1, to scale, on the first pass, its centre over the plate's back face. From the front, the moving jaw drawn as an outline: the two front blocks end to end (4 in) on their 6 in parallel, centred on the 6 in plate, its ends 1 in past them; T1 crossing the plate from its RIGHT end to its LEFT." }
 
 [[setups.operations]]
@@ -563,11 +563,11 @@ instruction = "Every lot: take the blocks and the 1/2 in pairs out. The 1-1/2 in
 
 [[setups.operations]]
 id = "touch-off-plate-top"
-instruction = "Calipers across the plate's end at both ends, in the middle between the parallels: T, the thicker reading. Spindle stopped, touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
+instruction = "Calipers across the plate's end at both ends, in the middle between the parallels: T, the thicker reading. Touch the T1 tip on its top over a .002 feeler leaf at that end and note Z. Lift, pull the leaf and jog clear past the RIGHT end."
 
 [[setups.operations]]
 id = "face-plate-top"
-instruction = "Face the plate's top down to the noted Z less (.002 + T − .520), in equal levels of at most .050 (three on a bought .625 plate): set 2800 and start the spindle; for each level lower Z by its share and face the whole top by hand jog in overlapping passes along X at most .25 apart, running off both ends and over both jaws' tops, so no lip is left at the edges. Lift Z clear and stop the spindle."
+instruction = "Face the plate's top down to the noted Z less (.002 + T − .520), in equal levels of at most .050 (three on a bought .625 plate): set 2800 and start the spindle; for each level lower Z by its share and face the whole top by hand jog in overlapping passes along X at most .25 apart, running off both ends and over both jaws' tops, so no lip is left at the edges. Lift Z clear."
 diagram = { file = "diagrams/plate_face.svg", alt = "Section across the jaws from the LEFT end: the spoil plate flat on the 1-1/2 in pair of the 6 in parallels, one against each jaw, the jaws gripping the plate, its top about .36 above them; T1, to scale, on a facing pass along X." }
 inspection = "Still clamped: .515–.525 (the calipers at both ends, across the plate's end between the parallels). Over .525: face it again ({{op.touch-off-plate-top}} and this op) with the thicker reading as T. Under .515: saw a new plate and start again from {{op.set-up-plate-edge}}."
 gauge_checks = [{ gauge = "calipers", band_mm = ["{{process.spoil_plate_thickness_min_mm}}", "{{process.spoil_plate_thickness_max_mm}}"] }]
@@ -608,7 +608,7 @@ gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 [[setups.operations]]
 id = "probe-x-side-b"
 instruction = "First load only: `G54` X0 the left end of the blank against the fixed jaw: the 3D probe (in from {{op.probe-z-y-plate}}), from the left. Later loads and side A: X0 stands (their ends flushed to the plate's end on the rod)."
-instruction_detailed = "First load only. 3D probe, its ball .10 below the blanks' top: Zero tab X, corner BL, on the left end of the blank against the fixed jaw."
+instruction_detailed = "First load only. 3D probe, its ball .10 below the blanks' top: Zero tab X, corner BL, on the left end of the blank against the fixed jaw. Leave the work stop locked: its rod is under the plate's top, clear of the ball."
 
 [[setups.operations]]
 id = "face-b"
@@ -902,7 +902,7 @@ beam = { axis = "x", hold = "plate", extent_mm = ["{{process.lever_start_mm}}", 
 
 [[setups.operations]]
 id = "clear-tab-cuts"
-instruction = "Vise still closed, T2 still in the spindle, spindle off: blow the chips out of the cut round each lever, mostly at the first and fourth tabs along the bar."
+instruction = "Vise still closed, T2 still in the spindle: blow the chips out of the cut round each lever, mostly at the first and fourth tabs along the bar."
 inspection = "All seven tabs on every lever are whole. One is cracked or broken: do not run ch-channel-lever-08-tabs; go on to {{op.unload-stone-plate}} and saw every tab of this load."
 gauge_checks = "other"
 

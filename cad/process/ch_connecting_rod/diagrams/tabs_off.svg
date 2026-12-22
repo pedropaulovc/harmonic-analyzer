@@ -35,8 +35,6 @@
   <path class="hidden" d="M40 81.52H405.76V322.32H40Z"/>
   <!-- The work stop's 3/8 in rod (stop_rod_dia_mm 9.525, 22.86 px at 2.4 px/mm) from the left, between the jaws, its end on both blanks' left ends at X0 on the seam between them, left from Setup 2; drawn short to a break line. -->
   <path class="stop-rod" d="M40 190.47L11 190.47L6 196.19L16 201.9L6 207.62L11 213.33L40 213.33Z"/>
-  <text class="label" x="4" y="174">work</text>
-  <text class="label" x="4" y="188">stop</text>
   <line class="datum" x1="40" y1="51.2" x2="40" y2="347.84"/>
   <text class="datum-label" x="38" y="360.84" text-anchor="middle">X0</text>
   <line class="datum" x1="16" y1="80" x2="64" y2="80"/>
@@ -77,11 +75,6 @@
   <text class="title" x="531.76" y="52">Section at X 4.1929, from the right end</text>
   <text class="label" x="531.76" y="70">through the cutter and the third tabs;</text>
   <text class="label" x="531.76" y="86">rod 2's tab is still standing</text>
-  <text class="label" x="668.08" y="443.44" text-anchor="middle">plate on a 1 in pair of the 6 in set</text>
-  <line class="leader" x1="668.08" y1="431.44" x2="668.08" y2="330.48"/>
-  <circle class="leader-dot" cx="668.08" cy="330.48" r="2"/>
-  <line class="leader" x1="628.08" y1="431.44" x2="549.97" y2="360.96"/>
-  <circle class="leader-dot" cx="549.97" cy="360.96" r="2"/>
   <path class="cutter" d="M746.41 296.65L746.41 249.56L744.5 252.56L742.6 249.56L740.69 252.56L738.79 249.56L738.79 296.65A3.81 0.91 0 0 0 746.41 296.65Z"/>
   <line class="datum" x1="501.76" y1="300" x2="527.76" y2="300"/>
   <text class="datum-label" x="525.76" y="316" text-anchor="end">Z0</text>

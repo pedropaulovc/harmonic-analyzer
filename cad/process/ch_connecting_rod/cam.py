@@ -966,6 +966,9 @@ def context(
     _agree(plan, "blank_mid_mm", pitch / 2)
     _agree(plan, "web_d_finish_mm", side2["floor_rough"] - shank_near)
     _agree(plan, "pin_x_mm", rx + g["crown"])
+    pin_hole = features["features"]["pin_hole"]
+    for key, sign in (("pin_distance_min_mm", -1), ("pin_distance_max_mm", 1)):
+        _agree(plan, key, pin_hole["basic_from_a"] + sign * pin_hole["position_dia"] / 2)
     _agree(plan, "slot_mid_x_mm", (slot_floor_x + crown_x) / 2)
 
     names = {tool["id"]: tool["name"] for tool in plan["tools"]}
