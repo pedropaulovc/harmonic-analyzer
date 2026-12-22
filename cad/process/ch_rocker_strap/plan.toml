@@ -559,19 +559,27 @@ vise_hold = "other"
 beam = "other"
 
 [[setups.operations]]
+id = "check-bars"
+steps = [
+  { kind = "check", text = "Each bar before sawing: mic ends ({{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}})." },
+  { kind = "stop", text = "Out of band: set bar aside." },
+]
+
+[[setups.operations]]
 id = "saw-blanks"
 speed_kind = "other"
 tool = "saw"
 drilling = "none"
 sizing = "other"
+instruction = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end (end mark). Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge."
+feed = "saw arm lowered by hand"
+
+[[setups.operations]]
+id = "check-blank-length"
 steps = [
-  { kind = "check", text = "Each bar before sawing: mic ends ({{process.blank_thickness_min_in:.3dot}}–{{process.blank_thickness_max_in:.3dot}})." },
-  { kind = "stop", text = "Out of band: set bar aside." },
-  { kind = "action", text = "Saw {{process.quantity:d}} blanks {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} in ({{process.blank_length_in:.2f}} +.06/−.01) flat against a stop. Mark one edge FENCE; nick the other 1/2 in from one end (end mark). Chamfer ≥ {{process.blank_edge_chamfer_min_in:.3dot}} × 45° along FENCE corners and ends; deburr other edge." },
   { kind = "check", text = "Each blank {{process.blank_length_min_in:.2f}}–{{process.blank_length_max_in:.2f}} long (48 in steel rule, 1/64 in graduations). The strap's tip is 11.75 from the stop; the .125 slot and .10 of waste left on the tape need 11.98." },
   { kind = "stop", text = "Shorter: scrap it. Longer: trim on the saw." },
 ]
-feed = "saw arm lowered by hand"
 
 # Setup 2: all clamped work on the sub-plate, in two passes over the batch:
 # the four face files on every blank, then ch-rocker-strap-05-hub on every
