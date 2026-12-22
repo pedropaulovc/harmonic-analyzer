@@ -700,9 +700,7 @@ milling_material = "steel_o1"
 
 [[setups.operations]]
 id = "vise-back"
-instruction = "The vise back on the table, swivel off, its nuts snug. Test indicator in the spindle: sweep the fixed jaw end to end, tap the vise until it reads the same, nuts tight, sweep again."
-inspection = "Nuts tight, at most .001 end to end. If over: nuts snug, tap, sweep again."
-gauge_checks = [{ gauge = "dti", max_mm = 0.0254 }]
+instruction = "The vise back on the table, swivel off. Tram its fixed jaw as the Session check, with no zero to compare first."
 
 [[setups.operations]]
 id = "zero-shank-vise"
@@ -829,7 +827,7 @@ gauge_checks = [{ gauge = "gauge-blocks-mitutoyo", band_mm = "{{cad.knife_slots_
 [[setups.operations]]
 id = "fit-shanks"
 instruction = "Each insert's shank dry in its own slot (the bar on the bench): S on the floor, W against the plate-side wall, the shoulder to the end face; then the feeler gauge's .002 leaf tried beside the face opposite W."
-inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: s, that shank over W and its flat 2 (micrometers); {{setup.insert-shanks-square}} again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<s − .4365>`: -36 then takes .0005 off flat 2; deburr as {{op.deburr-inserts}}; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
+inspection = "The shank slides in to the floor by hand with no force and no rock; the .002 leaf does not enter. If tight: its sW again (micrometers); {{setup.insert-shanks-square}} again on that insert, W down, gripped on flats 3 and 4, Z0 on the bed raised by `<sW − .4365>`: -36 then takes .0005 off flat 2; deburr as {{op.deburr-inserts}}; this Op again. Still tight, or the leaf enters: scrap; the job stops for a new bar."
 gauge_checks = [{ gauge = "feeler-gauges", nogo_mm = 0.0508 }]
 
 [[setups]]
