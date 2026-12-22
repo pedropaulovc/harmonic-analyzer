@@ -15,7 +15,7 @@ geometry, the twist drills' 118° point, the approach, safe and clearance
 heights and the sampling steps of the paths.
 
 Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
-(files 01-11) and on the table (12):
+(files 01-13), then on the table, the vise off (14, 15):
 - 01: the two 1-1/2 x 2 rails and the 2 x 2-1/2 crossbar upright side by
   side, their tops faced to the pre-weld height (the finished 1.437, the top
   allowance and the underside allowance).
@@ -37,15 +37,15 @@ Route (plan text in ``plan.toml``). Before welding, in the PM 6 in vise
   the 1/4-20 tapped by hand under the tap guide (10, a tap stop).
 - 11: the crossbar on its side: the side waste between the gussets and the
   web pocket, the pocket's root by the ball (run twice, end for end).
-- 12: the crossbar on the table on a block and jacks under two step clamps:
+- 12, 13 (owner ruling 2026-12-07, Q64 A for MHA-FR-02): each boss lying in
+  the vise, its cross-screw counterbore (12), then its #4 clearance and #21
+  far-wall hole (13), each run once per boss.
+- 14: the crossbar on the table on a block and jacks under two step clamps:
   both ends' waste round the gussets and the tongues.
-- 13, 14, 15 (owner ruling 2026-12-07, Q64 A for MHA-FR-02): each boss
-  lying in the vise, its cross-screw counterbore (13), then its #4
-  clearance and #21 far-wall hole (14), each run once per boss; each side
-  rail on end on the table, clamped to its upright on the angle plate
-  turned a quarter (its face toward +X), the #21 pin hole in each cope on
-  the same axis (15, run once per cope). At fit-up the #21's shank through
-  the boss into its rail's hole sets the boss.
+- 15 (Q64 A): each side rail on end on the table, clamped to its upright on
+  the angle plate turned a quarter (its face toward +X), the #21 pin hole in
+  each cope on the bosses' cross-screw axis (run once per cope). At fit-up
+  the #21's shank through the boss into its rail's hole sets the boss.
 After welding, on the table (files 16-23): every face and seat roughed
 leaving .02 (16-19), the frame unclamped to rest overnight (owner ruling
 Q54), then finished (20-23), each side in two clampings, the frame on
@@ -61,9 +61,9 @@ at mid-height; 20 and 21 each ream their half's dowel hole, and 20 also
 drills the gooseneck from the sockets' G54, in from the hub's face.
 
 Work frames (G54; X, Y, Z right-handed, Z up):
-- 01-12: X along the bar(s) (+X the jaws' right), Y across the jaws (+Y
+- 01-11, 14: X along the bar(s) (+X the jaws' right), Y across them (+Y
   toward the fixed jaw), Z0 the bars' bottom on the parallels (or blocks).
-- 13, 14: X0 the boss's top end, +X along its axis toward its bottom; Y0 Z0
+- 12, 13: X0 the boss's top end, +X along its axis toward its bottom; Y0 Z0
   its axis.
 - 15: X0 the rail's top face, +X away from the angle plate; Y0 its inner
   side (the upright's face), +Y toward the upright; Z0 the cope's deepest
@@ -105,11 +105,11 @@ PROGRAMS: tuple[tuple[str, tuple[Any, ...]], ...] = (
     ),
     ("fr-top-frame-10-east-set-tap", ("set_tap",)),
     ("fr-top-frame-11-crossbar-side", (("crossbar_side",), ("crossbar_root",))),
-    ("fr-top-frame-12-crossbar-ends", (("crossbar_ends",),)),
     # The counterbore is probed (console `M6 T99`) before the #4 goes in: its
     # own file, so the controller is idle, not held at a tool stop.
-    ("fr-top-frame-13-boss-counterbore", (("boss_cbore",),)),
-    ("fr-top-frame-14-boss-cross", (("boss_clear",), ("boss_tapdrill",))),
+    ("fr-top-frame-12-boss-counterbore", (("boss_cbore",),)),
+    ("fr-top-frame-13-boss-cross", (("boss_clear",), ("boss_tapdrill",))),
+    ("fr-top-frame-14-crossbar-ends", (("crossbar_ends",),)),
     ("fr-top-frame-15-side-rail-pin", (("pin_spot",), ("pin_drill",))),
     ("fr-top-frame-16-rough-under-rear", (("rough_under_rear",), ("e_spot_rear",), ("e_drill_rear",))),
     ("fr-top-frame-17-rough-under-front", (("rough_under_front",), ("e_spot_front",), ("e_drill_front",))),
@@ -240,8 +240,8 @@ TABLE_HALF_WIDTH_MM = 8.25 * IN / 2
 # The parallels (LittleMachineShop 1232), 6 in long, 1/8 thick.
 PARALLEL_LENGTH_MM = 6 * IN
 PARALLEL_THICKNESS_MM = 3.175
-# How far the work stop's rod is kept out to the left of X0 (Setup 13's
-# boss left end): past every reach of files 13 and 14.
+# How far the work stop's rod is kept out to the left of X0 (Setup 12's
+# boss left end): past every reach of files 12 and 13.
 STOP_REACH_MM = 4 * IN
 # A step clamp (LMS 1268 kit) as the pictures draw it: a 5/8 strap, its toe
 # biting 8 mm onto the face, its heel an inch past the stud on its step
@@ -1413,7 +1413,7 @@ def context(
     # --- 11: the crossbar on its side (run twice, end for end): the side
     # waste and the web pocket between the pocket's ends, no further: the
     # 6 in parallels reach past them, so after the turn CB seats on the
-    # uncut side beyond them and Z0 holds (file 12 takes the waste from
+    # uncut side beyond them and Z0 holds (file 14 takes the waste from
     # there out, round the gussets). X model Z, Y model Y less the pre-weld
     # top, Z0 the side on the parallels. ---
     side_z = cb_blank_w / 2 + bar_half
@@ -1448,7 +1448,7 @@ def context(
         + _line_x(-(pocket_end_z - rb), pocket_end_z - rb, cb_wall - rb, web_z, cb_blank_w, cb_blank_w + CLEAR_MM, plunge=True),
     ]], stock_11)
 
-    # --- 12: the crossbar upright on the table: both ends round the
+    # --- 14: the crossbar upright on the table: both ends round the
     # gussets and the tongues. X model Z, Y model X less the bar's middle. ---
     end_shapes: list[tuple] = [("box", -rail_inner_z, rail_inner_z, -bar_half, bar_half, hpw)]
     for s in (1.0, -1.0):
@@ -1471,7 +1471,7 @@ def context(
     clamp_clear = hpw + p["clamp_top_mm"] + CLEAR_MM
     end_step = p["end_stepover_mm"]
     if not 0.0 < end_step <= _cut(plan, "crossbar ends", "radial_woc_mm") < 2 * r38:
-        raise ValueError("file 12's stepover is not within the declared width, inside the end mill's diameter")
+        raise ValueError("file 14's stepover is not within the declared width, inside the end mill's diameter")
     split = rail_inner_z + r38
     walls = _walls(end_shapes, r38, 0)
     inward = _rows(split, cb_len / 2 + r38 - ovh, end_step, walls)[::-1]
@@ -1479,7 +1479,7 @@ def context(
     for s in (1.0, -1.0):
         end_lines += _edge_rows(end_shapes, end_run, [s * x for x in inward + outward],
                                 _levels(hpw, -through, p["end_level_max_mm"]), r38, hpw, clamp_clear)
-    name = "fr-top-frame-12-crossbar-ends"
+    name = "fr-top-frame-14-crossbar-ends"
     # What the rows really meet (file 11 took the side waste off between the
     # pocket's ends, through): one stepover after each level's first row,
     # and no descent into waste, the 3/8 standing 6 diameters out.
@@ -1746,7 +1746,7 @@ def context(
     frame_programs("under", top_y + fa, 20)
     frame_programs("top", under_y, 22)
 
-    # --- 13, 14: one boss lying along the jaws on the 3/4 parallels, before
+    # --- 12, 13: one boss lying along the jaws on the 3/4 parallels, before
     # welding (owner ruling 2026-12-07, Q64 A for MHA-FR-02): X0 its top end
     # (+X toward its bottom), Y0 Z0 its axis. The counterbore's floor stands
     # its own axis's distance off (the drawing's), the hole's axis the
@@ -1757,7 +1757,7 @@ def context(
     boss_axis_from_top = boss_top_y - cross_y + at
     boss_len = p["boss_faced_length_mm"]
     pre_bore_r = dia("drill-33-64") / 2
-    name = "fr-top-frame-13-boss-counterbore"
+    name = "fr-top-frame-12-boss-counterbore"
     centre = [(_r(boss_axis_from_top), 0.0)]
     hole = {"centres": [list(c) for c in centre]}
     crest = boss_r
@@ -1787,9 +1787,9 @@ def context(
         "boss_cbore", "counterbore the crest",
         _bores(centre, [cbore_r - dia("em-5-16") / 2], _levels(crest, cbore_floor, p["cbore_level_mm"]), crest, clear, plunge=True),
     ]], boss_stock, keep=rod_keep)
-    # The drills start from the counterbore's floor (file 13 cut it), their
+    # The drills start from the counterbore's floor (file 12 cut it), their
     # chuck staying over the crest.
-    name = "fr-top-frame-14-boss-cross"
+    name = "fr-top-frame-13-boss-cross"
     clear_tip = pre_bore_r - _point(dia("drill-4")) - through
     section(name, "drill-4", "boss clearance", cbore_floor, [[
         "boss_clear", "drill #4 through the near wall into the pre-bore",
@@ -1905,11 +1905,11 @@ def context(
                "z": (None, _r(seat + p["clamp_top_mm"]))}
         return [strap, nut]
 
-    # 12: CB on two blocks lying flat, jacks under its ends, two step clamps
-    # on its top over the blocks (Setup 12; diagrams/p12.svg).
+    # 14: CB on two blocks lying flat, jacks under its ends, two step clamps
+    # on its top over the blocks (Setup 13; diagrams/p14.svg).
     blk = p["block_height_mm"]
     jack_x = cb_len / 2 - p["cb_jack_from_end_mm"]
-    fixtures["fr-top-frame-12-crossbar-ends"] = {"solids": [
+    fixtures["fr-top-frame-14-crossbar-ends"] = {"solids": [
         table(-blk),
         *(box("a 1-2-3 block", (s * p["cb_block_inner_mm"], s * (p["cb_block_inner_mm"] + 2 * IN)), (-1.5 * IN, 1.5 * IN), (-blk, 0.0))
           for s in (1.0, -1.0)),
@@ -2010,12 +2010,10 @@ def context(
                     ]
             fixtures[program] = {"solids": solids}
 
-    # 13-15 (Setups 13, 14): the vise in each file's own frame. 13, 14: the boss
+    # 12, 13, 15 (Setups 12, 14), each in its file's own frame. 12, 13: the boss
     # lying along the jaws, centred, on the 3/4 parallels (one against each
     # jaw), gripped across its axis, Y0 Z0 that axis; it rests on the
-    # parallels' inner edges. 15: the rail on end on the vise bed, its top
-    # face on the fixed jaw (Y0, +Y into the jaw), gripped across its
-    # pre-weld height, centred along the jaws, Z0 its cope's deepest point.
+    # parallels' inner edges.
     jaw_half, jaw_h, jaw_d = vise_rec["jaw_width_mm"] / 2, vise_rec["jaw_height_mm"], 50.8
     par, par_t, par_half = p["boss_parallel_height_mm"], PARALLEL_THICKNESS_MM, PARALLEL_LENGTH_MM / 2
     bed = -math.sqrt(boss_r**2 - (boss_r - par_t) ** 2) - par
@@ -2028,7 +2026,7 @@ def context(
         box("the moving-jaw parallel", (xc - par_half, xc + par_half), (-boss_r, -boss_r + par_t), (bed, bed + par)),
         box("the work stop's rod", stop_rod["x"], rod_y, (rod_high - rod_dia, rod_high)),
     ]
-    for program in ("fr-top-frame-13-boss-counterbore", "fr-top-frame-14-boss-cross"):
+    for program in ("fr-top-frame-12-boss-counterbore", "fr-top-frame-13-boss-cross"):
         fixtures[program] = {"solids": boss_vise}
     # 15 (written in the plate's frame before its quarter turn, which turns
     # it all with the file's paths further down: there "away from you" is
@@ -2224,10 +2222,10 @@ def context(
         22: [socket_reach, col_z + recess_r - probe_r, goose_reach, -goose_reach],
     }
     clampings = [
-        {"name": "12 crossbar ends", "programs": ["fr-top-frame-12-crossbar-ends"],
+        {"name": "14 crossbar ends", "programs": ["fr-top-frame-14-crossbar-ends"],
          # CB's middle over the middle T-slot, the clamps' studs in the
          # front and rear T-slots beside its blocks.
-         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM), "rear_mm": rear_of("fr-top-frame-12-crossbar-ends")},
+         "table_y0_mm": _r(TABLE_HALF_WIDTH_MM), "rear_mm": rear_of("fr-top-frame-14-crossbar-ends")},
         # The plate's foot centred on the middle T-slot, the upright centred
         # on the plate: Y0 (the upright's face toward you) 1/2 in in front.
         {"name": "15 side rail pin", "programs": [quartered], "reach": {"y": [touch]},
