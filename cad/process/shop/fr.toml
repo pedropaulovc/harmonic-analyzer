@@ -183,7 +183,7 @@ short = "OmniPro 220"
 [tools.angle-grinder-flap-disc]
 description = "4-1/2 in angle grinder with flap discs"
 short = "angle grinder"
-# MHA-FR-02 Setups 3, 11 and 12 name their parallels by set (the 6 in
+# MHA-FR-02 Setups 3, 11 and 13 name their parallels by set (the 6 in
 # length matters in Setup 11). Ownership: cad/config/shop-equipment/fixtures.toml,
 # same key.
 [tools.parallels-lms-1232]  # LittleMachineShop 1232
