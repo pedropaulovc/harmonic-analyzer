@@ -793,7 +793,7 @@ milling_cuts = [{ name = "stub flanks b", kind = "side", phase = "finish", cutte
 [[setups.operations]]
 id = "inspect-ridges"
 instruction = "Each ridge, flank and side under the loupe along its length."
-inspection = "The ridge one line, no flat and no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); the flanks and sides Ra 63: no tear or chatter mark. If a flat is seen: re-hold; X and Y as in {{op.probe-stub}}; Z zero + setter reference on the jaw's top, -37 `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.7695 − parallel .5000 − shank .4360 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (as -37, s the shank), then Setter reference with current tool; that file and {{op.inspect-ridges}} again."
+inspection = "The ridge one line, no flat, no burr (R{{cad.knife_stubs_ridge_r_max_in:.3dot}} max); flanks and sides Ra 63: no tear or chatter. A flat seen: re-hold; X and Y as in {{op.probe-stub}}; Z zero + setter reference on the jaw's top, -37 `G10 L20 P1 Z<the DRO Z + .8355>` (jaw 1.7695 − parallel .5000 − shank .4360 + skim .0020), -38 `G10 L20 P1 Z<the DRO Z + 1.2715 − s>` (as -37, s the shank), then Setter reference with current tool; that file and {{op.inspect-ridges}} again."
 gauge_checks = "other"
 
 [[setups.operations]]
