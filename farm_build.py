@@ -67,7 +67,7 @@ class LaunchError(Exception):
     """Why a command must stop before it changes anything; exit 2."""
 
 
-def _require_dispatch_enabled() -> None:
+def require_dispatch_enabled() -> None:
     """Refuse ``run`` while this machine keeps its builds off the farm."""
     value = os.environ.get("HARMONIC_FARM_DISPATCH", "on").strip().lower()
     if value == "on":
@@ -815,7 +815,6 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
 def launch(options: argparse.Namespace) -> Path | None:
     """Validate, record and start one run; the run directory, or ``None`` when
     ``--ci-prereqs`` finds nothing to build."""
-    _require_dispatch_enabled()
     _require_windows()
     if options.ci_prereqs and options.targets:
         raise LaunchError("--ci-prereqs computes the targets; name none")
@@ -1939,6 +1938,8 @@ def main(argv: list[str] | None = None) -> int:
     if command == "_build":
         return build_main(options.run_dir)
     try:
+        if command == "run":
+            require_dispatch_enabled()
         root = runs_root(options.runs_dir)
         if command == "run":
             run_dir = launch(options)

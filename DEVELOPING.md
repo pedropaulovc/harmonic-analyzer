@@ -802,7 +802,7 @@ await the full-farm build and native eDrawings visibility review.
 
 > [!IMPORTANT]
 > **The farm can be off.** With `HARMONIC_FARM_DISPATCH=off` in the environment,
-> `farm_build.py run` (and so `tools/cam_ci_watcher.py`) exits 2 before it records
+> `farm_build.py run` and `tools/cam_ci_watcher.py` exit 2 before they record
 > anything. Build on this machine's seat instead:
 > `uv run --frozen python build.py --local-seat TARGET...`; a `rw` seat publishes the
 > same cache entries, so the CAM CI job reads them too. Since 2026-12-22 (owner
