@@ -404,7 +404,7 @@ speed_kind = "spindle"
 tool = "drill-30"
 drilling = "twist_drill"
 sizing = "other"
-instruction = "Brush one drop on the #30's point and flutes only (for the 6061 cover; the brass needs none), none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 2800 (the file runs under 1 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through the cover and the strip, full retract between, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
+instruction = "Brush one drop on the #30's point and flutes only (for the 6061 cover), none on the tape; no flood or mist coolant (the tape soaks and lets go). Run dt-pinion-spring-01-hole: at its opening `M6 T1` the #30 is already in the chuck ({{op.probe-z}}): skip the swap, the rest as at any `M6`; set 2800 (the file runs under 1 min). The #30 pecks {{process.hole_peck_mm:in.3dot}} in at a time through cover and strip, full retracts, its point to Z {{process.hole_tip_z_mm:in.3dot}}, in the plate."
 fluid = "aluminium.drill"
 settings = "dt-pinion-spring-drill-30"
 peck = { step_mm = "{{process.hole_peck_mm}}", retract = "full" }
