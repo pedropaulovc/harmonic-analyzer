@@ -3,4 +3,4 @@
 # "DEV", so bumping this re-keys only the per-tree stamp leaves (plus seat-free
 # package:manifest / prechips).
 # cut_release.py advances it after publishing a release; commit and merge that bump.
-next_revision: v58
+next_revision: v59
