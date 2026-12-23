@@ -236,10 +236,13 @@ def main() -> int:
         for relative in ("wip", "logs", "build.log", "cad/out")
     ]
     roots = [*(checkout.parent for checkout in checkout_roots),
-             Path("C:/"), Path("C:/tmp"), Path("C:/Users/pedro"), *args.root]
+             Path("C:/"), Path("C:/tmp"), Path.home(), *args.root]
     exact = [(Path("C:/farm-build"), "requested exact farm-build path")]
     exact.append((Path("C:/farm-runs"), "retired farm-run.ps1 snapshot and run-record root; contents not inspected for ownership"))
     exact.extend((path, "known project-local generated output") for path in project_outputs)
+    # Before LOCALAPPDATA/Temp, which can exhaust the shared discovery budget.
+    claude_projects = Path.home() / ".claude/projects"
+    roots.append(claude_projects)
     local = os.environ.get("LOCALAPPDATA")
     if local:
         local_path = Path(local)
@@ -251,8 +254,6 @@ def main() -> int:
         for checkout in checkout_roots:
             encoded = re.sub(r"[^A-Za-z0-9]", "-", str(checkout))
             exact.append((local_path / "Claude" / encoded, "checkout-specific Claude session directory"))
-    claude_projects = Path.home() / ".claude/projects"
-    roots.append(claude_projects)
     for name in ("TEMP", "TMP"):
         if value := os.environ.get(name):
             roots.append(Path(value))

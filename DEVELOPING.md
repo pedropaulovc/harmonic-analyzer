@@ -44,8 +44,8 @@ python scripts/scan_cleanup.py --root C:/scratch --path C:/scratch/build.log `
 ```
 
 The scanner checks only immediate children of the main checkout's parent (and
-the script checkout's parent when different), `C:/`, `C:/tmp`, `C:/Users/pedro`,
-`LOCALAPPDATA`, `LOCALAPPDATA/Temp`, and `TEMP`/`TMP` for the subsystem prefixes
+the script checkout's parent when different), `C:/`, `C:/tmp`, the user profile
+(`~`), `LOCALAPPDATA`, `LOCALAPPDATA/Temp`, and `TEMP`/`TMP` for the subsystem prefixes
 `ch-*`, `dt-*`, `fr-*`, `ha-*`, `mg-*`, `ms-*`, `pd-*`, `pn-*`, `sh-*`, `sm-*`,
 plus `sp-*`, `harmonic-*`, `mr-*`, `machrev-*`, and `travelers-*`. It also
 checks immediate children of `~/.claude/projects` for
@@ -102,7 +102,7 @@ roots, and exhausted discovery budgets appear in both `discovery` and `warnings`
 For a known linked root, an operator can explicitly supply its real target
 with `--root` after reviewing that target. Git-marker inspection is skipped
 under reparse points and the review explains that attribution is incomplete.
-Discovery has its own global `--discovery-entries` cap (default 20000).
+Discovery has its own global `--discovery-entries` cap (default 60000).
 Measurements record limits and per-entry errors; an unreadable child does not
 prevent examining its remaining siblings. Bytes are logical file sizes, not
 allocated or reclaimable disk space; partial totals are lower bounds. Candidates
