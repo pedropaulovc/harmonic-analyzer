@@ -389,7 +389,13 @@ def main(argv: list[str] | None = None) -> int:
         "--dry-run", action="store_true",
         help="decide and log, but launch, cancel and re-run nothing",
     )
-    Watcher(parser.parse_args(argv)).loop()
+    options = parser.parse_args(argv)
+    try:
+        farm_build.require_dispatch_enabled()
+    except farm_build.LaunchError as problem:
+        print(f"cam-watch: {problem}", file=sys.stderr)
+        return 2
+    Watcher(options).loop()
     return 0
 
 

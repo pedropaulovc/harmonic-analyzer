@@ -175,6 +175,17 @@ def test_a_focused_run_of_the_same_commit_is_not_adopted(monkeypatch):
     assert watcher.running_farm_run("c1", ["package:features:c"]) is None
 
 
+def test_the_watcher_stops_before_polling_while_farm_dispatch_is_off(
+    monkeypatch, capsys
+):
+    monkeypatch.setenv("HARMONIC_FARM_DISPATCH", "off")
+    monkeypatch.setattr(
+        watcher, "Watcher", lambda options: pytest.fail("the watcher polled")
+    )
+    assert watcher.main(["--once"]) == 2
+    assert "farm dispatch is off" in capsys.readouterr().err
+
+
 def test_a_failed_rerun_is_retried_next_poll(monkeypatch, tmp_path):
     watch = _watcher(monkeypatch, tmp_path, {"7@c1": {"state": "built", "ci_run": 5}})
     monkeypatch.setattr(watcher, "_gh", lambda *a: {"status": "completed", "conclusion": "failure"})

@@ -800,6 +800,21 @@ await the full-farm build and native eDrawings visibility review.
 
 ## Farm builds (`farm_build.py`)
 
+> [!IMPORTANT]
+> **The farm can be off.** With `HARMONIC_FARM_DISPATCH=off` in the environment,
+> `farm_build.py run` and `tools/cam_ci_watcher.py` exit 2 before they record
+> anything. Build on this machine's seat instead:
+> `uv run --frozen python build.py --local-seat TARGET...`; a `rw` seat publishes the
+> same cache entries, so the CAM CI job reads them too. Since 2026-12-22 (owner
+> request) this is `amet`'s user environment, with `HARMONIC_LOCAL_SEAT=1` and
+> `HARMONIC_SW_AUTOSTART=0`, and the worker VMSS and the Temporal VM are deallocated.
+> Do not start them. With autostart off, a build attaches to the SolidWorks already
+> running and never starts, restarts or kills it, so open SolidWorks first and
+> reopen it after a crash. Without it, `ensure_ready` killed a working seat on
+> 2026-12-22: the 3DEXPERIENCE connector stayed at `CONNECTED_LOAD_STATUS=1`, which
+> it reads as still starting. To go back, start `vm-farm-control-wu`, then the
+> workers, and remove the three variables.
+
 A farm build outlives every agent turn and every harness deadline: a cold
 `build` closure runs for hours, and one leaf alone has measured 61.5 min.
 [`farm_build.py`](farm_build.py) is the one entry point for it, for agents and

@@ -67,6 +67,20 @@ class LaunchError(Exception):
     """Why a command must stop before it changes anything; exit 2."""
 
 
+def require_dispatch_enabled() -> None:
+    """Refuse ``run`` while this machine keeps its builds off the farm."""
+    value = os.environ.get("HARMONIC_FARM_DISPATCH", "on").strip().lower()
+    if value == "on":
+        return
+    if value != "off":
+        raise LaunchError(f"HARMONIC_FARM_DISPATCH must be on or off, not {value!r}")
+    raise LaunchError(
+        "farm dispatch is off on this machine (HARMONIC_FARM_DISPATCH=off): the "
+        "farm's VMs are deallocated and every build runs locally. Use "
+        "`uv run --frozen python build.py --local-seat TARGET...`; do not start the VMs"
+    )
+
+
 class ElevationRequiredError(Exception):
     """A run started elevated cannot be probed or stopped without elevation; exit 1."""
 
@@ -1924,6 +1938,8 @@ def main(argv: list[str] | None = None) -> int:
     if command == "_build":
         return build_main(options.run_dir)
     try:
+        if command == "run":
+            require_dispatch_enabled()
         root = runs_root(options.runs_dir)
         if command == "run":
             run_dir = launch(options)
