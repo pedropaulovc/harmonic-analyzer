@@ -24,7 +24,11 @@ import subprocess
 import time
 
 ROOT = Path(__file__).resolve().parents[1]
-PATTERNS = ("ha-*", "sp-*", "harmonic-*", "mr-*", "machrev-*")
+# Subsystem prefixes from AGENTS.md (`subsystem:<xx>`), plus the traveler family.
+PATTERNS = (
+    "ch-*", "dt-*", "fr-*", "ha-*", "mg-*", "ms-*", "pd-*", "pn-*", "sh-*", "sm-*",
+    "sp-*", "harmonic-*", "mr-*", "machrev-*", "travelers-*",
+)
 
 
 def absolute(path: Path) -> Path:
@@ -204,8 +208,8 @@ def main() -> int:
                         help="maximum measurement depth (default: 6)")
     parser.add_argument("--seconds", type=positive, default=15,
                         help="global measurement time budget in seconds (default: 15)")
-    parser.add_argument("--discovery-entries", type=positive, default=20000,
-                        help="global shallow-discovery entry budget (default: 20000)")
+    parser.add_argument("--discovery-entries", type=positive, default=60000,
+                        help="global shallow-discovery entry budget (default: 60000)")
     args = parser.parse_args()
     warnings: list[str] = []
     candidates: dict[str, dict] = {}
@@ -232,7 +236,7 @@ def main() -> int:
         for relative in ("wip", "logs", "build.log", "cad/out")
     ]
     roots = [*(checkout.parent for checkout in checkout_roots),
-             Path("C:/"), Path("C:/tmp"), *args.root]
+             Path("C:/"), Path("C:/tmp"), Path("C:/Users/pedro"), *args.root]
     exact = [(Path("C:/farm-build"), "requested exact farm-build path")]
     exact.append((Path("C:/farm-runs"), "retired farm-run.ps1 snapshot and run-record root; contents not inspected for ownership"))
     exact.extend((path, "known project-local generated output") for path in project_outputs)

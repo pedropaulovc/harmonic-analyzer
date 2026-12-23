@@ -44,9 +44,11 @@ python scripts/scan_cleanup.py --root C:/scratch --path C:/scratch/build.log `
 ```
 
 The scanner checks only immediate children of the main checkout's parent (and
-the script checkout's parent when different), `C:/`, `C:/tmp`, `LOCALAPPDATA`,
-`LOCALAPPDATA/Temp`, and `TEMP`/`TMP` for `ha-*`, `sp-*`, `harmonic-*`, `mr-*`,
-and `machrev-*`. It also checks immediate children of `~/.claude/projects` for
+the script checkout's parent when different), `C:/`, `C:/tmp`, `C:/Users/pedro`,
+`LOCALAPPDATA`, `LOCALAPPDATA/Temp`, and `TEMP`/`TMP` for the subsystem prefixes
+`ch-*`, `dt-*`, `fr-*`, `ha-*`, `mg-*`, `ms-*`, `pd-*`, `pn-*`, `sh-*`, `sm-*`,
+plus `sp-*`, `harmonic-*`, `mr-*`, `machrev-*`, and `travelers-*`. It also
+checks immediate children of `~/.claude/projects` for
 names containing `harmonic`; these are name-only leads, not ownership proof.
 It does **not** recursively search the drive, AppData, or Temp.
 Default exact entries include `C:/farm-build`, the main and script checkouts'
