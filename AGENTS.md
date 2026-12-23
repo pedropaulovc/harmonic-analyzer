@@ -491,6 +491,13 @@ exemptions. Keep names passed to `blank_reference_geometry` literal at their
 authoring site so the offline stale-feature check can see that the builder
 creates them.
 
+**When `HARMONIC_FARM_DISPATCH=off`, build locally.** That is the owner's setting on
+`amet` since 2026-12-22: the farm's VMs are deallocated, `farm_build.py run` exits 2,
+and wherever this file says to use the farm, run
+`uv run --frozen python build.py --local-seat TARGET...` instead (releases included:
+the same prerequisite targets, built in the release worktree itself). Do not start
+the VMs or unset the variable without the owner's say-so.
+
 **Every farm build goes through `farm_build.py`** (the full contract lives in
 [`DEVELOPING.md`](DEVELOPING.md#farm-builds-farm_buildpy)):
 

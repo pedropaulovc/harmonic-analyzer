@@ -190,6 +190,21 @@ def test_invalid_launch_is_refused_before_any_record(
     assert not root.exists()
 
 
+@pytest.mark.parametrize(
+    ("value", "diagnostic"),
+    [("off", "build.py --local-seat"), ("0", "must be on or off")],
+)
+def test_run_is_refused_while_farm_dispatch_is_off(
+    value, diagnostic, tmp_path, capsys, monkeypatch
+):
+    monkeypatch.setenv("HARMONIC_FARM_DISPATCH", value)
+    root = tmp_path / "runs"
+    run = ["run", "part:x", "--display-name", "Refusal test", "--leaf-timeout", "5"]
+    assert farm_build.main([*run, "--runs-dir", str(root)]) == 2
+    assert diagnostic in capsys.readouterr().err
+    assert not root.exists()
+
+
 # --- the run lifecycle -------------------------------------------------------------
 
 _STUB = textwrap.dedent('''\

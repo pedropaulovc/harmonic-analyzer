@@ -67,6 +67,20 @@ class LaunchError(Exception):
     """Why a command must stop before it changes anything; exit 2."""
 
 
+def _require_dispatch_enabled() -> None:
+    """Refuse ``run`` while this machine keeps its builds off the farm."""
+    value = os.environ.get("HARMONIC_FARM_DISPATCH", "on").strip().lower()
+    if value == "on":
+        return
+    if value != "off":
+        raise LaunchError(f"HARMONIC_FARM_DISPATCH must be on or off, not {value!r}")
+    raise LaunchError(
+        "farm dispatch is off on this machine (HARMONIC_FARM_DISPATCH=off): the "
+        "farm's VMs are deallocated and every build runs locally. Use "
+        "`uv run --frozen python build.py --local-seat TARGET...`; do not start the VMs"
+    )
+
+
 class ElevationRequiredError(Exception):
     """A run started elevated cannot be probed or stopped without elevation; exit 1."""
 
@@ -801,6 +815,7 @@ def ci_prereq_targets(root: Path, common: Path, commit: str) -> list[str]:
 def launch(options: argparse.Namespace) -> Path | None:
     """Validate, record and start one run; the run directory, or ``None`` when
     ``--ci-prereqs`` finds nothing to build."""
+    _require_dispatch_enabled()
     _require_windows()
     if options.ci_prereqs and options.targets:
         raise LaunchError("--ci-prereqs computes the targets; name none")
