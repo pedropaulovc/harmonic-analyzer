@@ -56,7 +56,7 @@ BUILD_METADATA = re.compile(
     r"|\b(?:plan\.toml|cam\.py|dodo\.py|standing\.toml|features\.toml)\b"
     r"|\b(?:doit|prechips)\b"
     r"|\(owned\)|,\s*owned\b|\bthe owned\b|\bnot owned\b"
-    r"|\b(?:cnc|gauges|tools|workholding|fixtures|machines|consumables|stock|holders|hardware|dro|measured_cuts)\.[a-z0-9_-]+\b"
+    r"|\b(?:cnc|gauges|tools|workholding|fixtures|machines|consumables|stock|holders|hardware|dro|measured_cuts|measured_runout)\.[a-z0-9_-]+\b"
     r"|the drawing's MATERIAL|the part's (?:spec|record)"
     r"|\brelease bundle\b"
     r"|\bnot gauged\b"

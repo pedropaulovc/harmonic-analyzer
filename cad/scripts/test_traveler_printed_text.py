@@ -362,6 +362,7 @@ def test_the_shop_prints_no_provenance_and_no_owner() -> None:
         "the owned 1/2 x 6 in bar",
         "0.0549 in (tools.touch-probe-3d)",
         "1018 bar (stock.1018-flat-3x8) in holders.er32-r8",
+        "ball runout .0001 (measured_runout.pm-30mv-touch-probe)",
         "1018 CF (the drawing's MATERIAL: Plain Carbon Steel)",
         "1018 CF (the part's spec: 1018)",
         "DXF in the release bundle's pdf folder beside the drawing",
