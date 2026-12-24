@@ -19,12 +19,13 @@
 # Kind and make only; its range and resolution are cad/process/shop/ gauges.dti.
 # Owner confirmed Mitutoyo 1 um / 0.14 mm lever indicator (2026-11-17, #2888;
 # make confirmed 2026-12-09 and logbook/entries/2026-10-29-vise-install-and-first-cuts.md;
-# model number not yet recorded in the repo).
+# model 513-401 read off its dial in the owner's 2026-12-06 video).
 [gauges.dti]
 kind = "dial_test_indicator"
 make = "Mitutoyo"
 status = "on_hand"
-note = "Owner confirmed on hand 2026-11-19; make confirmed Mitutoyo 2026-12-09 (1 um / 0.14 mm lever indicator; exact model number not yet recorded)."
+model = "513-401"
+note = "Owner confirmed on hand 2026-11-19; make confirmed Mitutoyo 2026-12-09 (1 um / 0.14 mm lever indicator). Model read off the dial."
 
 # Grade and ownership; its range and resolution are cad/process/shop/
 # gauges.pin-gauges. Owner ruling 2026-11-20 (Pedro), #3075, and 2026-11-21

@@ -1,0 +1,90 @@
+# Runout measured on the PM-30MV (machines.pm-30mv), one record per setup as it
+# stood on that date. A re-clamped tool, a changed stylus or a crash voids its
+# record: measure again.
+#
+# Method: owner's 30 fps phone video of the indicator with the spindle under
+# power at about 92 rpm; the needle and the spindle angle were read off every
+# frame. Micrometres:
+#   repeatable_um  swing that repeats every turn (harmonics 1-3 of the spindle)
+#   wander_um      peak-to-peak at 0.4425 x spindle speed (once per 2.26 turns),
+#                  the rate at which the probe wandered on 2026-12-06
+#   total_um       whole swing over the clip, slow drift removed
+# Reading error about 1 um on the Mitutoyo (gauges.dti), 2 um on the Haas
+# .0005 in indicator (its dial is overexposed). Dates are Seattle local.
+#
+# The probe's effective tip is cnc.touch-probe's, not repeated here.
+
+[measured_runout.pm-30mv-spindle]
+setup = "Bare spindle, no tool"
+date = "2026-12-23"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+turns = 16
+repeatable_um = 4.4
+wander_um = 0.5
+total_um = 5.6
+note = "The surface the tip touched is not recorded; the tip enters the nose from below."
+cite = ["Owner (Pedro) 2026-12-23, video 20261223_235917000_iOS.MOV: \"spindle 1um\""]
+
+[measured_runout.pm-30mv-r8-collet]
+setup = "Pin in an R8 collet, read near the pin's lower end"
+date = "2026-12-23"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+turns = 35
+repeatable_um = 25.4
+wander_um = 0.5
+total_um = 30.5
+note = "Collet, pin and seating together: not separated. Collet size, pin and gauge length not recorded. A second indicator agrees (pm-30mv-r8-collet-haas)."
+cite = ["Owner (Pedro) 2026-12-23, video 20261224_003432000_iOS.MOV: \"r8 collet spinning 1um\""]
+
+[measured_runout.pm-30mv-r8-collet-haas]
+setup = "Pin in an R8 collet, read near the pin's lower end"
+date = "2026-12-23"
+indicator = "Haas .0005 in dial test indicator"
+turns = 30
+repeatable_um = 25.1
+wander_um = 0.6
+total_um = 30.4
+cite = ["Owner (Pedro) 2026-12-23, video 20261224_003200000_iOS.MOV: \"r8 collet spinning 0.0005 dti\""]
+
+[measured_runout.pm-30mv-drill-chuck]
+setup = "Pin in the keyless drill chuck marked R8 0-1/2 in, read near the pin's lower end"
+date = "2026-12-23"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+turns = 31
+repeatable_um = 27.2
+wander_um = 5.8
+total_um = 37.7
+note = "Two stretches, 69 of 614 frames, are left out: the needle tracking failed there. Pin and gauge length not recorded."
+cite = ["Owner (Pedro) 2026-12-23, video 20261224_001527000_iOS.MOV: \"drill chuck spinning 1um\""]
+
+[measured_runout.pm-30mv-drill-chuck-by-hand]
+setup = "The same chuck, spindle turned by hand"
+date = "2026-12-23"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+total_um = 22.2
+note = "About three turns; the hand on the spindle may have shifted the reading. Repeatable swing and wander not separated."
+cite = ["Owner (Pedro) 2026-12-23, video 20261224_001609000_iOS.MOV: \"drill chuck manual rotation 1um\""]
+
+# The current state of the probe.
+[measured_runout.pm-30mv-touch-probe]
+setup = "Touch probe (gauges.touch-probe-3d) in a collet, ball centred with its adjustment screws, read on the ruby ball"
+date = "2026-12-23"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+turns = 32
+repeatable_um = 1.5
+wander_um = 0.2
+total_um = 3.4
+note = "The owner read 5 um on the dial. The probe's body has a lot of runout (owner; not measured): the screws offset it to centre the ball. The collet's size is not recorded."
+cite = ["Owner (Pedro) 2026-12-23, video 20261224_020450000_iOS.MOV: \"body has a lot of runout but i was able to get ruby tip to 5um with adjustment screws and using a collet instead of drill chuck\""]
+
+# Superseded by pm-30mv-touch-probe: kept as the reason the probe is not held
+# in the drill chuck.
+[measured_runout.pm-30mv-touch-probe-in-drill-chuck]
+setup = "Touch probe (gauges.touch-probe-3d) in the drill chuck, before centring, read on the ruby ball"
+date = "2026-12-06"
+indicator = "Mitutoyo 1 um (gauges.dti)"
+turns = 17
+repeatable_um = 6.0
+wander_um = 16.5
+total_um = 25.0
+cite = ["Owner (Pedro), video 20261206_232234000_iOS.MOV; held in the drill chuck per the owner 2026-12-23 (pm-30mv-touch-probe)"]
